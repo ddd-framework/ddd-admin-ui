@@ -3,7 +3,7 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
-## Unreleased
+## 0.10.0
 
 - **The viewer's head in a host's title row** (`./files`). `FileViewer` takes `headerContainer`: the head (name, facts,
   version, Edit, Download, `actions`) is portalled there, e.g. into a canvas pane's row beside its close button, so
