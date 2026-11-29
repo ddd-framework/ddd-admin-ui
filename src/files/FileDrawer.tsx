@@ -1,7 +1,7 @@
 'use client';
 
 import { normalizeDddError } from '@mgamadeus/ddd-web/contract';
-import { ArchiveRestore, Download, FilePen, FileUp, FolderInput, History, Link2, RotateCcw, ShieldEllipsis, Trash2 } from 'lucide-react';
+import { ArchiveRestore, Download, ExternalLink, FilePen, FileUp, FolderInput, History, Link2, RotateCcw, ShieldEllipsis, Trash2 } from 'lucide-react';
 import { type ChangeEvent, useEffect, useId, useRef, useState } from 'react';
 import { type FieldErrors, type Resolver, useForm } from 'react-hook-form';
 
@@ -55,7 +55,9 @@ import {
   isFileBeingChecked,
   isFileReleased,
   newestVersionStateOf,
+  safeHttpsLinkOf,
   sameFileId,
+  fileSizeLabelOf,
 } from './fileView.ts';
 import { useFileCheckPolling } from './useFileCheckPolling.ts';
 import { isUploadAborted, uploadErrorMessage } from './uploadWithProgress.ts';
@@ -542,6 +544,73 @@ const fileIdOf = (shownId: string | undefined, listedFile: FileView | null): Fil
   return /^\d+$/.test(shownId) ? Number(shownId) : shownId;
 };
 
+/** Where a file comes from, what the reader may do with it and the path an agent reads it under (`FileView.origin`). */
+const FileOriginCard = ({ file }: { file: FileView }) => {
+  const { t } = useTranslate();
+  const links = (file.origin?.links ?? []).flatMap(link => {
+    const href = safeHttpsLinkOf(link.href);
+    return href ? [{ label: link.label, href }] : [];
+  });
+  return (
+    <Card className="gap-4">
+      {file.origin && file.origin.facts.length > 0 && (
+        <>
+          <CardHeader className="flex flex-row items-center justify-between gap-3">
+            <CardTitle className="text-title-card leading-snug font-semibold">{t('Origin', { context: 'file-origin' })}</CardTitle>
+            {links.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {links.map(link => (
+                  <Button key={link.href} asChild type="button" variant="outline" size="sm">
+                    <a href={link.href} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink />
+                      {link.label}
+                    </a>
+                  </Button>
+                ))}
+              </div>
+            )}
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <DefinitionList
+              items={file.origin.facts.map(fact => ({
+                id: fact.id,
+                label: fact.label,
+                value: fact.hint ? (
+                  <span className="flex flex-wrap items-center gap-x-2">
+                    <span>{fact.value}</span>
+                    <span className="text-[12.5px] text-muted-foreground">{fact.hint}</span>
+                  </span>
+                ) : (
+                  fact.value
+                ),
+              }))}
+            />
+            {file.origin.note && <p className="text-[12.5px] text-muted-foreground">{file.origin.note}</p>}
+          </CardContent>
+        </>
+      )}
+      {(file.accessNote || file.accessLabel) && (
+        <CardContent className="space-y-2">
+          <h4 className="text-[13px] font-semibold">{t('Your access', { context: 'file-origin' })}</h4>
+          <p className="flex flex-wrap items-center gap-2 text-[12.5px] text-muted-foreground">
+            {file.accessLabel && <StatusBadge tone={file.accessTone ?? 'neutral'} label={file.accessLabel} />}
+            {file.accessNote}
+          </p>
+        </CardContent>
+      )}
+      {file.agentPath && (
+        <CardContent className="space-y-2">
+          <h4 className="text-[13px] font-semibold">{t('Path for the agent', { context: 'file-origin' })}</h4>
+          <span className="group flex min-w-0 items-center gap-1 rounded-md bg-muted px-2 py-1.5">
+            <span className="min-w-0 flex-1 font-mono text-xs break-all">{file.agentPath}</span>
+            <CopyButton value={file.agentPath} label={m('Copy the path')} />
+          </span>
+        </CardContent>
+      )}
+    </Card>
+  );
+};
+
 /**
  * The file drawer: preview, name + description (Save in the footer), facts (type, size, folder, uploader, dates,
  * SHA-256), links, versions, activity; Download and Delete in the header.
@@ -620,9 +689,17 @@ export const FileDrawer = ({
         />
       )}
       {!inTrash && (
-        <Button type="button" variant="outline" size="sm" disabled={!isFileReleased(file.scanStatus)} onClick={() => handlers.onDownload(file)}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={!isFileReleased(file.scanStatus)}
+          onClick={() => handlers.onDownload(file)}
+          aria-label={t('Download', { context: 'action' })}
+        >
           <Download />
-          {t('Download', { context: 'action' })}
+          {/* a phone keeps the title readable: the icon alone */}
+          <span className="hidden sm:inline">{t('Download', { context: 'action' })}</span>
         </Button>
       )}
       {inTrash ? (
@@ -668,7 +745,13 @@ export const FileDrawer = ({
       open={drawer.isOpen}
       onClose={drawer.close}
       title={file?.name ?? t('File', { context: 'drawer-title' })}
-      description={file ? `${t(FILE_FAMILY_LABELS[file.family])} · ${formatBytes(file.sizeBytes)}` : undefined}
+      description={
+        file
+          ? [file.typeLabel || t(FILE_FAMILY_LABELS[file.family]), file.hasNoSize ? null : fileSizeLabelOf(file), file.locationLabel || null]
+              .filter(Boolean)
+              .join(' · ')
+          : undefined
+      }
       headerActions={headerActions}
     >
       {!file ? (
@@ -733,7 +816,10 @@ export const FileDrawer = ({
             loadCodeHighlighter={loadCodeHighlighter}
             renderMarkdown={renderMarkdown}
           />
-          <FileDetailsForm key={String(file.id)} file={file} actions={actions} editable={editable} onClose={drawer.close} />
+          {(file.origin || file.accessNote || file.agentPath) && <FileOriginCard file={file} />}
+          {/* a provider keeps the details of its files: they stand read only in the origin card (board RB DS-03) */}
+          {!file.detailsReadOnly && <FileDetailsForm key={String(file.id)} file={file} actions={actions} editable={editable} onClose={drawer.close} />}
+          {!file.detailsReadOnly && (
           <Card className="gap-4">
             <CardHeader className="flex flex-row items-center gap-3">
               <FileFamilyIcon family={file.family} size="sm" />
@@ -748,7 +834,7 @@ export const FileDrawer = ({
                     value: file.extension ? `${t(FILE_FAMILY_LABELS[file.family])} (.${file.extension})` : t(FILE_FAMILY_LABELS[file.family]),
                     hint: file.mimeType,
                   },
-                  { id: 'size', label: t('Size', { context: 'file-size' }), value: formatBytes(file.sizeBytes) },
+                  { id: 'size', label: t('Size', { context: 'file-size' }), value: fileSizeLabelOf(file) },
                   {
                     id: 'folder',
                     label: t('Folder', { context: 'file-location' }),
@@ -792,6 +878,7 @@ export const FileDrawer = ({
               />
             </CardContent>
           </Card>
+          )}
           {features.links && (
             <Card className="gap-4">
               <CardHeader className="flex flex-row items-center justify-between gap-3">

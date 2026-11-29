@@ -3,6 +3,7 @@
 import { normalizeDddError } from '@mgamadeus/ddd-web/contract';
 import { Download, Pencil, ShieldEllipsis } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { type TranslateFn, useTranslate } from '../i18n/useTranslate.ts';
 import { StatusBadge } from '../list/StatusBadge.tsx';
@@ -57,6 +58,12 @@ export interface FileViewerProps extends FilePreviewLoaders {
   onTextSaved?: (saved: { file: FileView; previousVersionNumber: number | null }) => void;
   /** A text edit was saved as a new file beside this one (the way out of a conflict). */
   onTextCopySaved?: (copy: FileView) => void;
+  /**
+   * An element outside the viewer that takes its head (name, facts, version, Edit, Download, `actions`): a host pane
+   * that offers a title row (a canvas beside its close button) portals the head there, so the two never stack. Absent
+   * or `null`: the head is the viewer's first row.
+   */
+  headerContainer?: HTMLElement | null;
   className?: string;
 }
 
@@ -97,6 +104,7 @@ export const FileViewer = ({
   loadPdfJs,
   loadCodeHighlighter,
   renderMarkdown,
+  headerContainer = null,
   className,
 }: FileViewerProps) => {
   const { t } = useTranslate();
@@ -152,7 +160,8 @@ export const FileViewer = ({
   const released = isFileReleased(file.scanStatus);
   const facts = [
     file.extension ? `${t(FILE_FAMILY_LABELS[file.family])} (.${file.extension})` : t(FILE_FAMILY_LABELS[file.family]),
-    formatBytes(shownVersion?.sizeBytes ?? file.sizeBytes),
+    // a provider's native document without a version has no size: no "0 B" (as fileSizeLabelOf elsewhere)
+    file.hasNoSize && shownVersion === null ? null : formatBytes(shownVersion?.sizeBytes ?? file.sizeBytes),
     file.updatedAt ? formatDateTime(file.updatedAt) : null,
   ]
     .filter(Boolean)
@@ -249,48 +258,53 @@ export const FileViewer = ({
     }
   };
 
+  // the head: the viewer's first row, or portalled into the host's title row (`headerContainer`)
+  const head = (
+    <header data-slot="file-viewer-header" className="flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+      {leading}
+      <FileFamilyIcon family={file.family} size="sm" />
+      <div className="min-w-0 flex-1 basis-40">
+        <h2 className="truncate text-sm leading-snug font-semibold" title={file.name}>
+          {file.name}
+        </h2>
+        <p className="truncate text-xs text-muted-foreground">{facts}</p>
+      </div>
+      {!released && <StatusBadge value={file.scanStatus} map={FILE_SCAN_STATUS} />}
+      {versions.length > 1 && shownVersion !== null && activeEdit === null && (
+        <Select value={String(shownVersion.id)} onValueChange={versionId => setChosen({ fileId: String(file.id), versionId })}>
+          <SelectTrigger size="sm" aria-label={t('Version shown')} className="max-w-56">
+            <SelectValue>
+              {shownVersion.isCurrent
+                ? t('Version %number% (current)', { replacements: { number: shownVersion.versionNumber } })
+                : t('Version %number%', { replacements: { number: shownVersion.versionNumber } })}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent align="end">
+            {versions.map(version => (
+              <SelectItem key={String(version.id)} value={String(version.id)}>
+                {versionLabel(version, t)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      {mayEdit && activeEdit === null && (
+        <Button type="button" variant="outline" size="sm" disabled={startingEdit} onClick={() => void startEdit()}>
+          <Pencil />
+          {t('Edit', { context: 'action' })}
+        </Button>
+      )}
+      <Button type="button" variant="outline" size="sm" disabled={!released || trashed || downloading} onClick={() => void download()}>
+        <Download />
+        {t('Download', { context: 'action' })}
+      </Button>
+      {headActions}
+    </header>
+  );
+
   return (
     <div data-slot="file-viewer" className={cn('flex min-h-0 flex-1 flex-col gap-3', className)}>
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        {leading}
-        <FileFamilyIcon family={file.family} size="sm" />
-        <div className="min-w-0 flex-1 basis-40">
-          <h2 className="truncate text-sm leading-snug font-semibold" title={file.name}>
-            {file.name}
-          </h2>
-          <p className="truncate text-xs text-muted-foreground">{facts}</p>
-        </div>
-        {!released && <StatusBadge value={file.scanStatus} map={FILE_SCAN_STATUS} />}
-        {versions.length > 1 && shownVersion !== null && activeEdit === null && (
-          <Select value={String(shownVersion.id)} onValueChange={versionId => setChosen({ fileId: String(file.id), versionId })}>
-            <SelectTrigger size="sm" aria-label={t('Version shown')} className="max-w-56">
-              <SelectValue>
-                {shownVersion.isCurrent
-                  ? t('Version %number% (current)', { replacements: { number: shownVersion.versionNumber } })
-                  : t('Version %number%', { replacements: { number: shownVersion.versionNumber } })}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent align="end">
-              {versions.map(version => (
-                <SelectItem key={String(version.id)} value={String(version.id)}>
-                  {versionLabel(version, t)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-        {mayEdit && activeEdit === null && (
-          <Button type="button" variant="outline" size="sm" disabled={startingEdit} onClick={() => void startEdit()}>
-            <Pencil />
-            {t('Edit', { context: 'action' })}
-          </Button>
-        )}
-        <Button type="button" variant="outline" size="sm" disabled={!released || trashed || downloading} onClick={() => void download()}>
-          <Download />
-          {t('Download', { context: 'action' })}
-        </Button>
-        {headActions}
-      </header>
+      {headerContainer !== null ? createPortal(head, headerContainer) : head}
       {showsOlderVersion && current !== null && (
         <Alert>
           <AlertTitle>{t('You are looking at version %number%', { replacements: { number: shownVersion.versionNumber } })}</AlertTitle>

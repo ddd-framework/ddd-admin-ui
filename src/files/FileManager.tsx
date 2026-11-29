@@ -5,6 +5,7 @@ import {
   ArchiveRestore,
   ArrowLeft,
   CloudUpload,
+  Copy,
   Download,
   FileOutput,
   FilePen,
@@ -12,9 +13,11 @@ import {
   FolderPlus,
   FolderTree as FolderTreeIcon,
   Link2,
+  Search,
   Settings2,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import { type DragEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -104,10 +107,12 @@ import {
   MAX_FOLDER_DEPTH,
   personWithOnBehalfOf,
   sameFileId,
+  fileSizeLabelOf,
 } from './fileView.ts';
 import { FolderCard, folderContentLabel } from './FolderCard.tsx';
 import { FolderNameDialog } from './FolderNameDialog.tsx';
-import { type FileLocation, FolderActionsMenu, FolderTree, type FolderTreeActions } from './FolderTree.tsx';
+import { type FileLocation, FolderActionsMenu, FolderTree, type FolderTreeActions, type FolderTreeNavigator, renderFileAreaIcon } from './FolderTree.tsx';
+import { type FileAreaSearchGroupView, type FileAreaSearchHitView, type FileAreaSearchOptions, FileAreaSearchResults, type FileAreaSearchValues, fileAreaSearchRequestOf } from './FileAreaSearchResults.tsx';
 import { LinkTargetsDialog } from './LinkTargetsDialog.tsx';
 import { type MoveAcrossAreasRequest, MoveAcrossAreasDialog } from './MoveAcrossAreasDialog.tsx';
 import { type MoveDialogAreaPicker, MoveDialog } from './MoveDialog.tsx';
@@ -119,9 +124,31 @@ import { UploadTray } from './UploadTray.tsx';
 import { useFileUploadQueue } from './useFileUploadQueue.ts';
 
 /** The URL keys of the manager: where it stands, the view and the filters. */
-const LIST_KEYS = ['area', 'folder', 'tab', 'view', 'q', 'family', 'link', 'target', 'mine', 'from', 'to', 'order'] as const;
+const LIST_KEYS = [
+  'area',
+  'folder',
+  'tab',
+  'view',
+  'q',
+  'family',
+  'link',
+  'target',
+  'mine',
+  'from',
+  'to',
+  'order',
+  // the search over every area (`areaSearch`): words, scope, type, changed range, size, content switch
+  'sq',
+  'sscope',
+  'sfamily',
+  'sfrom',
+  'sto',
+  'ssize',
+  'scontent',
+] as const;
 const FILTER_KEYS = ['q', 'family', 'link', 'target', 'mine', 'from', 'to'] as const;
-const UNCOUNTED = ['area', 'folder', 'tab', 'view', 'q', 'order'] as const;
+const UNCOUNTED = ['area', 'folder', 'tab', 'view', 'q', 'order', 'sq', 'sscope', 'sfamily', 'sfrom', 'sto', 'ssize', 'scontent'] as const;
+const CLEARED_AREA_SEARCH = { sq: '', sscope: '', sfamily: '', sfrom: '', sto: '', ssize: '', scontent: '' } as const;
 /** Keys that are a place: a change is a history entry (Back returns), filters are replaced. */
 const PLACE_KEYS = ['area', 'folder', 'tab'] as const;
 
@@ -162,6 +189,8 @@ const NO_TARGETS: FileQueryState<LinkTargetsView> = { data: undefined, isLoading
 /** Stand-ins for the read hooks of a missing capability (stable: the adapter's capabilities never change). */
 const useNoTrash = (_query: FileTrashQuery | null): FileListState => NO_LIST;
 const useNoLinkTargets = (_query: LinkTargetsQuery | null): FileQueryState<LinkTargetsView> => NO_TARGETS;
+const NO_AREA_SEARCH = { groups: [] } as const;
+const useNoAreaSearch = (_request: unknown) => NO_AREA_SEARCH;
 
 /** The name cell of a file row: drags the file (or the selection it belongs to). */
 const FileNameCell = ({ file, dragItem }: { file: FileView; dragItem: FileDragItem | null }) => {
@@ -226,6 +255,21 @@ export interface FileAreaMaintenanceSlotProps {
   area: FileAreaView | undefined;
   inTrash: boolean;
 }
+
+/** What the overview slot gets (`renderOverview`: the page while no area is open). */
+export interface FileOverviewSlotProps {
+  /** Opens an area (its root). */
+  onSelectArea: (areaKey: FileAreaKey) => void;
+}
+
+/** What the area header slot gets (`renderAreaHeader`: above the open area's folder bar). */
+export interface FileAreaHeaderSlotProps {
+  areaKey: FileAreaKey;
+  area: FileAreaView | undefined;
+}
+
+/** The navigator of a manager with many areas (`FileManagerProps.navigator`). */
+export type FileAreaNavigatorOptions = Pick<FolderTreeNavigator, 'sections' | 'groups' | 'collapseAbove' | 'footer'>;
 
 /** What the area picker slot gets (it replaces the tree's area roots). */
 export interface FileAreaPickerSlotProps {
@@ -304,6 +348,30 @@ export interface FileManagerProps {
    * set for a file.
    */
   buildLink?: (target: { areaKey: FileAreaKey; path: string; fileId: FileItemId | null }) => string;
+  /**
+   * The areas as a navigator on the left (`page`, from `md`): sections, groups collapsed above a count, connections
+   * with their areas and states, a filter field; the open area's folders under its row. `renderAreaPicker` is then
+   * drawn only below `md`.
+   */
+  navigator?: FileAreaNavigatorOptions;
+  /**
+   * The page while no area is open (the URL names none): an overview of the areas. With it the manager opens on the
+   * overview instead of the first area, the navigator gets an "Overview" row, and opening an area always writes it to
+   * the URL (Back returns to the overview).
+   */
+  renderOverview?: (props: FileOverviewSlotProps) => ReactNode;
+  /** The head of the open area above its file list, right of the tree (who it belongs to, its state, the reader's rights). */
+  renderAreaHeader?: (props: FileAreaHeaderSlotProps) => ReactNode;
+  /**
+   * The open area cannot be read right now (an expired connection): what it returns (not `null`) is drawn instead of
+   * the toolbar and the file list; the tree and the header stay.
+   */
+  renderAreaLock?: (props: FileAreaHeaderSlotProps) => ReactNode;
+  /**
+   * A search over every area: a field "Search in all places" in the page header (`/` focuses it); while it holds
+   * words or a filter the main column shows the groups of `useAreaSearch`, one per area.
+   */
+  areaSearch?: FileAreaSearchOptions;
 }
 
 /** `https://host/page?area=…&folder=/a/b&file=12` — this page at one location, every other parameter dropped. */
@@ -355,6 +423,11 @@ export const FileManager = ({
   urlKeys,
   readOnlyNotice,
   buildLink,
+  navigator,
+  renderOverview,
+  renderAreaHeader,
+  renderAreaLock,
+  areaSearch,
 }: FileManagerProps) => {
   const { t } = useTranslate();
   const memory = useMemoryUrlState(initialState);
@@ -395,7 +468,10 @@ export const FileManager = ({
 
   // ─── Where we are ──────────────────────────────────────────────────────────────────────────────────────────────
   const requestedAreaKey = controlledAreaKey ?? (values.area !== '' ? values.area : undefined);
-  const area = areas.find(candidate => requestedAreaKey !== undefined && String(candidate.key) === String(requestedAreaKey)) ?? areas[0];
+  // with an overview the manager opens on it while the URL names no area (or one the reader does not have)
+  const requestedArea = areas.find(candidate => requestedAreaKey !== undefined && String(candidate.key) === String(requestedAreaKey));
+  const showOverview = renderOverview !== undefined && !context && !compact && requestedArea === undefined;
+  const area = showOverview ? undefined : (requestedArea ?? areas[0]);
   const areaKey: FileAreaKey = area?.key ?? '';
   const rootLabel = area?.name ?? t('Files', { context: 'files-label' });
   const areaQuery = adapter.useArea(areaKey);
@@ -479,14 +555,45 @@ export const FileManager = ({
       if (onAreaKeyChange) {
         onAreaKeyChange(key);
         setValues({ folder: '', tab: '' });
+      } else if (renderOverview) {
+        // `''` = the overview; every area is named in the URL, so Back returns to the overview
+        setValues({ area: String(key), folder: '', tab: '', ...CLEARED_AREA_SEARCH });
       } else {
-        setValues({ area: String(key) === String(areas[0]?.key) ? '' : String(key), folder: '', tab: '' });
+        setValues({ area: String(key) === String(areas[0]?.key) ? '' : String(key), folder: '', tab: '', ...CLEARED_AREA_SEARCH });
       }
       setLocationMiss(null);
       setTreeSheetOpen(false);
     },
-    [onAreaKeyChange, setValues, areas]
+    [onAreaKeyChange, setValues, areas, renderOverview]
   );
+  const selectOverview = useCallback(() => {
+    setValues({ area: '', folder: '', tab: '', ...CLEARED_AREA_SEARCH });
+    setLocationMiss(null);
+    setTreeSheetOpen(false);
+  }, [setValues]);
+
+  // ─── The search over every area ────────────────────────────────────────────────────────────────────────────────
+  const areaSearchValues = useMemo<FileAreaSearchValues>(
+    () => ({ q: debounced.sq, scope: debounced.sscope, family: debounced.sfamily, from: debounced.sfrom, to: debounced.sto, size: debounced.ssize, content: debounced.scontent }),
+    [debounced.sq, debounced.sscope, debounced.sfamily, debounced.sfrom, debounced.sto, debounced.ssize, debounced.scontent]
+  );
+  const areaSearchRequest = useMemo(() => fileAreaSearchRequestOf(areaSearchValues, areaSearch), [areaSearchValues, areaSearch]);
+  const useAreaSearch = areaSearch?.useAreaSearch ?? useNoAreaSearch;
+  const areaSearchState = useAreaSearch(compact || context ? null : areaSearchRequest);
+  const showAreaSearch = areaSearchRequest !== null && !compact && !context;
+  const areaSearchInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!areaSearch || compact || context) return;
+    const focusOnSlash = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== '/' || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+      event.preventDefault();
+      areaSearchInputRef.current?.focus();
+    };
+    document.addEventListener('keydown', focusOnSlash);
+    return () => document.removeEventListener('keydown', focusOnSlash);
+  }, [areaSearch, compact, context]);
   const clearFilters = useCallback(() => setValues(CLEARED_FILTERS), [setValues]);
 
   // ─── Locations: the path bar, pasted paths, a URL path that is no folder ─────────────────────────────────────────
@@ -1064,6 +1171,7 @@ export const FileManager = ({
                 title={capabilities?.workingCopy?.description ?? t('A working copy holds changes that are not saved yet.')}
               />
             )}
+            {entry.file.originLabel && <StatusBadge tone="neutral" label={entry.file.originLabel} icon={Copy} />}
           </span>
         ),
     },
@@ -1072,7 +1180,7 @@ export const FileManager = ({
       header: t('Size', { context: 'file-size' }),
       className: 'text-right',
       cell: entry => (
-        <span className="whitespace-nowrap tabular-nums">{entry.kind === 'folder' ? folderContentLabel(entry.folder, t) : entry.file.isFolder ? <EmptyValue /> : formatBytes(entry.file.sizeBytes)}</span>
+        <span className="whitespace-nowrap tabular-nums">{entry.kind === 'folder' ? folderContentLabel(entry.folder, t) : entry.file.isFolder ? <EmptyValue /> : fileSizeLabelOf(entry.file)}</span>
       ),
     },
     {
@@ -1279,7 +1387,8 @@ export const FileManager = ({
           : {
               value: values.q,
               onChange: value => setValue('q', value),
-              placeholder: t('Search file names…'),
+              // with the navigator the field searches the open place only, and says so ("Search in “Marketing”…")
+              placeholder: navigator && area ? t('Search in “%name%”…', { replacements: { name: rootLabel } }) : t('Search file names…'),
               'aria-label': t('Search file names'),
             }
       }
@@ -1384,9 +1493,17 @@ export const FileManager = ({
             ? t('This folder is empty. Drop files here or upload.')
             : t('This folder is empty.');
 
-  const treeAreas = renderAreaPicker && area ? [area] : areas;
-  const tree = showTree && area && (
+  const treeAreas = navigator ? areas : renderAreaPicker && area ? [area] : areas;
+  const treeNavigator = useMemo<FolderTreeNavigator | undefined>(
+    () =>
+      navigator
+        ? { ...navigator, onSelectOverview: renderOverview ? selectOverview : undefined, isOverviewActive: showOverview && !showAreaSearch }
+        : undefined,
+    [navigator, renderOverview, selectOverview, showOverview, showAreaSearch]
+  );
+  const tree = showTree && (area || treeNavigator) && (
     <FolderTree
+      navigator={treeNavigator}
       areas={treeAreas}
       areaKey={areaKey}
       folders={folders}
@@ -1402,80 +1519,6 @@ export const FileManager = ({
       maxFolderDepth={maxFolderDepth}
       className="h-full"
     />
-  );
-
-  const body = (
-    <div className={cn('flex flex-col gap-4 md:flex-row', variant === 'page' && 'md:min-h-0 md:flex-1', compact && 'min-h-0 flex-1')}>
-      {tree && <aside className="surface hidden w-64 shrink-0 overflow-hidden rounded-2xl md:flex md:flex-col">{tree}</aside>}
-      <div className={cn('relative flex min-w-0 flex-1 flex-col', variant === 'page' && 'md:min-h-0', compact && 'min-h-0')} {...uploadDropHandlers}>
-        <EntityListCard
-          label={inTrash ? t('Trash', { context: 'files-label' }) : t('Files', { context: 'files-label' })}
-          toolbar={toolbar}
-          isRefetching={list.isRefetching}
-          fill={variant === 'page' || compact}
-        >
-          <EntityListBody
-            displayMode={displayMode}
-            columns={compact ? columns.filter(column => !COMPACT_HIDDEN_COLUMN_IDS.has(column.id)) : columns}
-            renderCard={renderCard}
-            items={entries}
-            getRowKey={entry => (entry.kind === 'folder' ? `folder-${String(entry.folder.id)}` : `file-${String(entry.file.id)}`)}
-            rowAction={rowAction}
-            selection={canWriteHere ? selection : undefined}
-            isLoading={list.isLoading || (foldersQuery.isLoading && !context && !inTrash)}
-            isFetchingMore={list.isFetchingMore}
-            hasMore={list.hasMore}
-            onLoadMore={list.loadMore}
-            emptyMessage={emptyMessage}
-            noResultsMessage={t('No files match the search and filters.')}
-            isSearchActive={!inTrash && filterActive}
-            onClearSearch={clearFilters}
-            loadingMessage={inTrash ? t('Loading the trash') : t('Loading files')}
-            error={list.isError ? t('The files could not be loaded.') : undefined}
-          />
-        </EntityListCard>
-        {draggingFiles && (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 z-(--layer-raised) flex items-center justify-center rounded-2xl border-2 border-dashed border-primary bg-accent/80 backdrop-blur-sm"
-          >
-            <div className="flex flex-col items-center gap-2 text-center">
-              <CloudUpload className="size-10 text-primary-emphasis" />
-              <p className="text-[15px] font-semibold">{t('Drop files to upload them to %target%', { replacements: { target: uploadTarget.label } })}</p>
-              {typeof areaData?.maxFileSizeBytes === 'number' && (
-                <p className="text-xs text-muted-foreground">{t('Up to %size% per file', { replacements: { size: formatBytes(areaData.maxFileSizeBytes) } })}</p>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-
-  const belowHeader = (
-    <div className="space-y-3">
-      {renderAreaPicker && area && renderAreaPicker({ areas, areaKey, onSelectArea: selectArea })}
-      {!areaEnabled && (
-        <Alert>
-          <AlertTitle>{t('Uploads and changes are switched off for this area')}</AlertTitle>
-          <AlertDescription>{t('Existing files can still be downloaded.')}</AlertDescription>
-        </Alert>
-      )}
-      {readOnlyNotice && !canWriteHere && (
-        <Alert>
-          <AlertDescription>{readOnlyNotice}</AlertDescription>
-        </Alert>
-      )}
-      {locationMiss && (
-        <Alert variant="destructive">
-          <AlertTitle>{t('This location was not found')}</AlertTitle>
-          <AlertDescription>
-            {locationMiss}
-            <span className="mt-1 block text-muted-foreground">{t('The nearest folder that exists is shown.')}</span>
-          </AlertDescription>
-        </Alert>
-      )}
-    </div>
   );
 
   // The folder bar sits in the SAME wrapper as the list: a sticky element sticks only while its parent scrolls past,
@@ -1513,6 +1556,92 @@ export const FileManager = ({
       )}
       {!compact && (
         <QuotaPill usedBytes={areaData?.usedBytes} quotaBytes={areaData?.quotaBytes} isLoading={areaQuery.isLoading} note={areaData?.quotaNote} parts={areaData?.usageParts} />
+      )}
+    </div>
+  );
+
+  /** With the navigator the folder bar stands in the main column, below the place's header (board RB DS-02). */
+  const folderBarInMain = Boolean(navigator) && !compact;
+  const areaHeaderSlot = renderAreaHeader && area && !compact ? renderAreaHeader({ areaKey, area: areaData }) : null;
+  const areaLockSlot = renderAreaLock && area && !compact ? renderAreaLock({ areaKey, area: areaData }) : null;
+  const body = (
+    <div className={cn('flex flex-col gap-4 md:flex-row', variant === 'page' && 'md:min-h-0 md:flex-1', compact && 'min-h-0 flex-1')}>
+      {tree && <aside className="surface hidden w-64 shrink-0 overflow-hidden rounded-2xl md:flex md:flex-col">{tree}</aside>}
+      <div
+        className={cn('relative flex min-w-0 flex-1 flex-col', (areaHeaderSlot !== null || folderBarInMain) && 'gap-3', variant === 'page' && 'md:min-h-0', compact && 'min-h-0')}
+        {...uploadDropHandlers}
+      >
+        {areaHeaderSlot}
+        {folderBarInMain && (areaLockSlot === null || areaLockSlot === undefined) && folderBar}
+        {areaLockSlot !== null && areaLockSlot !== undefined ? areaLockSlot : (
+        <EntityListCard
+          label={inTrash ? t('Trash', { context: 'files-label' }) : t('Files', { context: 'files-label' })}
+          toolbar={toolbar}
+          isRefetching={list.isRefetching}
+          fill={variant === 'page' || compact}
+        >
+          <EntityListBody
+            displayMode={displayMode}
+            columns={compact ? columns.filter(column => !COMPACT_HIDDEN_COLUMN_IDS.has(column.id)) : columns}
+            renderCard={renderCard}
+            items={entries}
+            getRowKey={entry => (entry.kind === 'folder' ? `folder-${String(entry.folder.id)}` : `file-${String(entry.file.id)}`)}
+            rowAction={rowAction}
+            selection={canWriteHere ? selection : undefined}
+            isLoading={list.isLoading || (foldersQuery.isLoading && !context && !inTrash)}
+            isFetchingMore={list.isFetchingMore}
+            hasMore={list.hasMore}
+            onLoadMore={list.loadMore}
+            emptyMessage={emptyMessage}
+            noResultsMessage={t('No files match the search and filters.')}
+            isSearchActive={!inTrash && filterActive}
+            onClearSearch={clearFilters}
+            loadingMessage={inTrash ? t('Loading the trash') : t('Loading files')}
+            error={list.isError ? t('The files could not be loaded.') : undefined}
+          />
+        </EntityListCard>
+        )}
+        {draggingFiles && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-(--layer-raised) flex items-center justify-center rounded-2xl border-2 border-dashed border-primary bg-accent/80 backdrop-blur-sm"
+          >
+            <div className="flex flex-col items-center gap-2 text-center">
+              <CloudUpload className="size-10 text-primary-emphasis" />
+              <p className="text-[15px] font-semibold">{t('Drop files to upload them to %target%', { replacements: { target: uploadTarget.label } })}</p>
+              {typeof areaData?.maxFileSizeBytes === 'number' && (
+                <p className="text-xs text-muted-foreground">{t('Up to %size% per file', { replacements: { size: formatBytes(areaData.maxFileSizeBytes) } })}</p>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  const areaPickerSlot = renderAreaPicker && area && renderAreaPicker({ areas, areaKey, onSelectArea: selectArea });
+  const belowHeader = (
+    <div className="space-y-3">
+      {areaPickerSlot && (navigator && !compact ? <div className="md:hidden">{areaPickerSlot}</div> : areaPickerSlot)}
+      {!areaEnabled && (
+        <Alert>
+          <AlertTitle>{t('Uploads and changes are switched off for this area')}</AlertTitle>
+          <AlertDescription>{t('Existing files can still be downloaded.')}</AlertDescription>
+        </Alert>
+      )}
+      {readOnlyNotice && !canWriteHere && (
+        <Alert>
+          <AlertDescription>{readOnlyNotice}</AlertDescription>
+        </Alert>
+      )}
+      {locationMiss && (
+        <Alert variant="destructive">
+          <AlertTitle>{t('This location was not found')}</AlertTitle>
+          <AlertDescription>
+            {locationMiss}
+            <span className="mt-1 block text-muted-foreground">{t('The nearest folder that exists is shown.')}</span>
+          </AlertDescription>
+        </Alert>
       )}
     </div>
   );
@@ -1581,6 +1710,81 @@ export const FileManager = ({
           event.target.value = '';
         }}
       />
+    </div>
+  );
+
+  // ─── The search field, the overview and the search results ────────────────────────────────────────────────────────
+  const AREA_SEARCH_URL_KEYS: Readonly<Record<keyof FileAreaSearchValues, (typeof LIST_KEYS)[number]>> = {
+    q: 'sq',
+    scope: 'sscope',
+    family: 'sfamily',
+    from: 'sfrom',
+    to: 'sto',
+    size: 'ssize',
+    content: 'scontent',
+  };
+  const areaSearchField =
+    areaSearch && !compact && !context ? (
+      <label className="flex h-9 w-full min-w-0 items-center gap-2 rounded-lg border border-input bg-background px-3 text-[13px] focus-within:ring-2 focus-within:ring-ring sm:w-72">
+        <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        <input
+          ref={areaSearchInputRef}
+          type="search"
+          value={values.sq}
+          onChange={event => setValue('sq', event.target.value)}
+          onKeyDown={event => {
+            if (event.key === 'Escape') setValues(CLEARED_AREA_SEARCH);
+          }}
+          placeholder={t('Search in all places …', { context: 'file-search' })}
+          aria-label={t('Search in all places', { context: 'file-search' })}
+          className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+        />
+        {values.sq === '' ? (
+          <kbd className="rounded border px-1.5 text-[11px] text-muted-foreground" aria-hidden>
+            /
+          </kbd>
+        ) : (
+          <button type="button" aria-label={t('Clear the search', { context: 'file-search' })} onClick={() => setValues(CLEARED_AREA_SEARCH)} className="text-muted-foreground hover:text-foreground">
+            <X className="size-3.5" />
+          </button>
+        )}
+      </label>
+    ) : null;
+  const openAreaSearchHit = (group: FileAreaSearchGroupView, hit: FileAreaSearchHitView) => {
+    const folder = hit.folderParam === '/' ? '' : hit.folderParam;
+    if (onAreaKeyChange) {
+      onAreaKeyChange(group.areaKey);
+      setValues({ folder, tab: '', ...CLEARED_AREA_SEARCH, ...CLEARED_FILTERS });
+    } else {
+      setValues({ area: String(group.areaKey), folder, tab: '', ...CLEARED_AREA_SEARCH, ...CLEARED_FILTERS });
+    }
+    setLocationMiss(null);
+    drawer.openEdit(hit.file.id);
+  };
+  const mainOverride = showAreaSearch && areaSearch ? (
+    <FileAreaSearchResults
+      options={areaSearch}
+      values={{ q: values.sq, scope: values.sscope, family: values.sfamily, from: values.sfrom, to: values.sto, size: values.ssize, content: values.scontent }}
+      onChange={(key, value) => setValue(AREA_SEARCH_URL_KEYS[key], value)}
+      state={areaSearchState}
+      onOpenHit={openAreaSearchHit}
+      renderAreaIcon={renderFileAreaIcon}
+    />
+  ) : showOverview && renderOverview ? (
+    renderOverview({ onSelectArea: selectArea })
+  ) : null;
+  const overrideBody = mainOverride !== null && (
+    <div className={cn('flex flex-col gap-4 md:flex-row', variant === 'page' && 'md:min-h-0 md:flex-1')}>
+      {tree && <aside className="surface hidden w-64 shrink-0 overflow-hidden rounded-2xl md:flex md:flex-col">{tree}</aside>}
+      <div className="min-w-0 flex-1 space-y-3">
+        {tree && (
+          <Button type="button" variant="outline" size="sm" className="h-8 text-[13px] font-bold md:hidden" onClick={() => setTreeSheetOpen(true)}>
+            <FolderTreeIcon />
+            {t('Places', { context: 'files-navigator' })}
+          </Button>
+        )}
+        {mainOverride}
+      </div>
     </div>
   );
 
@@ -1843,16 +2047,51 @@ export const FileManager = ({
     );
   }
 
+  if (overrideBody) {
+    if (variant === 'embedded') {
+      return (
+        <FileDndProvider enabled={dragEnabled} canDrop={canDrop} onDrop={onDrop}>
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {areaSearchField}
+              {headerActions}
+            </div>
+            {overrideBody}
+            {overlays}
+          </div>
+        </FileDndProvider>
+      );
+    }
+    return (
+      <FileDndProvider enabled={dragEnabled} canDrop={canDrop} onDrop={onDrop}>
+        <PageFrame
+          title={title ?? t('Files', { context: 'files-label' })}
+          description={description}
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              {areaSearchField}
+              {headerActions}
+            </div>
+          }
+        >
+          {overrideBody}
+        </PageFrame>
+        {overlays}
+      </FileDndProvider>
+    );
+  }
+
   if (variant === 'embedded') {
     return (
       <FileDndProvider enabled={dragEnabled} canDrop={canDrop} onDrop={onDrop}>
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0 flex-1">{belowHeader}</div>
+            {areaSearchField}
             {pageActions}
           </div>
           <div className="flex flex-col gap-3">
-            {folderBar}
+            {!folderBarInMain && folderBar}
             {body}
           </div>
           {overlays}
@@ -1863,9 +2102,23 @@ export const FileManager = ({
 
   return (
     <FileDndProvider enabled={dragEnabled} canDrop={canDrop} onDrop={onDrop}>
-      <PageFrame title={title ?? t('Files', { context: 'files-label' })} description={description} actions={pageActions} belowHeader={belowHeader}>
+      <PageFrame
+        title={title ?? t('Files', { context: 'files-label' })}
+        description={description}
+        actions={
+          areaSearchField ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {areaSearchField}
+              {pageActions}
+            </div>
+          ) : (
+            pageActions
+          )
+        }
+        belowHeader={belowHeader}
+      >
         <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
-          {folderBar}
+          {!folderBarInMain && folderBar}
           {body}
         </div>
       </PageFrame>

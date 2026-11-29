@@ -1,7 +1,27 @@
 'use client';
 
-import { ChevronRight, Copy, Folder, FolderInput, FolderOpen, FolderPen, FolderPlus, HardDrive, Link, MoreHorizontal, Trash2 } from 'lucide-react';
-import { type ReactNode, useMemo, useState } from 'react';
+import {
+  ChevronDown,
+  ChevronRight,
+  Cloud,
+  Copy,
+  Folder,
+  FolderInput,
+  FolderOpen,
+  FolderPen,
+  FolderPlus,
+  Globe,
+  HardDrive,
+  House,
+  Layers,
+  Library,
+  Link,
+  MoreHorizontal,
+  Search,
+  Trash2,
+  User,
+} from 'lucide-react';
+import { type KeyboardEvent, type ReactNode, useMemo, useState } from 'react';
 
 import { useTranslate } from '../i18n/useTranslate.ts';
 import { Button } from '../primitives/button.tsx';
@@ -9,7 +29,20 @@ import { cn } from '../primitives/cn.ts';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '../primitives/dropdown-menu.tsx';
 import { Skeleton } from '../primitives/skeleton.tsx';
 import { DROP_ACTIVE_CLASS, DROP_CANDIDATE_CLASS, type FileDropTarget, useFileDraggable, useFileDropTarget } from './fileDragAndDrop.tsx';
-import { type FileAreaKey, type FileAreaRefView, type FileItemId, type FolderView, folderPath, MAX_FOLDER_DEPTH, sameFileId } from './fileView.ts';
+import { buildFileAreaTree } from './fileAreaTree.ts';
+import {
+  type FileAreaGroupView,
+  type FileAreaIconKind,
+  type FileAreaKey,
+  type FileAreaRefView,
+  type FileAreaSectionView,
+  type FileAreaStatus,
+  type FileItemId,
+  type FolderView,
+  folderPath,
+  MAX_FOLDER_DEPTH,
+  sameFileId,
+} from './fileView.ts';
 
 /** Where the manager stands: a folder of the area (`null` = its root), or the area's trash. */
 export type FileLocation = { kind: 'folder'; folderId: FileItemId | null } | { kind: 'trash' };
@@ -48,6 +81,25 @@ export interface FolderTreeProps {
   crossAreaDrops?: boolean;
   maxFolderDepth?: number;
   className?: string;
+  /**
+   * Draws the areas as a navigator: a filter field, "Overview", sections, groups (collapsed above a count) and
+   * connections with their areas, each with its icon, second line and state; the open area's folders under its row.
+   * Without it, several areas are plain roots.
+   */
+  navigator?: FolderTreeNavigator;
+}
+
+/** The navigator of a manager with many areas (`FolderTreeProps.navigator`). */
+export interface FolderTreeNavigator {
+  sections?: readonly FileAreaSectionView[];
+  groups?: readonly FileAreaGroupView[];
+  /** Groups with more areas start collapsed (default 8). */
+  collapseAbove?: number;
+  /** An "Overview" row at the top (no area open); absent = none. */
+  onSelectOverview?: () => void;
+  isOverviewActive?: boolean;
+  /** Rows below the areas (a host action such as connecting another drive). */
+  footer?: ReactNode;
 }
 
 const ROW_CLASS =
@@ -140,6 +192,8 @@ interface TreeNodeProps {
   writesAllowed: boolean;
   dragEnabled: boolean;
   maxFolderDepth: number;
+  /** Extra indentation steps (the navigator: the area's own depth). */
+  indent?: number;
 }
 
 const TreeNode = ({
@@ -155,6 +209,7 @@ const TreeNode = ({
   writesAllowed,
   dragEnabled,
   maxFolderDepth,
+  indent = 0,
 }: TreeNodeProps) => {
   const { t } = useTranslate();
   const key = String(folder.id);
@@ -175,7 +230,7 @@ const TreeNode = ({
           drop.isOver && DROP_ACTIVE_CLASS,
           drag.isDragging && 'opacity-50'
         )}
-        style={{ paddingLeft: `${depth * 14}px` }}
+        style={{ paddingLeft: `${(depth + indent) * 14}px` }}
         {...drag.dragProps}
         {...drop.dropProps}
       >
@@ -194,6 +249,7 @@ const TreeNode = ({
         )}
         <button
           type="button"
+          data-tree-row=""
           onClick={() => onNavigate({ kind: 'folder', folderId: folder.id })}
           aria-current={isActive ? 'page' : undefined}
           className="flex h-full min-w-0 flex-1 items-center gap-2 rounded text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -232,6 +288,7 @@ const TreeNode = ({
               writesAllowed={writesAllowed}
               dragEnabled={dragEnabled}
               maxFolderDepth={maxFolderDepth}
+              indent={indent}
             />
           ))}
         </ul>
@@ -247,27 +304,81 @@ interface RootRowProps {
   onClick: () => void;
   trailing?: ReactNode;
   dropTarget?: FileDropTarget | null;
+  /** The navigator: indentation steps, a state dot with its label. */
+  depth?: number;
+  status?: FileAreaStatus | null;
+  statusLabel?: string | null;
+  /** The navigator's grayed row of an area that cannot be read right now. */
+  dim?: boolean;
 }
 
-const RootRow = ({ icon, label, active, onClick, trailing, dropTarget = null }: RootRowProps) => {
+/** A state dot (`warning`, `error`; nothing for `ok`) with its label as text for a warning, as a tooltip otherwise. */
+const StatusDot = ({ status, label }: { status: FileAreaStatus | null | undefined; label?: string | null }) => {
+  if (!status || status === 'ok') return null;
+  return (
+    <span className={cn('flex shrink-0 items-center gap-1 text-[11px] font-semibold', status === 'error' ? 'text-destructive' : 'text-warning')} title={label ?? undefined}>
+      <span aria-hidden className={cn('size-1.5 rounded-full', status === 'error' ? 'bg-destructive' : 'bg-warning')} />
+      {label && <span className="max-w-24 truncate">{label}</span>}
+    </span>
+  );
+};
+
+const RootRow = ({ icon, label, active, onClick, trailing, dropTarget = null, depth = 0, status, statusLabel, dim = false }: RootRowProps) => {
   const drop = useFileDropTarget(dropTarget);
   return (
     <div
-      className={cn(ROW_CLASS, 'pl-1', active && ROW_ACTIVE_CLASS, drop.isCandidate && DROP_CANDIDATE_CLASS, drop.isOver && DROP_ACTIVE_CLASS)}
+      className={cn(ROW_CLASS, 'pl-1', active && ROW_ACTIVE_CLASS, dim && !active && 'opacity-60', drop.isCandidate && DROP_CANDIDATE_CLASS, drop.isOver && DROP_ACTIVE_CLASS)}
+      style={depth > 0 ? { paddingLeft: `${4 + depth * 14}px` } : undefined}
       {...drop.dropProps}
     >
       <button
         type="button"
         onClick={onClick}
+        data-tree-row=""
         aria-current={active ? 'page' : undefined}
         className="flex h-full min-w-0 flex-1 items-center gap-2 rounded text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         {icon}
         <span className="min-w-0 flex-1 truncate">{label}</span>
+        <StatusDot status={status} label={statusLabel} />
       </button>
       {trailing}
     </div>
   );
+};
+
+const AREA_ICONS: Readonly<Record<FileAreaIconKind, typeof Folder>> = {
+  library: Library,
+  personal: User,
+  world: Globe,
+  campaign: Layers,
+  folder: Folder,
+  sharedDrive: HardDrive,
+  drive: HardDrive,
+  connection: Cloud,
+  area: HardDrive,
+};
+
+const areaIcon = (kind: FileAreaIconKind | null | undefined, active: boolean) => {
+  const Icon = AREA_ICONS[kind ?? 'area'] ?? HardDrive;
+  return <Icon aria-hidden className={cn('size-4 shrink-0', active ? 'text-primary-emphasis' : 'text-muted-foreground')} />;
+};
+
+/** The navigator's icon of an area kind (the search groups draw the same). */
+export const renderFileAreaIcon = (kind: FileAreaIconKind | null | undefined): ReactNode => areaIcon(kind, false);
+
+/** Arrow keys, Home and End move the focus between the rows of a tree (each row is one tab stop of its own). */
+const moveTreeFocus = (event: KeyboardEvent<HTMLElement>) => {
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+  const target = event.target as HTMLElement;
+  if (target.tagName === 'INPUT' && event.key !== 'ArrowDown') return;
+  const rows = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[data-tree-row]'));
+  if (rows.length === 0) return;
+  const index = rows.indexOf(target);
+  const next =
+    event.key === 'Home' ? 0 : event.key === 'End' ? rows.length - 1 : event.key === 'ArrowDown' ? Math.min(rows.length - 1, index + 1) : Math.max(0, index - 1);
+  event.preventDefault();
+  rows[next]?.focus();
 };
 
 /**
@@ -290,9 +401,12 @@ export const FolderTree = ({
   crossAreaDrops = false,
   maxFolderDepth = MAX_FOLDER_DEPTH,
   className,
+  navigator,
 }: FolderTreeProps) => {
   const { t } = useTranslate();
   const [expandedState, setExpandedState] = useState<ReadonlySet<string>>(new Set());
+  const [navigatorFilter, setNavigatorFilter] = useState('');
+  const [toggledGroups, setToggledGroups] = useState<ReadonlyMap<string, boolean>>(new Map());
 
   const childrenOf = useMemo(() => {
     const map = new Map<string | null, FolderView[]>();
@@ -327,8 +441,8 @@ export const FolderTree = ({
   const multiArea = areas.length > 1;
   const atRoot = location.kind === 'folder' && location.folderId === null;
 
-  const folderList = isLoading ? (
-    <div className="space-y-1.5 py-1 pl-6" aria-hidden>
+  const folderListAt = (indent: number) => isLoading ? (
+    <div className="space-y-1.5 py-1 pl-6" aria-hidden style={indent > 0 ? { paddingLeft: `${24 + indent * 14}px` } : undefined}>
       <Skeleton className="h-5 w-3/4" />
       <Skeleton className="h-5 w-1/2" />
       <Skeleton className="h-5 w-2/3" />
@@ -350,10 +464,12 @@ export const FolderTree = ({
           writesAllowed={writesAllowed}
           dragEnabled={dragEnabled}
           maxFolderDepth={maxFolderDepth}
+          indent={indent}
         />
       ))}
     </ul>
   ) : null;
+  const folderList = folderListAt(0);
 
   const rootTrailing = actions?.onCreate ? (
     <Button
@@ -374,8 +490,133 @@ export const FolderTree = ({
     <HardDrive aria-hidden className={cn('size-4 shrink-0', active ? 'text-primary-emphasis' : 'text-muted-foreground')} />
   );
 
+  if (navigator) {
+    const sections = buildFileAreaTree({
+      areas,
+      sections: navigator.sections,
+      groups: navigator.groups,
+      filter: navigatorFilter,
+      openAreaKey: areaKey === '' ? null : areaKey,
+      toggledGroups,
+      collapseAbove: navigator.collapseAbove,
+    });
+    const filtering = navigatorFilter.trim() !== '';
+    const areaRow = (area: FileAreaRefView, depth: number) => {
+      const selected = areaKey !== '' && String(area.key) === String(areaKey);
+      const acceptsDrop = dragEnabled && (selected || crossAreaDrops);
+      return (
+        <li key={`area-${String(area.key)}`}>
+          <RootRow
+            icon={areaIcon(area.iconKind, selected && atRoot)}
+            label={area.name}
+            active={selected && atRoot}
+            depth={depth}
+            status={area.status}
+            statusLabel={area.statusLabel}
+            dim={area.status === 'warning' || area.status === 'error'}
+            onClick={() => (selected ? onNavigate({ kind: 'folder', folderId: null }) : onSelectArea(area.key))}
+            trailing={selected ? rootTrailing : undefined}
+            dropTarget={acceptsDrop ? { areaKey: area.key, folderId: null, label: area.name } : null}
+          />
+          {selected && folderListAt(depth)}
+        </li>
+      );
+    };
+    return (
+      <nav aria-label={t('Places', { context: 'files-navigator' })} className={cn('flex min-h-0 flex-col', className)} onKeyDown={moveTreeFocus}>
+        <div className="shrink-0 px-2 pt-2">
+          <label className="flex h-8 items-center gap-2 rounded-md border border-input bg-background px-2 text-[13px] text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
+            <Search aria-hidden className="size-3.5 shrink-0" />
+            <input
+              type="search"
+              value={navigatorFilter}
+              onChange={event => setNavigatorFilter(event.target.value)}
+              placeholder={t('Find a place …', { context: 'files-navigator' })}
+              aria-label={t('Find a place', { context: 'files-navigator' })}
+              className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
+            />
+          </label>
+        </div>
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-2">
+          {navigator.onSelectOverview && !filtering && (
+            <RootRow
+              icon={<House aria-hidden className={cn('size-4 shrink-0', navigator.isOverviewActive ? 'text-primary-emphasis' : 'text-muted-foreground')} />}
+              label={t('Overview', { context: 'files-navigator' })}
+              active={navigator.isOverviewActive === true}
+              onClick={navigator.onSelectOverview}
+            />
+          )}
+          {sections.length === 0 && <p className="px-2 py-3 text-[13px] text-muted-foreground">{t('No place matches “%text%”.', { context: 'files-navigator', replacements: { text: navigatorFilter.trim() } })}</p>}
+          {sections.map(section => (
+            <section key={section.key} aria-label={section.label || undefined}>
+              {section.label && <h3 className="px-2 pb-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">{section.label}</h3>}
+              <ul className="space-y-0.5">
+                {section.entries.map(entry => {
+                  if (entry.kind === 'area') return areaRow(entry.area, 0);
+                  const { group } = entry;
+                  if (group.kind === 'connection') {
+                    return (
+                      <li key={`group-${group.key}`} className="pt-1">
+                        <div className="flex min-w-0 items-center gap-2 px-1 py-1" title={group.detail ?? undefined}>
+                          {areaIcon(group.iconKind ?? 'connection', false)}
+                          <span className="flex min-w-0 flex-1 flex-col leading-tight">
+                            <span className="truncate text-[13px] font-semibold text-foreground">{group.label}</span>
+                            {group.detail && <span className="truncate text-[11px] text-muted-foreground">{group.detail}</span>}
+                          </span>
+                          <StatusDot status={group.status} label={group.statusLabel} />
+                        </div>
+                        <ul className="space-y-0.5">
+                          {entry.areas.length > 0 ? (
+                            entry.areas.map(area => areaRow(area, 1))
+                          ) : (
+                            <li className="py-1 pl-8 text-[12px] text-muted-foreground">{t('Nothing released yet', { context: 'files-navigator' })}</li>
+                          )}
+                        </ul>
+                      </li>
+                    );
+                  }
+                  const toggleGroup = () => setToggledGroups(previous => new Map(previous).set(group.key, !entry.isOpen));
+                  return (
+                    <li key={`group-${group.key}`}>
+                      <div className={cn(ROW_CLASS, 'pl-1')}>
+                        <button
+                          type="button"
+                          data-tree-row=""
+                          onClick={toggleGroup}
+                          aria-expanded={entry.isOpen}
+                          className="flex h-full min-w-0 flex-1 items-center gap-2 rounded text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        >
+                          {areaIcon(group.iconKind ?? 'folder', false)}
+                          <span className="min-w-0 flex-1 truncate">{group.label}</span>
+                          <span className="shrink-0 text-[11px] font-semibold text-muted-foreground tabular-nums">{entry.count}</span>
+                          {entry.isOpen ? <ChevronDown aria-hidden className="size-3.5 shrink-0" /> : <ChevronRight aria-hidden className="size-3.5 shrink-0" />}
+                        </button>
+                      </div>
+                      {entry.isOpen && <ul className="space-y-0.5">{entry.areas.map(area => areaRow(area, 1))}</ul>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+          {navigator.footer && <div className="space-y-0.5 border-t pt-2">{navigator.footer}</div>}
+        </div>
+        {showTrash && areaKey !== '' && (
+          <div className="shrink-0 border-t p-2">
+            <RootRow
+              icon={<Trash2 aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
+              label={t('Trash', { context: 'files-label' })}
+              active={location.kind === 'trash'}
+              onClick={() => onNavigate({ kind: 'trash' })}
+            />
+          </div>
+        )}
+      </nav>
+    );
+  }
+
   return (
-    <nav aria-label={t('Folders')} className={cn('flex min-h-0 flex-col', className)}>
+    <nav aria-label={t('Folders')} className={cn('flex min-h-0 flex-col', className)} onKeyDown={moveTreeFocus}>
       <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-2">
         {multiArea ? (
           <ul className="space-y-0.5">

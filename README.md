@@ -986,6 +986,12 @@ ranks the statuses, e.g. failing before a missing command. `compareCronsBySeveri
 A file manager for any file area of the host: the blocks know only the view models (`FileView`, `FolderView`,
 `FileAreaView`, …) and one adapter. Ids and the area key are opaque (`string | number`).
 
+Many areas (own spaces, connected drives): pass `navigator` (sections, groups, connection nodes with states, a filter
+field), `renderOverview` (the page while no area is open; every area is named in the URL) and `renderAreaHeader`.
+`areaSearch.useAreaSearch(request)` answers one group per area as each area answers (`reduceFileAreaSearch` keeps that
+state): a slow or unreachable area is named in its group, never waited for. A file's `origin`, `accessNote` and
+`agentPath` fill the drawer's "Origin" card.
+
 ```tsx
 'use client';
 import { FileManager, type FileManagerAdapter } from '@mgamadeus/ddd-admin-ui/files';

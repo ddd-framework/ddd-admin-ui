@@ -3,6 +3,40 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **The viewer's head in a host's title row** (`./files`). `FileViewer` takes `headerContainer`: the head (name, facts,
+  version, Edit, Download, `actions`) is portalled there, e.g. into a canvas pane's row beside its close button, so
+  the two no longer stack.
+- **Where a copy came from** (`./files`). `FileView.originLabel` draws a chip on the card and in the list's status
+  column (`Copy from Google Drive`); the facts stay in the drawer's `origin` card.
+- **A navigator for many areas** (`./files`). `FileManager` takes `navigator` (`FileAreaNavigatorOptions`: `sections`,
+  `groups`, `collapseAbove`, `footer`): from `md` the areas are a navigator on the left with a filter field ("Find a
+  place …"), sections, groups collapsed above a count (default 8, `FILE_AREA_GROUP_COLLAPSE_ABOVE`) and connection nodes
+  (always open, with a second line and a state dot; a connection without areas says so); the open area's folders sit
+  under its row, arrow keys move between rows. `renderAreaPicker` is then drawn only below `md`. `FileAreaRefView` gains
+  `sectionKey`, `groupKey`, `pinned`, `iconKind`, `detail`, `status` and `statusLabel`; new `FileAreaSectionView`,
+  `FileAreaGroupView`, `FileAreaIconKind`, `FileAreaStatus`. The tree as pure data: `buildFileAreaTree`,
+  `visibleAreasOfTree`.
+- **An overview and an area head** (`./files`). `renderOverview({ onSelectArea })` is the page while the URL names no
+  area: the manager opens on it instead of the first area, the navigator gets an "Overview" row, and every area is then
+  written to the URL (Back returns to the overview). `renderAreaHeader({ areaKey, area })` draws above the open area's
+  file list, right of the tree; `renderAreaLock` (same props) replaces toolbar and list while the area cannot be read
+  (an expired connection), tree and header stay.
+- **One search over every area** (`./files`). `areaSearch` (`FileAreaSearchOptions`: `scopes`, `useAreaSearch(request)`,
+  `contentSearch`) puts "Search in all places" into the page header (`/` focuses it, Escape clears it); while it holds
+  words or a filter the main column shows `FileAreaSearchResults`: scope, type, changed range, size, "Also search in the
+  file content" (on by default), a summary line, one group per area with its origin, its hits ("Show in its folder",
+  download), its own "Load more hits", and what it could not do (still searching, not searched with a host link such as
+  "Reconnect", filters it did not apply). URL keys `sq`, `sscope`, `sfamily`, `sfrom`, `sto`, `ssize`, `scontent`. The
+  state of a host's search hook as pure logic: `reduceFileAreaSearch`, `summarizeFileAreaSearch`,
+  `isFileAreaSearchRequestActive`, `FILE_AREA_SEARCH_SIZES`, `fileAreaSearchRequestOf`.
+- **Origin, access and agent path of a file** (`./files`). `FileView` gains `origin` (`FileOriginView`: `facts`, https
+  `links`, `note`), `accessLabel`, `accessTone`, `accessNote` and `agentPath`; the details drawer shows a card "Origin"
+  with "Your access" and "Path for the agent" (copyable). `safeHttpsLinkOf` keeps only https links.
+  `FileView.hasNoSize` (a provider's native document) draws its size as “—” in cards, table, picker and drawer, and the viewer's facts leave it out while no version is shown
+  (`fileSizeLabelOf`), never “0 B”.
+
 ## 0.9.2
 
 - **A file picker on any file area** (`./files`). `FilePicker` is the browse part of a file manager in a panel: area

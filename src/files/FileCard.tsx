@@ -1,6 +1,6 @@
 'use client';
 
-import { FilePen } from 'lucide-react';
+import { Copy, FilePen } from 'lucide-react';
 import { useState } from 'react';
 
 import { useTranslate } from '../i18n/useTranslate.ts';
@@ -16,7 +16,7 @@ import { type FileItemHandlers, FileItemActions } from './FileItemActions.tsx';
 import { FileLinkChips } from './FileLinkChips.tsx';
 import type { FileLinkKind } from './fileManagerAdapter.ts';
 import { FILE_NEWEST_VERSION_STATE, FILE_SCAN_STATUS } from './fileStatus.ts';
-import { FILE_FAMILY_LABELS, type FileView, formatBytes, isPageThumbnail, newestVersionStateOf, personWithOnBehalfOf } from './fileView.ts';
+import { FILE_FAMILY_LABELS, type FileView, fileSizeLabelOf, isPageThumbnail, newestVersionStateOf, personWithOnBehalfOf } from './fileView.ts';
 
 export interface FileCardSelection {
   selected: boolean;
@@ -140,7 +140,7 @@ export const FileCard = ({
           </div>
         )}
         <span className="absolute bottom-2.5 left-2.5 rounded-md bg-card/90 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground uppercase shadow-sm">
-          {file.isFolder ? t('Folder', { context: 'file-type' }) : file.extension || t(FILE_FAMILY_LABELS[file.family])}
+          {file.isFolder ? t('Folder', { context: 'file-type' }) : file.typeLabel || file.extension || t(FILE_FAMILY_LABELS[file.family])}
         </span>
       </div>
       <CardContent className="flex-1 space-y-1.5 p-4">
@@ -148,8 +148,14 @@ export const FileCard = ({
           {file.name}
         </h3>
         <p className="truncate text-sm text-muted-foreground">
-          {file.isFolder ? dateLine : `${formatBytes(file.sizeBytes)} · ${dateLine}`}
+          {/* a file without a size of its own (a provider's document) names its date and who changed it, no "—" */}
+          {file.isFolder || file.hasNoSize ? dateLine : `${fileSizeLabelOf(file)} · ${dateLine}`}
         </p>
+        {file.originLabel && (
+          <div className="flex flex-wrap gap-1">
+            <StatusBadge tone="neutral" label={file.originLabel} icon={Copy} />
+          </div>
+        )}
         {linkKinds && <FileLinkChips links={file.links} kinds={linkKinds} showEmpty={false} />}
       </CardContent>
       <CardFooter className="justify-end gap-2 border-t px-4 pt-3 pb-4">

@@ -4,8 +4,11 @@
 
 export { FileManager } from './FileManager.tsx';
 export type {
+  FileAreaHeaderSlotProps,
   FileAreaMaintenanceSlotProps,
+  FileAreaNavigatorOptions,
   FileAreaPickerSlotProps,
+  FileOverviewSlotProps,
   FileAreaSettingsSlotProps,
   FileManagerContext,
   FileManagerProps,
@@ -122,6 +125,7 @@ export {
   fileFamilyOfExtension,
   fileNameStem,
   filePreviewDispositionOf,
+  fileSizeLabelOf,
   filePreviewKind,
   filePreviewVariantOf,
   folderDepth,
@@ -135,12 +139,20 @@ export {
   isTextPreviewKind,
   MAX_FOLDER_DEPTH,
   newestVersionStateOf,
+  safeHttpsLinkOf,
   sameFileId,
 } from './fileView.ts';
 export type {
   AllowedFileTypeView,
+  FileAreaGroupView,
+  FileAreaIconKind,
   FileAreaKey,
   FileAreaRefView,
+  FileAreaSectionView,
+  FileAreaStatus,
+  FileOriginFact,
+  FileOriginLink,
+  FileOriginView,
   FileAreaUsagePart,
   FileAreaView,
   FileDetailView,
@@ -168,8 +180,34 @@ export { FolderNameDialog, MAX_FOLDER_NAME_LENGTH } from './FolderNameDialog.tsx
 export type { FolderNameDialogProps } from './FolderNameDialog.tsx';
 export { FileNameDialog, MAX_FILE_NAME_LENGTH } from './FileNameDialog.tsx';
 export type { FileNameDialogProps } from './FileNameDialog.tsx';
-export { FolderActionsMenu, FolderTree } from './FolderTree.tsx';
-export type { FileLocation, FolderActionsMenuProps, FolderTreeActions, FolderTreeProps } from './FolderTree.tsx';
+export { FolderActionsMenu, FolderTree, renderFileAreaIcon } from './FolderTree.tsx';
+export type { FileLocation, FolderActionsMenuProps, FolderTreeActions, FolderTreeNavigator, FolderTreeProps } from './FolderTree.tsx';
+export { buildFileAreaTree, FILE_AREA_GROUP_COLLAPSE_ABOVE, visibleAreasOfTree } from './fileAreaTree.ts';
+export type { FileAreaTreeEntry, FileAreaTreeInput, FileAreaTreeSection } from './fileAreaTree.ts';
+export {
+  FILE_AREA_SEARCH_SIZES,
+  isFileAreaSearchRequestActive,
+  reduceFileAreaSearch,
+  summarizeFileAreaSearch,
+} from './fileAreaSearch.ts';
+export type {
+  FileAreaSearchEvent,
+  FileAreaSearchProgress,
+  FileAreaSearchProgressMap,
+  FileAreaSearchRequest,
+  FileAreaSearchSize,
+  FileAreaSearchStatus,
+  FileAreaSearchSummary,
+} from './fileAreaSearch.ts';
+export { FileAreaSearchResults, fileAreaSearchRequestOf } from './FileAreaSearchResults.tsx';
+export type {
+  FileAreaSearchGroupView,
+  FileAreaSearchHitView,
+  FileAreaSearchOptions,
+  FileAreaSearchResultsProps,
+  FileAreaSearchState,
+  FileAreaSearchValues,
+} from './FileAreaSearchResults.tsx';
 export { LinkTargetsDialog } from './LinkTargetsDialog.tsx';
 export type { LinkTargetsDialogProps } from './LinkTargetsDialog.tsx';
 export { bulkLinkChanges, initialLinkStates, linkKeyOf, linkReferencesOf, linkSetOf } from './linkSelection.ts';

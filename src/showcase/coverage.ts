@@ -143,6 +143,7 @@ export const SHOWCASE_COVERAGE: Readonly<Record<string, ShowcaseEntryCoverage>> 
       FileNameDialog: DRAWN_BY('FileManager variant="compact" (rename a file from its row)'),
       FolderNameDialog: DRAWN_BY('FileManager (new folder, rename)'),
       FolderTree: DRAWN_BY('FileManager'),
+      FileAreaSearchResults: DRAWN_BY('FileManager with areaSearch while words or a filter are set'),
       LinkTargetsDialog: DRAWN_BY('FileManager (edit links)'),
       MoveAcrossAreasDialog: DRAWN_BY('FileManager (move into another area)'),
       MoveDialog: DRAWN_BY('FileManager (move)'),

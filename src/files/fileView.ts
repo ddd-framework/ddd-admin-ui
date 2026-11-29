@@ -210,7 +210,66 @@ export interface FileView {
    * a file's; it has no details, no download and no versions.
    */
   isFolder?: boolean;
+  /**
+   * Where the file comes from when it is not kept by this area itself (a connected drive of another provider, a copy
+   * of such a file): the facts the drawer lists under "Origin" (provider, account, connection, root, path, who changed
+   * it), links into the provider's own UI and one note. Absent: no origin section.
+   */
+  origin?: FileOriginView | null;
+  /** What the reader may do with the file here, in one sentence (the drawer's "Your access"). */
+  accessNote?: string | null;
+  /** The reader's level as a chip next to `accessNote` (`Read only`, `Write`, `Write and delete`). */
+  accessLabel?: string | null;
+  /** The tone of that chip. */
+  accessTone?: 'neutral' | 'info' | 'warning' | null;
+  /** The path an agent reads the file under (the drawer offers it to copy: "Path for the agent"). */
+  agentPath?: string | null;
+  /** The file has no size of its own (a provider's native document): its size is drawn as “—”, never “0 B”. */
+  hasNoSize?: boolean;
+  /** The provider's name of the file's type (`Google Docs`), drawn instead of the extension or family on the card and in the drawer. */
+  typeLabel?: string | null;
+  /** Where the file lies, as the drawer's subtitle names it after the type (`Marketing / Campaigns 2027`). */
+  locationLabel?: string | null;
+  /**
+   * A short note where the file came from, drawn as a chip on the card and in the list's status column (`Copy from
+   * Google Drive`); the drawer's `origin` card holds the facts. Absent: no chip.
+   */
+  originLabel?: string | null;
+  /**
+   * Name, description and the other facts are kept by the file's provider: the drawer shows them read only (its origin
+   * card) and offers no details form and no Save. Actions (download, copy, delete) stay as the rights allow.
+   */
+  detailsReadOnly?: boolean;
 }
+
+/** One fact of a file's origin (`Provider`, `Account`, `Connection`, …), already translated by the host. */
+export interface FileOriginFact {
+  id: string;
+  label: string;
+  value: string;
+  /** A second, quieter text after the value (`For all admins`). */
+  hint?: string | null;
+}
+
+/** A link into the provider's own UI (`Open in the provider`); only `https://` addresses are drawn. */
+export interface FileOriginLink {
+  label: string;
+  href: string;
+}
+
+/** Where a file comes from (`FileView.origin`). */
+export interface FileOriginView {
+  facts: readonly FileOriginFact[];
+  links?: readonly FileOriginLink[];
+  /** One sentence below the facts (`Versions and history of this file are kept by the provider.`). */
+  note?: string | null;
+}
+
+/** An `https://` address as a page may carry it, else `null` (no other scheme becomes an `href`). */
+export const safeHttpsLinkOf = (link: string | null | undefined): string | null => {
+  const address = (link ?? '').trim();
+  return /^https:\/\/[^\s]+$/i.test(address) ? address : null;
+};
 
 /** One stored version of a file (drawer). */
 export interface FileVersionView {
@@ -299,6 +358,52 @@ export interface FileAreaRefView {
   name: string;
   /** A group heading in pickers (`Customers`, `Projects`). */
   groupLabel?: string | null;
+  /**
+   * The navigator (`FileManager navigator`): the section the area is listed in (`FileAreaSectionView.key`); absent =
+   * the first section.
+   */
+  sectionKey?: string | null;
+  /** The navigator: the group node it hangs under (`FileAreaGroupView.key`); absent = directly in its section. */
+  groupKey?: string | null;
+  /** The navigator: listed first in its section, never collapsed into a group (a library, the reader's own area). */
+  pinned?: boolean;
+  /** The navigator's icon of the area. */
+  iconKind?: FileAreaIconKind | null;
+  /** A second line (`Shared drive`, `Folder · My Drive / Sales`). */
+  detail?: string | null;
+  /** A state dot: `warning` or `error` with `statusLabel` (`Expired`); absent or `ok` = usable. */
+  status?: FileAreaStatus | null;
+  statusLabel?: string | null;
+}
+
+/** The icons the navigator draws for an area or a group (pure data; the tree maps them to icons). */
+export type FileAreaIconKind = 'library' | 'personal' | 'world' | 'campaign' | 'folder' | 'sharedDrive' | 'drive' | 'connection' | 'area';
+
+/** The state of an area or a connection in the navigator. */
+export type FileAreaStatus = 'ok' | 'warning' | 'error';
+
+/** A section of the navigator (`Ours`, `Connected drives`), in the order given. */
+export interface FileAreaSectionView {
+  key: string;
+  label: string;
+}
+
+/**
+ * A group node of the navigator: `group` collects areas of one kind (`Worlds`, 38 areas) and is collapsed above the
+ * navigator's `collapseAbove`; `connection` is the account an external area belongs to (always open, with its state).
+ * A group is no area: it only expands.
+ */
+export interface FileAreaGroupView {
+  key: string;
+  label: string;
+  kind: 'group' | 'connection';
+  /** The section it is listed in; absent = the first section. */
+  sectionKey?: string | null;
+  /** A second line (the connected address). */
+  detail?: string | null;
+  iconKind?: FileAreaIconKind | null;
+  status?: FileAreaStatus | null;
+  statusLabel?: string | null;
 }
 
 /** One link target offered by the link dialog (a target of the adapter's kinds), its sub-targets nested. */
@@ -536,6 +641,9 @@ const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
  */
 export const personWithOnBehalfOf = (name: string | null | undefined, onBehalfOf: string | null | undefined, t: TranslateFn): string | null =>
   name ? (onBehalfOf ? `${name} ${t('(on behalf: %name%)', { replacements: { name: onBehalfOf } })}` : name) : null;
+
+/** The size of a file as the manager draws it: “—” for a file without a size of its own (`hasNoSize`). */
+export const fileSizeLabelOf = (file: Pick<FileView, 'sizeBytes' | 'hasNoSize'>): string => (file.hasNoSize ? '—' : formatBytes(file.sizeBytes));
 
 export const formatBytes = (bytes: number | null | undefined): string => {
   if (bytes === null || bytes === undefined || !Number.isFinite(bytes) || bytes < 0) return '—';

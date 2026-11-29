@@ -68,6 +68,30 @@ export const showcaseFilesData: StaticFileManagerData = {
       createdAt: '2026-11-21 11:00:00',
       links: [],
     },
+    {
+      id: 14,
+      areaKey: 'marketing',
+      folderId: null,
+      name: 'Offer Musterstadt.docx',
+      extension: 'docx',
+      family: 'DOCUMENT',
+      sizeBytes: 86_016,
+      scanStatus: 'CLEAN',
+      uploadedBy: 'Alex Example',
+      createdAt: '2026-11-24 10:12:00',
+      links: [],
+      originLabel: 'Copy from Google Drive',
+      origin: {
+        facts: [
+          { id: 'provider', label: 'Provider', value: 'Google Drive' },
+          { id: 'account', label: 'Account', value: 'alex@example.org' },
+          { id: 'connection', label: 'Connection', value: 'Alex · Google Workspace' },
+          { id: 'original-name', label: 'Original name', value: 'Offer Musterstadt.docx' },
+          { id: 'copied', label: 'Copied', value: '24 Nov 2026, 10:12' },
+        ],
+        note: 'A copy from Google Drive: it has its own versions here, changes at Google Drive do not reach it.',
+      },
+    },
   ],
   trash: [
     {

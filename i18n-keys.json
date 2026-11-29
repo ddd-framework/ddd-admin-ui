@@ -633,6 +633,15 @@
       "hint": "Placeholder of the editable path bar of the file manager: the user types a folder path from the area's root, or pastes a reference like drive/123. Keep the slashes and 'drive/123' literally."
     },
     {
+      "key": "1 to 25 MB__file-search-size",
+      "text": "1 to 25 MB",
+      "context": "file-search-size",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Option of the size filter of the search over all places (file manager): files from 1 to 25 MB. German: „1 bis 25 MB“."
+    },
+    {
       "key": "24 h",
       "text": "24 h",
       "files": [
@@ -1021,6 +1030,7 @@
       "key": "All types",
       "text": "All types",
       "files": [
+        "files/FileAreaSearchResults.tsx",
         "files/FileManager.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
@@ -1059,6 +1069,15 @@
         "files/MoveAcrossAreasDialog.tsx"
       ],
       "hint": "File manager, confirmation dialog of a move into another file area. %names% is a list of file names."
+    },
+    {
+      "key": "Also search in the file content__file-search",
+      "text": "Also search in the file content",
+      "context": "file-search",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Toggle button above the search results of the file manager: the search also looks inside the files, not only at their names (on by default). German: „Auch im Dateiinhalt suchen“."
     },
     {
       "key": "Also stored, kept as is: %keys%",
@@ -1101,6 +1120,15 @@
         "translations/AppTranslationsScreen.tsx"
       ],
       "hint": "First option of the \"Has a value in\" filter of the translation keys list: no language filter (keys with or without values in any language)."
+    },
+    {
+      "key": "Any size__file-search-size",
+      "text": "Any size",
+      "context": "file-search-size",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "The 'no filter' entry of the size filter of the search over all places. German: „Jede Größe“."
     },
     {
       "key": "Any__filter-option",
@@ -1674,6 +1702,15 @@
       "hint": "Button label under a media field preview; click to open the picker and replace the currently chosen image. Shown only when an image is already set."
     },
     {
+      "key": "Changed__file-date",
+      "text": "Changed",
+      "context": "file-date",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Label of the date range filter of the search over all places: when a file was last changed. German: „Geändert“."
+    },
+    {
       "key": "Changed__schema-diff-drift",
       "text": "Changed",
       "context": "schema-diff-drift",
@@ -1815,6 +1852,15 @@
         "translations/TranslatableField.tsx"
       ],
       "hint": "Title of a confirmation dialog in a translatable text field of an admin form; asks whether to delete the texts of every language except the one being edited."
+    },
+    {
+      "key": "Clear the search__file-search",
+      "text": "Clear the search",
+      "context": "file-search",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "Accessible label of the small × in the search field “Search in all places”: empties the field and leaves the search. German: „Suche leeren“."
     },
     {
       "key": "Clear__selection-action",
@@ -2209,6 +2255,14 @@
         "crons/runs.tsx"
       ],
       "hint": "In the admin screen of the scheduled jobs (Crons): button that copies the full output of a run."
+    },
+    {
+      "key": "Copy the path",
+      "text": "Copy the path",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Accessible label of the copy button next to the path an AI agent reads a file under (file details). German: „Pfad kopieren“."
     },
     {
       "key": "Copy the path or a link of %name%",
@@ -2981,6 +3035,7 @@
       "text": "Download",
       "files": [
         "database/GeneratedCode.tsx",
+        "files/FileAreaSearchResults.tsx",
         "files/FileManager.tsx"
       ],
       "hint": "Button that saves generated code (SQL, PHP) as a file."
@@ -3790,6 +3845,24 @@
       "hint": "Button text in a list toolbar that opens or closes the collapsible panel with extra filters. Hidden on phones, where only the icon shows."
     },
     {
+      "key": "Find a place …__files-navigator",
+      "text": "Find a place …",
+      "context": "files-navigator",
+      "files": [
+        "files/FolderTree.tsx"
+      ],
+      "hint": "Placeholder of the filter field at the top of the file manager's navigator on the left (it narrows the list of places: libraries, own spaces, connected drives). German: „Ort suchen …“."
+    },
+    {
+      "key": "Find a place__files-navigator",
+      "text": "Find a place",
+      "context": "files-navigator",
+      "files": [
+        "files/FolderTree.tsx"
+      ],
+      "hint": "Accessible label of the filter field at the top of the file manager's navigator. German: „Ort suchen“."
+    },
+    {
       "key": "Finished",
       "text": "Finished",
       "files": [
@@ -4492,6 +4565,15 @@
       "hint": "Languages and locales admin: the import button while the import runs."
     },
     {
+      "key": "In the content: “%text%”__file-search",
+      "text": "In the content: “%text%”",
+      "context": "file-search",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Second line of a search hit: the words were found inside the file; %text% is the passage around them. German: „Im Inhalt: „%text%““."
+    },
+    {
       "key": "In the trash",
       "text": "In the trash",
       "files": [
@@ -5042,6 +5124,15 @@
         "files/PdfPreview.tsx"
       ],
       "hint": "File manager, PDF preview (pages drawn as images)."
+    },
+    {
+      "key": "Load more hits__file-search",
+      "text": "Load more hits",
+      "context": "file-search",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Button at the end of one place's group of search hits: loads the next hits of that place only. German: „Weitere Treffer laden“."
     },
     {
       "key": "Load the newer version",
@@ -6143,6 +6234,15 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
     },
     {
+      "key": "No hits here.__file-search",
+      "text": "No hits here.",
+      "context": "file-search",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Line in a place's group of search hits when that place has no hit. German: „Hier keine Treffer.“"
+    },
+    {
       "key": "No ignored errors.",
       "text": "No ignored errors.",
       "files": [
@@ -6352,6 +6452,24 @@
         "issues/IssuesScreen.tsx"
       ],
       "hint": "Issues admin screen (errors grouped by root cause): empty list of the Open tab."
+    },
+    {
+      "key": "No place matches “%text%”.__files-navigator",
+      "text": "No place matches “%text%”.",
+      "context": "files-navigator",
+      "files": [
+        "files/FolderTree.tsx"
+      ],
+      "hint": "Shown in the file manager's navigator when its filter field matches no place; %text% is the typed text. German: „Kein Ort passt zu „%text%“.“"
+    },
+    {
+      "key": "No place to search.__file-search",
+      "text": "No place to search.",
+      "context": "file-search",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Shown instead of search results when the chosen scope holds no place at all. German: „Kein Ort zum Durchsuchen.“"
     },
     {
       "key": "No preview could be made of this file. Download it to open it.",
@@ -6707,6 +6825,15 @@
       "hint": "Empty-state message shown in a list or table when the current search or filters return no rows. A Clear search button is shown below it."
     },
     {
+      "key": "Nothing released yet__files-navigator",
+      "text": "Nothing released yet",
+      "context": "files-navigator",
+      "files": [
+        "files/FolderTree.tsx"
+      ],
+      "hint": "Line under a connected account (e.g. a Google Drive connection) in the file manager's navigator when none of its folders is released yet. German: „Noch nichts freigegeben“."
+    },
+    {
       "key": "Nothing to do__worker-transport-state",
       "text": "Nothing to do",
       "context": "worker-transport-state",
@@ -6930,6 +7057,15 @@
       "hint": "App translations admin, drawer of one translation key: accessible name of the select ordering the values."
     },
     {
+      "key": "Origin__file-origin",
+      "text": "Origin",
+      "context": "file-origin",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Heading of the section of the file details that says where a file comes from (provider, account, connection, shared drive or folder, path). German: „Herkunft“."
+    },
+    {
       "key": "Original__file-access-variant",
       "text": "Original",
       "context": "file-access-variant",
@@ -6989,6 +7125,15 @@
       "hint": "In the admin screen of the scheduled jobs (Crons): column header of the runs list: the first line of the run's output."
     },
     {
+      "key": "Over 25 MB__file-search-size",
+      "text": "Over 25 MB",
+      "context": "file-search-size",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Option of the size filter of the search over all places: files over 25 MB. German: „Über 25 MB“."
+    },
+    {
       "key": "Overdue__cron-status",
       "text": "Overdue",
       "context": "cron-status",
@@ -7004,6 +7149,15 @@
         "workers/WorkerTransportScreen.tsx"
       ],
       "hint": "Workers admin, page of one transport (one queue of background jobs): tab with facts, charts and live processes."
+    },
+    {
+      "key": "Overview__files-navigator",
+      "text": "Overview",
+      "context": "files-navigator",
+      "files": [
+        "files/FolderTree.tsx"
+      ],
+      "hint": "First row of the file manager's navigator: the page that lists all places (own spaces and connected drives). German: „Übersicht“."
     },
     {
       "key": "PDF",
@@ -7061,6 +7215,15 @@
         "files/FileManager.tsx"
       ],
       "hint": "Short toast after the path of a file or folder (like /Templates/letter.pdf) was copied to the clipboard."
+    },
+    {
+      "key": "Path for the agent__file-origin",
+      "text": "Path for the agent",
+      "context": "file-origin",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Heading in the file details: the path under which the AI agent reads this file, offered to copy. German: „Pfad für den Agenten“ (a host may name its agent)."
     },
     {
       "key": "Paused %name%",
@@ -7167,6 +7330,16 @@
         "files/MoveDialog.tsx"
       ],
       "hint": "File manager, move dialog (pick the target folder, optionally another file area)."
+    },
+    {
+      "key": "Places__files-navigator",
+      "text": "Places",
+      "context": "files-navigator",
+      "files": [
+        "files/FileManager.tsx",
+        "files/FolderTree.tsx"
+      ],
+      "hint": "Button on narrow screens that opens the list of places (spaces and connected drives) of the file manager; also the accessible name of that navigator. German: „Orte“."
     },
     {
       "key": "Plural",
@@ -8336,6 +8509,32 @@
       "hint": "Hidden (screen-reader only) description of the command palette dialog, telling the user to search for a command or page to run."
     },
     {
+      "key": "Search in all places …__file-search",
+      "text": "Search in all places …",
+      "context": "file-search",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "Placeholder of the search field in the header of the file manager: one search over every place (own spaces and connected drives). German: „In allen Orten suchen …“."
+    },
+    {
+      "key": "Search in all places__file-search",
+      "text": "Search in all places",
+      "context": "file-search",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "Accessible label of the search field in the header of the file manager. German: „In allen Orten suchen“."
+    },
+    {
+      "key": "Search in “%name%”…",
+      "text": "Search in “%name%”…",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager with a place navigator: placeholder of the search field above the open place's file list; it searches this place only. %name% is the place (a shared drive, a folder, a space). German: „In „%name%“ suchen …“."
+    },
+    {
       "key": "Search keys…",
       "text": "Search keys…",
       "files": [
@@ -8633,6 +8832,15 @@
       "hint": "Accessible name of the '…' button in the breadcrumb trail when it is shortened on narrow screens: lists the hidden levels."
     },
     {
+      "key": "Show in its folder__file-search",
+      "text": "Show in its folder",
+      "context": "file-search",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Button on a search hit: opens the folder the file lies in, with its details. German: „Im Ordner zeigen“."
+    },
+    {
       "key": "Show less",
       "text": "Show less",
       "files": [
@@ -8752,6 +8960,7 @@
       "text": "Size",
       "context": "file-size",
       "files": [
+        "files/FileAreaSearchResults.tsx",
         "files/FileDrawer.tsx",
         "files/FileManager.tsx"
       ],
@@ -10986,6 +11195,7 @@
       "text": "Type",
       "context": "file-type",
       "files": [
+        "files/FileAreaSearchResults.tsx",
         "files/FileDrawer.tsx",
         "files/FileManager.tsx"
       ],
@@ -11077,6 +11287,15 @@
         "files/FileManager.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). %size% is a file size like \"1.5 MB\"."
+    },
+    {
+      "key": "Up to 1 MB__file-search-size",
+      "text": "Up to 1 MB",
+      "context": "file-search-size",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Option of the size filter of the search over all places: files up to 1 MB. German: „Bis 1 MB“."
     },
     {
       "key": "Updated %time%",
@@ -11506,6 +11725,15 @@
       "hint": "App translations admin, drawer of one translation key: placeholder of the translation hint field."
     },
     {
+      "key": "Where to search__file-search",
+      "text": "Where to search",
+      "context": "file-search",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Accessible name of the scope switch above the search results (all places, our spaces, connected drives). German: „Wo suchen“."
+    },
+    {
       "key": "Worker messages (MESSENGER)",
       "text": "Worker messages (MESSENGER)",
       "files": [
@@ -11698,6 +11926,15 @@
         "logic/react/useUnsavedChangesGuard.ts"
       ],
       "hint": "Body text of the discard confirmation dialog, warning that closing the form drawer throws away the user's unsaved edits."
+    },
+    {
+      "key": "Your access__file-origin",
+      "text": "Your access",
+      "context": "file-origin",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Heading in the file details: what the reader may do with this file here (read, write, delete). German: „Dein Zugriff“."
     },
     {
       "key": "Your changes to %name% are not saved.",
@@ -12078,6 +12315,15 @@
       "hint": "Workers admin, page of one transport (one queue of background jobs): a process without a current job."
     },
     {
+      "key": "in %found% of %all% places__file-search",
+      "text": "in %found% of %all% places",
+      "context": "file-search",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Rest of the summary line above search results after the hit count (\"12 hits in 4 of 6 places\"); %found% places with hits, %all% places searched. German: „in %found% von %all% Orten“."
+    },
+    {
       "key": "in %name%",
       "text": "in %name%",
       "files": [
@@ -12418,6 +12664,15 @@
       "hint": "Workers admin, page of one transport (one queue of background jobs): part of the configuration line: idle processes are removed after %seconds% seconds."
     },
     {
+      "key": "searching …__file-search",
+      "text": "searching …",
+      "context": "file-search",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Right side of a place's group header while that place still searches (a slow provider). German: „sucht …“."
+    },
+    {
       "key": "since %time%",
       "text": "since %time%",
       "files": [
@@ -12720,6 +12975,15 @@
       "hint": "File manager, confirmation dialog of a move into another file area. ICU plural; # is the number."
     },
     {
+      "key": "{count, plural, one {# hit} other {# hits}}__file-search",
+      "text": "{count, plural, one {# hit} other {# hits}}",
+      "context": "file-search",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Count of search hits (in the summary line and per place). German: „{count, plural, one {# Treffer} other {# Treffer}}“."
+    },
+    {
       "key": "{count, plural, one {# hour} other {# hours}}",
       "text": "{count, plural, one {# hour} other {# hours}}",
       "files": [
@@ -12776,6 +13040,24 @@
         "workers/overview.tsx"
       ],
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): line under the live section for the quiet transports."
+    },
+    {
+      "key": "{count, plural, one {# place is still searching} other {# places are still searching}}__file-search",
+      "text": "{count, plural, one {# place is still searching} other {# places are still searching}}",
+      "context": "file-search",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Part of the summary line above search results: places that have not answered yet (nothing waits for them). German: „{count, plural, one {# Ort sucht noch} other {# Orte suchen noch}}“."
+    },
+    {
+      "key": "{count, plural, one {# place not searched} other {# places not searched}}__file-search",
+      "text": "{count, plural, one {# place not searched} other {# places not searched}}",
+      "context": "file-search",
+      "files": [
+        "files/FileAreaSearchResults.tsx"
+      ],
+      "hint": "Part of the summary line above search results: places that could not be searched (connection expired, provider failed); each is named below. German: „{count, plural, one {# Ort nicht durchsucht} other {# Orte nicht durchsucht}}“."
     },
     {
       "key": "{count, plural, one {# process start in this window, per transport} other {# process starts in this window, per transport}}",

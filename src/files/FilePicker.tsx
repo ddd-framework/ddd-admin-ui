@@ -21,8 +21,8 @@ import {
   type FileItemId,
   type FileView,
   folderPath,
-  formatBytes,
   sameFileId,
+  fileSizeLabelOf,
 } from './fileView.ts';
 
 export interface FilePickerProps {
@@ -113,7 +113,7 @@ const FilePickerTile = ({
         </span>
         <span className="grid gap-0.5 border-t p-2">
           <span className="truncate text-xs font-semibold">{file.name}</span>
-          <span className="truncate text-[11px] text-muted-foreground">{formatBytes(file.sizeBytes)}</span>
+          <span className="truncate text-[11px] text-muted-foreground">{fileSizeLabelOf(file)}</span>
         </span>
       </button>
       {selected && (
