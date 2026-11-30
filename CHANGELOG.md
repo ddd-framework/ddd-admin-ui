@@ -10,6 +10,36 @@ is in 0.x.
   version choice and the new `menuActions`; the head never wraps, the name truncates. Default `row` keeps the head of
   before. `FileViewerHeadIconButton` is the icon button with a tooltip for a host's `actions`;
   `fileViewerHeadLayoutOf` says what each look shows.
+- **Design-language roles** (`theme.css`, `components.css`, `tokens.json`). Twelve optional colour roles with a fallback
+  that keeps today's look: `surface-brand` / `-foreground`, `surface-highlight` / `-foreground`, `surface-warm`,
+  `border-warm`, `nav-active` / `-foreground` / `-icon` / `-mark`, `segment-active-foreground`, `brand-foreground`;
+  properties `--surface-edge`, `--surface-radius`, `--button-radius`, `--nav-row-radius`, `--list-card-radius`,
+  `--font-display`, `--font-display-weight`. Utilities `type-display`, `shape-blob`, `text-title-hero`.
+- **One shadowed layer** (`components.css`). A surface inside a surface keeps only `--surface-edge` (a hairline), also
+  the cards of a card list inside a card and a nested list table card.
+- **Navigation: the current entry as a pill with a mark** (`./shell`). The active row reads `nav-active` and its icon
+  `nav-active-icon`; a blob mark (`nav-active-mark`, transparent by default) sits at its end; rows take
+  `--nav-row-radius`.
+- **Eyebrow and page header look** (`./primitives`, `./page`). `Eyebrow` (small upper-case line with a blob mark).
+  `PageHeader` takes `eyebrow`, `variant: 'hero'` (larger title, actions under the description, `tone`, `decoration`,
+  `footer`); `DetailHeader` takes `eyebrow` and `align: 'start'` (back button and title left, metadata right).
+  `PageHeaderLookProvider` sets the default eyebrow and detail alignment for every header below it; `EntityListPage`,
+  `PageFrame`, `FormHeader` and `EntityDetailShell` pass `eyebrow` through. Titles use the display type.
+- **Buttons** (`./primitives`). New variants `primary` (alias of `default`), `ink`, `link-underline`,
+  `destructive-outline`, `destructive-solid` (`destructive` stays solid); `loading` (spinner over the label, disabled,
+  `aria-busy`); the default corner is `--button-radius`; the focus ring has a 2 px offset in the page colour.
+- **Badges** (`./primitives`, `./list`). `Badge` variants `brand` and `neutral`; the `brand` status tone reads
+  `surface-brand` — status tones stay apart from the brand tones.
+- **MetricTile tones** (`./data`). `tone: 'brand' | 'highlight' | 'warm'` draws a flat tinted tile with the caption in
+  the surface's text colour and the icon on a card disc; the figure uses the display type.
+- **Chapter jump bar** (`./form`). `FormJumpBar variant="chapters"`: pills with numbered blob badges; the active chapter
+  is the ink pill. Active segments, tabs and view toggles read `segment-active-foreground`.
+- **EmptyState** (`./primitives`). An icon on an organic brand shape, a display title, a text and an action;
+  `EntityListEmpty` renders it in its default size.
+- **File viewer card head in the design language** (`./files`). `headerVariant: 'title'`: optional `eyebrow`, a 48 px
+  type tile (`FileFamilyIcon size="title"`), the name at 24 / 30 px in the display type, the facts line at 12.5 px,
+  round tinted 34 px icon buttons (the open menu on `surface-brand`), the preview on a sand stage (`surface-warm`,
+  `--surface-radius`).
 
 ## 0.10.0
 

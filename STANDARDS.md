@@ -457,6 +457,24 @@ The look lives in the blocks; a screen never re-draws it.
 </PageSections>
 ```
 
+### Design-language roles (optional, host-set)
+
+A host that sets the design-language roles (`tokens.json`, all optional) gets the website language without screen
+code: the active navigation row as a pill with a mark (`nav-active*`), cards lifted by a hairline
+(`--surface-shadow`, nested boxes `--surface-edge` only: **never a shadowed box inside a shadowed box**), pill buttons
+(`--button-radius`), display titles (`--font-display`). Screens then use:
+
+- `Eyebrow` over a title; set the default once with `PageHeaderLookProvider` (e.g. the navigation group) and
+  `detailAlign: 'start'` for start-aligned detail heads. `eyebrow={null}` hides it on one header.
+- `PageHeader variant="hero"` only for a start or landing page (one per app), with `decoration` / `footer`; lists and
+  details keep the default head.
+- Tinted surfaces for content, not for state: `MetricTile tone`, `bg-surface-brand` / `-highlight` / `-warm` panels;
+  status stays `StatusBadge` (a status tone never takes a brand colour, a brand `Badge` never means a state).
+- Buttons by role: one `primary` per view, `ink` for a strong second action, `outline` / `ghost`, `link-underline` for
+  a text link with an arrow, `destructive-outline` beside other actions, `destructive-solid` for the confirmed
+  destructive action of a dialog; `loading` while it runs.
+- `FormJumpBar variant="chapters"` for long forms with numbered sections; `EmptyState` for an empty list or page.
+
 ## 11. Glass tone — quick filters, collapsible cards, group panels
 
 Blocks in `glass/`.
