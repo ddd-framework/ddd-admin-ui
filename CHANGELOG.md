@@ -3,6 +3,14 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **A card head for the file viewer** (`./files`). `FileViewer` takes `headerVariant: 'title'`: a large name over one
+  facts line, Edit and Download as icon buttons with a tooltip, the host's `actions` after them and a ⋯ menu with the
+  version choice and the new `menuActions`; the head never wraps, the name truncates. Default `row` keeps the head of
+  before. `FileViewerHeadIconButton` is the icon button with a tooltip for a host's `actions`;
+  `fileViewerHeadLayoutOf` says what each look shows.
+
 ## 0.10.0
 
 - **The viewer's head in a host's title row** (`./files`). `FileViewer` takes `headerContainer`: the head (name, facts,

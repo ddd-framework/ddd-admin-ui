@@ -210,7 +210,11 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
   "Preview" of a Markdown file `renderMarkdown` (`<MarkdownPreview untrusted />` of `./markdown`). `FileViewer` shows one
   file on a wide surface (`FilePreview layout="canvas"`, version choice, download) and, with `canWrite` and the actions
   `saveText` + `saveTextAsCopy`, edits a text file in place (a save never lands on top of a newer version: the adapter
-  answers `conflict`, the reader loads the newer version or saves a copy). `FileView.hasPdfRendition` previews a PDF
+  answers `conflict`, the reader loads the newer version or saves a copy). Its head: `headerContainer` portals it into
+  a host's title row; `headerVariant: 'title'` is the card head (large name, one facts line, Edit and Download as icon
+  buttons with a tooltip, host `actions` after them, a ⋯ menu with the version choice and `menuActions`; never wraps,
+  `fileViewerHeadLayoutOf()` says what each look shows), default `row` the compact labelled row. A host action in the
+  card head is an icon button with a tooltip (`FileViewerHeadIconButton`). `FileView.hasPdfRendition` previews a PDF
   the server renders (`getDownload` variant `PDF_RENDITION`, answer `pending` / `failed` / ready). `FileManager
   variant="compact"` is the manager for a canvas or pane: no tree, a file opens in place, actions by rights.
 - **Server vs client.** Hooks and context live in files with `'use client'`; pure helpers (`m`, `formatDateTime`,

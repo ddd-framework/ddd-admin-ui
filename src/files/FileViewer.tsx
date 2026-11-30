@@ -1,7 +1,7 @@
 'use client';
 
 import { normalizeDddError } from '@mgamadeus/ddd-web/contract';
-import { Download, Pencil, ShieldEllipsis } from 'lucide-react';
+import { Check, Download, MoreHorizontal, Pencil, ShieldEllipsis } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -14,8 +14,17 @@ import { Alert, AlertDescription, AlertTitle } from '../primitives/alert.tsx';
 import { Button } from '../primitives/button.tsx';
 import { cn } from '../primitives/cn.ts';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../primitives/dialog.tsx';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '../primitives/dropdown-menu.tsx';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../primitives/select.tsx';
 import { Skeleton } from '../primitives/skeleton.tsx';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../primitives/tooltip.tsx';
 import { startFileDownload } from './fileDownload.ts';
 import { FileFamilyIcon } from './FileFamilyIcon.tsx';
 import type { FileManagerAdapter } from './fileManagerAdapter.ts';
@@ -24,6 +33,7 @@ import { FilePreview, type FilePreviewLoaders } from './FilePreview.tsx';
 import { FILE_NEWEST_VERSION_STATE, FILE_SCAN_STATUS } from './fileStatus.ts';
 import { copyFileNameOf, fileTextEditRefusalOf } from './fileTextEditing.ts';
 import { FileTextEditor } from './FileTextEditor.tsx';
+import { type FileViewerHeaderVariant, fileViewerHeadLayoutOf } from './fileViewerHead.ts';
 import {
   FILE_FAMILY_LABELS,
   type FileDetailView,
@@ -64,8 +74,38 @@ export interface FileViewerProps extends FilePreviewLoaders {
    * or `null`: the head is the viewer's first row.
    */
   headerContainer?: HTMLElement | null;
+  /**
+   * The look of the head (`fileViewerHead.ts`): `row` (default) the compact row with labelled buttons; `title` a card
+   * head — a large name over one facts line, Edit and Download as icon buttons with a tooltip, the host's `actions`
+   * (icon buttons by convention) and a ⋯ menu with the version choice and `menuActions`. The `title` head never wraps.
+   */
+  headerVariant?: FileViewerHeaderVariant;
+  /** Entries of the `title` head's ⋯ menu after the version choice (`DropdownMenuItem`s). Ignored by the `row` head. */
+  menuActions?: ReactNode;
   className?: string;
 }
+
+/** An icon-only control of the `title` head: the label is its accessible name and its tooltip. */
+export const FileViewerHeadIconButton = ({
+  label,
+  icon,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  icon: ReactNode;
+  disabled?: boolean;
+  onClick: () => void;
+}) => (
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <Button type="button" variant="ghost" size="icon-sm" aria-label={label} disabled={disabled} onClick={onClick}>
+        {icon}
+      </Button>
+    </TooltipTrigger>
+    <TooltipContent>{label}</TooltipContent>
+  </Tooltip>
+);
 
 
 /** The versions a reader may open, newest first. */
@@ -105,6 +145,8 @@ export const FileViewer = ({
   loadCodeHighlighter,
   renderMarkdown,
   headerContainer = null,
+  headerVariant = 'row',
+  menuActions,
   className,
 }: FileViewerProps) => {
   const { t } = useTranslate();
@@ -258,8 +300,83 @@ export const FileViewer = ({
     }
   };
 
+  const headLayout = fileViewerHeadLayoutOf({
+    variant: headerVariant,
+    versionCount: versions.length,
+    hasMenuActions: menuActions !== undefined && menuActions !== null && menuActions !== false,
+    isEditing: activeEdit !== null,
+  });
+  const shownVersionLabel =
+    shownVersion === null
+      ? null
+      : shownVersion.isCurrent
+        ? t('Version %number% (current)', { replacements: { number: shownVersion.versionNumber } })
+        : t('Version %number%', { replacements: { number: shownVersion.versionNumber } });
+  const titleHead = (
+    // its own tooltip provider, so a host without AdminUiProvider still gets the tooltips
+    <TooltipProvider delayDuration={300}>
+      <header data-slot="file-viewer-header" data-variant="title" className="flex w-full min-w-0 items-center gap-3">
+        {leading}
+        <FileFamilyIcon family={file.family} size="md" />
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-lg leading-tight font-semibold" title={file.name}>
+            {file.name}
+          </h2>
+          <p className="truncate text-xs text-muted-foreground">
+            {versions.length > 1 && shownVersionLabel !== null ? `${facts} · ${shownVersionLabel}` : facts}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-0.5">
+          {!released && <StatusBadge value={file.scanStatus} map={FILE_SCAN_STATUS} />}
+          {mayEdit && activeEdit === null && (
+            <FileViewerHeadIconButton label={t('Edit', { context: 'action' })} icon={<Pencil />} disabled={startingEdit} onClick={() => void startEdit()} />
+          )}
+          <FileViewerHeadIconButton
+            label={t('Download', { context: 'action' })}
+            icon={<Download />}
+            disabled={!released || trashed || downloading}
+            onClick={() => void download()}
+          />
+          {headActions}
+          {headLayout.showsMenu && (
+            <DropdownMenu>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <DropdownMenuTrigger asChild>
+                    <Button type="button" variant="ghost" size="icon-sm" aria-label={t('More', { context: 'file-viewer-menu' })}>
+                      <MoreHorizontal />
+                    </Button>
+                  </DropdownMenuTrigger>
+                </TooltipTrigger>
+                <TooltipContent>{t('More', { context: 'file-viewer-menu' })}</TooltipContent>
+              </Tooltip>
+              <DropdownMenuContent align="end" className="max-w-80">
+                {headLayout.showsVersionsInMenu && (
+                  <>
+                    <DropdownMenuLabel>{t('Version shown')}</DropdownMenuLabel>
+                    {versions.map(version => (
+                      <DropdownMenuItem
+                        key={String(version.id)}
+                        onSelect={() => setChosen({ fileId: String(file.id), versionId: String(version.id) })}
+                      >
+                        <Check className={cn(shownVersion !== null && sameFileId(version.id, shownVersion.id) ? 'opacity-100' : 'opacity-0')} />
+                        <span className="truncate">{versionLabel(version, t)}</span>
+                      </DropdownMenuItem>
+                    ))}
+                  </>
+                )}
+                {headLayout.showsVersionsInMenu && headLayout.showsMenu && menuActions ? <DropdownMenuSeparator /> : null}
+                {menuActions}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
+      </header>
+    </TooltipProvider>
+  );
+
   // the head: the viewer's first row, or portalled into the host's title row (`headerContainer`)
-  const head = (
+  const head = headerVariant === 'title' ? titleHead : (
     <header data-slot="file-viewer-header" className="flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
       {leading}
       <FileFamilyIcon family={file.family} size="sm" />
@@ -270,7 +387,7 @@ export const FileViewer = ({
         <p className="truncate text-xs text-muted-foreground">{facts}</p>
       </div>
       {!released && <StatusBadge value={file.scanStatus} map={FILE_SCAN_STATUS} />}
-      {versions.length > 1 && shownVersion !== null && activeEdit === null && (
+      {headLayout.showsVersionSelect && shownVersion !== null && (
         <Select value={String(shownVersion.id)} onValueChange={versionId => setChosen({ fileId: String(file.id), versionId })}>
           <SelectTrigger size="sm" aria-label={t('Version shown')} className="max-w-56">
             <SelectValue>

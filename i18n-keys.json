@@ -5688,6 +5688,15 @@
       "hint": "Screen reader only text next to the '...' icon in a shortened breadcrumb trail; announces that further, hidden path levels exist."
     },
     {
+      "key": "More__file-viewer-menu",
+      "text": "More",
+      "context": "file-viewer-menu",
+      "files": [
+        "files/FileViewer.tsx"
+      ],
+      "hint": "File viewer, card head: accessible name and tooltip of the ⋯ button that opens the menu with the version choice and further actions."
+    },
+    {
       "key": "Most urgent first. Open a transport for its history, message runs and processes.",
       "text": "Most urgent first. Open a transport for its history, message runs and processes.",
       "files": [

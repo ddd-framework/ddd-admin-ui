@@ -1548,6 +1548,7 @@
   "This file is not available. It was removed, or you may not open it.": "File viewer (one file opened on a wide surface, e.g. beside a chat): the file no longer exists or the reader has no right to it.",
   "Version %number% (current)": "File viewer: an entry of the version choice, the version every reader gets by default. %number% is the version's number.",
   "Version shown": "File viewer: accessible name of the choice of the stored version that is shown.",
+  "More__file-viewer-menu": "File viewer, card head: accessible name and tooltip of the ⋯ button that opens the menu with the version choice and further actions.",
   "You are looking at version %number%": "File viewer: title of the notice while an older stored version is shown instead of the current one. %number% is its number.",
   "The current version is %number%.": "File viewer: sentence of the notice while an older version is shown. %number% is the current version's number; a link \"Show the current version\" follows.",
   "Show the current version": "File viewer: link in the notice while an older version is shown; it switches back to the current version.",
