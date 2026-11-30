@@ -2,6 +2,7 @@
 
 // A list table with column tracks, pinned columns, sortable headers, a row index and selection (checked in the
 // browser at three widths: no overflow, overflow with the start pin honoured, phone width with the start pin declined).
+// `fill`: the full-height frame, so the table scrolls inside its card (the page-scroll default has its own check).
 import { useState } from 'react';
 import { EntityListBody, type EntityListColumn, EntityListToolbar, StatusBadge } from '@mgamadeus/ddd-admin-ui/list';
 import { defineStatusMap, type EntityListSort, formatListSort, useRowSelection } from '@mgamadeus/ddd-admin-ui/logic';
@@ -64,7 +65,7 @@ export function SizedList() {
   const [sort, setSort] = useState<EntityListSort | null>(null);
   const selection = useRowSelection({ items: ROWS, getKey: row => row.id, isSelectable });
   return (
-    <EntityListPage title="Entries" toolbar={<EntityListToolbar trailing={<output id="sort">{formatListSort(sort)}</output>} />}>
+    <EntityListPage fill title="Entries" toolbar={<EntityListToolbar trailing={<output id="sort">{formatListSort(sort)}</output>} />}>
       <EntityListBody
         displayMode="table"
         columns={COLUMNS}
