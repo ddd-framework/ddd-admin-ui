@@ -42,23 +42,29 @@ export interface EntityListToolbarProps {
   bulkBar?: ReactNode;
 }
 
-const CONTROL_TEXT = 'h-8 shrink-0 text-[13px] font-bold';
+/** The toolbar's control voice: `--control-bar-height` (default 32 px), 13 px semibold. */
+const CONTROL_TEXT = 'h-(--control-bar-height) shrink-0 text-[13px] font-semibold';
 
 export interface FilterCountBadgeProps {
   /** Set filters; nothing renders at 0. */
   count: number;
-  /** On a filled (primary) control: the inverted colours. */
+  /**
+   * @deprecated since 0.12 the counter keeps its colours (`--counter`) on every control; the prop is ignored and
+   * removed in a later minor.
+   */
   inverted?: boolean;
   className?: string;
 }
 
-/** The count badge of the Filters toggle, for a host's own filter control (a sheet trigger, a menu). */
-export const FilterCountBadge = ({ count, inverted = false, className }: FilterCountBadgeProps) =>
+/**
+ * The count badge of the Filters toggle, for a host's own filter control (a sheet trigger, a menu): the one counter
+ * (`--counter`, default the action fill), the same on an open (ink) toggle.
+ */
+export const FilterCountBadge = ({ count, className }: FilterCountBadgeProps) =>
   count > 0 ? (
     <span
       className={cn(
-        'inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[11px] leading-none font-black tabular-nums',
-        inverted ? 'bg-primary-foreground text-primary' : 'bg-primary text-primary-foreground',
+        'inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-counter px-1.5 text-[11px] leading-none font-bold text-counter-foreground tabular-nums',
         className
       )}
     >
@@ -67,7 +73,7 @@ export const FilterCountBadge = ({ count, inverted = false, className }: FilterC
   ) : null;
 
 export interface FilterToggleButtonProps {
-  /** The panel (or the host's sheet) is open: the filled look and `aria-expanded`. */
+  /** The panel (or the host's sheet) is open: the selected look (`--control-selected`, never the CTA) and `aria-expanded`. */
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Set filters: the badge and the accessible name say how many. */
@@ -79,7 +85,7 @@ export interface FilterToggleButtonProps {
   className?: string;
   /** Classes of the count badge. */
   badgeClassName?: string;
-  /** The badge inverts its colours while the toggle is open (filled); default `true`. */
+  /** @deprecated since 0.12 the counter keeps its colours; ignored, removed in a later minor. */
   badgeInvertWhenOpen?: boolean;
   /** `data-*` attributes of the button. */
   [dataAttribute: `data-${string}`]: string | undefined;
@@ -98,7 +104,7 @@ export const FilterToggleButton = ({
   'aria-label': ariaLabel,
   className,
   badgeClassName,
-  badgeInvertWhenOpen = true,
+  badgeInvertWhenOpen: _badgeInvertWhenOpen,
   ...rest
 }: FilterToggleButtonProps) => {
   const { t } = useTranslate();
@@ -107,7 +113,7 @@ export const FilterToggleButton = ({
       {...agentPressProps('filter-toggle', 'view')}
       {...dataAttributesOf(rest)}
       size="sm"
-      variant={open ? 'default' : 'outline'}
+      variant={open ? 'ink' : 'secondary'}
       onClick={() => onOpenChange(!open)}
       aria-label={
         ariaLabel ??
@@ -122,7 +128,7 @@ export const FilterToggleButton = ({
     >
       <SlidersHorizontal />
       <span className="hidden sm:inline">{t('Filters')}</span>
-      <FilterCountBadge count={activeFilterCount} inverted={open && badgeInvertWhenOpen} className={badgeClassName} />
+      <FilterCountBadge count={activeFilterCount} className={badgeClassName} />
     </Button>
   );
 };
@@ -137,7 +143,7 @@ export interface ClearFiltersButtonProps {
   [dataAttribute: `data-${string}`]: string | undefined;
 }
 
-/** The one "Clear filters" button of the toolbar, for a host's own filter row or sheet. */
+/** The one "Clear filters" button of the toolbar, for a host's own filter row or sheet: a quiet ghost button. */
 export const ClearFiltersButton = ({ onClear, activeFilterCount, className, ...rest }: ClearFiltersButtonProps) => {
   const { t } = useTranslate();
   if (activeFilterCount !== undefined && activeFilterCount <= 0) return null;
@@ -146,7 +152,7 @@ export const ClearFiltersButton = ({ onClear, activeFilterCount, className, ...r
       {...agentPressProps('clear-filters', 'view')}
       {...dataAttributesOf(rest)}
       size="sm"
-      variant="outline"
+      variant="ghost"
       rounded="full"
       onClick={onClear}
       className={cn(CONTROL_TEXT, className)}
@@ -160,7 +166,8 @@ export const ClearFiltersButton = ({ onClear, activeFilterCount, className, ...r
 /**
  * The list card's fixed chrome: the `SearchField` pill with its clear button, the Filters toggle (with
  * the active-filter count) and its collapsible panel, the one Clear filters button, trailing scope controls, the view
- * switch at the end of the row, and the bulk bar below. Control voice: 32 px controls, 13 px bold text.
+ * switch at the end of the row, and the bulk bar below. Control voice: `--control-bar-height` (default 32 px), 13 px
+ * semibold text.
  */
 export const EntityListToolbar = ({
   search,

@@ -63,7 +63,7 @@ export const MarkedNavIcon = ({ icon: Icon, item }: { icon?: NavigationIcon; ite
     {!!item.badge && (
       <span
         aria-hidden
-        className="absolute -end-2 -top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-0.5 text-[10px] leading-none font-bold text-primary-foreground tabular-nums"
+        className="absolute -end-2 -top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-counter px-0.5 text-[10px] leading-none font-bold text-counter-foreground tabular-nums"
       >
         {item.badge}
       </span>

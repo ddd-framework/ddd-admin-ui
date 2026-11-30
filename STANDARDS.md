@@ -423,6 +423,9 @@ The look lives in the blocks; a screen never re-draws it.
   (`PAGE_INSET_CLASS`, shared by the shell column, `PageFrame` and `EntityListPage`); only a one-column `FormWrapper`
   (narrow) stays `max-w-2xl` — its `FormHeader` sits outside the wrapper. Never add a page-level `max-w-*`, never a
   hand-made `data-page-frame` / `--app-gap` frame (use `PageFrame`).
+- **Page scroll**: a list or file page flows in the page scroll; only a full-height tool (chat, map, canvas) passes
+  `fill` to `PageFrame` / `EntityListPage` / `FileManager` (the root then carries `data-page-fill`). Never a box of
+  viewport height with its own scroll around a list. The table header of a flowing list page sticks below the chrome (a content-sized table's header follows the page scroll); an extra view of cards passes `extraViewOnGround`.
 - **Headers**: `PageHeader` (lists, dashboards, maintenance, frames) or `DetailHeader` (via `EntityDetailShell` /
   `FormHeader`: details and form pages). Inside another entity's shell pass `nested` (an `h2`). Never a raw `h1`.
 - **List cards**: every list — page or detail tab — is an `EntityListCard` (`label`, `toolbar`, body); never a
@@ -474,6 +477,35 @@ code: the active navigation row as a pill with a mark (`nav-active*`), cards lif
   a text link with an arrow, `destructive-outline` beside other actions, `destructive-solid` for the confirmed
   destructive action of a dialog; `loading` while it runs.
 - `FormJumpBar variant="chapters"` for long forms with numbered sections; `EmptyState` for an empty list or page.
+
+### Controls: the context decides the look (optional, host-set)
+
+A host that sets the control roles (`--control-*`, `counter`, `control-selected`, `control-check*`; `tokens.json`)
+gets one control language without screen code. The look follows the **container**, never a prop:
+
+- **On the page ground** (the list toolbar, page header actions, quick-filter pills, the top bar): glass —
+  `--control-glass`, `--control-blur`, `--control-shadow` (buttons, chips, segment tracks), `--control-shadow-field`
+  (search, inputs, selects; a step weaker); hover lifts by `--control-hover-raise`.
+- **Inside a card, dialog, sheet, popover, menu or sticky glass bar**: flat — `--control-bg` / `--control-bg-hover`, no
+  shadow, no blur, no lift. `components.css` sets this for `.surface`, the overlay contents and `.glass-bar`; a host's
+  own container takes `data-control-surface="flat"` (or `"glass"` to bring the page look back inside one). Never a
+  shadowed control inside a shadowed card.
+- **Roles**: one CTA per view is `primary` / `cta` (Save, Create, Add, Release); every other action `secondary`
+  (alias `outline`), `ghost`, `ink`, `danger`. The selected state (tabs, segments, chips, view switch, the open Filters
+  toggle) is `control-selected` (ink), never the CTA colour; the one counter is `counter`. Checkbox, Radio and Switch
+  read `control-check*` (the box edge is their only cue, ≥ 3 : 1).
+- **Shapes**: every single-line control is `--control-radius` (a pill with 9999px), multi-line fields
+  `--control-radius-multiline`; heights S `--control-height-sm` (rows, inline), M `--control-height` (bars, forms,
+  heads), L `--control-height-lg` (dialog footers, empty states) — one height per size for buttons, inputs, dates,
+  selects and comboboxes; the list toolbar and its filter fields all take `--control-bar-height` (a caller's `h-*`
+  wins over a size, so never a per-page exception).
+- **Hairline**: `--control-hairline` / `-hover` draw a 1 px inset line on glass controls (added to the shadow, no layout
+  shift) so white glass stays visible where the page ground turns white; flat controls go without it (their tint
+  carries), the focus ring replaces it.
+- **Focus** is one style: a solid field (`--control-bg-focus`) with the `--ring`, `--control-focus-gap` away.
+- Use the blocks (`Button`, `Input`, `Select`, `Combobox`, `SearchField`, `ChipToggleGroup`, `QuickFilterPills`,
+  `EntityTabs`, `SegmentedControl`, `Checkbox`, `RadioGroup`, `Switch`); a host-drawn control takes the utilities
+  (`control-field`, `control-button`, `control-chip`, `control-rail`, … in `components.css`), never its own border.
 
 ## 11. Glass tone — quick filters, collapsible cards, group panels
 

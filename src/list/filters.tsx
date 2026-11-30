@@ -52,7 +52,7 @@ export interface FilterFieldProps {
 /** A filter control with its caption: 12.5 px bold muted label above an `h-8` control. */
 export const FilterField = ({ label, htmlFor, children, className }: FilterFieldProps) => (
   <div className={cn('grid min-w-0 gap-1.5', className)}>
-    <Label htmlFor={htmlFor} className="text-[12.5px] font-bold text-muted-foreground">
+    <Label htmlFor={htmlFor} className="text-[12.5px] leading-4 font-bold text-muted-foreground">
       {label}
     </Label>
     {children}
@@ -162,7 +162,6 @@ export const FilterSelect = ({
           searchPlaceholder={searchPlaceholder}
           isLoading={isLoading}
           aria-label={label}
-          size="sm"
           className={cn(FILTER_CONTROL_CLASS, className)}
         />
       </FilterField>
@@ -172,7 +171,7 @@ export const FilterSelect = ({
   return (
     <FilterField label={label}>
       <Select value={value || ALL} onValueChange={next => onChange(next === ALL ? '' : next)}>
-        <SelectTrigger size="sm" aria-label={label} className={cn(FILTER_CONTROL_CLASS, className)}>
+        <SelectTrigger aria-label={label} className={cn(FILTER_CONTROL_CLASS, className)}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import {
   CONTROL_SURFACE_CLASS,
+  FIELD_OPEN_CLASS,
   Button,
   Command,
   CommandEmpty,
@@ -202,9 +203,9 @@ export const Combobox = ({
           className={cn(
             'justify-between',
             shape === 'pill'
-              ? cn(CONTROL_SURFACE_CLASS, 'data-[state=open]:bg-tint-strong')
-              : 'data-[state=open]:border-field-edge-strong',
-            size === 'sm' ? 'h-8' : 'h-9',
+              ? cn(CONTROL_SURFACE_CLASS, 'data-[state=open]:control-bar-hover')
+              : FIELD_OPEN_CLASS,
+            size === 'sm' ? 'h-(--control-height-sm)' : 'h-(--control-height)',
             selected && selected.value !== '' && 'font-bold',
             clearable ? cn('w-full', showClear && 'pr-14') : className
           )}

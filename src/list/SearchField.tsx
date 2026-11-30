@@ -10,8 +10,13 @@ import { cn } from '../primitives/cn.ts';
 type SearchFieldSize = 'sm' | 'default' | 'lg';
 
 const SIZE_CLASSES: Record<SearchFieldSize, { input: string; withClear: string; icon: string; clear: string }> = {
-  sm: { input: 'h-8 pl-9 text-[13px] font-bold placeholder:font-normal', withClear: 'pr-8', icon: 'left-3', clear: 'right-1.5 size-5' },
-  default: { input: 'h-9 pl-10', withClear: 'pr-9', icon: 'left-3.5', clear: 'right-2 size-6' },
+  sm: {
+    input: 'h-(--control-bar-height) pl-9 text-[13px] font-semibold placeholder:font-normal',
+    withClear: 'pr-8',
+    icon: 'left-3.5',
+    clear: 'right-1.5 size-5',
+  },
+  default: { input: 'h-(--control-height) pl-10', withClear: 'pr-9', icon: 'left-3.5', clear: 'right-2 size-6' },
   lg: { input: 'h-10 pl-10', withClear: 'pr-10', icon: 'left-3.5', clear: 'right-2 size-6' },
 };
 
@@ -20,7 +25,10 @@ export interface SearchFieldProps extends Omit<ComponentProps<typeof Input>, 'ty
   onChange: (value: string) => void;
   /** A round clear button while there is text; Esc clears too (without closing a drawer around the field). */
   clearable?: boolean;
-  /** `sm` 32 px (the compact list toolbar), `default` 36 px, `lg` 40 px — as tall as the control beside it. */
+  /**
+   * `sm` the list toolbar's height (`--control-bar-height`, default 32 px), `default` `--control-height` (default
+   * 36 px), `lg` 40 px — as tall as the control beside it.
+   */
   size?: SearchFieldSize;
   /** Replaces the magnifier at the same spot: a 16 px icon or a small control (at most 24 px). */
   leading?: ReactNode;
@@ -29,10 +37,10 @@ export interface SearchFieldProps extends Omit<ComponentProps<typeof Input>, 'ty
 }
 
 /**
- * The one search box: the tint pill — a control in a bar, not a form field, so it
- * keeps the pill even inside a form — with the magnifier inside on the left and a round clear button once there is
- * text. Every search uses it, never an `Input` beside a positioned icon. In the list toolbar on the clouds it turns
- * glass (`[data-list-toolbar] [data-control="pill"]`, host CSS).
+ * The one search box: the bar pill — a control in a bar, not a form field, so it keeps the pill even inside a form —
+ * with the magnifier inside on the left and a round clear button once there is text. Every search uses it, never an
+ * `Input` beside a positioned icon. Its fill follows the context (controls, components.css): glass with the field
+ * shadow on the page, the flat tint in a card; focused it is solid with the ring.
  */
 export const SearchField = ({
   value,

@@ -25,4 +25,4 @@ export const NAV_RAIL_ROW_CLASS = 'relative mx-auto w-11 justify-center px-0';
 
 /** The waiting count on an entry. */
 export const NAV_BADGE_CLASS =
-  'ms-auto shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-xs leading-none font-bold text-primary-foreground tabular-nums';
+  'ms-auto shrink-0 rounded-full bg-counter px-1.5 py-0.5 text-xs leading-none font-bold text-counter-foreground tabular-nums';

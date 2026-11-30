@@ -45,17 +45,18 @@ const isRouteActive = (href: string, currentPath: string | undefined) =>
   !!currentPath && (currentPath === href || currentPath.startsWith(`${href}/`));
 
 /**
- * Track: a rounded-full tint (navy 6 %, white 8 % in dark) with a light blur over the clouds. Active tab: the
- * `segment-active` pill (white / navy 700) with the card shadow, navy semibold text. Idle: muted text, a tint on hover.
+ * Track: the control rail of its context (0.12: glass with `--control-shadow` on the page, the flat tint in a card;
+ * without the control roles the tint as before). Active tab: the selected pill (`--control-selected`, ink) with
+ * `--control-shadow-selected` (default the card shadow). Idle: muted text, a tint on hover. A count is the counter.
  */
-const TRACK_CLASS = 'flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full bg-tint p-0.5 backdrop-blur-md';
+const TRACK_CLASS = 'flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full control-rail p-0.5';
 const TAB_CLASS = {
   segmented: 'h-9 px-4 text-sm',
   pill: 'h-7 px-3 text-[13px]',
 } as const;
 const TAB_BASE =
   'inline-flex shrink-0 items-center gap-1.5 rounded-full font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-200 motion-reduce:transition-none';
-const TAB_ACTIVE = 'bg-segment-active font-semibold text-segment-active-foreground shadow-[var(--surface-shadow)]';
+const TAB_ACTIVE = 'bg-control-selected font-semibold text-control-selected-foreground control-selected-lift';
 const TAB_IDLE = 'text-muted-foreground hover:bg-tint hover:text-foreground';
 
 /**
@@ -103,8 +104,7 @@ export const EntityTabs = ({
             {tab.count !== undefined && tab.count !== null && (
               <span
                 className={cn(
-                  'rounded-full px-1.5 text-[11px] font-bold tabular-nums',
-                  isActive ? 'bg-current/15 text-current' : 'bg-tint text-muted-foreground'
+                  'inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-counter px-1.5 text-[11px] leading-none font-bold text-counter-foreground tabular-nums'
                 )}
               >
                 {tab.count}

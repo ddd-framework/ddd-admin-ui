@@ -1,6 +1,6 @@
 ---
 name: ddd-admin-ui-specialist
-description: "Build admin screens with @mgamadeus/ddd-admin-ui and extend it: entries, host setup (AdminUiProvider, theme.css), the shell, list pages with URL filters, form drawers and dialogs, useConfirm, write access, locale::style translations, image crop, markdown, design-language roles (eyebrow, hero header, tinted tiles, button variants, EmptyState), the screens ./workers, ./translations, ./issues, ./database, ./crons, ./files (file manager, file picker, imports and exports, area navigator, search over every area, file origin, viewer card head), ./agent-ui (Agent.UI), ./design-studio, i18n-keys.json. Use when building a list, detail, form, file manager or admin screen, a file picker or an import into a file area, many areas need a navigator or one search, a FileViewer head goes into a pane row, a host adopts its website look, wiring agent screen tools, a save deletes a background translation, Tooltip must be used within TooltipProvider, a confirm answers false, breadcrumbs miss a page, or URL filters get lost."
+description: "Build admin screens with @mgamadeus/ddd-admin-ui and extend it: entries, host setup (AdminUiProvider, theme.css), the shell, list pages with URL filters, form drawers and dialogs, useConfirm, write access, locale::style translations, image crop, markdown, design-language and control roles (eyebrow, hero, buttons, glass vs flat), PageFrame fill, the screens ./workers, ./translations, ./issues, ./database, ./crons, ./files (file manager, file picker, imports and exports, area navigator, search over every area, file origin, viewer card head), ./agent-ui (Agent.UI), ./design-studio, i18n-keys.json. Use when building a list, detail, form, file manager or admin screen, a file picker or an import into a file area, many areas need a navigator or one search, a FileViewer head goes into a pane row, a host adopts its website look, wiring agent screen tools, a save deletes a background translation, Tooltip must be used within TooltipProvider, a confirm answers false, breadcrumbs miss a page, or URL filters get lost."
 metadata:
   author: mgamadeus
   version: 0.10.0
@@ -17,6 +17,8 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
 | Need | Use | Entry |
 |---|---|---|
 | a list page (header, toolbar, table or card grid) | `EntityListPage` + `EntityListToolbar` + `EntityListBody` | page, list |
+| a full-height tool page (chat, map, canvas) whose body fills the window | `PageFrame fill` (`EntityListPage` / `FileManager` `fill`); every other page flows in the page scroll | page, files |
+| one control look: glass pills on the page ground, flat tint in cards, ink for active, yellow only CTA and counter | the control roles (`--control-*`, `counter`, `control-selected`, `control-check*`; `tokens.json`), `Button` `secondary` / `cta` / `danger`, `RadioGroup`; `--control-height-sm` / `--control-height` / `--control-height-lg` (S / M / L) and `--control-hairline` (white glass on a white ground); `data-control-surface="flat"` on a host container; `control-*` utilities or `FIELD_SURFACE_CLASS` / `FIELD_MULTILINE_RADIUS_CLASS` / `FIELD_OPEN_CLASS` / `FIELD_SIZE_CLASS` for a host-drawn field | theme.css, components.css, primitives |
 | search and filters in the URL | `useUrlListState` with `useNextUrlStateAdapter` | logic, next |
 | grid / table switch remembered per list | `useListViewParam` + `EntityListViewToggle` | next, list |
 | checkbox column and bulk actions | `useRowSelection` + `EntityListBulkBar` + `runSequentialWithSummary` | logic, list |
@@ -47,7 +49,7 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
 | tabs only for offered locales; the edited key per field (FORMAL, else INFORMAL) | `useEntityTranslations({ offeredTabsOnly, editedKeyPerField })` | logic |
 | Shift-click ranges, a header that sticks to the page over a sideways scroller, a table that fills its card | `useRowSelection({ rangeSelection })`, `EntityListTable` `selectionHitArea`, `stickyHeader="page"`, `fillWidth` | logic, list |
 | one seamless scroll edge, sized select / `#` columns, a table on a popover, widths without padding | `EntityListTable` `pinEdge="overlay"`, `selectionColumnWidth` / `indexColumnWidth`, `surface`, `columnWidthBox="content-box"` | list |
-| the host's cell padding, header / table classes, no built-in empty block, a table in the page flow | `EntityListTable` `cellPaddingX`, `headerRowClassName` / `headerCellClassName` / `tableClassName`, `showEmptyState={false}`, `scroll={false}`; edge look via `--list-edge-*` | list |
+| the host's cell padding, header / table classes, no built-in empty block, a table in the page flow | `EntityListTable` `cellPaddingX`, `headerRowClassName` / `headerCellClassName` / `tableClassName`, `showEmptyState={false}`, `scroll={false}` (the natural state on a flowing list page); edge look via `--list-edge-*` | list |
 | crumbs, list sort or tracks in a worker, a Node script or a CommonJS test | `./logic/pure` (no React, no ddd-web; `require` works) | logic/pure |
 | a media reference | `FormMediaItemField` (+ the host's `MediaItemPickerDialog`) | media |
 | a confirmation from screen code | `useConfirm()` → `confirm(options)` (the provider draws it; `requirePhrase` for a typed name) | logic |
@@ -111,6 +113,17 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
 
 ## Rules that fail silently
 
+- **Extra views of cards stand on the ground.** A `renderExtraView` view inside the white table card looks boxed in;
+  pass `extraViewOnGround` (cards and widgets on the page background, like the card grid).
+- **Page scroll by default.** `PageFrame`, `EntityListPage` and `FileManager` flow in the window's scroll; `fill`
+  makes the frame exactly `100dvh - --nav-h` from `md` with the body scrolling inside — only for tools. Hosts address
+  full-height frames by `[data-page-frame][data-page-fill]`. A table with tracks on a flowing list page sticks its
+  header below the chrome (`stickyHeader` defaults to `page` there); an ancestor with `overflow: hidden/auto` between
+  the table and the window breaks that.
+- **Controls take their look from the container.** On the page ground they read `--control-glass` and the shadows; in
+  `.surface`, dialogs, sheets, popovers, menus and `.glass-bar` they lie flat (`--control-bg`, no shadow). A host
+  container that is a card but not `.surface` sets `data-control-surface="flat"`, else its controls cast a shadow
+  inside a shadowed box. Unset roles keep the look before 0.12, so a host sees nothing change until it sets them.
 - **Provider above every page.** `AdminUiProvider` renders the tooltip provider, the portal container and registers
   the notification adapter. Without it a date cell throws ("`Tooltip` must be used within `TooltipProvider`") and
   `notify` does nothing (one warning outside production).

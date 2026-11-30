@@ -58,6 +58,11 @@ export interface EntityListBodyProps<TItem, TExtra extends string = never>
    */
   renderExtraView?: (mode: TExtra, items: TItem[]) => ReactNode;
   /**
+   * The extra views draw on the page ground like the card grid: the list card's frame steps aside (no white table card
+   * around them), so a view of cards or widgets stands on the page background with its own card shadows.
+   */
+  extraViewOnGround?: boolean;
+  /**
    * A view that owns its data and its states (e.g. a tree loaded by its own query): drawn in the list card as is,
    * without the paged list's skeletons, empty and error states and infinite-scroll tail. Returns `undefined` for a mode
    * it does not own (then `renderExtraView`, then the table apply). While it is shown, the host leaves the toolbar's
@@ -94,6 +99,7 @@ export const EntityListBody = <TItem, TExtra extends string = never>({
   skeletonCards,
   selection,
   renderExtraView,
+  extraViewOnGround = false,
   renderOwnView,
   sort,
   onSortChange,
@@ -185,7 +191,7 @@ export const EntityListBody = <TItem, TExtra extends string = never>({
         {...data}
         renderItems={items => renderExtraView(displayMode, items)}
         skeletonCards={skeletonCards}
-        isGridView={false}
+        isGridView={extraViewOnGround}
         scroll={scroll}
         className={className}
       />

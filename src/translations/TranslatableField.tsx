@@ -283,10 +283,10 @@ export const TranslatableField = ({
                     data-over-limit={over ? '' : undefined}
                     onClick={() => onActiveLocaleChange(locale.key)}
                     className={cn(
-                      'inline-flex h-6 shrink-0 items-center justify-center rounded-md px-2 text-xs font-semibold transition-colors',
-                      isActive && 'bg-primary text-primary-foreground shadow-xs',
-                      !isActive && hasText && 'bg-primary/15 text-primary-emphasis hover:bg-primary/25',
-                      !isActive && !hasText && 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground',
+                      'inline-flex h-6 shrink-0 items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors',
+                      isActive && 'bg-control-selected text-control-selected-foreground',
+                      !isActive && hasText && 'bg-tint-strong text-foreground',
+                      !isActive && !hasText && 'bg-tint text-muted-foreground hover:bg-tint-strong hover:text-foreground',
                       over && 'ring-2 ring-destructive ring-inset'
                     )}
                   >
@@ -294,7 +294,7 @@ export const TranslatableField = ({
                     {hasText && (
                       <span
                         aria-hidden
-                        className={cn('ml-1 size-1.5 rounded-full', isActive ? 'bg-primary-foreground/60' : 'bg-primary')}
+                        className={cn('ml-1 size-1.5 rounded-full', isActive ? 'bg-current/60' : 'bg-brand')}
                       />
                     )}
                   </button>

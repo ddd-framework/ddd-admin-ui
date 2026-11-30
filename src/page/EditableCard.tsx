@@ -52,7 +52,7 @@ export const EditableCard = ({
                 disabled={editDisabled}
                 aria-label={editButtonLabel}
                 title={editButtonLabel}
-                className="inline-flex size-8 items-center justify-center rounded-md bg-tint text-foreground transition-colors duration-150 outline-none hover:bg-tint-strong focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                className="inline-flex size-8 items-center justify-center rounded-full bg-tint text-foreground transition-colors duration-150 outline-none hover:bg-tint-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:pointer-events-none disabled:opacity-50"
               >
                 <Pencil className="size-4" aria-hidden />
               </button>

@@ -70,6 +70,16 @@
   --color-nav-active-icon: var(--nav-active-icon, var(--brand));
   --color-nav-active-mark: var(--nav-active-mark, transparent);
   --color-segment-active-foreground: var(--segment-active-foreground, var(--foreground));
+  /* Control roles (0.12): the selected state of tabs, segments, chips, the view switch and the open Filters toggle;
+     the one counter (Filters, tabs, segments, chips, navigation); the on-state and the edge of Checkbox, Radio and
+     Switch. Each falls back to the role used before 0.12. */
+  --color-control-selected: var(--control-selected, var(--segment-active));
+  --color-control-selected-foreground: var(--control-selected-foreground, var(--segment-active-foreground, var(--foreground)));
+  --color-counter: var(--counter, var(--primary));
+  --color-counter-foreground: var(--counter-foreground, var(--primary-foreground));
+  --color-control-check: var(--control-check, var(--primary));
+  --color-control-check-foreground: var(--control-check-foreground, var(--primary-foreground));
+  --color-control-check-edge: var(--control-check-edge, var(--input));
 
   /* The raised surface shadow as a theme shadow (`shadow-surface-raised`), so it composes with a `ring-*` (the list
      surface: raised shadow + a faint ink ring) instead of one box-shadow replacing the other. */

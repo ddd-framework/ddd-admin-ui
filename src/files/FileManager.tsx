@@ -300,6 +300,12 @@ export interface FileManagerProps {
    */
   variant?: 'page' | 'embedded' | 'compact';
   /**
+   * `variant="page"` only: a full-height tool frame (`PageFrame fill`): from `md` exactly the room the chrome leaves,
+   * tree and list scrolling inside. Default: the page flows in the window's scroll (tree and list at their natural
+   * height).
+   */
+  fill?: boolean;
+  /**
    * Where the manager starts when the host passes no URL adapters: the state by URL key (`{ folder: '12' }`, `{ file:
    * '7' }`; with `urlKeys` the host's names). Read once.
    */
@@ -401,6 +407,7 @@ export const FileManager = ({
   areaKey: controlledAreaKey,
   onAreaKeyChange,
   variant = 'page',
+  fill = false,
   initialState,
   title,
   description,
@@ -432,6 +439,7 @@ export const FileManager = ({
   const { t } = useTranslate();
   const memory = useMemoryUrlState(initialState);
   const compact = variant === 'compact';
+  const pageFill = variant === 'page' && fill;
   const urlKeysText = JSON.stringify(urlKeys ?? {});
   const renamedKeys = useMemo<Record<string, string>>(() => JSON.parse(urlKeysText) as Record<string, string>, [urlKeysText]);
   const baseUrlAdapter = urlStateAdapter ?? memory.urlStateAdapter;
@@ -1565,10 +1573,10 @@ export const FileManager = ({
   const areaHeaderSlot = renderAreaHeader && area && !compact ? renderAreaHeader({ areaKey, area: areaData }) : null;
   const areaLockSlot = renderAreaLock && area && !compact ? renderAreaLock({ areaKey, area: areaData }) : null;
   const body = (
-    <div className={cn('flex flex-col gap-4 md:flex-row', variant === 'page' && 'md:min-h-0 md:flex-1', compact && 'min-h-0 flex-1')}>
+    <div className={cn('flex flex-col gap-4 md:flex-row', pageFill && 'md:min-h-0 md:flex-1', compact && 'min-h-0 flex-1')}>
       {tree && <aside className="surface hidden w-64 shrink-0 overflow-hidden rounded-2xl md:flex md:flex-col">{tree}</aside>}
       <div
-        className={cn('relative flex min-w-0 flex-1 flex-col', (areaHeaderSlot !== null || folderBarInMain) && 'gap-3', variant === 'page' && 'md:min-h-0', compact && 'min-h-0')}
+        className={cn('relative flex min-w-0 flex-1 flex-col', (areaHeaderSlot !== null || folderBarInMain) && 'gap-3', pageFill && 'md:min-h-0', compact && 'min-h-0')}
         {...uploadDropHandlers}
       >
         {areaHeaderSlot}
@@ -1774,7 +1782,7 @@ export const FileManager = ({
     renderOverview({ onSelectArea: selectArea })
   ) : null;
   const overrideBody = mainOverride !== null && (
-    <div className={cn('flex flex-col gap-4 md:flex-row', variant === 'page' && 'md:min-h-0 md:flex-1')}>
+    <div className={cn('flex flex-col gap-4 md:flex-row', pageFill && 'md:min-h-0 md:flex-1')}>
       {tree && <aside className="surface hidden w-64 shrink-0 overflow-hidden rounded-2xl md:flex md:flex-col">{tree}</aside>}
       <div className="min-w-0 flex-1 space-y-3">
         {tree && (
@@ -2065,6 +2073,7 @@ export const FileManager = ({
     return (
       <FileDndProvider enabled={dragEnabled} canDrop={canDrop} onDrop={onDrop}>
         <PageFrame
+          fill={fill}
           title={title ?? t('Files', { context: 'files-label' })}
           description={description}
           actions={
@@ -2103,6 +2112,7 @@ export const FileManager = ({
   return (
     <FileDndProvider enabled={dragEnabled} canDrop={canDrop} onDrop={onDrop}>
       <PageFrame
+        fill={fill}
         title={title ?? t('Files', { context: 'files-label' })}
         description={description}
         actions={
@@ -2117,7 +2127,7 @@ export const FileManager = ({
         }
         belowHeader={belowHeader}
       >
-        <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
+        <div className={cn('flex flex-col gap-3', fill && 'md:min-h-0 md:flex-1')}>
           {!folderBarInMain && folderBar}
           {body}
         </div>

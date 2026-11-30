@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { useTranslate } from '../i18n/index.ts';
 import { cn } from '../primitives/cn.ts';
+import { ListPageScrollContext } from './listPageScroll.ts';
 
 export interface EntityListCardProps {
   /** Accessible name of the list (`World teams`). */
@@ -14,7 +15,12 @@ export interface EntityListCardProps {
   toolbar?: ReactNode;
   /** A background refetch is in flight: a thin sweeping bar over the toolbar's bottom rule; rows stay mounted. */
   isRefetching?: boolean;
-  /** `true` inside a full-height frame: the card takes the room left and the body scrolls inside it (from `md`). */
+  /**
+   * The card of a flowing list page (`EntityListPage` without `fill`): it clips its corners without becoming a scroll
+   * container (`data-list-page-scroll`), and its tables stick their header below the chrome while the window scrolls.
+   */
+  pageScroll?: boolean;
+  /** `true` inside a `fill` frame (`PageFrame fill`): the card takes the room left and the body scrolls inside it (from `md`). */
   fill?: boolean;
   /** The body: `EntityListBody`, `EntityListTable` or `EntityListGrid`. */
   children: ReactNode;
@@ -27,13 +33,25 @@ export interface EntityListCardProps {
  * toolbar never touches the card edge and the grid view turns frameless the same way everywhere (host CSS: in grid
  * view the card drops its surface and the toolbar becomes a frosted bar of its own, flush with the cards below).
  */
-export const EntityListCard = ({ label, labelContext, toolbar, isRefetching = false, fill = false, children, className }: EntityListCardProps) => {
+export const EntityListCard = ({
+  label,
+  labelContext,
+  toolbar,
+  isRefetching = false,
+  pageScroll = false,
+  fill = false,
+  children,
+  className,
+}: EntityListCardProps) => {
   const { t } = useTranslate();
+  const flowing = pageScroll && !fill;
   return (
+  <ListPageScrollContext.Provider value={flowing}>
   <section
     aria-label={label ? t(label, labelContext ? { context: labelContext } : undefined) : undefined}
     aria-busy={isRefetching}
-    className={cn('surface flex flex-col overflow-hidden rounded-3xl', fill && 'md:min-h-0 md:flex-1', className)}
+    data-list-page-scroll={flowing ? '' : undefined}
+    className={cn('surface flex flex-col rounded-3xl', flowing ? 'overflow-clip' : 'overflow-hidden', fill && 'md:min-h-0 md:flex-1', className)}
   >
     {toolbar && (
       <div data-list-toolbar className="relative shrink-0 border-b px-4 py-3">
@@ -51,5 +69,6 @@ export const EntityListCard = ({ label, labelContext, toolbar, isRefetching = fa
     )}
     <div className={cn('flex min-h-0 flex-col', fill && 'md:flex-1')}>{children}</div>
   </section>
+  </ListPageScrollContext.Provider>
   );
 };

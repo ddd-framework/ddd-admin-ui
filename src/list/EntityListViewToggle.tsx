@@ -34,17 +34,17 @@ interface ToggleOption<TMode extends string> {
 const GRID_OPTION = { value: 'grid', label: m('Grid view'), icon: <LayoutGrid /> } as const;
 const TABLE_OPTION = { value: 'table', label: m('Table view'), icon: <List /> } as const;
 
-/** The active pill of the clouds look (EntityTabs): active pill + the card shadow. */
-const SELECTED_CLASS = 'bg-segment-active text-segment-active-foreground shadow-[var(--surface-shadow)]';
+/** The active pill (EntityTabs, SegmentedControl): the selected fill + `--control-shadow-selected`. */
+const SELECTED_CLASS = 'bg-control-selected text-control-selected-foreground control-selected-lift';
 /** The same pill, phone only: Grid stands for Table there, because a list with a card shows cards below `md`. */
-const SELECTED_ON_PHONE_CLASS = 'max-md:bg-segment-active max-md:text-segment-active-foreground max-md:shadow-[var(--surface-shadow)]';
+const SELECTED_ON_PHONE_CLASS = 'max-md:bg-control-selected max-md:text-control-selected-foreground max-md:control-selected-lift';
 /** Per `tableBreakpoint`: the switch's own visibility, the Table button's, and Grid marked for Table below it. */
 const BREAKPOINT_CLASSES = {
   md: { toggle: 'hidden md:inline-flex', table: 'max-md:hidden', selectedBelow: SELECTED_ON_PHONE_CLASS },
   lg: {
     toggle: 'hidden lg:inline-flex',
     table: 'max-lg:hidden',
-    selectedBelow: 'max-lg:bg-segment-active max-lg:text-segment-active-foreground max-lg:shadow-[var(--surface-shadow)]',
+    selectedBelow: 'max-lg:bg-control-selected max-lg:text-control-selected-foreground max-lg:control-selected-lift',
   },
   always: { toggle: 'inline-flex', table: undefined, selectedBelow: undefined },
 } as const;
@@ -82,7 +82,7 @@ export const EntityListViewToggle = <TExtra extends string = never>({
       <fieldset
         data-agent-skip=""
         className={cn(
-          'h-8 shrink-0 items-center gap-0.5 rounded-full bg-tint p-0.5',
+          'h-(--control-bar-height) shrink-0 items-center gap-0.5 rounded-full control-rail p-0.5',
           hasExtraViews ? 'inline-flex' : breakpoint.toggle,
           className
         )}
@@ -100,7 +100,7 @@ export const EntityListViewToggle = <TExtra extends string = never>({
                   aria-pressed={selected}
                   onClick={() => onDisplayModeChange(option.value)}
                   className={cn(
-                    'inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 [&_svg]:size-4',
+                    'inline-flex aspect-square h-full items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 [&_svg]:size-4',
                     'hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                     option.className,
                     selected && SELECTED_CLASS,

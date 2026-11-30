@@ -3,6 +3,73 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **Controls: one look, chosen by the context** (`components.css`, `theme.css`, `tokens.json`, `./primitives`,
+  `./list`, `./glass`, `./page`). New optional roles: `--control-glass` / `-hover`, `--control-blur`, `--control-bg` /
+  `-hover` / `-focus`, `--control-shadow` / `-hover` / `-field` / `-selected`, `--control-edge` / `-hover`,
+  `--control-invalid-bg`, colours `control-selected` / `-foreground`, `counter` / `-foreground`, `control-check` /
+  `-foreground` / `-edge`, shapes `--control-radius`, `--control-radius-multiline`, `--control-padding-x`,
+  `--control-height`, `--control-height-lg`, `--control-bar-height`, `--control-focus-gap`, `--control-hover-raise`,
+  `--dialog-radius`. On the page ground a control reads the glass roles; inside `.surface` (cards), dialogs, sheets,
+  popovers, menus, select lists and the sticky glass bars it lies flat (`--control-bg`, no shadow, no lift) —
+  `components.css` sets the context, a host marks its own containers `data-control-surface="flat"` (or `"glass"`).
+  Utilities `control-field`, `control-field-hover`, `control-field-open`, `control-field-focus`,
+  `control-field-invalid`, `control-bar`, `control-bar-hover`, `control-button`, `control-button-hover`,
+  `control-button-danger`, `control-pressed`, `control-chip`, `control-chip-hover`, `control-rail`,
+  `control-selected-lift`. Every role is optional: unset, fields, buttons, the search, bar menus and the list toolbar's
+  glass draw as in 0.11 (the toolbar's glass rule became the toolbar's control context; `--glass-control-shadow` is
+  optional now).
+- **Heights S / M / L and the hairline** (`components.css`, `tokens.json`, `./primitives`, `./list`). New
+  `--control-height-sm` (default 2rem): `Button` `sm` / `icon-sm`, `SelectTrigger size="sm"`, `Combobox` and
+  `MultiSelect` `size="sm"` read it. `SelectTrigger` sets its height as a plain class (no `data-[size]` variant), so a
+  caller's `h-*` wins; `FilterSelect` and the searchable filter `Combobox` are M like every other filter field
+  (`--control-bar-height`); `FilterField` labels have a whole-pixel line height, so filter rows sit on whole pixels.
+  New optional roles `--control-hairline` / `--control-hairline-hover`: a 1 px inset line on glass controls (fields,
+  bar controls, buttons, chips, tracks) composed into the shadow; none in flat contexts, none while focused.
+- **Table header on a flowing list page** (`./list`). A content-sized table (no column tracks) kept its header
+  `top: var(--nav-h)` inside its own horizontal scroller, which never scrolls vertically: the header sat 84 px below the
+  table top and rows showed above it. Now its header follows the page scroll (moved down inside the table, never past
+  the last row; the scroller stays for wide tables); both header kinds carry `data-list-header-stuck` while held below
+  the chrome and then cast `--list-header-stuck-shadow` under the rule.
+- **Extra views on the page ground** (`./list`). `EntityListBody extraViewOnGround`: a `renderExtraView` view (cards,
+  widgets) stands on the page background like the card grid, without the white table card around it.
+- **Buttons** (`./primitives`). New `secondary` (the control button of the context; `outline` is its alias), `cta`
+  (alias of `default`), `danger` (red text on the secondary surface; `destructive-outline` draws the same), `danger-solid`
+  (alias of `destructive-solid`). Hover lifts by `--control-hover-raise` on the page ground, pressed lies flat. Sizes:
+  `default` / `icon` are `--control-height`, `lg` / `icon-lg` `--control-height-lg` (defaults 36 / 40 px as before).
+- **Fields** (`./primitives`, `./list`, `./markdown`, `./files`). Input, Textarea, Select, Combobox, MultiSelect, the
+  markdown frame, the file text editor and `Button variant="field"` share `control-field`: `--control-radius` (single
+  line) or `--control-radius-multiline`, `--control-padding-x`, `--control-height`; focused they turn solid
+  (`--control-bg-focus`) with the ring `--control-focus-gap` away; `aria-invalid` keeps the danger edge on
+  `--control-invalid-bg`. New `FIELD_MULTILINE_RADIUS_CLASS`, `FIELD_OPEN_CLASS`, `FIELD_SIZE_CLASS`. `SelectTrigger
+  variant` and `Combobox shape` stay; with the pill roles both shapes look the same.
+- **Toolbar** (`./list`). The Filters toggle is `secondary` closed and `ink` open (never the CTA); `FilterCountBadge` is
+  the counter (`--counter`, default the action fill) and no longer inverts (`inverted`, `badgeInvertWhenOpen`
+  deprecated, ignored); Clear filters is a ghost button; search, Filters, Clear, the view switch and the filter
+  controls are `--control-bar-height` high (default 32 px), 13 px semibold; a date range bound is `sm:w-40`.
+- **One chip, one counter, one active state** (look change for every host). `ChipToggleGroup` and `GlassPill`
+  (`QuickFilterPills`) are one chip: idle `control-chip` with muted text (no edge), picked / active the selected fill
+  (`control-selected`, default `--segment-active`) — no longer the yellow tint with a yellow edge nor the floating white
+  pill. Counts of tabs, segments (default tone), active pills, the Filters toggle and the navigation badges are the
+  counter. `EntityTabs`, `SegmentedControl` (default tone) and `EntityListViewToggle` draw their track as `control-rail`
+  and the active option with `control-selected-lift` (default the card shadow as before). The language tabs of
+  translatable fields are pills with the selected fill for the open tab.
+- **Check controls** (`./primitives`). `Checkbox` 18 px, 6 px corner, a 1.5 px `control-check-edge`, checked
+  `control-check` (default the action fill as before); `Switch` on `control-check`, off on `control-check-edge`; one
+  focus ring with a 2 px offset. New `RadioGroup` / `RadioGroupItem`. MultiSelect's row boxes and the selection marks of
+  the media and file pickers use the check roles.
+- **Shapes** (`./list`, `./page`, `./primitives`). `Tag` is a pill in the tint with muted text (default tone);
+  `EditableCard`'s edit button and the `PageToolbar` menu button are round; `DialogContent` takes `--dialog-radius`.
+- **Pages flow in the page scroll** (`./page`, `./files`, `./list`). `PageFrame`, `EntityListPage` and `FileManager` no
+  longer take exactly the window's height from `md`: the frame grows with its content and the window scrolls (header
+  and filters scroll away, the infinite-scroll tail watches the viewport). New prop `fill` keeps the old full-height
+  frame for tools (chat, map, canvas) and marks the root `data-page-fill`; `minHeightClassName` applies only with
+  `fill`; `asSpecimen` wins over `fill`. The list card of a flowing `EntityListPage` (`EntityListCard pageScroll`,
+  `data-list-page-scroll`) clips its corners without scrolling, and its tables with tracks stick their header below
+  the chrome (`stickyHeader` defaults to `page` at `var(--nav-h)` there). Breaking for hosts that relied on the inner
+  scroll: pass `fill`.
+
 ## 0.11.0
 
 - **A card head for the file viewer** (`./files`). `FileViewer` takes `headerVariant: 'title'`: a large name over one

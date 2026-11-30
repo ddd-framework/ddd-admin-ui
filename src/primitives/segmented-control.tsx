@@ -132,16 +132,16 @@ const OPTION_TEXT_CLASS = { 32: 'text-[13px]', 36: 'text-[13px]', 40: 'text-sm',
 const ICON_ONLY_WIDTH_CLASS = { 32: 'w-7', 36: 'w-8', 40: 'w-9', 48: 'w-11' } as const;
 
 const TRACK_CLASS = {
-  default: 'bg-tint text-muted-foreground',
+  default: 'control-rail text-muted-foreground',
   onBrand: 'bg-brand-ink/25 text-brand-light',
   current: 'bg-current/10 text-current',
 } as const;
 const INDICATOR_CLASS = {
-  surface: { default: 'bg-segment-active shadow-[var(--surface-shadow)]', onBrand: 'bg-brand-light', current: 'bg-current/20' },
+  surface: { default: 'bg-control-selected control-selected-lift', onBrand: 'bg-brand-light', current: 'bg-current/20' },
   primary: { default: 'bg-primary', onBrand: 'bg-primary', current: 'bg-current/30' },
 } as const;
 const HIGHLIGHT_TEXT_CLASS = {
-  surface: { default: 'text-segment-active-foreground', onBrand: 'text-brand-ink', current: 'text-current' },
+  surface: { default: 'text-control-selected-foreground', onBrand: 'text-brand-ink', current: 'text-current' },
   primary: { default: 'text-primary-foreground', onBrand: 'text-primary-foreground', current: 'text-current' },
 } as const;
 const HOVER_TEXT_CLASS = { default: 'hover:text-foreground', onBrand: 'hover:text-primary-foreground', current: 'hover:text-current' } as const;
@@ -537,7 +537,12 @@ export const SegmentedControl = <TValue extends string = string>({
               ) : (
                 <span
                   aria-hidden
-                  className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-current/15 px-1 text-[11px] leading-none tabular-nums"
+                  className={cn(
+                    'inline-flex items-center justify-center rounded-full text-[11px] leading-none tabular-nums',
+                    tone === 'default'
+                      ? 'h-[18px] min-w-[18px] bg-counter px-1.5 font-bold text-counter-foreground'
+                      : 'h-4 min-w-4 bg-current/15 px-1'
+                  )}
                 >
                   {option.badge}
                 </span>

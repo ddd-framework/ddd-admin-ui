@@ -117,7 +117,7 @@ const FilePickerTile = ({
         </span>
       </button>
       {selected && (
-        <span className="pointer-events-none absolute top-2 left-2 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">
+        <span className="pointer-events-none absolute top-2 left-2 flex size-6 items-center justify-center rounded-full bg-control-check text-control-check-foreground shadow-sm">
           <Check className="size-4" aria-hidden />
         </span>
       )}

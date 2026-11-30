@@ -6,7 +6,7 @@ import { m } from '../i18n/store.ts';
 import { useTranslate } from '../i18n/useTranslate.ts';
 import { Button } from '../primitives/button.tsx';
 import { cn } from '../primitives/cn.ts';
-import { FIELD_FOCUS_CLASS, FIELD_RADIUS_CLASS, FIELD_SURFACE_CLASS } from '../primitives/fieldSurface.ts';
+import { FIELD_FOCUS_CLASS, FIELD_MULTILINE_RADIUS_CLASS, FIELD_SURFACE_CLASS } from '../primitives/fieldSurface.ts';
 import { SegmentedControl, type SegmentedControlOption } from '../primitives/segmented-control.tsx';
 import { FILE_TEXT_EDIT_MAX_BYTES, type FileTextDraftSource, fileTextDraftSourceOf, fileTextForSaving } from './fileTextEditing.ts';
 import type { MarkdownFileRenderer } from './MarkdownFilePreview.tsx';
@@ -127,7 +127,7 @@ export const FileTextEditor = ({ url, fileName, renderMarkdown, isSaving, onSave
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"
-            className={cn('min-h-56 w-full flex-1 resize-none p-3 font-mono text-[13px] leading-relaxed', FIELD_SURFACE_CLASS, FIELD_RADIUS_CLASS, FIELD_FOCUS_CLASS)}
+            className={cn('min-h-56 w-full flex-1 resize-none p-3 font-mono text-[13px] leading-relaxed', FIELD_SURFACE_CLASS, FIELD_MULTILINE_RADIUS_CLASS, FIELD_FOCUS_CLASS)}
           />
         </>
       )}

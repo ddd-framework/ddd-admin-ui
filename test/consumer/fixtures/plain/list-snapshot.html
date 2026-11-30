@@ -1,7 +1,7 @@
 <!-- table: rows, row action, column classes -->
 <div data-entity-list-scroll="true" class="relative overflow-auto md:min-h-0 md:flex-1" aria-busy="false">
 <table class="w-full caption-bottom text-sm">
-<thead data-slot="table-header" class="[&amp;_tr]:border-0">
+<thead data-slot="table-header" class="[&amp;_tr]:border-0" data-list-header="">
 <tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent">
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0 w-20">ID</th>
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0">Name</th>
@@ -55,7 +55,7 @@
 <!-- table: filter row, sticky header offset, more pages -->
 <div data-entity-list-scroll="true" class="relative md:min-h-0 md:flex-1 overflow-visible" aria-busy="false">
 <table class="w-full caption-bottom text-sm">
-<thead data-slot="table-header" class="[&amp;_tr]:border-0">
+<thead data-slot="table-header" class="[&amp;_tr]:border-0" data-list-header="">
 <tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent">
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0 w-20" style="top:3rem">ID</th>
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0" style="top:3rem">Name</th>
@@ -124,12 +124,12 @@
 <!-- table: selection -->
 <div data-entity-list-scroll="true" class="relative overflow-auto md:min-h-0 md:flex-1" aria-busy="false">
 <table class="w-full caption-bottom text-sm">
-<thead data-slot="table-header" class="[&amp;_tr]:border-0">
+<thead data-slot="table-header" class="[&amp;_tr]:border-0" data-list-header="">
 <tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent">
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0 w-10 pr-0">
-<button type="button" role="checkbox" aria-checked="mixed" data-state="indeterminate" value="on" data-slot="checkbox" class="peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary align-middle" aria-label="Select all loaded" title="Select all loaded">
+<button type="button" role="checkbox" aria-checked="mixed" data-state="indeterminate" value="on" data-slot="checkbox" class="peer size-[18px] shrink-0 rounded-[6px] border-[1.5px] border-control-check-edge transition-[background-color,border-color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-control-check data-[state=checked]:bg-control-check data-[state=checked]:text-control-check-foreground data-[state=indeterminate]:border-control-check data-[state=indeterminate]:bg-control-check data-[state=indeterminate]:text-control-check-foreground align-middle" aria-label="Select all loaded" title="Select all loaded">
 <span data-state="indeterminate" data-slot="checkbox-indicator" class="grid place-content-center text-current transition-none" style="pointer-events:none">
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus size-3.5" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus size-3.5" aria-hidden="true">
 <path d="M5 12h14">
 </path>
 </svg>
@@ -148,7 +148,7 @@
 <tbody data-slot="table-body" class="[&amp;_tr:last-child]:border-0">
 <tr data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted group/row" data-row-key="1">
 <td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] px-4 py-3.5 first:pl-6 last:pr-6 w-10 pr-0" data-row-action-ignore="true">
-<button type="button" role="checkbox" aria-checked="false" data-state="unchecked" value="on" data-slot="checkbox" class="peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary align-middle" aria-label="Select row 1">
+<button type="button" role="checkbox" aria-checked="false" data-state="unchecked" value="on" data-slot="checkbox" class="peer size-[18px] shrink-0 rounded-[6px] border-[1.5px] border-control-check-edge transition-[background-color,border-color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-control-check data-[state=checked]:bg-control-check data-[state=checked]:text-control-check-foreground data-[state=indeterminate]:border-control-check data-[state=indeterminate]:bg-control-check data-[state=indeterminate]:text-control-check-foreground align-middle" aria-label="Select row 1">
 </button>
 <input type="checkbox" aria-hidden="true" tabindex="-1" style="position:absolute;pointer-events:none;opacity:0;margin:0;transform:translateX(-100%)" value="on"/>
 </td>
@@ -165,9 +165,9 @@
 </tr>
 <tr data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted group/row" data-row-key="2" data-state="selected">
 <td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] px-4 py-3.5 first:pl-6 last:pr-6 w-10 pr-0" data-row-action-ignore="true">
-<button type="button" role="checkbox" aria-checked="true" data-state="checked" value="on" data-slot="checkbox" class="peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary align-middle" aria-label="Select row 2">
+<button type="button" role="checkbox" aria-checked="true" data-state="checked" value="on" data-slot="checkbox" class="peer size-[18px] shrink-0 rounded-[6px] border-[1.5px] border-control-check-edge transition-[background-color,border-color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-control-check data-[state=checked]:bg-control-check data-[state=checked]:text-control-check-foreground data-[state=indeterminate]:border-control-check data-[state=indeterminate]:bg-control-check data-[state=indeterminate]:text-control-check-foreground align-middle" aria-label="Select row 2">
 <span data-state="checked" data-slot="checkbox-indicator" class="grid place-content-center text-current transition-none" style="pointer-events:none">
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check size-3.5" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check size-3.5" aria-hidden="true">
 <path d="M20 6 9 17l-5-5">
 </path>
 </svg>
@@ -207,12 +207,12 @@
 <!-- table: first load with selection -->
 <div data-entity-list-scroll="true" class="relative overflow-auto md:min-h-0 md:flex-1" aria-busy="true">
 <table class="w-full caption-bottom text-sm">
-<thead data-slot="table-header" class="[&amp;_tr]:border-0">
+<thead data-slot="table-header" class="[&amp;_tr]:border-0" data-list-header="">
 <tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent">
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0 w-10 pr-0">
-<button type="button" role="checkbox" aria-checked="mixed" data-state="indeterminate" data-disabled="" disabled="" value="on" data-slot="checkbox" class="peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary align-middle" aria-label="Select all loaded" title="Select all loaded">
+<button type="button" role="checkbox" aria-checked="mixed" data-state="indeterminate" data-disabled="" disabled="" value="on" data-slot="checkbox" class="peer size-[18px] shrink-0 rounded-[6px] border-[1.5px] border-control-check-edge transition-[background-color,border-color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-control-check data-[state=checked]:bg-control-check data-[state=checked]:text-control-check-foreground data-[state=indeterminate]:border-control-check data-[state=indeterminate]:bg-control-check data-[state=indeterminate]:text-control-check-foreground align-middle" aria-label="Select all loaded" title="Select all loaded">
 <span data-state="indeterminate" data-disabled="" data-slot="checkbox-indicator" class="grid place-content-center text-current transition-none" style="pointer-events:none">
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus size-3.5" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus size-3.5" aria-hidden="true">
 <path d="M5 12h14">
 </path>
 </svg>
@@ -281,7 +281,7 @@
 <!-- table: no results -->
 <div data-entity-list-scroll="true" class="relative overflow-auto md:min-h-0 md:flex-1" aria-busy="false">
 <table class="w-full caption-bottom text-sm">
-<thead data-slot="table-header" class="[&amp;_tr]:border-0">
+<thead data-slot="table-header" class="[&amp;_tr]:border-0" data-list-header="">
 <tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent">
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0 w-20">ID</th>
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0">Name</th>
@@ -298,7 +298,7 @@
 <div data-slot="empty-state" class="flex flex-col items-center px-4 text-center py-16">
 <p class="max-w-md text-[13px] text-muted-foreground">Nothing matches your search</p>
 <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
-<button data-slot="button" data-variant="outline" data-size="sm" class="relative inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background border border-input bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 rounded-(--button-radius) h-8 gap-1.5 px-3 has-[&gt;svg]:px-2.5">Clear search</button>
+<button data-slot="button" data-variant="outline" data-size="sm" class="relative inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,translate,opacity] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive motion-reduce:transition-none [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background border control-button hover:control-button-hover active:control-pressed rounded-(--button-radius) h-(--control-height-sm) gap-1.5 px-3 has-[&gt;svg]:px-2.5">Clear search</button>
 </div>
 </div>
 </div>
@@ -307,7 +307,7 @@
 <!-- table: empty -->
 <div data-entity-list-scroll="true" class="relative overflow-auto md:min-h-0 md:flex-1" aria-busy="false">
 <table class="w-full caption-bottom text-sm">
-<thead data-slot="table-header" class="[&amp;_tr]:border-0">
+<thead data-slot="table-header" class="[&amp;_tr]:border-0" data-list-header="">
 <tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent">
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0 w-20">ID</th>
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0">Name</th>
@@ -330,7 +330,7 @@
 <!-- table: error -->
 <div data-entity-list-scroll="true" class="relative overflow-auto md:min-h-0 md:flex-1" aria-busy="false">
 <table class="w-full caption-bottom text-sm">
-<thead data-slot="table-header" class="[&amp;_tr]:border-0">
+<thead data-slot="table-header" class="[&amp;_tr]:border-0" data-list-header="">
 <tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent">
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0 w-20">ID</th>
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0">Name</th>
@@ -353,12 +353,12 @@
 <!-- body: table only -->
 <div data-entity-list-scroll="true" class="relative overflow-auto md:min-h-0 md:flex-1" aria-busy="false">
 <table class="w-full caption-bottom text-sm">
-<thead data-slot="table-header" class="[&amp;_tr]:border-0">
+<thead data-slot="table-header" class="[&amp;_tr]:border-0" data-list-header="">
 <tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent">
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0 w-10 pr-0">
-<button type="button" role="checkbox" aria-checked="mixed" data-state="indeterminate" value="on" data-slot="checkbox" class="peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary align-middle" aria-label="Select all loaded" title="Select all loaded">
+<button type="button" role="checkbox" aria-checked="mixed" data-state="indeterminate" value="on" data-slot="checkbox" class="peer size-[18px] shrink-0 rounded-[6px] border-[1.5px] border-control-check-edge transition-[background-color,border-color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-control-check data-[state=checked]:bg-control-check data-[state=checked]:text-control-check-foreground data-[state=indeterminate]:border-control-check data-[state=indeterminate]:bg-control-check data-[state=indeterminate]:text-control-check-foreground align-middle" aria-label="Select all loaded" title="Select all loaded">
 <span data-state="indeterminate" data-slot="checkbox-indicator" class="grid place-content-center text-current transition-none" style="pointer-events:none">
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus size-3.5" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus size-3.5" aria-hidden="true">
 <path d="M5 12h14">
 </path>
 </svg>
@@ -377,7 +377,7 @@
 <tbody data-slot="table-body" class="[&amp;_tr:last-child]:border-0">
 <tr data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted group/row" data-row-key="1">
 <td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] px-4 py-3.5 first:pl-6 last:pr-6 w-10 pr-0" data-row-action-ignore="true">
-<button type="button" role="checkbox" aria-checked="false" data-state="unchecked" value="on" data-slot="checkbox" class="peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary align-middle" aria-label="Select row 1">
+<button type="button" role="checkbox" aria-checked="false" data-state="unchecked" value="on" data-slot="checkbox" class="peer size-[18px] shrink-0 rounded-[6px] border-[1.5px] border-control-check-edge transition-[background-color,border-color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-control-check data-[state=checked]:bg-control-check data-[state=checked]:text-control-check-foreground data-[state=indeterminate]:border-control-check data-[state=indeterminate]:bg-control-check data-[state=indeterminate]:text-control-check-foreground align-middle" aria-label="Select row 1">
 </button>
 <input type="checkbox" aria-hidden="true" tabindex="-1" style="position:absolute;pointer-events:none;opacity:0;margin:0;transform:translateX(-100%)" value="on"/>
 </td>
@@ -394,9 +394,9 @@
 </tr>
 <tr data-slot="table-row" class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted group/row" data-row-key="2" data-state="selected">
 <td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] px-4 py-3.5 first:pl-6 last:pr-6 w-10 pr-0" data-row-action-ignore="true">
-<button type="button" role="checkbox" aria-checked="true" data-state="checked" value="on" data-slot="checkbox" class="peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary align-middle" aria-label="Select row 2">
+<button type="button" role="checkbox" aria-checked="true" data-state="checked" value="on" data-slot="checkbox" class="peer size-[18px] shrink-0 rounded-[6px] border-[1.5px] border-control-check-edge transition-[background-color,border-color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-control-check data-[state=checked]:bg-control-check data-[state=checked]:text-control-check-foreground data-[state=indeterminate]:border-control-check data-[state=indeterminate]:bg-control-check data-[state=indeterminate]:text-control-check-foreground align-middle" aria-label="Select row 2">
 <span data-state="checked" data-slot="checkbox-indicator" class="grid place-content-center text-current transition-none" style="pointer-events:none">
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check size-3.5" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check size-3.5" aria-hidden="true">
 <path d="M20 6 9 17l-5-5">
 </path>
 </svg>
@@ -436,7 +436,7 @@
 <!-- body: table with phone cards -->
 <div data-entity-list-scroll="true" class="relative overflow-auto md:min-h-0 md:flex-1 hidden md:block" aria-busy="false">
 <table class="w-full caption-bottom text-sm">
-<thead data-slot="table-header" class="[&amp;_tr]:border-0">
+<thead data-slot="table-header" class="[&amp;_tr]:border-0" data-list-header="">
 <tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent">
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0 w-20">ID</th>
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0">Name</th>
@@ -515,7 +515,7 @@
 <!-- body: extra mode without a renderer -->
 <div data-entity-list-scroll="true" class="relative overflow-auto md:min-h-0 md:flex-1" aria-busy="false">
 <table class="w-full caption-bottom text-sm">
-<thead data-slot="table-header" class="[&amp;_tr]:border-0">
+<thead data-slot="table-header" class="[&amp;_tr]:border-0" data-list-header="">
 <tr data-slot="table-row" class="border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted hover:bg-transparent">
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0 w-20">ID</th>
 <th data-slot="table-head" class="text-left align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px] sticky z-(--layer-raised) h-12 bg-card px-4 text-[11.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase shadow-list-header-rule first:pl-6 last:pr-6 top-0">Name</th>

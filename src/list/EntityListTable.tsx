@@ -17,6 +17,7 @@ import {
 import { Checkbox, Skeleton, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../primitives/index.ts';
 import { useTranslate } from '../i18n/index.ts';
 import { cn } from '../primitives/cn.ts';
+import { useListPageScroll } from './listPageScroll.ts';
 import { EntityListLoadMore } from './EntityListLoadMore.tsx';
 import { EntityListStatus } from './EntityListStatus.tsx';
 import type { EntityListDataProps, RowActionResolver } from './types.ts';
@@ -134,8 +135,10 @@ export interface EntityListTableProps<TItem> extends EntityListDataProps<TItem> 
   /**
    * Where the header sticks. `scroller` (default): inside the table's own scroll container. `page` (a table with
    * tracks): the header sticks to the page (at `stickyHeaderTop`) while the body scrolls sideways in its own scroller
-   * and the header follows it; the table's ancestors up to the page must not scroll or clip. Without tracks `page`
-   * behaves like `scroller`.
+   * and the header follows it; the table's ancestors up to the page must not scroll or clip. A content-sized table
+   * (no tracks) keeps one scroller and its header follows the page scroll (moved down inside the table, never past its
+   * last row). Either way the header carries `data-list-header-stuck` while it is held below the chrome. Default:
+   * `page` (at `var(--nav-h)`) inside the list card of a flowing `EntityListPage`, else `scroller`.
    */
   stickyHeader?: 'scroller' | 'page';
   /** Sortable headers that are not sorted carry `aria-sort="none"` (default: no attribute on them). */
@@ -577,7 +580,7 @@ export const EntityListTable = <TItem,>({
   skeletonRows = 8,
   selection,
   className,
-  stickyHeaderTop,
+  stickyHeaderTop: stickyHeaderTopProp,
   sort,
   onSortChange,
   sortRequired = false,
@@ -586,7 +589,7 @@ export const EntityListTable = <TItem,>({
   rowKeyboardActivation = false,
   selectionHitArea = 'checkbox',
   fillWidth = false,
-  stickyHeader = 'scroller',
+  stickyHeader: stickyHeaderProp,
   markUnsortedHeaders = false,
   rowHover = 'all',
   pinEdge = 'cell',
@@ -692,14 +695,23 @@ export const EntityListTable = <TItem,>({
   const trackSignature = tracks.map(track => `${track.width ?? ''}/${track.minWidth ?? ''}`).join(' ');
   // `'content'` tracks: their header cells are measured like the cells of a content-sized table
   const measuresCells = !sized || tracks.some(isContentTrack);
+  // a flowing list page (EntityListPage without `fill`): the header sticks below the chrome by default
+  const listPageScroll = useListPageScroll();
+  const stickyHeader = stickyHeaderProp ?? (listPageScroll ? 'page' : 'scroller');
+  const stickyHeaderTop =
+    stickyHeaderTopProp ?? (listPageScroll && stickyHeaderProp === undefined ? 'var(--nav-h, 0px)' : undefined);
   // the header sticks to the page while the body scrolls sideways in its own scroller (tables with tracks)
   const pageHeader = stickyHeader === 'page' && sized;
-  const headerTopStyle = stickyHeaderTop && !pageHeader ? { top: stickyHeaderTop } : undefined;
+  // a content-sized table on the page: a sticky cell would stick inside its own scroller (which never scrolls
+  // vertically), so the header follows the page scroll instead (`followPageScroll` below)
+  const followsPage = stickyHeader === 'page' && !sized;
+  const headerTopStyle = stickyHeaderTop && !pageHeader && !followsPage ? { top: stickyHeaderTop } : undefined;
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const headerScrollRef = useRef<HTMLDivElement>(null);
   const headerRowRef = useRef<HTMLTableRowElement>(null);
   const pageHostRef = useRef<HTMLDivElement>(null);
+  const headerGroupRef = useRef<HTMLTableSectionElement>(null);
   const edgeOriginRef = useRef<HTMLDivElement>(null);
   const edgeStartRef = useRef<HTMLDivElement>(null);
   const edgeEndRef = useRef<HTMLDivElement>(null);
@@ -792,6 +804,51 @@ export const EntityListTable = <TItem,>({
       }
     };
   }, [usesLayout, sized, measuresCells, trackSignature, pageHeader, positionEdgeOverlays]);
+  // `stickyHeader="page"`: mark the header while it is held below the chrome (`data-list-header-stuck`: its shadow) and,
+  // in a content-sized table, move it down with the page scroll inside the table (never past the last row)
+  useLayoutEffect(() => {
+    if (stickyHeader !== 'page' || typeof window === 'undefined') return;
+    const host = pageHeader ? pageHostRef.current : scrollRef.current;
+    const head = pageHeader ? headerScrollRef.current : headerGroupRef.current;
+    if (!host || !head) return;
+    const probe = document.createElement('div');
+    probe.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;height:${stickyHeaderTop ?? '0px'}`;
+    let offset = 0;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const hostTop = host.getBoundingClientRect().top;
+      const past = offset - hostTop;
+      head.toggleAttribute('data-list-header-stuck', past > 0.5);
+      if (!followsPage) return;
+      const table = head.closest('table');
+      const room = Math.max(0, (table?.offsetHeight ?? 0) - head.offsetHeight);
+      const shift = Math.min(Math.max(past, 0), room);
+      head.style.transform = shift > 0 ? `translateY(${shift}px)` : '';
+    };
+    const schedule = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(update);
+    };
+    const measureOffset = () => {
+      host.appendChild(probe);
+      offset = probe.offsetHeight;
+      probe.remove();
+      schedule();
+    };
+    measureOffset();
+    window.addEventListener('scroll', schedule, { passive: true, capture: true });
+    window.addEventListener('resize', measureOffset, { passive: true });
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+    observer?.observe(host);
+    return () => {
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule, { capture: true });
+      window.removeEventListener('resize', measureOffset);
+      observer?.disconnect();
+      head.removeAttribute('data-list-header-stuck');
+      head.style.transform = '';
+    };
+  }, [stickyHeader, stickyHeaderTop, pageHeader, followsPage]);
   // the pinned edge cells move with the placements (a re-render): the overlays follow
   useLayoutEffect(() => {
     if (overlayEdges) positionEdgeOverlays();
@@ -866,7 +923,9 @@ export const EntityListTable = <TItem,>({
 
   const header = (
     <TableHeader
-      className="[&_tr]:border-0"
+      ref={headerGroupRef}
+      data-list-header=""
+      className={cn('[&_tr]:border-0', followsPage && 'relative z-(--layer-sticky) will-change-transform')}
       role={roleIn(layout, 'rowgroup')}
       style={sized && headerTopStyle ? headerTopStyle : undefined}
     >

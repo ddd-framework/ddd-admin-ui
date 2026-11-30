@@ -115,13 +115,13 @@ export const MultiSelect = ({
         <div
           data-slot="multi-select"
           className={cn(
-            // Shape by role: a form field — 12 px, card fill, quiet edge, strong edge on hover / while open.
-            'flex w-full items-center gap-1 px-2',
+            // Shape by role: a form field — `--control-radius`, the context's fill, the open look while open.
+            'flex w-full items-center gap-1 pr-2 pl-[max(0.5rem,calc(var(--control-padding-x)-0.25rem))]',
             FIELD_SURFACE_CLASS,
             FIELD_RADIUS_CLASS,
             FIELD_FOCUS_WITHIN_CLASS,
-            open && 'border-field-edge-strong',
-            size === 'sm' ? 'min-h-8 py-0.5' : 'min-h-9 py-1',
+            open && 'control-field-open',
+            size === 'sm' ? 'min-h-(--control-height-sm) py-0.5' : 'min-h-(--control-height) py-1',
             disabled && 'cursor-not-allowed opacity-50',
             className
           )}
@@ -195,8 +195,8 @@ export const MultiSelect = ({
                       >
                         <span
                           className={cn(
-                            'flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input',
-                            isPicked && 'border-primary bg-primary text-primary-foreground'
+                            'flex size-4 shrink-0 items-center justify-center rounded-[5px] border-[1.5px] border-control-check-edge',
+                            isPicked && 'border-control-check bg-control-check text-control-check-foreground'
                           )}
                           aria-hidden
                         >

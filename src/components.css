@@ -2,7 +2,8 @@
   Structural CSS of the blocks and primitives. Import it after `tailwindcss` (and `theme.css`). Colours come from the
   host's Tailwind theme (`--theme(--color-…)`), alphas and shadows from plain custom properties the host sets on
   `:root` and `.dark` (`--surface-alpha`, `--surface-shadow`, `--glass-alpha`, `--surface-glass-alpha`,
-  `--surface-glass-strong-alpha`, `--glass-shadow`, `--glass-control-shadow`).
+  `--surface-glass-strong-alpha`, `--glass-shadow`, `--glass-control-shadow`) and the optional control roles
+  (`--control-*`, `--counter`, see "Controls" below and tokens.json).
 */
 @source './';
 
@@ -33,9 +34,261 @@
     --list-card-radius: 1.5rem;
     --font-display: inherit;
     --font-display-weight: 600;
+    /* Controls (0.12): corner of every single-line field (Input, Select, Combobox, date, search), of multi-line fields
+       (Textarea, markdown and code frames), the inline padding of a field, the heights M / L of buttons and fields, the
+       height of the list toolbar's controls, the gap between a focused field and its ring, the lift of a button on
+       hover. The defaults are the shapes before 0.12: a host sets 9999px, 20px, 18px, 2rem, 2.5rem, 3rem, 2.5rem, 2px,
+       -1px for the pill look (heights S / M / L). */
+    --control-radius: 0.75rem;
+    --control-radius-multiline: 0.75rem;
+    --control-padding-x: 0.75rem;
+    --control-height-sm: 2rem;
+    --control-height: 2.25rem;
+    --control-height-lg: 2.5rem;
+    --control-bar-height: 2rem;
+    --control-focus-gap: 0px;
+    --control-hover-raise: 0px;
   }
 }
 
+/*
+  Controls (0.12): one look for buttons, fields, chips, segments and pills, chosen by the CONTEXT, not by a prop.
+
+  - On the page ground a control reads the glass roles: `--control-glass` (rest fill), `--control-glass-hover`,
+    `--control-blur` (backdrop filter), `--control-shadow` / `--control-shadow-hover` (buttons, chips, segment tracks),
+    `--control-shadow-field` (fields: a step weaker), `--control-shadow-selected` (the active segment).
+  - Inside a card, a dialog, a sheet, a popover or a sticky glass bar it lies flat: `--control-bg` /
+    `--control-bg-hover`, no shadow, no blur, no lift (`.surface`, `[data-slot=dialog-content]`, … below; a host marks
+    its own containers `data-control-surface="flat"`, or `"glass"` to bring the page look back inside one).
+  - A focused field is solid `--control-bg-focus`; every control focuses with the `--ring`, `--control-focus-gap` away.
+  - `--control-edge` / `--control-edge-hover` colour the 1 px edge of fields and secondary buttons (`transparent` for
+    borderless controls).
+  - `--control-hairline` / `--control-hairline-hover` draw a 1 px inset line on the page ground (fields, bar controls,
+    buttons, chips, tracks) so a white glass control stays visible on a white ground; it adds to the shadow (no layout
+    shift), lies flat controls without it and gives way to the focus ring. Unset: no line.
+
+  Every role is optional. Unset, each control falls back to its look before 0.12 (fields: card fill and the
+  `--field-edge`; outline buttons: background fill and the input edge; search and bar menus: the tint pill; the list
+  toolbar's glass), so a host that sets none of them renders as before. The context rules set the resolved
+  `--control-fill`, `--control-fill-hover`, `--control-lift*`, `--control-backdrop`, `--control-raise` and
+  `--control-focus-gap-color`; a use site reads them with the role and its old look as fallbacks.
+*/
+@layer components {
+  :where(
+      .surface,
+      .glass-bar,
+      [data-slot='dialog-content'],
+      [data-slot='sheet-content'],
+      [data-slot='popover-content'],
+      [data-slot='dropdown-menu-content'],
+      [data-slot='select-content'],
+      [data-control-surface='flat']
+    ) {
+    --control-fill: var(--control-bg);
+    --control-fill-hover: var(--control-bg-hover);
+    --control-lift: 0 0 #0000;
+    --control-lift-hover: 0 0 #0000;
+    --control-lift-field: 0 0 #0000;
+    --control-lift-selected: 0 0 #0000;
+    --control-backdrop: none;
+    --control-raise: 0px;
+    --control-line: 0 0 #0000;
+    --control-line-hover: 0 0 #0000;
+    --control-focus-gap-color: --theme(--color-card);
+  }
+  :where([data-slot='dialog-content'], [data-slot='popover-content'], [data-slot='dropdown-menu-content']) {
+    --control-focus-gap-color: --theme(--color-popover);
+  }
+  /* A list card whose toolbar sits on the page ground: its toolbar is on the page again (glass), its table card and
+     grid cards flat. The toolbar keeps the glass of the toolbar before 0.12 when the host sets no roles. */
+  .surface:has(> [data-list-toolbar]) {
+    --control-fill: initial;
+    --control-fill-hover: initial;
+    --control-lift: initial;
+    --control-lift-hover: initial;
+    --control-lift-field: initial;
+    --control-lift-selected: initial;
+    --control-backdrop: initial;
+    --control-raise: initial;
+    --control-line: initial;
+    --control-line-hover: initial;
+    --control-focus-gap-color: initial;
+  }
+  .surface:has(> [data-list-toolbar]) > [data-list-toolbar] {
+    --control-fill: var(
+      --control-glass,
+      color-mix(in oklab, --theme(--color-card) var(--surface-glass-strong-alpha), transparent)
+    );
+    --control-fill-hover: var(
+      --control-glass-hover,
+      color-mix(in oklab, --theme(--color-card) var(--surface-glass-strong-alpha), transparent)
+    );
+    --control-lift: var(--control-shadow, var(--glass-control-shadow, 0 0 #0000));
+    --control-lift-field: var(--control-shadow-field, var(--glass-control-shadow, 0 0 #0000));
+    --control-backdrop: var(--control-blur, blur(16px));
+  }
+  /* The toolbar's buttons (Filters, Clear filters) never draw an edge. */
+  .surface:has(> [data-list-toolbar]) > [data-list-toolbar] [data-slot='button'] {
+    --control-edge: transparent;
+  }
+  .surface:has(> [data-list-toolbar]) > [data-list-toolbar] + *,
+  .surface .surface:has(> [data-list-toolbar]),
+  .surface .surface:has(> [data-list-toolbar]) > [data-list-toolbar] {
+    --control-fill: var(--control-bg);
+    --control-fill-hover: var(--control-bg-hover);
+    --control-lift: 0 0 #0000;
+    --control-lift-hover: 0 0 #0000;
+    --control-lift-field: 0 0 #0000;
+    --control-lift-selected: 0 0 #0000;
+    --control-backdrop: none;
+    --control-raise: 0px;
+    --control-line: 0 0 #0000;
+    --control-line-hover: 0 0 #0000;
+    --control-focus-gap-color: --theme(--color-card);
+  }
+  [data-control-surface='glass'] {
+    --control-fill: initial;
+    --control-fill-hover: initial;
+    --control-lift: initial;
+    --control-lift-hover: initial;
+    --control-lift-field: initial;
+    --control-lift-selected: initial;
+    --control-backdrop: initial;
+    --control-raise: initial;
+    --control-line: initial;
+    --control-line-hover: initial;
+    --control-focus-gap-color: initial;
+  }
+}
+
+/* Each control utility writes its shadow as Tailwind's `--tw-shadow` and composes `box-shadow` from the ring offset,
+   the ring and that shadow, so a focus ring (`ring-*`) adds to the lift instead of replacing it. */
+/* A field you type into or pick in (Input, Select, Combobox, date, MultiSelect, Textarea, `Button variant="field"`). */
+@utility control-field {
+  --control-line-shadow: var(--control-line, inset 0 0 0 1px var(--control-hairline, #0000));
+  border-color: var(--control-edge, --theme(--color-field-edge));
+  background-color: var(--control-fill, var(--control-glass, --theme(--color-card)));
+  -webkit-backdrop-filter: var(--control-backdrop, var(--control-blur, none));
+  backdrop-filter: var(--control-backdrop, var(--control-blur, none));
+  --tw-shadow: var(--control-lift-field, var(--control-shadow-field, 0 0 #0000));
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--control-line-shadow), var(--tw-shadow);
+}
+@utility control-field-hover {
+  --control-line-shadow: var(--control-line-hover, inset 0 0 0 1px var(--control-hairline-hover, var(--control-hairline, #0000)));
+  border-color: var(--control-edge-hover, --theme(--color-field-edge-strong));
+  background-color: var(
+    --control-fill-hover,
+    var(--control-glass-hover, var(--control-fill, var(--control-glass, --theme(--color-card))))
+  );
+  --tw-shadow: var(--control-lift, var(--control-shadow, var(--control-lift-field, var(--control-shadow-field, 0 0 #0000))));
+}
+/* An open picker (Select, Combobox, MultiSelect): the strong edge, the focus fill. */
+@utility control-field-open {
+  --control-line-shadow: var(--control-line-hover, inset 0 0 0 1px var(--control-hairline-hover, var(--control-hairline, #0000)));
+  border-color: var(--control-edge-hover, --theme(--color-field-edge-strong));
+  background-color: var(--control-bg-focus, var(--control-fill, var(--control-glass, --theme(--color-card))));
+}
+/* A focused field: solid (`--control-bg-focus`) with the ring, `--control-focus-gap` away from it. */
+@utility control-field-focus {
+  --control-line-shadow: 0 0 #0000;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  background-color: var(--control-bg-focus, var(--control-fill, var(--control-glass, --theme(--color-card))));
+  --tw-ring-offset-width: var(--control-focus-gap, 0px);
+  --tw-ring-offset-shadow: 0 0 0 var(--control-focus-gap, 0px)
+    var(--control-focus-gap-color, --theme(--color-background));
+  --tw-ring-shadow: 0 0 0 calc(2px + var(--control-focus-gap, 0px)) --theme(--color-ring);
+}
+/* The error state of a field: the danger edge (the border box, no layout shift) and its 7 % surface. */
+@utility control-field-invalid {
+  border-color: --theme(--color-destructive);
+  background-color: var(--control-invalid-bg, var(--control-fill, var(--control-glass, --theme(--color-card))));
+}
+/* A control in a bar (the search, a bar menu): the tint pill before 0.12, the field's surface with roles. */
+@utility control-bar {
+  --control-line-shadow: var(--control-line, inset 0 0 0 1px var(--control-hairline, #0000));
+  border-color: transparent;
+  background-color: var(--control-fill, var(--control-glass, --theme(--color-tint)));
+  -webkit-backdrop-filter: var(--control-backdrop, var(--control-blur, none));
+  backdrop-filter: var(--control-backdrop, var(--control-blur, none));
+  --tw-shadow: var(--control-lift-field, var(--control-shadow-field, 0 0 #0000));
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--control-line-shadow), var(--tw-shadow);
+}
+@utility control-bar-hover {
+  --control-line-shadow: var(--control-line-hover, inset 0 0 0 1px var(--control-hairline-hover, var(--control-hairline, #0000)));
+  border-color: transparent;
+  background-color: var(--control-fill-hover, var(--control-glass-hover, --theme(--color-tint-strong)));
+  --tw-shadow: var(--control-lift, var(--control-shadow, var(--control-lift-field, var(--control-shadow-field, 0 0 #0000))));
+}
+/* A secondary button (`Button variant="secondary"`, alias `outline`) and the round icon buttons beside it. */
+@utility control-button {
+  --control-line-shadow: var(--control-line, inset 0 0 0 1px var(--control-hairline, #0000));
+  border-color: var(--control-edge, --theme(--color-input));
+  background-color: var(--control-fill, var(--control-glass, --theme(--color-background)));
+  -webkit-backdrop-filter: var(--control-backdrop, var(--control-blur, none));
+  backdrop-filter: var(--control-backdrop, var(--control-blur, none));
+  --tw-shadow: var(--control-lift, var(--control-shadow, 0 0 #0000));
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--control-line-shadow), var(--tw-shadow);
+}
+@utility control-button-hover {
+  --control-line-shadow: var(--control-line-hover, inset 0 0 0 1px var(--control-hairline-hover, var(--control-hairline, #0000)));
+  background-color: var(--control-fill-hover, var(--control-glass-hover, --theme(--color-muted)));
+  --tw-shadow: var(--control-lift-hover, var(--control-shadow-hover, var(--control-lift, var(--control-shadow, 0 0 #0000))));
+  translate: 0 var(--control-raise, var(--control-hover-raise, 0px));
+}
+/* The edge of a danger button (`destructive-outline` / `danger`): `--control-edge`, else red at 45 %. After
+   `control-button` in the source, so it takes over the edge. */
+@utility control-button-danger {
+  border-color: var(--control-edge, color-mix(in oklab, --theme(--color-destructive) 45%, transparent));
+}
+/* Pressed: flat on the ground again (no lift, the rest shadow). */
+@utility control-pressed {
+  translate: 0 0;
+  --tw-shadow: var(--control-lift, var(--control-shadow, 0 0 #0000));
+}
+/* A chip or quick-filter pill at rest: the glass tone before 0.12, the control glass with roles. */
+@utility control-chip {
+  --control-line-shadow: var(--control-line, inset 0 0 0 1px var(--control-hairline, #0000));
+  background-color: var(
+    --control-fill,
+    var(--control-glass, color-mix(in oklab, --theme(--color-card) var(--surface-glass-alpha), transparent))
+  );
+  -webkit-backdrop-filter: var(--control-backdrop, var(--control-blur, blur(16px)));
+  backdrop-filter: var(--control-backdrop, var(--control-blur, blur(16px)));
+  --tw-shadow: var(--control-lift, var(--control-shadow, var(--glass-shadow, 0 0 #0000)));
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--control-line-shadow), var(--tw-shadow);
+}
+@utility control-chip-hover {
+  --control-line-shadow: var(--control-line-hover, inset 0 0 0 1px var(--control-hairline-hover, var(--control-hairline, #0000)));
+  background-color: var(
+    --control-fill-hover,
+    var(
+      --control-glass-hover,
+      var(--control-fill, var(--control-glass, color-mix(in oklab, --theme(--color-card) var(--surface-glass-alpha), transparent)))
+    )
+  );
+}
+/* The track of a segmented control, the tab bar and the view switch: the tint before 0.12, glass with roles. */
+@utility control-rail {
+  --control-line-shadow: var(--control-line, inset 0 0 0 1px var(--control-hairline, #0000));
+  background-color: var(--control-fill, var(--control-glass, --theme(--color-tint)));
+  -webkit-backdrop-filter: var(--control-backdrop, var(--control-blur, none));
+  backdrop-filter: var(--control-backdrop, var(--control-blur, none));
+  --tw-shadow: var(--control-lift, var(--control-shadow, 0 0 #0000));
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--control-line-shadow), var(--tw-shadow);
+}
+/* The active segment, tab or view: `--control-shadow-selected`, else the card shadow as before 0.12. */
+@utility control-selected-lift {
+  --control-line-shadow: 0 0 #0000;
+  --tw-shadow: var(--control-lift-selected, var(--control-shadow-selected, var(--surface-shadow, 0 0 #0000)));
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--control-line-shadow), var(--tw-shadow);
+}
 /* Display type: page titles, card titles of a hero, key figures (`--font-display`, `--font-display-weight`). */
 @utility type-display {
   font-family: var(--font-display, inherit);
@@ -74,6 +327,13 @@
    a host that binds its colours in a JS config has no such property. */
 @utility shadow-list-header-rule {
   box-shadow: inset 0 -1px 0 --theme(--color-border);
+}
+/* A list header held below the chrome (`stickyHeader="page"`, `data-list-header-stuck`): its rule plus a soft shadow
+   over the rows that pass under it (`--list-header-stuck-shadow`). */
+:where([data-list-header-stuck]) th {
+  box-shadow:
+    inset 0 -1px 0 --theme(--color-border),
+    var(--list-header-stuck-shadow, 0 10px 16px -12px rgb(0 0 0 / 0.22));
 }
 
 @utility animate-shimmer {
@@ -179,6 +439,11 @@
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     box-shadow: var(--surface-shadow);
+  }
+  /* A flowing list page (`EntityListCard pageScroll`): the table card clips its corners without becoming a scroll
+     container, so the table header can stick below the chrome while the window scrolls. */
+  .surface[data-list-page-scroll]:has(> [data-list-toolbar]):not(:has([data-entity-grid])) > [data-list-toolbar] + * {
+    overflow: clip;
   }
   /* The table card of a list inside a card: a hairline, never a second shadow. */
   .surface .surface:has(> [data-list-toolbar]):not(:has([data-entity-grid])) > [data-list-toolbar] + * {
@@ -313,29 +578,8 @@
   padding-bottom: 1rem;
 }
 
-/* Filter controls on the page background in the glass tone: search, filter fields and the outline buttons of the
-   toolbar as frosted fields with a soft glass shadow. Shape by role: the pills — the search (`data-control="pill"`), a
-   toolbar menu (`SelectTrigger variant="pill"`) and the pill buttons (Filters, Clear filters) — drop their edge; a form
-   field in the Filters panel keeps its quiet edge over the glass. */
-.surface:has(> [data-list-toolbar]) > [data-list-toolbar]
-  :is(
-    [data-slot="input"],
-    [data-slot="select-trigger"],
-    [data-slot="multi-select"],
-    [role="combobox"]:not([data-slot="multi-select"] *),
-    [data-slot="button"][data-variant="outline"]
-  ) {
-  background-color: color-mix(in oklab, --theme(--color-card) var(--surface-glass-strong-alpha), transparent);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  /* A short glass shadow: the filter panel clips 12 px around its fields (collapse animation). */
-  box-shadow: var(--glass-control-shadow);
-}
-.surface:has(> [data-list-toolbar]) > [data-list-toolbar]
-  :is([data-control="pill"], [data-slot="button"][data-variant="outline"]) {
-  border-color: transparent;
-}
-/* Chips inside the glass multi-select: the quiet ink tint instead of the grey `secondary` block. */
+/* Chips inside a multi-select of the list toolbar: the quiet ink tint instead of the grey `secondary` block. (The
+   toolbar's glass fields come from the control context above since 0.12.) */
 .surface:has(> [data-list-toolbar]) > [data-list-toolbar] [data-slot="multi-select-chip"] {
   background-color: --theme(--color-tint-strong);
 }

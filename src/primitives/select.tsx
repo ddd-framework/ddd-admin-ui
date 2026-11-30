@@ -7,6 +7,7 @@ import { Select as SelectPrimitive } from "radix-ui"
 import {
   CONTROL_SURFACE_CLASS,
   FIELD_FOCUS_CLASS,
+  FIELD_OPEN_CLASS,
   FIELD_RADIUS_CLASS,
   FIELD_SURFACE_CLASS,
 } from "./fieldSurface.ts"
@@ -32,8 +33,9 @@ function SelectValue({
 }
 
 /**
- * `field` (default): a Select in a form — the 12 px field with its quiet edge, like the Input beside it. `pill`: a menu
- * in a bar (sort, scope, period) next to a search or a segmented track — the tint pill.
+ * `field` (default): a Select in a form — the field of the Input beside it. `pill`: a menu in a bar (sort, scope,
+ * period) next to a search or a segmented track — the bar pill. With the control roles of 0.12 both are the same pill
+ * (`--control-radius: 9999px`); `variant` only matters for a host without them. Open = the focus look.
  */
 function SelectTrigger({
   className,
@@ -51,10 +53,12 @@ function SelectTrigger({
       data-size={size}
       data-control={variant}
       className={cn(
-        "flex w-fit items-center justify-between gap-2 py-2 text-sm whitespace-nowrap data-[placeholder]:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
+        "flex w-fit items-center justify-between gap-2 py-2 text-sm whitespace-nowrap data-[placeholder]:text-muted-foreground *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
+        // the height as a plain class (not a data variant), so a caller's h-* wins through cn
+        size === "sm" ? "h-(--control-height-sm)" : "h-(--control-height)",
         variant === "pill"
-          ? cn(CONTROL_SURFACE_CLASS, "pr-3 pl-4 data-[state=open]:bg-tint-strong")
-          : cn(FIELD_SURFACE_CLASS, FIELD_RADIUS_CLASS, "pr-2.5 pl-3 data-[state=open]:border-field-edge-strong"),
+          ? cn(CONTROL_SURFACE_CLASS, "pr-3 pl-4 data-[state=open]:control-bar-hover")
+          : cn(FIELD_SURFACE_CLASS, FIELD_RADIUS_CLASS, "pr-3 pl-(--control-padding-x)", FIELD_OPEN_CLASS),
         FIELD_FOCUS_CLASS,
         className
       )}

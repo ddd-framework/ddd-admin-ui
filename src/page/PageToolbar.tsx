@@ -42,7 +42,7 @@ export const ExportButton = ({ onExport, label, isExporting, disabled }: ExportB
   };
 
   return (
-    <Button type="button" variant="outline" onClick={handleClick} disabled={disabled || busy}>
+    <Button type="button" variant="secondary" onClick={handleClick} disabled={disabled || busy}>
       {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Download aria-hidden />}
       {label ?? t('Export to Excel')}
     </Button>
@@ -78,7 +78,7 @@ export const MoreActionsMenu = ({ items, label, disabled }: MoreActionsMenuProps
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="icon" aria-label={triggerLabel} title={triggerLabel} disabled={disabled}>
+        <Button type="button" variant="secondary" size="icon" rounded="full" aria-label={triggerLabel} title={triggerLabel} disabled={disabled}>
           <MoreHorizontal />
         </Button>
       </DropdownMenuTrigger>

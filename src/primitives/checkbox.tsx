@@ -13,7 +13,9 @@ function Checkbox({
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary",
+        // The box is the only cue (0.12): a 1.5 px edge (`--control-check-edge`, ≥ 3 : 1), on = the check fill
+        // (`--control-check`; ink in the pill look, the action fill by default), the one focus ring.
+        "peer size-[18px] shrink-0 rounded-[6px] border-[1.5px] border-control-check-edge transition-[background-color,border-color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-control-check data-[state=checked]:bg-control-check data-[state=checked]:text-control-check-foreground data-[state=indeterminate]:border-control-check data-[state=indeterminate]:bg-control-check data-[state=indeterminate]:text-control-check-foreground",
         className
       )}
       {...props}
@@ -23,9 +25,9 @@ function Checkbox({
         className="grid place-content-center text-current transition-none"
       >
         {props.checked === "indeterminate" ? (
-          <MinusIcon className="size-3.5" />
+          <MinusIcon className="size-3.5" strokeWidth={3} />
         ) : (
-          <CheckIcon className="size-3.5" />
+          <CheckIcon className="size-3.5" strokeWidth={3} />
         )}
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>

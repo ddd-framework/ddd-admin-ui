@@ -36,7 +36,7 @@ export interface MarkdownEditorProps {
 const preventDrop = (event: DragEvent<HTMLDivElement>) => event.preventDefault();
 
 const FRAME_CLASS =
-  'overflow-hidden rounded-xl border border-field-edge bg-card transition-colors hover:border-field-edge-strong';
+  'overflow-hidden rounded-(--control-radius-multiline) border control-field transition-[background-color,border-color,box-shadow] hover:control-field-hover';
 
 /**
  * A markdown field: `@uiw/react-md-editor` (optional peer) in edit mode with a preview toggle, its preview sanitised

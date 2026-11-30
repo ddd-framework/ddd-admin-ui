@@ -25,15 +25,20 @@ export interface EntityListPageProps {
   children: ReactNode;
   /** Drawn as a specimen inside another page (see `PageFrame.asSpecimen`): no `data-page-frame`, no full-height frame. */
   asSpecimen?: boolean;
+  /**
+   * The old full-height frame (`PageFrame fill`): from `md` the card takes the room the header leaves and the list
+   * scrolls inside it. Default: the list flows in the page scroll.
+   */
+  fill?: boolean;
   className?: string;
 }
 
 /**
  * A full list page in the clouds look: a `PageFrame` — the standard `PageHeader`
  * (title, description, actions on the clouds, no panel) at the standard page inset — then the `EntityListCard`
- * (toolbar as fixed chrome, the table or card grid scrolling inside the card). Full content width. From `md` the frame
- * is exactly the room the chrome leaves (`100dvh - --nav-h`), so the page itself never scrolls and the table header
- * never chases the top bar; on a phone the frame grows with its content and the window scrolls.
+ * (toolbar, then the table or card grid). Full content width. The list flows in the page scroll: header and filters
+ * scroll away, the infinite-scroll tail watches the viewport. `fill` keeps the old full-height card (the body scrolling
+ * inside it from `md`).
  */
 export const EntityListPage = ({
   title,
@@ -47,10 +52,12 @@ export const EntityListPage = ({
   isRefetching = false,
   children,
   asSpecimen,
+  fill = false,
   className,
 }: EntityListPageProps) => (
   <PageFrame
     asSpecimen={asSpecimen}
+    fill={fill}
     title={title}
     eyebrow={eyebrow}
     description={description}
@@ -62,7 +69,8 @@ export const EntityListPage = ({
       label={label ?? (typeof title === 'string' ? title : undefined)}
       toolbar={toolbar}
       isRefetching={isRefetching}
-      fill
+      pageScroll={!asSpecimen}
+      fill={fill}
       className={className}
     >
       {children}

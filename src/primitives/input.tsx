@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cn } from "./cn.ts"
-import { FIELD_FOCUS_CLASS, FIELD_RADIUS_CLASS, FIELD_SURFACE_CLASS } from "./fieldSurface.ts"
+import { FIELD_FOCUS_CLASS, FIELD_RADIUS_CLASS, FIELD_SIZE_CLASS, FIELD_SURFACE_CLASS } from "./fieldSurface.ts"
 
 /**
  * Password managers stay out of every field by default (they offer contact names in a "New folder" field and read
@@ -26,8 +26,10 @@ function Input({
       {...passwordManagerIgnore}
       {...(type === "password" ? { "data-agent-secret": "" } : {})}
       className={cn(
-        // Shape by role: the 12 px field, card fill, quiet edge, strong edge on hover, 2 px focus ring.
-        "h-9 w-full min-w-0 px-3 py-1 text-base selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none md:text-sm",
+        // Shape by role: the field (`--control-radius`, the context's fill, `--control-edge`), solid with the ring
+        // when focused.
+        "w-full min-w-0 py-1 text-base selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none md:text-sm",
+        FIELD_SIZE_CLASS,
         FIELD_SURFACE_CLASS,
         FIELD_RADIUS_CLASS,
         FIELD_FOCUS_CLASS,

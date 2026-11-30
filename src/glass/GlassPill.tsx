@@ -6,10 +6,10 @@ export interface GlassPillProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
   children: ReactNode;
   /** Leading icon (`size-4`, muted). */
   icon?: ReactNode;
-  /** A count after the label (`Open 5`); accent-filled while the pill is active or `countTone="accent"`. */
+  /** A count after the label (`Open 5`); the counter (`--counter`) while the pill is active or `countTone="accent"`. */
   count?: ReactNode;
   countTone?: 'auto' | 'accent' | 'quiet';
-  /** The picked quick filter / the open group: navy bold text on the stronger glass. */
+  /** The picked quick filter / the open group: the selected fill (`--control-selected`, ink) with its text. */
   active?: boolean;
   /** `span` for a pill that is only a label (a group header inside its own toggle button). */
   as?: 'button' | 'span';
@@ -21,9 +21,9 @@ export const GLASS_PILL_CLASS =
   'inline-flex shrink-0 items-center gap-2 rounded-full whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none';
 
 /**
- * A glass pill (e.g. quick filters `Open 5 · Planned 0`): rounded-full, very translucent card colour + blur,
- * soft wide shadow; active = navy bold on a solid white (dark: card) pill with an accent count, idle = muted text on
- * the glass.
+ * A glass pill (e.g. quick filters `Open 5 · Planned 0`), the one chip of 0.12: idle = the control chip of its context
+ * (glass with `--control-shadow` on the page, flat tint in a card) with muted text; active = the selected fill
+ * (`--control-selected`, ink) with its text and the counter.
  */
 export const GlassPill = ({
   children,
@@ -41,7 +41,7 @@ export const GlassPill = ({
   const content = (
     <>
       {icon && (
-        <span className={cn('[&_svg]:size-4', active ? 'text-foreground' : 'text-muted-foreground')} aria-hidden>
+        <span className={cn('[&_svg]:size-4', active ? 'text-current' : 'text-muted-foreground')} aria-hidden>
           {icon}
         </span>
       )}
@@ -50,7 +50,7 @@ export const GlassPill = ({
         <span
           className={cn(
             'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-black tabular-nums',
-            accentCount ? 'bg-primary text-primary-foreground' : 'bg-tint text-muted-foreground'
+            accentCount ? 'bg-counter text-counter-foreground' : 'bg-tint text-muted-foreground'
           )}
         >
           {count}
@@ -62,8 +62,8 @@ export const GlassPill = ({
     GLASS_PILL_CLASS,
     size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-9 px-4 text-sm',
     active
-      ? 'bg-card font-bold text-foreground shadow-[var(--surface-shadow-raised)]'
-      : 'surface-glass font-semibold text-muted-foreground hover:text-foreground',
+      ? 'bg-control-selected font-semibold text-control-selected-foreground'
+      : 'control-chip font-semibold text-muted-foreground hover:control-chip-hover hover:text-foreground',
     className
   );
   if (as === 'span') return <span className={classes}>{content}</span>;

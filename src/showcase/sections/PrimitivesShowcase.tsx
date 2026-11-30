@@ -84,6 +84,8 @@ import {
   SheetTrigger,
   Skeleton,
   Switch,
+  RadioGroup,
+  RadioGroupItem,
   Table,
   TableBody,
   TableCaption,
@@ -184,8 +186,10 @@ export const PrimitivesShowcase = () => {
     <Samples>
       <Sample title="Button">
         <Button>Primary</Button>
-        <Button variant="outline">Outline</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="ink">Ink</Button>
         <Button variant="ghost">Ghost</Button>
+        <Button variant="danger">Danger</Button>
         <Button variant="destructive">Destructive</Button>
         <Button variant="link">Link</Button>
         <Button variant="field">Field</Button>
@@ -246,6 +250,16 @@ export const PrimitivesShowcase = () => {
             <Switch id="showcase-switch" checked={notifications} onCheckedChange={setNotifications} />
             <Label htmlFor="showcase-switch">Switch</Label>
           </div>
+          <RadioGroup defaultValue="week" aria-label="Period" className="flex gap-4">
+            <div className="flex items-center gap-2">
+              <RadioGroupItem id="showcase-radio-week" value="week" />
+              <Label htmlFor="showcase-radio-week">Week</Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <RadioGroupItem id="showcase-radio-month" value="month" />
+              <Label htmlFor="showcase-radio-month">Month</Label>
+            </div>
+          </RadioGroup>
           <Select defaultValue="b">
             <SelectTrigger aria-label="Select">
               <SelectValue />

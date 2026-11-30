@@ -178,6 +178,8 @@ echo "── the additions of 0.3.10 on the server: row keys on rows and cards, 
 node options-0310-render.mjs
 echo "── the additions of 0.3.12 on the server: delta saves of translatable texts, rebase, background translation controls, locale markers"
 node options-0312-render.mjs
+echo "── the controls concept and the page scroll on the server: PageFrame fill, flowing list card, control classes"
+node controls-page-scroll-render.mjs
 echo "── shipped i18n manifest"
 if [ "$PM" = npm ]; then npx --no-install ddd-admin-ui-i18n-manifest --check; else pnpm exec ddd-admin-ui-i18n-manifest --check; fi
 

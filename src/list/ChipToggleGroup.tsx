@@ -40,7 +40,8 @@ export type ChipToggleGroupProps = ChipToggleGroupMultipleProps | ChipToggleGrou
 
 /**
  * A short, fully visible set of choices as toggle chips (≤ ~8 options: content languages, weekdays, sources). Longer
- * or growing lists use `MultiSelect`. Picked = primary tint with a check (colour + icon), unpicked = quiet outline.
+ * or growing lists use `MultiSelect`. One chip with the quick-filter pills (0.12): picked = the selected fill
+ * (`--control-selected`, ink) with a check (colour + icon), unpicked = the control fill of the context with muted text.
  * Values keep the order of `options`.
  */
 export const ChipToggleGroup = (props: ChipToggleGroupProps) => {
@@ -72,11 +73,11 @@ export const ChipToggleGroup = (props: ChipToggleGroupProps) => {
             title={option.title ? t(option.title) : undefined}
             onClick={() => toggle(option.value)}
             className={cn(
-              'inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold transition-colors',
-              'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+              'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-[color,background-color,box-shadow]',
+              'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
               picked
-                ? 'border-primary bg-primary/15 text-primary-emphasis'
-                : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                ? 'bg-control-selected text-control-selected-foreground'
+                : 'control-chip text-muted-foreground hover:control-chip-hover hover:text-foreground'
             )}
           >
             {picked ? <Check className="size-3" aria-hidden /> : option.icon}

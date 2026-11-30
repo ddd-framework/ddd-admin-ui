@@ -22,6 +22,7 @@ export * from './popover.tsx';
 export * from './dropdown-menu.tsx';
 export * from './select.tsx';
 export * from './switch.tsx';
+export * from './radio-group.tsx';
 export * from './portal.tsx';
 export * from './listSurface.ts';
 export * from './fieldSurface.ts';
