@@ -16,8 +16,6 @@ export type { StatusDefinition, StatusMap, StatusMapOptions, StatusTone } from '
 
 const TONE_CLASS: Record<StatusTone, string> = {
   neutral: 'bg-secondary text-secondary-foreground',
-  // not started yet: an outline, no fill
-  planned: 'border-field-edge bg-transparent text-muted-foreground',
   info: 'bg-info/15 text-info',
   success: 'bg-success/15 text-success',
   warning: 'bg-warning/15 text-warning',

@@ -6,7 +6,6 @@ import { cn } from '../primitives/cn.ts';
 
 const DOT_CLASS: Record<StatusTone, string> = {
   neutral: 'bg-muted-foreground',
-  planned: 'bg-transparent ring-1 ring-muted-foreground ring-inset',
   info: 'bg-info',
   success: 'bg-success',
   warning: 'bg-warning',
