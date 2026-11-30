@@ -55,7 +55,8 @@ is in 0.x.
   counter. `EntityTabs`, `SegmentedControl` (default tone) and `EntityListViewToggle` draw their track as `control-rail`
   and the active option with `control-selected-lift` (default the card shadow as before). The language tabs of
   translatable fields are pills with the selected fill for the open tab.
-- **Check controls** (`./primitives`). `Checkbox` 18 px, 6 px corner, a 1.5 px `control-check-edge`, checked
+- **Check controls** (`./primitives`). `Checkbox` 18 px, 6 px corner, a 1.5 px `control-check-edge` (default `--foreground` at 50 %, ≥ 3 : 1 on
+  card and page; before the edge was `--input`), checked
   `control-check` (default the action fill as before); `Switch` on `control-check`, off on `control-check-edge`; one
   focus ring with a 2 px offset. New `RadioGroup` / `RadioGroupItem`. MultiSelect's row boxes and the selection marks of
   the media and file pickers use the check roles.

@@ -79,7 +79,7 @@
   --color-counter-foreground: var(--counter-foreground, var(--primary-foreground));
   --color-control-check: var(--control-check, var(--primary));
   --color-control-check-foreground: var(--control-check-foreground, var(--primary-foreground));
-  --color-control-check-edge: var(--control-check-edge, var(--input));
+  --color-control-check-edge: var(--control-check-edge, color-mix(in oklab, var(--foreground) 50%, transparent));
 
   /* The raised surface shadow as a theme shadow (`shadow-surface-raised`), so it composes with a `ring-*` (the list
      surface: raised shadow + a faint ink ring) instead of one box-shadow replacing the other. */
