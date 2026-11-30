@@ -1,6 +1,6 @@
 ---
 name: ddd-admin-ui-specialist
-description: "Build admin screens with @mgamadeus/ddd-admin-ui and extend it: entries, host setup (AdminUiProvider, theme.css), the shell, list pages with URL filters, detail shells, form drawers and dialogs, useConfirm, write access, locale::style translations, image crop, markdown, the screens ./workers, ./translations, ./issues, ./database, ./crons, ./files (file manager, path bar, file picker, imports and exports, area navigator, overview, search over every area, origin and agent path of a file), ./agent-ui (Agent.UI targets, navigation guard, UI state), ./design-studio, i18n-keys.json. Use when building a list, detail, form, file manager or admin screen, a file picker or an import into a file area, many areas need a navigator or one search, a FileViewer head goes into a pane title row (headerContainer), wiring the agent screen tools, a save deletes a background translation, Tooltip must be used within TooltipProvider, a confirm answers false, breadcrumbs miss a page, or URL filters get lost."
+description: "Build admin screens with @mgamadeus/ddd-admin-ui and extend it: entries, host setup (AdminUiProvider, theme.css), the shell, list pages with URL filters, form drawers and dialogs, useConfirm, write access, locale::style translations, image crop, markdown, design-language roles (eyebrow, hero header, tinted tiles, button variants, EmptyState), the screens ./workers, ./translations, ./issues, ./database, ./crons, ./files (file manager, file picker, imports and exports, area navigator, search over every area, file origin, viewer card head), ./agent-ui (Agent.UI), ./design-studio, i18n-keys.json. Use when building a list, detail, form, file manager or admin screen, a file picker or an import into a file area, many areas need a navigator or one search, a FileViewer head goes into a pane row, a host adopts its website look, wiring agent screen tools, a save deletes a background translation, Tooltip must be used within TooltipProvider, a confirm answers false, breadcrumbs miss a page, or URL filters get lost."
 metadata:
   author: mgamadeus
   version: 0.10.0
@@ -64,9 +64,9 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
 | one tab per language, length limits on translatable texts | `useEntityTranslations({ tabModel: 'language' })`, `maxLength` / `AdminUiProvider textLimits`, `focusFirstOverLimitTranslation` | logic, translations |
 | a markdown field or sanitised markdown text | `renderMarkdownEditor` / `MarkdownEditor`, `MarkdownPreview` (peers `@uiw/react-md-editor`, `rehype-sanitize`; loaded after hydration) | markdown |
 | key figures with a change, a sparkline slot, footnotes | `MetricGrid` + `MetricTile` + `DeltaText` (`preference`, `format`), `NoteList` | data |
-| tinted key figures, a start-page stage, an eyebrow over every title | `MetricTile tone`, `PageHeader variant="hero"` (`decoration`, `footer`), `Eyebrow`, `PageHeaderLookProvider` (`eyebrow`, `detailAlign`) | data, page, primitives |
+| tinted key figures, a start-page stage, an eyebrow over every title, start-aligned detail heads | `MetricTile tone` (`MetricTileTone`: `plain` default, `brand` / `highlight` / `warm`); `PageHeader variant="hero"` (`tone`: `PageHeaderTone` `none` default / `brand` / `highlight` / `warm`, `decoration`, `footer`; actions under the description); `Eyebrow` (`mark`, default on); `eyebrow` on `PageHeader`, `DetailHeader`, `EntityListPage`, `PageFrame`, `FormHeader`, `EntityDetailShell` (`null` hides it); `DetailHeader align="start"`; host default `<PageHeaderLookProvider value={{ eyebrow, detailAlign }}>` (`PageHeaderLook`; nested providers merge), read with `usePageHeaderLook()` | data, page, primitives |
 | the website language on a host (pill nav with mark, hairline cards, pill buttons, display titles) | set the optional roles `nav-active*`, `surface-*`, `--surface-edge`, `--button-radius`, `--font-display` (`tokens.json`); STANDARDS § 10 › Design-language roles | theme.css, tokens.json |
-| button roles, a running action, an empty page | `Button` `primary` / `ink` / `link-underline` / `destructive-outline` / `destructive-solid`, `loading`; `EmptyState` | primitives |
+| button roles, a running action, brand vs status badges, an empty page, numbered chapters of a long form | `Button` `primary` / `ink` / `link-underline` / `destructive-outline` / `destructive-solid` (`destructive` stays solid), `loading` (spinner, disabled, `aria-busy`); `Badge` `brand` / `neutral` (never a state: status stays `StatusBadge`); `EmptyState` (`icon`, `title`, `description`, `action`, `tone: 'error'`); `FormJumpBar variant="chapters"` (default `pill`) | primitives, list, form |
 | a crashed or loading route (`error.tsx`, `loading.tsx`) | `RouteError` (`onRetry`, `onReport`), `RouteLoading` | page |
 | crop or normalise a picked image | `ImageCropDialog` (`aspectOptions`, `allowSkip`, `output`) + `normalizeImage` | media, logic |
 | a colour value | `ColorValueField` with an explicit `format` (`hex` / `hex-alpha`) | form |
@@ -221,9 +221,11 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
   file on a wide surface (`FilePreview layout="canvas"`, version choice, download) and, with `canWrite` and the actions
   `saveText` + `saveTextAsCopy`, edits a text file in place (a save never lands on top of a newer version: the adapter
   answers `conflict`, the reader loads the newer version or saves a copy). Its head: `headerContainer` portals it into
-  a host's title row; `headerVariant: 'title'` is the card head (large name, one facts line, Edit and Download as icon
-  buttons with a tooltip, host `actions` after them, a ⋯ menu with the version choice and `menuActions`; never wraps,
-  `fileViewerHeadLayoutOf()` says what each look shows), default `row` the compact labelled row. A host action in the
+  a host's title row; `headerVariant` (`FileViewerHeaderVariant`) `'title'` is the card head (optional `eyebrow`, type
+  tile, large name, one facts line, Edit and Download as icon buttons with a tooltip, host `actions` after them, a ⋯
+  menu with the version choice and `menuActions` (`DropdownMenuItem`s); never wraps), default `row` the compact
+  labelled row (`eyebrow` and `menuActions` ignored). `fileViewerHeadLayoutOf()` answers a `FileViewerHeadLayout`
+  (version select, menu, versions in the menu, icon buttons) for a variant. A host action in the
   card head is an icon button with a tooltip (`FileViewerHeadIconButton`). `FileView.hasPdfRendition` previews a PDF
   the server renders (`getDownload` variant `PDF_RENDITION`, answer `pending` / `failed` / ready). `FileManager
   variant="compact"` is the manager for a canvas or pane: no tree, a file opens in place, actions by rights.
