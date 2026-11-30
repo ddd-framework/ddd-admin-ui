@@ -17,8 +17,8 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
 | Need | Use | Entry |
 |---|---|---|
 | a list page (header, toolbar, table or card grid) | `EntityListPage` + `EntityListToolbar` + `EntityListBody` | page, list |
-| a full-height tool page (chat, map, canvas) whose body fills the window | `PageFrame fill` (`EntityListPage` / `FileManager` `fill`); every other page flows in the page scroll | page, files |
-| one control look: glass pills on the page ground, flat tint in cards, ink for active, yellow only CTA and counter | the control roles (`--control-*`, `counter`, `control-selected`, `control-check*`; `tokens.json`), `Button` `secondary` / `cta` / `danger`, `RadioGroup`; `--control-height-sm` / `--control-height` / `--control-height-lg` (S / M / L) and `--control-hairline` (white glass on a white ground); `data-control-surface="flat"` on a host container; `control-*` utilities or `FIELD_SURFACE_CLASS` / `FIELD_MULTILINE_RADIUS_CLASS` / `FIELD_OPEN_CLASS` / `FIELD_SIZE_CLASS` for a host-drawn field | theme.css, components.css, primitives |
+| a full-height tool page (chat, map, canvas) whose body fills the window | `PageFrame fill` (`EntityListPage` / `FileManager` `fill`); every other page flows in the page scroll (`EntityListPage` passes `EntityListCard pageScroll`) | page, list, files |
+| one control look: glass pills on the page ground, flat tint in cards, ink for the selected state, the action fill only for the CTA and the counter | the control roles (`--control-*`, `counter`, `control-selected`, `control-check*`; `tokens.json`), `Button` `secondary` (alias `outline`) / `cta` / `danger` / `danger-solid`, `RadioGroup` + `RadioGroupItem`; `--control-height-sm` / `--control-height` / `--control-height-lg` (S / M / L) and `--control-hairline` (white glass on a white ground); `data-control-surface="flat"` on a host container; `control-*` utilities or `FIELD_SURFACE_CLASS` / `FIELD_MULTILINE_RADIUS_CLASS` / `FIELD_OPEN_CLASS` / `FIELD_SIZE_CLASS` for a host-drawn field | theme.css, components.css, primitives |
 | search and filters in the URL | `useUrlListState` with `useNextUrlStateAdapter` | logic, next |
 | grid / table switch remembered per list | `useListViewParam` + `EntityListViewToggle` | next, list |
 | checkbox column and bulk actions | `useRowSelection` + `EntityListBulkBar` + `runSequentialWithSummary` | logic, list |
@@ -123,7 +123,8 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
 - **Controls take their look from the container.** On the page ground they read `--control-glass` and the shadows; in
   `.surface`, dialogs, sheets, popovers, menus and `.glass-bar` they lie flat (`--control-bg`, no shadow). A host
   container that is a card but not `.surface` sets `data-control-surface="flat"`, else its controls cast a shadow
-  inside a shadowed box. Unset roles keep the look before 0.12, so a host sees nothing change until it sets them.
+  inside a shadowed box. Unset roles keep the look before 0.12 for fields, buttons, the search and bar menus; chips, quick-filter pills, the
+  selected state, the counter, `Tag` and the check controls changed for every host in 0.12.
 - **Provider above every page.** `AdminUiProvider` renders the tooltip provider, the portal container and registers
   the notification adapter. Without it a date cell throws ("`Tooltip` must be used within `TooltipProvider`") and
   `notify` does nothing (one warning outside production).

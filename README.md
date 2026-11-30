@@ -24,7 +24,7 @@ pnpm add @mgamadeus/ddd-web radix-ui react react-dom lucide-react react-hook-for
 | `./logic` | pure helpers (`formatDate`, `defineStatusMap`, conditions, schemas, `notify`, `runSequential`, the navigation model with `resolveCrumbs`, `resolveDocumentTitle`, `filterNavigation`, `findActiveNavigation`), React hooks without markup (`useUrlListState`, `useEntityDrawer`, `useRowSelection`, `useEntityTranslations`, …), browser helpers (`prepareImageFile`, `readStored` / `writeStored`, `buildStorageKey`), date input values (`toDateInputValue`, `fromDateTimeInputValue`, …), `withStickyParams`, `useLatestSearch`, `useConfirm` (the provider's confirmation), `WriteAccessProvider` / `useWriteAccess`, date range presets, bulk summaries with skipped rows (`skipSequential`, `bulkSummaryText`), text limits (`countCodePoints`, `overLimitKeys`), colour values, `useMediaQuery`, the image normaliser (`normalizeImage`) and crop geometry, the api injection of the screen entries (`InjectableBaseApi`, `ApiQueryHook`, `staticQueryHook`, …), `useMemoryUrlState`, `useOptimisticRowPatches` | `./i18n` |
 | `./logic/pure` | the dependency-free part of `./logic` (no React, no `@mgamadeus/ddd-web`): the navigation model and crumb resolver, list sort and tracks, URL list state, sticky parameters, date inputs and presets, colour values, image crop geometry, text limits, write access, the api injection helpers, `translateText`; ESM and CommonJS (`require`) | its own `i18n` text store only |
 | `./i18n` | the UI text store (`m`, `translateText`, `setTranslations`), `useTranslate`, `<Translate>`, number / date formats of the UI locale, server-message translation | — |
-| `./primitives` | buttons, inputs, selects, dialogs, sheets, popovers, menus, tooltips, tables, badges (`brand` / `neutral` beside the status tones), `Eyebrow`, `EmptyState`, `SegmentedControl`, `cn`, the portal container, the link component and pathname hook contexts, the header slot of form actions (`FormActionsSlotProvider`, `FormActionsSlot`) | `./i18n` |
+| `./primitives` | buttons, inputs, selects, dialogs, sheets, popovers, menus, tooltips, tables, badges (`brand` / `neutral` beside the status tones), `Eyebrow`, `EmptyState`, `SegmentedControl`, `RadioGroup` / `RadioGroupItem`, the field classes (`FIELD_*_CLASS`), `cn`, the portal container, the link component and pathname hook contexts, the header slot of form actions (`FormActionsSlotProvider`, `FormActionsSlot`) | `./i18n` |
 | `./list` | entity list card, toolbar, search, filters, table, grid, load-more, status badge, cells, multi-select, combobox, bulk bar, column factories (`textColumn`, `moneyColumn`, `actionsColumn`, …), the toolbar's filter toggle, count and clear as blocks | logic, i18n, primitives |
 | `./page` | page header (`variant: 'hero'`, `eyebrow`; host default via `PageHeaderLookProvider`) and frame (`fill` for full-height tools; default page scroll), `EntityListPage`, detail shell and header, tabs, section header, definition list, page toolbar, editable card, status callout, entity metadata, route states (`RouteError`, `RouteLoading`), `MaintenanceActionCard` | logic, i18n, primitives; from list only `EmptyValue`, `EntityListEmpty`, `EntityListCard` |
 | `./form` | `Form`, `FormField`, `FormSection`, `FormActions`, `FormDrawer`, `FormDialog`, `FormHeader`, `FormWrapper`, `FormJumpBar`, `FormErrors`, `FormSubmitButton`, `useConfirmDialog`, `ColorValueField` | logic, i18n, primitives; from page only `DetailHeader`, `EntityMetadata` |
@@ -120,19 +120,22 @@ It reads the host's `node_modules` (npm and pnpm layouts) and the folders above 
    @config '../tailwind.config.js';
    ```
 
-   Cascade: the surfaces, the glass tones and the table card of a list sit in `@layer components`, so a host's own
-   layered rule can restyle them. Six rules of the list card stay unlayered because they must beat utilities on the
-   same elements: the list card frame (its overflow and radius utilities), the toolbar row (its bottom rule and padding),
-   the toolbar's filter controls (fill, glass shadow, edge colour of pills and outline buttons), the chips of a toolbar
-   multi-select, and the grid's scroll padding. A host overrides those with an unlayered rule of at least the same
+   Cascade: the surfaces, the glass tones, the control contexts (glass or flat, see STANDARDS § 10 › Controls) and the
+   table card of a list sit in `@layer components`, so a host's own layered rule can restyle them. Four rules of the
+   list card stay unlayered because they must beat utilities on the same elements: the list card frame (its overflow
+   and radius utilities), the toolbar row (its bottom rule and padding), the chips of a toolbar multi-select, and the
+   grid's scroll padding (the toolbar's controls take their look from the control context since 0.12). A host
+   overrides those with an unlayered rule of at least the same
    specificity, loaded after `components.css`.
 
 2. **Tokens.** Declare on `:root` (and under `.dark` where themed) every property of
    [`tokens.json`](./tokens.json): the 31 required colour roles (the eight optional status text and soft roles below
    need nothing), `--nav-h`, `--content-max`, `--radius`, the surface and glass alphas and shadows. The control roles
-   (`--control-*`, `counter`, `control-selected`, `control-check*`; STANDARDS § 10 › Controls) are optional: unset, the
-   controls draw as before 0.12 (`--glass-control-shadow` is then read for the list toolbar's controls; optional since
-   0.12); `components.css` sets the shape defaults (`--control-radius`, `--control-height`, …). Dark mode is a `.dark` class on an ancestor; the default border
+   (`--control-*`, `counter`, `control-selected`, `control-check*`; STANDARDS § 10 › Controls) are optional: unset, fields,
+   buttons, the search and bar menus draw as before 0.12, and the list toolbar's controls read `--glass-control-shadow`
+   (optional since 0.12); chips, the selected state and the counter changed for every host in 0.12. `components.css`
+   sets the shape defaults (`--control-radius`, `--control-height-sm` / `--control-height` / `--control-height-lg`,
+   `--control-bar-height`, …). Dark mode is a `.dark` class on an ancestor; the default border
    colour is the `border` role. `components.css` sets the five `--layer-*` defaults (`raised` 10, `sticky` 20, `chrome`
    30, `overlay` 50, `popover` 50), the two optional properties of `SegmentedControl` (`--segmented-control-radius`
    9999px, `--segmented-control-duration` 200ms) and the two of `AppShell` (`--sidebar-w` 16rem, `--sidebar-rail-w`

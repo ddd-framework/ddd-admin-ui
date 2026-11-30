@@ -23,8 +23,8 @@ is in 0.x.
 - **Heights S / M / L and the hairline** (`components.css`, `tokens.json`, `./primitives`, `./list`). New
   `--control-height-sm` (default 2rem): `Button` `sm` / `icon-sm`, `SelectTrigger size="sm"`, `Combobox` and
   `MultiSelect` `size="sm"` read it. `SelectTrigger` sets its height as a plain class (no `data-[size]` variant), so a
-  caller's `h-*` wins; `FilterSelect` and the searchable filter `Combobox` are M like every other filter field
-  (`--control-bar-height`); `FilterField` labels have a whole-pixel line height, so filter rows sit on whole pixels.
+  caller's `h-*` wins; `FilterSelect` and the searchable filter `Combobox` no longer pass `size="sm"`: like every other
+  filter field they take `--control-bar-height` (`FILTER_CONTROL_CLASS`); `FilterField` labels have a whole-pixel line height, so filter rows sit on whole pixels.
   New optional roles `--control-hairline` / `--control-hairline-hover`: a 1 px inset line on glass controls (fields,
   bar controls, buttons, chips, tracks) composed into the shadow; none in flat contexts, none while focused.
 - **Table header on a flowing list page** (`./list`). A content-sized table (no column tracks) kept its header
@@ -50,7 +50,7 @@ is in 0.x.
   controls are `--control-bar-height` high (default 32 px), 13 px semibold; a date range bound is `sm:w-40`.
 - **One chip, one counter, one active state** (look change for every host). `ChipToggleGroup` and `GlassPill`
   (`QuickFilterPills`) are one chip: idle `control-chip` with muted text (no edge), picked / active the selected fill
-  (`control-selected`, default `--segment-active`) — no longer the yellow tint with a yellow edge nor the floating white
+  (`control-selected`, default `--segment-active`) — no longer the primary tint with a primary edge nor the floating white
   pill. Counts of tabs, segments (default tone), active pills, the Filters toggle and the navigation badges are the
   counter. `EntityTabs`, `SegmentedControl` (default tone) and `EntityListViewToggle` draw their track as `control-rail`
   and the active option with `control-selected-lift` (default the card shadow as before). The language tabs of

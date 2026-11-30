@@ -32,7 +32,7 @@ const buttonVariants = cva(
         cta: "bg-primary font-semibold text-primary-foreground hover:bg-primary/90",
         // A strong second action: the ink fill (the active segment's colours).
         ink: "bg-segment-active font-semibold text-segment-active-foreground hover:bg-segment-active/85",
-        // Every other action: the control fill of the context (glass on the page, tint in a card). Never yellow.
+        // Every other action: the control fill of the context (glass on the page, tint in a card). Never the CTA fill.
         secondary: SECONDARY_CLASS,
         // Alias of `secondary` (its look before 0.12 is the default of the control roles).
         outline: SECONDARY_CLASS,

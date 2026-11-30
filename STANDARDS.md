@@ -97,7 +97,7 @@ below. Filters go **only** in the panel (never in `trailing`, never as an inline
 
 ## 3. Page toolbar (header actions)
 
-Order: outline secondaries → `ExportButton` → `MoreActionsMenu` (rare / maintenance) → **one** primary
+Order: `secondary` buttons (alias `outline`) → `ExportButton` → `MoreActionsMenu` (rare / maintenance) → **one** primary
 `AddEntityButton` ("Add <Entity>", singular, top right; `label` replaces the whole text when an entity name does not
 fit, already translated). Write controls follow the screen's `WriteAccessProvider` (§ 15); a write the blocks cannot
 know (a menu item, a row button) takes `disabled={!writeAccess.allowed}` from `useWriteAccess()`. Reading controls
@@ -473,7 +473,7 @@ code: the active navigation row as a pill with a mark (`nav-active*`), cards lif
   details keep the default head.
 - Tinted surfaces for content, not for state: `MetricTile tone`, `bg-surface-brand` / `-highlight` / `-warm` panels;
   status stays `StatusBadge` (a status tone never takes a brand colour, a brand `Badge` never means a state).
-- Buttons by role: one `primary` per view, `ink` for a strong second action, `outline` / `ghost`, `link-underline` for
+- Buttons by role: one `primary` per view, `ink` for a strong second action, `secondary` (alias `outline`) / `ghost`, `link-underline` for
   a text link with an arrow, `destructive-outline` beside other actions, `destructive-solid` for the confirmed
   destructive action of a dialog; `loading` while it runs.
 - `FormJumpBar variant="chapters"` for long forms with numbered sections; `EmptyState` for an empty list or page.
