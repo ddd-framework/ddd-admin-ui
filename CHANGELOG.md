@@ -40,6 +40,9 @@ is in 0.x.
   type tile (`FileFamilyIcon size="title"`), the name at 24 / 30 px in the display type, the facts line at 12.5 px,
   round tinted 34 px icon buttons (the open menu on `surface-brand`), the preview on a sand stage (`surface-warm`,
   `--surface-radius`).
+- docs: the skill covers 0.9.2 and 0.10.0 (file picker, imports and exports, area navigator, overview, search over
+  every area, origin and agent path, `hasNoSize`, FileViewer `headerContainer`; reference
+  file-areas-navigator-search-origin); `knowledge-check.json`, gate `check --since v0.9.2` green.
 
 ## 0.10.0
 

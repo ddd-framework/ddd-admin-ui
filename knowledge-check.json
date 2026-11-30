@@ -1,0 +1,6 @@
+{
+    "consistencyExceptions": [
+        {"pattern": "CloudDriveScreen", "reason": "the screen of the npm package @mgamadeus/ddd-clouddrive, named as the place to go instead of this package (not a dependency)"},
+        {"pattern": "app:issues:*", "reason": "console commands of mgamadeus/ddd (the PHP backend the ./issues screen reads), not part of this npm package"}
+    ]
+}
