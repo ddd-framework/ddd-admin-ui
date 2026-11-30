@@ -42,6 +42,8 @@ const FAMILY_LOOK: Readonly<Record<FileFamily, FamilyLook>> = {
 const SIZE_CLASS = {
   sm: { tile: 'size-8 rounded-lg', icon: 'size-4' },
   md: { tile: 'size-10 rounded-xl', icon: 'size-5' },
+  // the card head of the file viewer (48 px)
+  title: { tile: 'size-12 rounded-xl', icon: 'size-6' },
   lg: { tile: 'size-16 rounded-2xl', icon: 'size-8' },
 } as const;
 

@@ -2,7 +2,9 @@
 
 import { type CSSProperties, useState } from 'react';
 
-import { SegmentedControl } from '../../primitives/index.ts';
+import { Inbox } from 'lucide-react';
+
+import { Button, EmptyState, Eyebrow, SegmentedControl } from '../../primitives/index.ts';
 import { Sample } from './PrimitivesShowcase.tsx';
 
 const TIMINGS = {
@@ -15,6 +17,18 @@ const TIMINGS = {
 export const PrimitivesAdditionsShowcase = () => {
   const [value, setValue] = useState('all');
   return (
+    <>
+    <Sample title="Eyebrow and EmptyState (design-language blocks)">
+      <div className="flex flex-col gap-4">
+        <Eyebrow>Stammdaten</Eyebrow>
+        <EmptyState
+          icon={<Inbox />}
+          title="No campaigns yet"
+          description="Campaigns you add show up here."
+          action={<Button size="sm">Add campaign</Button>}
+        />
+      </div>
+    </Sample>
     <Sample title="SegmentedControl: option height, coarse growth, unstyled badges, untranslated, held feedback">
       <SegmentedControl
         aria-label="Filter"
@@ -34,5 +48,6 @@ export const PrimitivesAdditionsShowcase = () => {
         ]}
       />
     </Sample>
+    </>
   );
 };

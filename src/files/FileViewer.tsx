@@ -13,6 +13,7 @@ import { notify } from '../logic/pure/notify.ts';
 import { Alert, AlertDescription, AlertTitle } from '../primitives/alert.tsx';
 import { Button } from '../primitives/button.tsx';
 import { cn } from '../primitives/cn.ts';
+import { Eyebrow } from '../primitives/eyebrow.tsx';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../primitives/dialog.tsx';
 import {
   DropdownMenu,
@@ -82,6 +83,11 @@ export interface FileViewerProps extends FilePreviewLoaders {
   headerVariant?: FileViewerHeaderVariant;
   /** Entries of the `title` head's ⋯ menu after the version choice (`DropdownMenuItem`s). Ignored by the `row` head. */
   menuActions?: ReactNode;
+  /**
+   * The `title` head's line over the name (an `Eyebrow`): the host's place of the file (`Datei · Meine Ablage › Huber`).
+   * Absent: no line. Ignored by the `row` head.
+   */
+  eyebrow?: ReactNode;
   className?: string;
 }
 
@@ -99,13 +105,18 @@ export const FileViewerHeadIconButton = ({
 }) => (
   <Tooltip>
     <TooltipTrigger asChild>
-      <Button type="button" variant="ghost" size="icon-sm" aria-label={label} disabled={disabled} onClick={onClick}>
+      <Button type="button" variant="ghost" size="icon" rounded="full" aria-label={label} disabled={disabled} onClick={onClick} className={HEAD_ICON_BUTTON_CLASS}>
         {icon}
       </Button>
     </TooltipTrigger>
     <TooltipContent>{label}</TooltipContent>
   </Tooltip>
 );
+
+/** The `title` head's icon controls: round, on the quiet tint (no grey box). */
+const HEAD_ICON_BUTTON_CLASS =
+  'size-[34px] bg-tint text-foreground hover:bg-tint-strong aria-expanded:bg-surface-brand aria-expanded:text-surface-brand-foreground'
+
 
 
 /** The versions a reader may open, newest first. */
@@ -147,6 +158,7 @@ export const FileViewer = ({
   headerContainer = null,
   headerVariant = 'row',
   menuActions,
+  eyebrow,
   className,
 }: FileViewerProps) => {
   const { t } = useTranslate();
@@ -315,18 +327,23 @@ export const FileViewer = ({
   const titleHead = (
     // its own tooltip provider, so a host without AdminUiProvider still gets the tooltips
     <TooltipProvider delayDuration={300}>
-      <header data-slot="file-viewer-header" data-variant="title" className="flex w-full min-w-0 items-center gap-3">
+      <header data-slot="file-viewer-header" data-variant="title" className="flex w-full min-w-0 items-start gap-3 pb-0.5">
         {leading}
-        <FileFamilyIcon family={file.family} size="md" />
+        <FileFamilyIcon family={file.family} size="title" />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-lg leading-tight font-semibold" title={file.name}>
+          {eyebrow && (
+            <Eyebrow className="mb-0.5 max-w-full text-[11px] leading-4 font-extrabold tracking-[0.12em] text-surface-brand-foreground">
+              <span className="truncate">{eyebrow}</span>
+            </Eyebrow>
+          )}
+          <h2 className="type-display truncate text-2xl leading-[30px] tracking-[-0.02em]" title={file.name}>
             {file.name}
           </h2>
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="truncate text-[12.5px] leading-5 text-muted-foreground">
             {versions.length > 1 && shownVersionLabel !== null ? `${facts} · ${shownVersionLabel}` : facts}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-0.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           {!released && <StatusBadge value={file.scanStatus} map={FILE_SCAN_STATUS} />}
           {mayEdit && activeEdit === null && (
             <FileViewerHeadIconButton label={t('Edit', { context: 'action' })} icon={<Pencil />} disabled={startingEdit} onClick={() => void startEdit()} />
@@ -343,7 +360,7 @@ export const FileViewer = ({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <DropdownMenuTrigger asChild>
-                    <Button type="button" variant="ghost" size="icon-sm" aria-label={t('More', { context: 'file-viewer-menu' })}>
+                    <Button type="button" variant="ghost" size="icon" rounded="full" aria-label={t('More', { context: 'file-viewer-menu' })} className={HEAD_ICON_BUTTON_CLASS}>
                       <MoreHorizontal />
                     </Button>
                   </DropdownMenuTrigger>
@@ -457,6 +474,19 @@ export const FileViewer = ({
           onCancel={hasChanges => void cancelEdit(hasChanges)}
           onDirtyChange={noteDraft}
         />
+      ) : headerVariant === 'title' ? (
+        // the card head's preview lies on the sand stage (the paper of a document stands out on it)
+        <div data-slot="file-viewer-stage" className="flex min-h-0 flex-1 flex-col rounded-(--surface-radius) bg-surface-warm p-4 sm:p-6">
+          <FilePreview
+            file={file}
+            getDownload={actions.getDownload}
+            versionId={showsOlderVersion ? shownVersion.id : undefined}
+            loadPdfJs={loadPdfJs}
+            loadCodeHighlighter={loadCodeHighlighter}
+            renderMarkdown={renderMarkdown}
+            layout="canvas"
+          />
+        </div>
       ) : (
         <FilePreview
           file={file}

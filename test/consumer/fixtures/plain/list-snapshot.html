@@ -294,10 +294,12 @@
 <tbody data-slot="table-body" class="[&amp;_tr:last-child]:border-0">
 </tbody>
 </table>
-<div data-list-empty="true" class="rounded-3xl px-4 py-16 text-center">
-<p class="text-[13px] text-muted-foreground">Nothing matches your search</p>
-<div class="mt-4 flex items-center justify-center gap-2">
-<button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border border-input bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 rounded-xl h-8 gap-1.5 px-3 has-[&gt;svg]:px-2.5">Clear search</button>
+<div data-list-empty="true" class="rounded-3xl">
+<div data-slot="empty-state" class="flex flex-col items-center px-4 text-center py-16">
+<p class="max-w-md text-[13px] text-muted-foreground">Nothing matches your search</p>
+<div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+<button data-slot="button" data-variant="outline" data-size="sm" class="relative inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background border border-input bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 rounded-(--button-radius) h-8 gap-1.5 px-3 has-[&gt;svg]:px-2.5">Clear search</button>
+</div>
 </div>
 </div>
 </div>
@@ -318,8 +320,10 @@
 <tbody data-slot="table-body" class="[&amp;_tr:last-child]:border-0">
 </tbody>
 </table>
-<div data-list-empty="true" class="rounded-3xl px-4 py-16 text-center">
-<p class="text-[13px] text-muted-foreground">Nothing here yet</p>
+<div data-list-empty="true" class="rounded-3xl">
+<div data-slot="empty-state" class="flex flex-col items-center px-4 text-center py-16">
+<p class="max-w-md text-[13px] text-muted-foreground">Nothing here yet</p>
+</div>
 </div>
 </div>
 
@@ -339,8 +343,10 @@
 <tbody data-slot="table-body" class="[&amp;_tr:last-child]:border-0">
 </tbody>
 </table>
-<div data-list-empty="true" class="rounded-3xl px-4 py-16 text-center" role="alert">
-<p class="text-[13px] text-destructive">Could not load</p>
+<div data-list-empty="true" class="rounded-3xl">
+<div data-slot="empty-state" role="alert" class="flex flex-col items-center px-4 text-center py-16">
+<p class="max-w-md text-[13px] text-destructive">Could not load</p>
+</div>
 </div>
 </div>
 

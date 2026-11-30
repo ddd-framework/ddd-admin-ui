@@ -18,7 +18,7 @@ export const SHOWCASE_COVERAGE: Readonly<Record<string, ShowcaseEntryCoverage>> 
       'CardFooter', 'CardHeader', 'CardTitle', 'Checkbox', 'Collapsible', 'CollapsibleContent', 'CollapsibleTrigger', 'Command',
       'CommandDialog', 'CommandEmpty', 'CommandGroup', 'CommandInput', 'CommandItem', 'CommandList', 'CommandSeparator',
       'CommandShortcut', 'Dialog', 'DialogClose', 'DialogContent', 'DialogDescription', 'DialogFooter', 'DialogHeader',
-      'DialogTitle', 'DialogTrigger', 'DropdownMenu', 'DropdownMenuCheckboxItem', 'DropdownMenuContent', 'DropdownMenuGroup',
+      'DialogTitle', 'DialogTrigger', 'DropdownMenu', 'EmptyState', 'Eyebrow', 'DropdownMenuCheckboxItem', 'DropdownMenuContent', 'DropdownMenuGroup',
       'DropdownMenuItem', 'DropdownMenuLabel', 'DropdownMenuSeparator', 'DropdownMenuSub', 'DropdownMenuSubContent',
       'DropdownMenuSubTrigger', 'DropdownMenuTrigger', 'FormActionsSlot', 'FormActionsSlotProvider', 'Input', 'Label', 'Popover', 'PopoverAnchor', 'PopoverContent',
       'PopoverDescription', 'PopoverHeader', 'PopoverTitle', 'PopoverTrigger', 'PortalContainerProvider', 'SegmentedControl',
@@ -60,7 +60,9 @@ export const SHOWCASE_COVERAGE: Readonly<Record<string, ShowcaseEntryCoverage>> 
       'MaintenanceActionCard', 'PageFrame', 'PageHeader', 'PageSections', 'PageToolbar', 'SectionHeader', 'StatusCallout',
       'StatusCalloutAction', 'RouteError', 'RouteLoading',
     ],
-    notShown: {},
+    notShown: {
+      PageHeaderLookProvider: 'a context provider (the default eyebrow and detail alignment of the headers below it)',
+    },
   },
   form: {
     shown: [
@@ -120,6 +122,7 @@ export const SHOWCASE_COVERAGE: Readonly<Record<string, ShowcaseEntryCoverage>> 
     shown: ['FileFamilyIcon', 'FileManager', 'FilePicker', 'FileViewer', 'QuotaPill'],
     notShown: {
       FilePickerDialog: DRAWN_BY('FilePicker in a dialog'),
+      FileViewerHeadIconButton: DRAWN_BY('FileViewer with headerVariant title'),
       FileImportActions: DRAWN_BY('FileManager with the imports capability'),
       FileExportMenu: DRAWN_BY('FileItemActions with the exports capability'),
       FileTransfersProvider: 'a context provider (adds imports and exports to the file managers below it)',
