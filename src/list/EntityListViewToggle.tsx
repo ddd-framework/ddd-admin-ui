@@ -35,16 +35,16 @@ const GRID_OPTION = { value: 'grid', label: m('Grid view'), icon: <LayoutGrid />
 const TABLE_OPTION = { value: 'table', label: m('Table view'), icon: <List /> } as const;
 
 /** The active pill of the clouds look (EntityTabs): active pill + the card shadow. */
-const SELECTED_CLASS = 'bg-segment-active text-foreground shadow-[var(--surface-shadow)]';
+const SELECTED_CLASS = 'bg-segment-active text-segment-active-foreground shadow-[var(--surface-shadow)]';
 /** The same pill, phone only: Grid stands for Table there, because a list with a card shows cards below `md`. */
-const SELECTED_ON_PHONE_CLASS = 'max-md:bg-segment-active max-md:text-foreground max-md:shadow-[var(--surface-shadow)]';
+const SELECTED_ON_PHONE_CLASS = 'max-md:bg-segment-active max-md:text-segment-active-foreground max-md:shadow-[var(--surface-shadow)]';
 /** Per `tableBreakpoint`: the switch's own visibility, the Table button's, and Grid marked for Table below it. */
 const BREAKPOINT_CLASSES = {
   md: { toggle: 'hidden md:inline-flex', table: 'max-md:hidden', selectedBelow: SELECTED_ON_PHONE_CLASS },
   lg: {
     toggle: 'hidden lg:inline-flex',
     table: 'max-lg:hidden',
-    selectedBelow: 'max-lg:bg-segment-active max-lg:text-foreground max-lg:shadow-[var(--surface-shadow)]',
+    selectedBelow: 'max-lg:bg-segment-active max-lg:text-segment-active-foreground max-lg:shadow-[var(--surface-shadow)]',
   },
   always: { toggle: 'inline-flex', table: undefined, selectedBelow: undefined },
 } as const;

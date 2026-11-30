@@ -8,7 +8,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(
         // Clouds surface (host CSS `.surface`): translucent card colour + blur, soft three-layer
         // shadow, radius 16 px, no border, padding 24 px.
-        "surface flex flex-col gap-6 rounded-2xl py-6 text-card-foreground",
+        "surface flex flex-col gap-6 rounded-(--surface-radius) py-6 text-card-foreground",
         className
       )}
       {...props}

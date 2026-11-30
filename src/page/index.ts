@@ -1,5 +1,7 @@
 export { PageHeader } from './PageHeader.tsx';
-export type { PageHeaderProps } from './PageHeader.tsx';
+export type { PageHeaderProps, PageHeaderTone } from './PageHeader.tsx';
+export { PageHeaderLookProvider, usePageHeaderLook } from './pageHeaderLook.tsx';
+export type { PageHeaderLook } from './pageHeaderLook.tsx';
 export { EntityMetadata } from './EntityMetadata.tsx';
 export type { EntityMetadataProps } from './EntityMetadata.tsx';
 

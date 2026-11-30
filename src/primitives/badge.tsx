@@ -18,6 +18,10 @@ const badgeVariants = cva(
         ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         link: "text-primary-emphasis underline-offset-4 [a&]:hover:underline",
         highlight: "bg-primary text-primary-foreground",
+        // Brand badges (a kind, "New"): the tinted brand surface; never for a state.
+        brand: "bg-surface-brand text-surface-brand-foreground",
+        // A quiet state without a colour (Ended, Draft).
+        neutral: "bg-tint-strong text-muted-foreground",
         success: "bg-success/15 text-success",
         warning: "bg-warning/15 text-warning",
         info: "bg-info/15 text-info",

@@ -8,6 +8,8 @@ export interface EntityListPageProps {
   title: ReactNode;
   /** Accessible name of the list card; defaults to `title` when that is a string. */
   label?: string;
+  /** The small line over the title; `undefined`: the `PageHeaderLookProvider` default, `null`: none. */
+  eyebrow?: ReactNode | null;
   description?: ReactNode;
   /** Page actions at the right edge of the header (one primary at most). */
   headerActions?: ReactNode;
@@ -36,6 +38,7 @@ export interface EntityListPageProps {
 export const EntityListPage = ({
   title,
   label,
+  eyebrow,
   description,
   headerActions,
   headerLeading,
@@ -49,6 +52,7 @@ export const EntityListPage = ({
   <PageFrame
     asSpecimen={asSpecimen}
     title={title}
+    eyebrow={eyebrow}
     description={description}
     actions={headerActions}
     leading={headerLeading}

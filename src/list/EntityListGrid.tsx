@@ -76,7 +76,7 @@ export const EntityListGridSkeleton = ({ count = 6 }: { count?: number }) => (
   <div className={GRID_CLASS} aria-hidden>
     {Array.from({ length: count }, (_, index) => (
       // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder cards
-      <div key={index} className="surface space-y-3 rounded-2xl p-4">
+      <div key={index} className="surface space-y-3 rounded-(--surface-radius) p-4">
         <Skeleton className="h-5 w-3/4" />
         <Skeleton className="h-4 w-1/2" />
         <div className="mt-4 flex gap-2">

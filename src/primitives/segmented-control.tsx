@@ -141,7 +141,7 @@ const INDICATOR_CLASS = {
   primary: { default: 'bg-primary', onBrand: 'bg-primary', current: 'bg-current/30' },
 } as const;
 const HIGHLIGHT_TEXT_CLASS = {
-  surface: { default: 'text-foreground', onBrand: 'text-brand-ink', current: 'text-current' },
+  surface: { default: 'text-segment-active-foreground', onBrand: 'text-brand-ink', current: 'text-current' },
   primary: { default: 'text-primary-foreground', onBrand: 'text-primary-foreground', current: 'text-current' },
 } as const;
 const HOVER_TEXT_CLASS = { default: 'hover:text-foreground', onBrand: 'hover:text-primary-foreground', current: 'hover:text-current' } as const;

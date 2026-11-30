@@ -5,6 +5,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { Button } from '../primitives/index.ts';
 import { useTranslate } from '../i18n/index.ts';
 import { cn } from '../primitives/cn.ts';
+import { EmptyState } from '../primitives/empty-state.tsx';
 
 export interface EntityListEmptyProps {
   message: ReactNode;
@@ -56,19 +57,25 @@ export const EntityListEmpty = ({
     );
   }
   return (
-  <div data-list-empty className="rounded-3xl px-4 py-16 text-center" role={tone === 'error' ? 'alert' : undefined}>
-    {icon && <div className="mb-4 flex justify-center text-muted-foreground">{icon}</div>}
-    <p className={cn('text-[13px] text-muted-foreground', tone === 'error' && 'text-destructive')}>{message}</p>
-    {(onClearSearch || action) && (
-      <div className="mt-4 flex items-center justify-center gap-2">
-        {onClearSearch && (
-          <Button variant="outline" size={clearSearchSize ?? 'sm'} onClick={onClearSearch}>
-            {t('Clear search')}
-          </Button>
-        )}
-        {action}
-      </div>
-    )}
-  </div>
+    <div data-list-empty className="rounded-3xl">
+      <EmptyState
+        tone={tone}
+        icon={icon}
+        description={message}
+        className="py-16"
+        action={
+          onClearSearch || action ? (
+            <>
+              {onClearSearch && (
+                <Button variant="outline" size={clearSearchSize ?? 'sm'} onClick={onClearSearch}>
+                  {t('Clear search')}
+                </Button>
+              )}
+              {action}
+            </>
+          ) : undefined
+        }
+      />
+    </div>
   );
 };

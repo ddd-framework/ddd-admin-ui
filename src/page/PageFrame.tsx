@@ -6,6 +6,8 @@ import { PAGE_INSET_CLASS, PageHeader } from './PageHeader.tsx';
 export interface PageFrameProps {
   /** The page title; a two-tone title wraps its brand part in `<em>`. */
   title: ReactNode;
+  /** The small line over the title; `undefined`: the `PageHeaderLookProvider` default, `null`: none. */
+  eyebrow?: ReactNode | null;
   description?: ReactNode;
   /** Right-aligned page actions (one primary at most). */
   actions?: ReactNode;
@@ -33,6 +35,7 @@ export interface PageFrameProps {
  */
 export const PageFrame = ({
   title,
+  eyebrow,
   description,
   actions,
   leading,
@@ -47,7 +50,7 @@ export const PageFrame = ({
     className={cn('flex flex-col', !asSpecimen && 'md:h-[calc(100dvh_-_var(--nav-h))]', minHeightClassName)}
   >
     <div className={cn('flex flex-col md:min-h-0 md:flex-1', PAGE_INSET_CLASS, className)}>
-      <PageHeader title={title} description={description} actions={actions} leading={leading} className="shrink-0" />
+      <PageHeader title={title} eyebrow={eyebrow} description={description} actions={actions} leading={leading} className="shrink-0" />
       {belowHeader && <div className="-mt-3 mb-6 shrink-0 empty:hidden">{belowHeader}</div>}
       <div className="flex flex-col md:min-h-0 md:flex-1">{children}</div>
     </div>

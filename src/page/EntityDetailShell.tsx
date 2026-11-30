@@ -9,6 +9,7 @@ import { useTranslate } from '../i18n/index.ts';
 import { cn } from '../primitives/cn.ts';
 import { EntityListEmpty } from '../list/EntityListEmpty.tsx';
 import { DetailHeader } from './DetailHeader.tsx';
+import { usePageHeaderLook } from './pageHeaderLook.tsx';
 import { EntityMetadata } from './EntityMetadata.tsx';
 import { type EntityTab, EntityTabs } from './EntityTabs.tsx';
 import { type PageLinkComponent, useLinkComponent } from '../primitives/link.tsx';
@@ -25,6 +26,8 @@ export interface EntityDetailShellProps {
   title?: string | null;
   /** `World #12` — shown when the entity has no name. */
   fallbackTitle: string;
+  /** The small line over the title; `undefined`: the `PageHeaderLookProvider` default, `null`: none. */
+  eyebrow?: ReactNode | null;
   /** One muted line under the title (relations: `Partner · Parent world`). */
   description?: ReactNode;
   back?: EntityDetailBack;
@@ -62,6 +65,7 @@ export interface EntityDetailShellProps {
  */
 export const EntityDetailShell = ({
   title,
+  eyebrow,
   fallbackTitle,
   description,
   back,
@@ -80,6 +84,7 @@ export const EntityDetailShell = ({
 }: EntityDetailShellProps) => {
   const { t } = useTranslate();
   const Link = useLinkComponent(linkComponent);
+  const { detailAlign } = usePageHeaderLook();
   if (error) {
     return (
       <div className={cn('w-full', className)}>
@@ -111,6 +116,7 @@ export const EntityDetailShell = ({
       <DetailHeader
         back={backButton}
         title={title || fallbackTitle}
+        eyebrow={eyebrow}
         description={description}
         isLoading={isLoading}
         nested={nested}
@@ -130,7 +136,7 @@ export const EntityDetailShell = ({
           currentPath={currentPath}
           linkComponent={Link}
           aria-label={tabsLabel ?? t('Sections', { context: 'tab-navigation' })}
-          align="center"
+          align={detailAlign === 'start' ? 'start' : 'center'}
           className="mb-6"
         />
       )}

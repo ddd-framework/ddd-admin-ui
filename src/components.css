@@ -25,13 +25,38 @@
     --layer-chrome: 30;
     --sidebar-w: 16rem;
     --sidebar-rail-w: 5rem;
+    /* Shapes and type of the design language (0.11): card corner, button corner, navigation row corner, the corner of
+       a list's table card, the display type of titles and key figures. The defaults are the shapes before 0.11. */
+    --surface-radius: 1rem;
+    --button-radius: 0.75rem;
+    --nav-row-radius: 0.5rem;
+    --list-card-radius: 1.5rem;
+    --font-display: inherit;
+    --font-display-weight: 600;
   }
+}
+
+/* Display type: page titles, card titles of a hero, key figures (`--font-display`, `--font-display-weight`). */
+@utility type-display {
+  font-family: var(--font-display, inherit);
+  font-weight: var(--font-display-weight, 600);
+}
+
+/* The organic mark of the design language (navigation, eyebrow, chapter pills): a slightly irregular blob. */
+@utility shape-blob {
+  border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
 }
 
 /* Fluid heading scale: page title 28–36 px, section 20–24 px, card title 18–20 px. */
 @utility text-title-page {
   font-size: clamp(1.75rem, 1.4rem + 0.6vw, 2.25rem);
   line-height: 1.2;
+}
+
+/* The hero title of a start or landing page (`PageHeader variant="hero"`): 32–44 px. */
+@utility text-title-hero {
+  font-size: clamp(2rem, 1.5rem + 1.4vw, 2.75rem);
+  line-height: 1.12;
 }
 
 @utility text-title-section {
@@ -75,13 +100,24 @@
     backdrop-filter: blur(12px);
     box-shadow: var(--surface-shadow);
   }
+  /* One shadowed layer: a surface inside a surface lies flat (no second blur, no second shadow) and keeps only a
+     hairline edge (`--surface-edge`). */
   .surface .surface {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+    box-shadow: var(--surface-edge, 0 0 0 1px color-mix(in oklab, --theme(--color-foreground) 7%, transparent));
   }
+  /* The cards of a page-level grid list: the list card around them is transparent, so they are the first layer. */
   .surface:has([data-entity-grid]) [data-entity-grid] .surface {
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
+    box-shadow: var(--surface-shadow);
+  }
+  /* … but a grid list inside a card: its cards lie flat as well. */
+  .surface .surface:has([data-entity-grid]) [data-entity-grid] .surface {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--surface-edge, 0 0 0 1px color-mix(in oklab, --theme(--color-foreground) 7%, transparent));
   }
   /* The glass tone: quick-filter pills, collapsible glass cards, group panels, header pills. A solid surface or a card
      inside keeps its own (stronger) fill. */
@@ -138,11 +174,17 @@
      utility for these properties, and a host's own look rule (a flat card) can win. */
   .surface:has(> [data-list-toolbar]):not(:has([data-entity-grid])) > [data-list-toolbar] + * {
     overflow: hidden;
-    border-radius: 1.5rem;
+    border-radius: var(--list-card-radius, 1.5rem);
     background-color: color-mix(in oklab, --theme(--color-card) var(--surface-alpha), transparent);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     box-shadow: var(--surface-shadow);
+  }
+  /* The table card of a list inside a card: a hairline, never a second shadow. */
+  .surface .surface:has(> [data-list-toolbar]):not(:has([data-entity-grid])) > [data-list-toolbar] + * {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--surface-edge, 0 0 0 1px color-mix(in oklab, --theme(--color-foreground) 7%, transparent));
   }
   /* A list table with column tracks (`EntityListColumn.width`): one CSS grid, every row a subgrid of it, so header and
      body share the tracks. The table sets `grid-template-columns` (and its minimum width) inline; the header sticks as

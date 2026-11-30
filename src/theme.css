@@ -56,6 +56,20 @@
   --color-segment-active: var(--segment-active);
   --color-field-edge: var(--field-edge);
   --color-field-edge-strong: var(--field-edge-strong);
+  /* Design-language roles (0.11): tinted surfaces, the active navigation entry, the active segment's text. Each falls
+     back to an existing role, so a host that sets none of them looks as before. */
+  --color-brand-foreground: var(--brand-foreground, var(--primary-foreground));
+  --color-surface-brand: var(--surface-brand, var(--brand-light));
+  --color-surface-brand-foreground: var(--surface-brand-foreground, var(--brand-ink));
+  --color-surface-highlight: var(--surface-highlight, var(--accent));
+  --color-surface-highlight-foreground: var(--surface-highlight-foreground, var(--primary-emphasis));
+  --color-surface-warm: var(--surface-warm, var(--muted));
+  --color-border-warm: var(--border-warm, var(--border));
+  --color-nav-active: var(--nav-active, var(--tint-strong));
+  --color-nav-active-foreground: var(--nav-active-foreground, var(--foreground));
+  --color-nav-active-icon: var(--nav-active-icon, var(--brand));
+  --color-nav-active-mark: var(--nav-active-mark, transparent);
+  --color-segment-active-foreground: var(--segment-active-foreground, var(--foreground));
 
   /* The raised surface shadow as a theme shadow (`shadow-surface-raised`), so it composes with a `ring-*` (the list
      surface: raised shadow + a faint ink ring) instead of one box-shadow replacing the other. */

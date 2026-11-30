@@ -8,7 +8,11 @@ import type { LucideIcon } from 'lucide-react';
  * `warning` paused / pending / needs attention · `danger` failed / cancelled / blocked · `highlight` a featured flag
  * (yellow fill, e.g. "Electric") · `brand` an identity mark (cyan tint).
  */
-export type StatusTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'highlight' | 'brand';
+/**
+ * Status tones (`neutral`, `planned`, `info`, `success`, `warning`, `danger`) say how a record stands and never take a
+ * brand colour; the brand tones (`brand`, `highlight`) mark a kind or a call to look (New, Approval), never a state.
+ */
+export type StatusTone = 'neutral' | 'planned' | 'info' | 'success' | 'warning' | 'danger' | 'highlight' | 'brand';
 
 /** One value of a status family: label, tone and (strongly recommended — never colour alone) an icon. */
 export interface StatusDefinition {

@@ -55,7 +55,7 @@ const TAB_CLASS = {
 } as const;
 const TAB_BASE =
   'inline-flex shrink-0 items-center gap-1.5 rounded-full font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-200 motion-reduce:transition-none';
-const TAB_ACTIVE = 'bg-segment-active font-semibold text-foreground shadow-[var(--surface-shadow)]';
+const TAB_ACTIVE = 'bg-segment-active font-semibold text-segment-active-foreground shadow-[var(--surface-shadow)]';
 const TAB_IDLE = 'text-muted-foreground hover:bg-tint hover:text-foreground';
 
 /**
@@ -101,7 +101,12 @@ export const EntityTabs = ({
             {tab.icon}
             {t(tab.label, tab.context ? { context: tab.context } : undefined)}
             {tab.count !== undefined && tab.count !== null && (
-              <span className="rounded-full bg-tint px-1.5 text-[11px] font-bold text-muted-foreground tabular-nums">
+              <span
+                className={cn(
+                  'rounded-full px-1.5 text-[11px] font-bold tabular-nums',
+                  isActive ? 'bg-current/15 text-current' : 'bg-tint text-muted-foreground'
+                )}
+              >
                 {tab.count}
               </span>
             )}

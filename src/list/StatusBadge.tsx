@@ -16,12 +16,14 @@ export type { StatusDefinition, StatusMap, StatusMapOptions, StatusTone } from '
 
 const TONE_CLASS: Record<StatusTone, string> = {
   neutral: 'bg-secondary text-secondary-foreground',
+  // not started yet: an outline, no fill
+  planned: 'border-field-edge bg-transparent text-muted-foreground',
   info: 'bg-info/15 text-info',
   success: 'bg-success/15 text-success',
   warning: 'bg-warning/15 text-warning',
   danger: 'bg-destructive/15 text-destructive',
   highlight: 'bg-primary text-primary-foreground',
-  brand: 'bg-brand/15 text-brand-emphasis',
+  brand: 'bg-surface-brand text-surface-brand-foreground',
 };
 
 interface StatusBadgeBaseProps {

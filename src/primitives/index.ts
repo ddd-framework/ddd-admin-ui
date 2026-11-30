@@ -2,6 +2,7 @@
 export { cn } from './cn.ts';
 export * from './alert.tsx';
 export * from './badge.tsx';
+export * from './eyebrow.tsx';
 export * from './breadcrumb.tsx';
 export * from './button.tsx';
 export * from './card.tsx';
@@ -32,3 +33,4 @@ export { ConfirmDialogView } from './confirmDialogView.tsx';
 export type { ConfirmDialogViewEntry, ConfirmDialogViewOptions, ConfirmDialogViewProps } from './confirmDialogView.tsx';
 export { FormActionsSlot, FormActionsSlotProvider } from './formActionsSlot.tsx';
 export type { FormActionsSlotProps, FormActionsSlotProviderProps } from './formActionsSlot.tsx';
+export * from './empty-state.tsx';

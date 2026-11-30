@@ -39,7 +39,7 @@ export const EditableCard = ({
   const { t } = useTranslate();
   const editButtonLabel = editLabel ?? t('Edit', { context: 'action' });
   return (
-    <section className={cn('surface flex flex-col gap-4 rounded-2xl p-6 text-card-foreground', className)}>
+    <section className={cn('surface flex flex-col gap-4 rounded-(--surface-radius) p-6 text-card-foreground', className)}>
       <div className="flex items-start gap-3">
         <h3 className="min-w-0 flex-1 text-title-card font-semibold tracking-tight">{title}</h3>
         {(actions || onEdit) && (

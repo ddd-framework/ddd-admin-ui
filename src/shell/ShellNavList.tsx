@@ -14,7 +14,7 @@ import {
   type NavigationLeaf,
 } from '../logic/pure/navigation.ts';
 import { cn } from '../primitives/cn.ts';
-import { NAV_GROUP_ACTIVE_CLASS, NAV_ICON_CLASS, NAV_ROW_ACTIVE_CLASS, NAV_ROW_CLASS } from './navClasses.ts';
+import { NAV_ACTIVE_MARK_CLASS, NAV_GROUP_ACTIVE_CLASS, NAV_ICON_CLASS, NAV_ROW_ACTIVE_CLASS, NAV_ROW_CLASS } from './navClasses.ts';
 import { NavItemMarks } from './NavItemMarks.tsx';
 import { NavSkeletonRows } from './NavSkeletonRows.tsx';
 import { ShellNavLink } from './ShellNavLink.tsx';
@@ -57,6 +57,13 @@ const NavLeafRow = ({ item, pathname, active, onNavigate, child }: { item: Navig
       {Icon ? <Icon aria-hidden className={cn(NAV_ICON_CLASS, child && 'size-4')} /> : child ? null : <span aria-hidden className="size-[1.125rem] shrink-0" />}
       <span className="min-w-0 truncate">{t(item.label)}</span>
       <NavItemMarks item={item} badgeClassName={display.badgeClassName} />
+      {current && (
+        <span
+          aria-hidden
+          data-nav-active-mark=""
+          className={cn(NAV_ACTIVE_MARK_CLASS, item.badge || item.lockedReason || item.external ? 'ms-1' : 'ms-auto')}
+        />
+      )}
     </ShellNavLink>
   );
 };
