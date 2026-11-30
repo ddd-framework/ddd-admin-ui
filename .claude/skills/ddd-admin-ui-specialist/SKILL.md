@@ -64,6 +64,9 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
 | one tab per language, length limits on translatable texts | `useEntityTranslations({ tabModel: 'language' })`, `maxLength` / `AdminUiProvider textLimits`, `focusFirstOverLimitTranslation` | logic, translations |
 | a markdown field or sanitised markdown text | `renderMarkdownEditor` / `MarkdownEditor`, `MarkdownPreview` (peers `@uiw/react-md-editor`, `rehype-sanitize`; loaded after hydration) | markdown |
 | key figures with a change, a sparkline slot, footnotes | `MetricGrid` + `MetricTile` + `DeltaText` (`preference`, `format`), `NoteList` | data |
+| tinted key figures, a start-page stage, an eyebrow over every title | `MetricTile tone`, `PageHeader variant="hero"` (`decoration`, `footer`), `Eyebrow`, `PageHeaderLookProvider` (`eyebrow`, `detailAlign`) | data, page, primitives |
+| the website language on a host (pill nav with mark, hairline cards, pill buttons, display titles) | set the optional roles `nav-active*`, `surface-*`, `--surface-edge`, `--button-radius`, `--font-display` (`tokens.json`); STANDARDS § 10 › Design-language roles | theme.css, tokens.json |
+| button roles, a running action, an empty page | `Button` `primary` / `ink` / `link-underline` / `destructive-outline` / `destructive-solid`, `loading`; `EmptyState` | primitives |
 | a crashed or loading route (`error.tsx`, `loading.tsx`) | `RouteError` (`onRetry`, `onReport`), `RouteLoading` | page |
 | crop or normalise a picked image | `ImageCropDialog` (`aspectOptions`, `allowSkip`, `output`) + `normalizeImage` | media, logic |
 | a colour value | `ColorValueField` with an explicit `format` (`hex` / `hex-alpha`) | form |
