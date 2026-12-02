@@ -244,8 +244,10 @@ export const ShaderCanvas = ({
         if (runStartedAt === null) draw();
       });
     }
+    // a size change clears the drawing buffer; the callback runs before the paint, so the redraw here keeps the picture
+    // (the running loop's next frame may be 50 ms away)
     const observer = new ResizeObserver(() => {
-      if (resize() && runStartedAt === null) draw();
+      if (resize()) draw();
     });
     observer.observe(canvas);
     const onContextLost = (event: Event) => {

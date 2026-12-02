@@ -3,6 +3,14 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **Background: no blank frame while the window is resized** (`./shell-background`). A new canvas size clears the WebGL
+  drawing buffer, and `ShaderBackground` redrew it at once only while the frame was held (paused or idle). With the loop
+  running, the cleared canvas was painted until the loop's next frame (up to 50 ms at 20 frames per second), so the page
+  background flashed through on every step of a window resize. The canvas now redraws in the same resize callback,
+  before the paint, whether the loop runs or not. No API change.
+
 ## 0.12.0
 
 - **Controls: one look, chosen by the context** (`components.css`, `theme.css`, `tokens.json`, `./primitives`,
