@@ -1740,7 +1740,7 @@
   "Read only__file-area": "File manager, head of an area the reader may not change: badge after the title. German: „Nur lesen“.",
   "You may read this area, but not change it.": "File manager, area the reader may not change: tooltip of the disabled New folder / Upload buttons and of the \"Read only\" badge. German: „Du darfst diesen Bereich lesen, aber nicht ändern.“",
   "Title__file-area": "File manager, area settings dialog: label of the area's name field. German: „Titel“.",
-  "The area is shown under this name in the navigator, in its head and to the agent.": "File manager, area settings dialog: hint under the editable title field. German: „So heißt der Bereich in der Leiste, im Kopf und für Rudi.“ (the agent is called Rudi in Radbonus; elsewhere „für den Agenten“).",
+  "The area is shown under this name in the navigator, in its head and to the agent.": "File manager, area settings dialog: hint under the editable title field. German: „So heißt der Bereich in der Leiste, im Kopf und für den Agenten.“ (a host may name its agent here).",
   "The name of this area and what it is.": "File manager, area settings dialog: screen-reader description of the dialog. German: „Der Name dieses Bereichs und was er ist.“",
   "%folders%, %files% selected__file-selection": "File manager (file list as grid, table or compact list), context menu of a file, a folder or a selection (right click or \"⋯\"): head line when files and folders are selected; %folders% is e.g. \"2 folders\", %files% e.g. \"3 files\". German: „%folders%, %files% ausgewählt“.",
   "Clear the selection": "File manager (file list as grid, table or compact list): the \"×\" button at the end of the floating selection bar; clears the selection. German: „Auswahl aufheben“.",

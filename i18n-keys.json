@@ -10535,7 +10535,7 @@
       "files": [
         "files/FileAreaSettingsDialog.tsx"
       ],
-      "hint": "File manager, area settings dialog: hint under the editable title field. German: „So heißt der Bereich in der Leiste, im Kopf und für Rudi.“ (the agent is called Rudi in Radbonus; elsewhere „für den Agenten“)."
+      "hint": "File manager, area settings dialog: hint under the editable title field. German: „So heißt der Bereich in der Leiste, im Kopf und für den Agenten.“ (a host may name its agent here)."
     },
     {
       "key": "The clipboard is not available here.",
