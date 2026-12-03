@@ -9,10 +9,10 @@ import type { FileFamily } from './fileView.ts';
 const TONE_CLASS: Readonly<Record<FileKindTone, string>> = {
   folder: 'text-brand-emphasis',
   // the status fills (not their darker text roles): the hues people know from these programs
-  pdf: 'text-(color:--destructive)',
-  word: 'text-(color:--info)',
-  excel: 'text-(color:--success)',
-  powerpoint: 'text-(color:--warning)',
+  pdf: 'text-destructive',
+  word: 'text-info',
+  excel: 'text-success',
+  powerpoint: 'text-warning',
   image: 'text-primary-emphasis',
   vector: 'text-primary-emphasis',
   video: 'text-brand-ink',
