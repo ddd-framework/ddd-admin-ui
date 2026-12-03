@@ -119,7 +119,7 @@ export const SHOWCASE_COVERAGE: Readonly<Record<string, ShowcaseEntryCoverage>> 
     notShown: {},
   },
   files: {
-    shown: ['FileFamilyIcon', 'FileManager', 'FilePicker', 'FileViewer', 'QuotaPill'],
+    shown: ['FileAreaHeader', 'FileFamilyIcon', 'FileManager', 'FilePicker', 'FileViewer', 'QuotaPill'],
     notShown: {
       FilePickerDialog: DRAWN_BY('FilePicker in a dialog'),
       FileViewerHeadIconButton: DRAWN_BY('FileViewer with headerVariant title'),
@@ -127,7 +127,6 @@ export const SHOWCASE_COVERAGE: Readonly<Record<string, ShowcaseEntryCoverage>> 
       FileExportMenu: DRAWN_BY('FileItemActions with the exports capability'),
       FileTransfersProvider: 'a context provider (adds imports and exports to the file managers below it)',
       FileBreadcrumbs: DRAWN_BY('FileManager'),
-      FileAreaHeader: DRAWN_BY('FileManager with areaHead (the head of the open area)'),
       FileAreaTile: DRAWN_BY('FileAreaHeader and FileAreaSettingsDialog'),
       FileListToolbar: DRAWN_BY('FileManager with areaHead (the toolbar on the page ground)'),
       FileFilterChips: DRAWN_BY('FileManager with areaHead while filters are set'),

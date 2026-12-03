@@ -200,6 +200,7 @@ export { FILE_NEWEST_VERSION_STATE, FILE_SCAN_STATUS, SCAN_STATUS_EXPLANATION } 
 export {
   codeLanguageOfExtension,
   extensionOf,
+  fileAreaGroupLabelBesideNameOf,
   FILE_CHECK_POLL_INTERVAL_MS,
   FILE_FAMILIES,
   FILE_FAMILY_LABELS,

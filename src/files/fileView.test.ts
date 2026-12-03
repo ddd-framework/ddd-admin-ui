@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { parseCsv } from './csvPreview.ts';
 import {
   extensionOf,
+  fileAreaGroupLabelBesideNameOf,
   fileFamilyOfContentType,
   fileFamilyOfExtension,
   fileNameStem,
@@ -163,5 +164,27 @@ describe('file view helpers', () => {
     assert.deepEqual(change.add, [{ kind: 'customer', id: 'c7' }]);
     assert.deepEqual(change.remove, [{ kind: 'project', id: '1' }]);
     assert.deepEqual(linkSetOf(new Map([['project:1', true]]), new Map([['project:1', { kind: 'project', id: 1 }]])).links, [{ kind: 'project', id: 1 }]);
+  });
+});
+
+describe('fileAreaGroupLabelBesideNameOf', () => {
+  it('keeps a group label that differs from the name', () => {
+    assert.equal(fileAreaGroupLabelBesideNameOf({ name: 'Marketing', groupLabel: 'Customers' }), 'Customers');
+  });
+
+  it('drops a group label that repeats the name, trimmed and case ignored', () => {
+    assert.equal(fileAreaGroupLabelBesideNameOf({ name: 'Library', groupLabel: 'Library' }), null);
+    assert.equal(fileAreaGroupLabelBesideNameOf({ name: 'Library ', groupLabel: '  library' }), null);
+    assert.equal(fileAreaGroupLabelBesideNameOf({ name: 'Bibliothek', groupLabel: 'BIBLIOTHEK' }), null);
+  });
+
+  it('answers null without a group label', () => {
+    assert.equal(fileAreaGroupLabelBesideNameOf({ name: 'Library' }), null);
+    assert.equal(fileAreaGroupLabelBesideNameOf({ name: 'Library', groupLabel: null }), null);
+    assert.equal(fileAreaGroupLabelBesideNameOf({ name: 'Library', groupLabel: '   ' }), null);
+  });
+
+  it('returns the label trimmed', () => {
+    assert.equal(fileAreaGroupLabelBesideNameOf({ name: 'Offers', groupLabel: ' Google Drive ' }), 'Google Drive');
   });
 });

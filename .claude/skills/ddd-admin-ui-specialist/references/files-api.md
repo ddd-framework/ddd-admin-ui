@@ -43,7 +43,7 @@ toolbar, its own cells). Everything below is exported from `@mgamadeus/ddd-admin
 
 | Block | What | Props / types |
 |---|---|---|
-| `FileAreaHeader` | the head of an open area on the page ground: tile, eyebrow, title, chips, facts, actions, pill crumbs with copy-path, usage meter or live line, write lock | `FileAreaHeaderProps`, `FileAreaHeadView` |
+| `FileAreaHeader` | the head of an open area on the page ground: tile, eyebrow, title, chips, facts, actions, pill crumbs with copy-path, usage meter or live line, write lock; in a narrow column the actions wrap below and the title stays one line with an ellipsis | `FileAreaHeaderProps`, `FileAreaHeadView` |
 | `FileAreaTile` | the 48 px type tile of an area in its tone | `FileAreaTileProps`, `FileAreaTileView`, `FileAreaTileKind`, `FileAreaTileTone` |
 | `FileListToolbar` | one search field with Here / Everywhere, the type menu with counts, the Filter pill (dates, uploader), the column button, the view switch | `FileListToolbarProps`, `FileListToolbarSearch`, `FileListToolbarView`, `FileSearchScope` |
 | `FileFilterChips` | the active filters as chips with ×, "Reset all" | `FileFilterChipsProps`, `FileFilterChipView` |
@@ -87,6 +87,7 @@ Types: `FileListColumn`, `FileListOrderKey`, `FileSortDirection`, `FileListSort`
 | type filter | `parseFileTypeFilters` / `formatFileTypeFilters` (`PDF,IMAGE`), `familiesOfTypeFilter` (images take `VECTOR`), `fileTypeFilterRequestOf`, `fileTypeCountsOf` |
 | columns and preferences | `visibleFileListColumnsOf`, `fileListColumnOrderOf`, `parseFileListPreferences` (never throws) / `formatFileListPreferences` |
 | area head and states | `fileAreaUsageMeterOf` (share and tone, warning from 90 %), `fileFilterChipsOf`, `clearedFileFilterValuesOf`, `fileListStateOf`, `defaultFileAreaTileToneOf` |
+| area labels | `fileAreaGroupLabelBesideNameOf` (the group label beside an area's name in a picker, `null` when it only repeats the name, trimmed and case ignored; `MoveDialog` uses it, a host's own place picker should too) |
 | navigator | `shownEntriesOfSection` (first entries, "more" ones while open, dimmed ones), `fileAreaMarkOf` (initials of the first two words) |
 | kinds and labels | `fileKindOf`, `fileKindLabelOf` ("PDF document", context `file-kind`; a `typeLabel` wins), `folderSizeLabel` (entry count, never "Folder"), `fileNamePartsOf`, `personShortNameOf`, `fileDateLabelOf`, `fileDateTimeLabelOf` |
 | selection | `nextFileSelection` (click, ⌘ / Ctrl toggle, Shift range over the rows as shown), `fileSelectionRunsOf` (one surface per run of selected rows), `fileSelectionSummaryOf` (what a selection holds) |

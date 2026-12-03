@@ -3,6 +3,20 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+**Fixed:**
+
+- **Files: the area head keeps its title readable in a narrow column** (`./files`). `FileAreaHeader` gives the title
+  (and the facts line) 16rem before the main actions (and the area's small actions) share its row; narrower, the actions
+  wrap below instead of squeezing the title to nothing (a phone at 390 px drew the buttons over it), and the title
+  stays one line with an ellipsis. Showcase: a `FileAreaHeader` sample at full width and in a narrow column.
+- **Files: an area's group label no longer repeats its name** (`./files`). New pure helper
+  `fileAreaGroupLabelBesideNameOf(area)` answers the group label to show beside the name, or `null` when it only
+  repeats the name (trimmed, case ignored), so a picker reads "Library", never "Library · Library". The area select of
+  `MoveDialog` uses it (the comparison was exact before, so "Library" / "library" still repeated); a host's own place
+  picker that draws `name · groupLabel` should use it too.
+
 ## 0.13.0
 
 - **Files: skipped entries of every write are named** (`./files`). `moveFiles`, `trashFiles`, `restoreFiles`,

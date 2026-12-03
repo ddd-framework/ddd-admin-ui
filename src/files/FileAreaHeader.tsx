@@ -29,16 +29,19 @@ export interface FileAreaHeaderProps {
  * The head of an open file area (boards DS-10 / DS-12): no bar and no card, it stands on the page ground. Row 1:
  * the type tile (48 px), the eyebrow over the title (`--font-display`, 28 / 34) and its chips, the main actions right.
  * Row 2: one facts line (13 px, muted, dots between, bold values) and the area's small actions. Row 3: the path as pill
- * crumbs and the usage right. Every part is optional but the title.
+ * crumbs and the usage right. Every part is optional but the title. On a narrow column (below about 16rem left for the
+ * title or the facts) the actions wrap below their row; the title stays one line and truncates with an ellipsis.
  */
 export const FileAreaHeader = ({ tile, eyebrow, title, chips, facts = [], actions, areaActions, path, meta, className }: FileAreaHeaderProps) => {
   const shownFacts = facts.filter(fact => fact !== null && fact !== undefined && fact !== false && fact !== '');
   return (
     <header data-slot="file-area-header" className={cn('flex min-w-0 flex-col gap-2.5 pt-1 pb-0.5', className)}>
       <div className="flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-3">
-        <div className="flex min-w-0 flex-1 items-center gap-3.5">
+        {/* the title keeps 16rem before the actions share its row: narrower, the actions wrap below and the title
+            truncates instead of being squeezed to nothing */}
+        <div className="flex min-w-0 grow basis-64 items-center gap-3.5">
           {tile && <FileAreaTile kind={tile.kind} tone={tile.tone} icon={tile.icon} badge={tile.badge} />}
-          <div className="flex min-w-0 flex-col">
+          <div className="flex min-w-0 flex-1 flex-col">
             {eyebrow !== undefined && eyebrow !== null && <Eyebrow className="text-[11.5px] tracking-[0.12em]">{eyebrow}</Eyebrow>}
             <div className="mt-[3px] flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
               <h1 className="type-display min-w-0 truncate text-[28px] leading-[34px] tracking-[-0.025em]">{title}</h1>
@@ -50,7 +53,7 @@ export const FileAreaHeader = ({ tile, eyebrow, title, chips, facts = [], action
       </div>
       {(shownFacts.length > 0 || areaActions) && (
         <div className="flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-2">
-          <p className="flex min-h-8 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-muted-foreground [&_b]:font-semibold [&_b]:text-foreground">
+          <p className="flex min-h-8 min-w-0 grow basis-64 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-muted-foreground [&_b]:font-semibold [&_b]:text-foreground">
             {shownFacts.map((fact, index) => (
               // facts are a static list per render: their position is their identity
               // biome-ignore lint/suspicious/noArrayIndexKey: see above

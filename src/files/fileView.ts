@@ -387,6 +387,17 @@ export interface FileAreaRefView {
 }
 
 /**
+ * The group label to show beside an area's name (`Marketing · Customers`), or `null` when there is none or it only
+ * repeats the name (trimmed, case ignored): a group of one area named like it reads "Library", never
+ * "Library · Library".
+ */
+export const fileAreaGroupLabelBesideNameOf = (area: Pick<FileAreaRefView, 'name' | 'groupLabel'>): string | null => {
+  const groupLabel = area.groupLabel?.trim();
+  if (!groupLabel) return null;
+  return groupLabel.toLocaleLowerCase() === area.name.trim().toLocaleLowerCase() ? null : groupLabel;
+};
+
+/**
  * The icons the navigator draws for an area or a group (pure data; the tree maps them to icons): `myDrive` a drive,
  * `sharedDrive` a team's space (people), `teamDrive` a provider's shared drive (a drive with people), `sharedFolder` a
  * folder someone shared, `team` a team's area, `internal` an area only the staff sees (a lock), `shared` an area shared

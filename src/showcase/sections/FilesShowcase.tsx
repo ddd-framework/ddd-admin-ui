@@ -1,5 +1,8 @@
 'use client';
 
+import { FolderPlus, Upload } from 'lucide-react';
+
+import { FileAreaHeader } from '../../files/FileAreaHeader.tsx';
 import type { FileAreaSearchState } from '../../files/FileAreaSearchResults.tsx';
 import { FileFamilyIcon } from '../../files/FileFamilyIcon.tsx';
 import { FileManager } from '../../files/FileManager.tsx';
@@ -10,6 +13,7 @@ import { FILE_FAMILIES, type FileAreaGroupView, type FileAreaRefView, type FileA
 import { QuotaPill } from '../../files/QuotaPill.tsx';
 import { createStaticFileManagerAdapter } from '../../files/staticFileManagerAdapter.ts';
 import { showcaseFilesData } from '../filesFixtures.ts';
+import { Button } from '../../primitives/button.tsx';
 import { Sample } from './PrimitivesShowcase.tsx';
 
 const adapter = createStaticFileManagerAdapter({
@@ -59,6 +63,28 @@ const searchState: FileAreaSearchState = {
 };
 const useShowcaseAreaSearch = () => searchState;
 
+// the area head with two main actions: at full width they share the title's row, in a narrow column they wrap below
+const areaHeaderSample = (
+  <FileAreaHeader
+    tile={{ kind: 'library' }}
+    eyebrow="Drive · Library"
+    title="Library"
+    facts={['Templates and material for every admin', <b key="count">44 files</b>]}
+    actions={
+      <>
+        <Button type="button" variant="secondary">
+          <FolderPlus />
+          New folder
+        </Button>
+        <Button type="button" variant="cta">
+          <Upload />
+          Upload files
+        </Button>
+      </>
+    }
+  />
+);
+
 /** The `./files` section: the file manager and the file viewer on sample payloads (writes are refused), the icons and the quota pill. */
 export const FilesShowcase = () => (
   <div className="space-y-10">
@@ -93,6 +119,12 @@ export const FilesShowcase = () => (
             useAreaSearch: useShowcaseAreaSearch,
           }}
         />
+      </div>
+    </Sample>
+    <Sample title="FileAreaHeader at full width and in a narrow column (the actions wrap below, the title truncates)">
+      <div className="w-full space-y-6">
+        {areaHeaderSample}
+        <div className="w-full max-w-[22rem] rounded-xl border p-3">{areaHeaderSample}</div>
       </div>
     </Sample>
     <Sample title="FilePicker (one picture, the panel of FilePickerDialog and of a media picker tab)">

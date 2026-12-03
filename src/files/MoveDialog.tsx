@@ -12,7 +12,13 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from '../primitives/label.tsx';
 import { Skeleton } from '../primitives/skeleton.tsx';
 import type { FileQueryState } from './fileManagerAdapter.ts';
-import { type FileAreaKey, type FileAreaRefView, type FileItemId, type FolderView, sameFileId } from './fileView.ts';
+import { type FileAreaKey, type FileAreaRefView, type FileItemId, type FolderView, fileAreaGroupLabelBesideNameOf, sameFileId } from './fileView.ts';
+
+/** An area in the area select: its name, its group in brackets unless the group only repeats the name. */
+const areaOptionLabelOf = (area: FileAreaRefView): string => {
+  const groupLabel = fileAreaGroupLabelBesideNameOf(area);
+  return groupLabel ? `${area.name} (${groupLabel})` : area.name;
+};
 
 /** Moves to other areas: the areas offered and how to read another area's folders. */
 export interface MoveDialogAreaPicker {
@@ -151,7 +157,7 @@ const AreaPickerField = ({
   const fieldId = useId();
   const areas = useAreas();
   const options = useMemo(
-    () => (areas.data ?? []).map(area => ({ value: String(area.key), label: area.groupLabel && area.groupLabel !== area.name ? `${area.name} (${area.groupLabel})` : area.name })),
+    () => (areas.data ?? []).map(area => ({ value: String(area.key), label: areaOptionLabelOf(area) })),
     [areas.data]
   );
   return (
