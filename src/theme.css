@@ -84,9 +84,9 @@
   --color-switch-on: var(--switch-on, var(--control-check, var(--primary)));
   --color-switch-on-foreground: var(--switch-on-foreground, var(--control-check-foreground, var(--primary-foreground)));
   /* File roles: the surface under a run of selected files (rows of the lists, tiles; text stays the foreground) and
-     the same while hovered. Default the brand at 20 % / 30 %. */
-  --color-file-selection: var(--file-selection, color-mix(in oklab, var(--brand) 20%, transparent));
-  --color-file-selection-strong: var(--file-selection-strong, color-mix(in oklab, var(--brand) 30%, transparent));
+     the same while hovered. Default the brand at 20 % / 25 % (25 keeps the muted text at 4.5:1). */
+  --color-file-selection: var(--file-selection, color-mix(in oklab, var(--brand) 25%, transparent));
+  --color-file-selection-strong: var(--file-selection-strong, color-mix(in oklab, var(--brand) 25%, transparent));
 
   /* The raised surface shadow as a theme shadow (`shadow-surface-raised`), so it composes with a `ring-*` (the list
      surface: raised shadow + a faint ink ring) instead of one box-shadow replacing the other. */
