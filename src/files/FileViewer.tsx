@@ -329,7 +329,7 @@ export const FileViewer = ({
     <TooltipProvider delayDuration={300}>
       <header data-slot="file-viewer-header" data-variant="title" className="flex w-full min-w-0 items-start gap-3 pb-0.5">
         {leading}
-        <FileFamilyIcon family={file.family} size="title" />
+        <FileFamilyIcon family={file.family} extension={file.extension} size="title" />
         <div className="min-w-0 flex-1">
           {eyebrow && (
             <Eyebrow className="mb-0.5 max-w-full text-[11px] leading-4 font-extrabold tracking-[0.12em] text-surface-brand-foreground">
@@ -396,7 +396,7 @@ export const FileViewer = ({
   const head = headerVariant === 'title' ? titleHead : (
     <header data-slot="file-viewer-header" className="flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
       {leading}
-      <FileFamilyIcon family={file.family} size="sm" />
+      <FileFamilyIcon family={file.family} extension={file.extension} size="sm" />
       <div className="min-w-0 flex-1 basis-40">
         <h2 className="truncate text-sm leading-snug font-semibold" title={file.name}>
           {file.name}

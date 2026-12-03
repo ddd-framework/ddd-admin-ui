@@ -822,7 +822,7 @@ export const FileDrawer = ({
           {!file.detailsReadOnly && (
           <Card className="gap-4">
             <CardHeader className="flex flex-row items-center gap-3">
-              <FileFamilyIcon family={file.family} size="sm" />
+              <FileFamilyIcon family={file.family} extension={file.extension} size="sm" />
               <CardTitle className="text-title-card leading-snug font-semibold">{t('Facts')}</CardTitle>
             </CardHeader>
             <CardContent>

@@ -108,7 +108,7 @@ const FilePickerTile = ({
             // biome-ignore lint/performance/noImgElement: a short-lived thumbnail URL of the host's API
             <img src={thumbnail} alt="" loading="lazy" className="size-full object-contain" onError={() => setFailedThumbnail(thumbnail)} />
           ) : (
-            <FileFamilyIcon family={file.family} size="lg" />
+            <FileFamilyIcon family={file.family} extension={file.extension} size="lg" />
           )}
         </span>
         <span className="grid gap-0.5 border-t p-2">

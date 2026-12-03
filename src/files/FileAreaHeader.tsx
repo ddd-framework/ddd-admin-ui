@@ -1,0 +1,74 @@
+import { Fragment, type ReactNode } from 'react';
+
+import { Eyebrow } from '../primitives/eyebrow.tsx';
+import { cn } from '../primitives/cn.ts';
+import type { FileAreaTileView } from './fileAreaHead.ts';
+import { FileAreaTile } from './FileAreaTile.tsx';
+
+export interface FileAreaHeaderProps {
+  tile?: FileAreaTileView | null;
+  /** The small line over the title (`Drive · Library`); `null` / absent: none. */
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  /** Badges after the title. */
+  chips?: ReactNode;
+  /** The facts line, joined by dots. */
+  facts?: readonly ReactNode[];
+  /** The area's main actions, right of the title (`New folder`, `Upload files`). */
+  actions?: ReactNode;
+  /** Small actions right of the facts (glass pills, an icon button for the settings). */
+  areaActions?: ReactNode;
+  /** The path row: the crumbs. */
+  path?: ReactNode;
+  /** Right of the path: the usage meter or a note (`Live from Google Drive · as of 09:41`). */
+  meta?: ReactNode;
+  className?: string;
+}
+
+/**
+ * The head of an open file area (boards RB DS-10 / DS-12): no bar and no card, it stands on the page ground. Row 1:
+ * the type tile (48 px), the eyebrow over the title (`--font-display`, 28 / 34) and its chips, the main actions right.
+ * Row 2: one facts line (13 px, muted, dots between, bold values) and the area's small actions. Row 3: the path as pill
+ * crumbs and the usage right. Every part is optional but the title.
+ */
+export const FileAreaHeader = ({ tile, eyebrow, title, chips, facts = [], actions, areaActions, path, meta, className }: FileAreaHeaderProps) => {
+  const shownFacts = facts.filter(fact => fact !== null && fact !== undefined && fact !== false && fact !== '');
+  return (
+    <header data-slot="file-area-header" className={cn('flex min-w-0 flex-col gap-2.5 pt-1 pb-0.5', className)}>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3.5">
+          {tile && <FileAreaTile kind={tile.kind} tone={tile.tone} icon={tile.icon} badge={tile.badge} />}
+          <div className="flex min-w-0 flex-col">
+            {eyebrow !== undefined && eyebrow !== null && <Eyebrow className="text-[11.5px] tracking-[0.12em]">{eyebrow}</Eyebrow>}
+            <div className="mt-[3px] flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+              <h1 className="type-display min-w-0 truncate text-[28px] leading-[34px] tracking-[-0.025em]">{title}</h1>
+              {chips}
+            </div>
+          </div>
+        </div>
+        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      </div>
+      {(shownFacts.length > 0 || areaActions) && (
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-2">
+          <p className="flex min-h-8 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-muted-foreground [&_b]:font-semibold [&_b]:text-foreground">
+            {shownFacts.map((fact, index) => (
+              // facts are a static list per render: their position is their identity
+              // biome-ignore lint/suspicious/noArrayIndexKey: see above
+              <Fragment key={index}>
+                {index > 0 && <span aria-hidden className="size-[3px] shrink-0 rounded-full bg-current opacity-50" />}
+                <span className="inline-flex min-w-0 items-center gap-1.5">{fact}</span>
+              </Fragment>
+            ))}
+          </p>
+          {areaActions && <div className="flex shrink-0 flex-wrap items-center gap-2">{areaActions}</div>}
+        </div>
+      )}
+      {(path || meta) && (
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1">{path}</div>
+          {meta && <div className="flex shrink-0 items-center">{meta}</div>}
+        </div>
+      )}
+    </header>
+  );
+};

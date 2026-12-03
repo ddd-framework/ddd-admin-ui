@@ -5,6 +5,7 @@ import { parseCsv } from './csvPreview.ts';
 import {
   extensionOf,
   fileFamilyOfContentType,
+  fileFamilyOfExtension,
   fileNameStem,
   codeLanguageOfExtension,
   filePreviewDispositionOf,
@@ -122,6 +123,22 @@ describe('file view helpers', () => {
     assert.equal(fileFamilyOfContentType('image/svg+xml'), 'VECTOR');
     assert.equal(fileFamilyOfContentType('application/pdf; charset=binary'), 'PDF');
     assert.equal(fileFamilyOfContentType(null), null);
+  });
+
+  it('sorts extensions and types into the families of the drive (CODE, AUDIO)', () => {
+    assert.equal(fileFamilyOfExtension('JSON'), 'CODE');
+    assert.equal(fileFamilyOfExtension('yml'), 'CODE');
+    assert.equal(fileFamilyOfExtension('html'), 'CODE');
+    assert.equal(fileFamilyOfExtension('md'), 'TEXT');
+    assert.equal(fileFamilyOfExtension('flac'), 'AUDIO');
+    assert.equal(fileFamilyOfExtension('tsv'), 'SPREADSHEET');
+    assert.equal(fileFamilyOfExtension('numbers'), 'SPREADSHEET');
+    assert.equal(fileFamilyOfExtension('unknown'), 'OTHER');
+    assert.equal(fileFamilyOfContentType('application/json; charset=utf-8'), 'CODE');
+    assert.equal(fileFamilyOfContentType('text/html'), 'CODE');
+    assert.equal(fileFamilyOfContentType('text/plain'), 'TEXT');
+    assert.equal(fileFamilyOfContentType('text/rtf'), 'DOCUMENT');
+    assert.equal(fileFamilyOfContentType('application/ogg'), 'AUDIO');
   });
 
   it('reads CSV without evaluating anything', () => {

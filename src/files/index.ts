@@ -13,12 +13,24 @@ export type {
   FileManagerContext,
   FileManagerProps,
   FileManagerUrlKey,
+  FileManagerView,
 } from './FileManager.tsx';
 export type {
   FileActivityCapability,
   FileBulkLinksInput,
   FileDownloadOptions,
+  FileArchiveView,
+  FileEntriesInput,
+  FileEntriesResult,
+  FileEntriesCopyInput,
+  FileEntriesMoveInput,
+  FileListFailure,
+  FileSkippedEntry,
   FileFiltersCapability,
+  FileUploaderView,
+  FileUploadersQuery,
+  FileUploadersView,
+  FileTypeCountsView,
   FileLinkKind,
   FileLinkSet,
   FileLinksCapability,
@@ -38,6 +50,7 @@ export type {
   FileExportTarget,
   FileExportDialogProps,
   FileMoveAcrossAreasCapability,
+  FileCopyAcrossAreasCapability,
   FileMoveInput,
   FileMoveResult,
   FilePatch,
@@ -58,15 +71,85 @@ export type {
 } from './fileManagerAdapter.ts';
 export { resolveFileManagerFeatures } from './fileManagerFeatures.ts';
 export type { FileManagerFeatures } from './fileManagerFeatures.ts';
+export { isFileEntriesResult } from './fileEntriesResult.ts';
 export { FileBreadcrumbs } from './FileBreadcrumbs.tsx';
 export type { FileBreadcrumbsProps } from './FileBreadcrumbs.tsx';
+export { FileAreaHeader } from './FileAreaHeader.tsx';
+export type { FileAreaHeaderProps } from './FileAreaHeader.tsx';
+export { FileAreaTile } from './FileAreaTile.tsx';
+export type { FileAreaTileProps } from './FileAreaTile.tsx';
+export {
+  clearedFileFilterValuesOf,
+  defaultFileAreaTileToneOf,
+  FILE_TYPE_FILTER_LABELS,
+  fileAreaUsageMeterOf,
+  fileFilterChipsOf,
+  fileListStateOf,
+} from './fileAreaHead.ts';
+export type {
+  FileAreaHeadView,
+  FileAreaTileKind,
+  FileAreaTileTone,
+  FileAreaTileView,
+  FileFilterChip,
+  FileFilterUrlKey,
+  FileListStateKind,
+} from './fileAreaHead.ts';
+export { FileFilterChips, FileListToolbar } from './FileListToolbar.tsx';
+export type {
+  FileFilterChipsProps,
+  FileFilterChipView,
+  FileListToolbarProps,
+  FileListToolbarSearch,
+  FileListToolbarView,
+  FileSearchScope,
+} from './FileListToolbar.tsx';
+export { FileListLoading, FileStateNotice } from './FileStateNotice.tsx';
+export type { FileListLoadingProps, FileStateNoticeProps, FileStateNoticeTone } from './FileStateNotice.tsx';
+export { FileAreaSettingsDialog, MAX_FILE_AREA_TITLE_LENGTH } from './FileAreaSettingsDialog.tsx';
+export type { FileAreaSettingsDialogProps, FileAreaSettingsFact } from './FileAreaSettingsDialog.tsx';
 export { FileCard } from './FileCard.tsx';
 export type { FileCardProps, FileCardSelection } from './FileCard.tsx';
 export { FileDrawer } from './FileDrawer.tsx';
 export { FILE_EVENT_LABELS, translateFileAccessAudience, translateFileAccessVariant, translateFileEventType } from './fileEventLabels.ts';
 export type { FileDrawerProps } from './FileDrawer.tsx';
-export { FileFamilyIcon } from './FileFamilyIcon.tsx';
-export type { FileFamilyIconProps } from './FileFamilyIcon.tsx';
+export { FileFamilyIcon, FileTypeIcon } from './FileFamilyIcon.tsx';
+export type { FileFamilyIconProps, FileTypeIconProps } from './FileFamilyIcon.tsx';
+export { fileKindLabelOf, fileKindOf } from './fileKinds.ts';
+export type { FileKind, FileKindGlyph, FileKindSource, FileKindTone, FileKindTranslate } from './fileKinds.ts';
+export { FileOriginMark } from './FileOriginMark.tsx';
+export { FileCompactList, compactFileKey, compactFolderKey } from './FileCompactList.tsx';
+export type { FileCompactEntry, FileCompactListProps, FileCompactSelectionChange } from './FileCompactList.tsx';
+export {
+  AreaMenuItems,
+  BackgroundMenuItems,
+  contextMenuHandlersOf,
+  EntriesMenuItems,
+  FILE_MENU_CONTENT_CLASS,
+  FileMenuAtPoint,
+  FileMenuHead,
+  FileMenuItems,
+  fileMenuShortcutText,
+  fileSelectionSummaryOf,
+  FolderMenuItems,
+  isApplePlatform,
+  isContextMenuKey,
+  isFileShortcut,
+  keyboardMenuAnchorOf,
+} from './FileContextMenu.tsx';
+export type {
+  AreaMenuItemsProps,
+  BackgroundMenuItemsProps,
+  FileAreaMenuAction,
+  FileMenuActions,
+  FileMenuAnchor,
+  FileMenuAtPointProps,
+  FileMenuItemsProps,
+  FileMenuShortcut,
+  FileMenuTarget,
+  EntriesMenuItemsProps,
+  FolderMenuItemsProps,
+} from './FileContextMenu.tsx';
 export { FileCopyMenu, FileItemActions } from './FileItemActions.tsx';
 export { FilePathBar } from './FilePathBar.tsx';
 export type { FilePathBarProps } from './FilePathBar.tsx';
@@ -175,15 +258,15 @@ export type {
   LinkTargetsView,
   LinkTargetView,
 } from './fileView.ts';
-export { FolderCard, fileCountLabel, folderContentLabel } from './FolderCard.tsx';
+export { FILE_TILE_SELECTED_CLASS, FolderCard, fileCountLabel, folderContentLabel, folderSizeLabel } from './FolderCard.tsx';
 export type { FolderCardProps } from './FolderCard.tsx';
 export { FolderNameDialog, MAX_FOLDER_NAME_LENGTH } from './FolderNameDialog.tsx';
 export type { FolderNameDialogProps } from './FolderNameDialog.tsx';
 export { FileNameDialog, MAX_FILE_NAME_LENGTH } from './FileNameDialog.tsx';
 export type { FileNameDialogProps } from './FileNameDialog.tsx';
-export { FolderActionsMenu, FolderTree, renderFileAreaIcon } from './FolderTree.tsx';
+export { FILE_NAVIGATOR_ICON_CLASS, FILE_NAVIGATOR_ROW_CLASS, FolderActionsMenu, FolderTree, renderFileAreaIcon } from './FolderTree.tsx';
 export type { FileLocation, FolderActionsMenuProps, FolderTreeActions, FolderTreeNavigator, FolderTreeProps } from './FolderTree.tsx';
-export { buildFileAreaTree, FILE_AREA_GROUP_COLLAPSE_ABOVE, visibleAreasOfTree } from './fileAreaTree.ts';
+export { buildFileAreaTree, FILE_AREA_GROUP_COLLAPSE_ABOVE, fileAreaMarkOf, shownEntriesOfSection, visibleAreasOfTree } from './fileAreaTree.ts';
 export type { FileAreaTreeEntry, FileAreaTreeInput, FileAreaTreeSection } from './fileAreaTree.ts';
 export {
   FILE_AREA_SEARCH_SIZES,
@@ -235,10 +318,63 @@ export { FilePicker } from './FilePicker.tsx';
 export type { FilePickerProps } from './FilePicker.tsx';
 export { FilePickerDialog } from './FilePickerDialog.tsx';
 export type { FilePickerDialogProps } from './FilePickerDialog.tsx';
-export { acceptsImageFiles, isFilePickable } from './filePicking.ts';
+export { acceptsFilesOfPolicy, acceptsImageFiles, isFilePickable } from './filePicking.ts';
+export type { FileTypePolicy } from './filePicking.ts';
 export { exportTargetsFor, filesForExportTarget, withFileTransfers } from './fileTransfers.ts';
 export type { FileTransfers } from './fileTransfers.ts';
 export { FileTransfersProvider, useFileTransfers } from './FileTransfersProvider.tsx';
 export type { FileTransfersProviderProps } from './FileTransfersProvider.tsx';
 export { FileExportMenu, FileImportActions } from './FileTransferActions.tsx';
 export type { FileExportMenuProps, FileImportActionsProps } from './FileTransferActions.tsx';
+// Sort, type filter, columns and remembered choices of the lists (state; the headers and the column chooser use them).
+export {
+  COMPACT_FILE_LIST_COLUMN_ORDER,
+  compareFileNames,
+  DEFAULT_FILE_LIST_COLUMNS,
+  defaultFileSortDirectionOf,
+  EMPTY_FILE_LIST_PREFERENCES,
+  FILE_LIST_COLUMN_LABELS,
+  FILE_LIST_COLUMNS,
+  FILE_LIST_ORDERS,
+  FILE_TYPE_FILTERS,
+  familiesOfTypeFilter,
+  fileTypeCountsOf,
+  fileListColumnOrderOf,
+  fileListOrderOfColumn,
+  fileTypeFilterRequestOf,
+  formatFileListPreferences,
+  formatFileListSort,
+  formatFileTypeFilters,
+  isFileListOrder,
+  nextFileListSort,
+  parseFileListPreferences,
+  parseFileListSort,
+  parseFileTypeFilters,
+  sortFoldersForList,
+  visibleFileListColumnsOf,
+} from './fileListPreferences.ts';
+export type {
+  FileListColumn,
+  FileListOrderKey,
+  FileListPreferences,
+  FileListSort,
+  FileListView,
+  FileListViewPreferences,
+  FileSortDirection,
+  FileTypeFilter,
+} from './fileListPreferences.ts';
+export { DEFAULT_FILE_LIST_PREFERENCES_KEY, useFileListPreferences } from './useFileListPreferences.ts';
+export { FileColumnMenuAtPoint, FileColumnMenuItems, FileColumnsButton } from './FileColumnMenu.tsx';
+export type { FileColumnMenuAtPointProps, FileColumnMenuProps } from './FileColumnMenu.tsx';
+export { FileNameText } from './FileNameText.tsx';
+export type { FileNameTextProps } from './FileNameText.tsx';
+export { fileNamePartsOf, personShortNameOf } from './fileNameParts.ts';
+export type { FileNameParts } from './fileNameParts.ts';
+export { fileDateLabelOf, fileDateTimeLabelOf } from './fileDates.ts';
+export type { FileDateOptions } from './fileDates.ts';
+export { FileDateText, FileExtensionText, FilePersonText } from './fileListCells.tsx';
+export { fileSelectionRunsOf, nextFileSelection } from './fileSelection.ts';
+export type { FileSelectionClick, FileSelectionRunPosition, FileSelectionRuns, FileSelectionState } from './fileSelection.ts';
+export { FileSelectionBar } from './FileSelectionBar.tsx';
+export type { FileSelectionBarAction, FileSelectionBarProps } from './FileSelectionBar.tsx';
+export type { FileListPreferencesState } from './useFileListPreferences.ts';

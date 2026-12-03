@@ -15,7 +15,7 @@ export { EntityListPage } from '../page/EntityListPage.tsx';
 // biome-ignore lint/style/noRestrictedImports: deprecated re-export for existing importers, removed in a later minor
 export type { EntityListPageProps } from '../page/EntityListPage.tsx';
 export { EntityListTable } from './EntityListTable.tsx';
-export type { EntityListColumn, EntityListTableProps } from './EntityListTable.tsx';
+export type { EntityListColumn, EntityListTableProps, RowClickModifiers } from './EntityListTable.tsx';
 export { EntityListToolbar } from './EntityListToolbar.tsx';
 export { SearchField } from './SearchField.tsx';
 export type { SearchFieldProps } from './SearchField.tsx';

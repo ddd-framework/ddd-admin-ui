@@ -3,6 +3,119 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **Files: skipped entries of every write are named** (`./files`). `moveFiles`, `trashFiles`, `restoreFiles`,
+  `purgeFiles` and `emptyTrash` may answer a `FileEntriesResult` (new guard `isFileEntriesResult`); the manager then
+  counts what was done and names the skipped entries with their reason, as for `moveEntries` / `trashEntries`.
+
+- **Files: search and filters of an open folder can cover its subtree** (`./files`, boards RB DS-15 / DS-16). An
+  adapter with `filters.subtree` gets `folderId` plus `FileListQuery.recursive` while a search or filter is on (the
+  type numbers too) instead of the whole area; the breadcrumb then says "Search results in “<folder>”". Without the
+  flag nothing changes.
+
+- **Files: "Copy to …" into other areas** (`./files`, board RB DS-18). New capability `copyAcrossAreas.useCopyTargetAreas`
+  (`FileCopyAcrossAreasCapability`) gives the copy dialog its own target areas (absent: the move targets, else the
+  open area); `FileEntriesResult.notice` is shown after a bulk result; the copy dialog has its own sentence
+  ("Pick the area and the folder to copy to."); an area option no longer repeats a group label equal to its name.
+
+- **Files: the navigator's rows as the main menu's** (`./files`, owner 2026-12-03, board RB DS-11). `FolderTree`'s
+  navigator takes the shell's `NAV_ROW_CLASS` / `NAV_ROW_ACTIVE_CLASS` (36 px pill, 12 px inset, 18 px icon, 14 px text,
+  `--nav-row-radius`): every first-level icon, the search icon and the section headings share one left edge (the card's
+  inset is 8 px); no disclosure slot before the icon any more, the open / close chevron sits at the end of the row (count
+  left of it), also on a connection's account row, which now opens and closes (`FileAreaTreeEntry.isCollapsible` is true
+  for connections; they start open); each level indents 16 px. `FILE_NAVIGATOR_ROW_CLASS` and
+  `FILE_NAVIGATOR_ICON_CLASS` for a host's own rows (`footer`, `bottom`).
+- **Files: why a list failed** (`./files`, board RB DS-22). `FileListState.failure` (`FileListFailure`: `unavailable`,
+  `folderMissing`, `noAccess` with translated title and text) replaces the general error state: Try again, Check again,
+  "Back to “%name%”" (the area's root).
+- **Files: numbers in the type menu** (`./files`, board RB DS-16). `FileFiltersCapability.useTypeCounts` (asked only
+  while the menu is open, with the list's query without the type fields and the order), `FileTypeCountsView`, pure
+  `fileTypeCountsOf` (a count per family + the folders → a number per choice). Each choice shows its number; a choice
+  with 0 is dimmed and stays choosable. `FileListToolbarProps.types.counts` / `.onOpenChange`.
+
+- **Files: the area head, toolbar, states and settings of boards RB DS-10, 12, 16, 21, 22, 23** (`./files`).
+  `FileManagerProps.areaHead` (a `FileAreaHeadView` per open area: tile, eyebrow, title, chips, facts, actions, pill
+  crumbs with a copy-path icon, a usage meter or a live line, a write lock): with it the manager drops the page frame
+  and the white title row; without it nothing changes. Blocks `FileAreaHeader`, `FileAreaTile` (48 px, tones),
+  `FileListToolbar` (one search field with Here / Everywhere, the type menu of several kinds, the Filter pill with its
+  popover and counter, the column button, the view switch), `FileFilterChips` with "Reset all", `FileStateNotice` /
+  `FileListLoading` (loading, error, nothing found, empty with upload, empty and read-only, empty trash),
+  `FileAreaSettingsDialog` (title editable or locked with a reason and a link, facts). `QuotaPill variant="meter"`,
+  `FileBreadcrumbs variant="pills"` (`leadingIcon`, `onCopyPath`). Pure `fileAreaUsageMeterOf`, `fileFilterChipsOf`,
+  `clearedFileFilterValuesOf`, `fileListStateOf`, `defaultFileAreaTileToneOf`, `FILE_TYPE_FILTER_LABELS`,
+  `MAX_FILE_AREA_TITLE_LENGTH`. The uploaders of the "Uploaded by" filter load once the filter popover opened (or a
+  chip names one). The list card of a head-mode manager is as tall as its rows; tiles lie on the page ground.
+- **Files: ZIP and bulk results.** Optional adapter action `downloadEntries(FileEntriesInput) → FileArchiveView`
+  (one archive of files and folders; the manager opens `downloadUrl` and names `skipped`); `moveEntries` /
+  `trashEntries` may answer a `FileEntriesResult` (`doneCount`, `skipped: FileSkippedEntry[]`), the manager names the
+  skipped entries. `FileManagerProps.preferencesStorageKey` replaces the earlier `preferencesId` (the files entry may
+  not import the provider). Optional role `--file-selection-bar-offset` lifts the floating selection bar above a host's
+  own bottom dock. The search results' folder column is at most 160 px wide and cut at the end; the list keys accept
+  a key event sent to the document itself. A filter the open area does not offer (a URL kept from another area, e.g. a
+  type in a connected drive) neither counts as active nor shows a chip.
+- **Files: menu entries of board RB DS-18.** "Details" (⌘I / Ctrl+I) in a file's menu opens its drawer; "Upload files
+  here" in a folder's menu uploads into that folder; "Copy to …" in the menus of files and selections (with folders)
+  when the adapter offers the new optional action `copyEntries(FileEntriesCopyInput) → FileEntriesResult`
+  (`targetAreaKey` for another area); `MoveDialog mode="copy"` (its own folder is a target, "Copy here").
+  The table's select-all checkbox shows its check / minus again (the rule hiding the sort arrow of unsorted headers
+  hid it too).
+- **Files: the list surfaces of boards RB DS-13 … DS-25** (`./files`). Table: 44 px rows, 40 px header in sentence
+  case, the arrow only on the sorted column, a click on a header sorts (second click reverses), columns Name, Size,
+  Changed, Created, Kind, Extension, Status, Uploaded by chosen per view (`FileColumnsButton`, `FileColumnMenuAtPoint`,
+  right click on the header; `DEFAULT_FILE_LIST_COLUMNS`, `FILE_LIST_COLUMN_LABELS`, `fileListColumnOrderOf`,
+  `visibleFileListColumnsOf(…, order)`); names shortened in the middle (`FileNameText`, `fileNamePartsOf`); "Today,
+  09:12" dates (`fileDateTimeLabelOf`, `fileDateLabelOf`, `FileDateText`); first names with the full name as tooltip
+  (`FilePersonText`, `personShortNameOf`). Compact list: the chosen columns, sortable header, 12 px triangle, 18 px
+  per level, "⋯" on hover and selection, Esc clears. Tiles: folder tile 64 px, file tile with a 132 px preview on the
+  warm surface and the kind in its corner (`FolderCard` / `FileCard` `onSelectClick`, `selected`, `onOpenMenu`;
+  `FileCard.kindLabel`). Selection as in the Finder in every view (click, ⌘ / Ctrl, Shift, ⌘ / Ctrl+A, Esc; double
+  click opens; `nextFileSelection`), one surface per run of selected rows (`fileSelectionRunsOf`; new optional roles
+  `--file-selection` / `--file-selection-strong`), the floating `FileSelectionBar`. Context menus: 288 px, rows 34,
+  a head with icon and name or what the selection holds (`FileMenuHead`, `fileSelectionSummaryOf`), shortcuts
+  (`fileMenuShortcutText`, `isFileShortcut`: ↵, F2, ⌥⌘C, ⌘⌫ — the manager answers them), "Download as ZIP" through
+  `downloadEntries` (skipped entries named), "Download as PDF" (`PDF_RENDITION`), export targets with the skipped
+  files and `FileExportTarget.acceptHint`. Icon sizes `tile` 30, `corner` 26, `head` 40, `preview` 56; the font kind
+  (ttf, otf, woff, woff2: "Aa"). `EntityListTable` / `EntityListBody`: `onRowClick`, `rowActivation`,
+  `onHeaderContextMenu`; `EntityListBody.renderGridItems`.
+
+- **Files: the navigator as a card** (`./files`, board RB DS-11). 34 px pill rows, 18 px per level, a disclosure
+  triangle, the active area as the `nav-active` pill; no folder tree under the areas any more. Sections with a count
+  and a "N more" row (`FileAreaSectionView.showCount` / `visibleLimit` / `moreLabel`); groups with a mark, an own icon
+  node, no count (`FileAreaGroupView.mark` / `iconNode` / `showCount`); dimmed test rows with a badge
+  (`dimmed` / `badge`, `FileAreaRefView.depth`); a foot below a line (`FolderTreeNavigator.bottom`) and
+  `showOverviewEntry: false`. Icon kinds `teamDrive`, `team`, `internal`, `shared`, `inbox`, `test`. Pure
+  `shownEntriesOfSection`, `fileAreaMarkOf`; `FileAreaTreeSection` gains `moreEntries`, `isMoreOpen`, `moreLabel`,
+  `trailingEntries`, `count`.
+- **Switch roles** (`tokens.json`, `theme.css`): optional `--switch-on` / `--switch-on-foreground` for the on-track and
+  on-thumb of `Switch` (default the check roles, so nothing changes unless a host sets them).
+- **Files: Finder-like lists** (`./files`). A third view `compact` (`FileManagerView`, `?view=compact`,
+  `FileCompactList`: 30 px rows, Name | Size | Changed | Kind, folders open in place, keyboard, Cmd/Ctrl-click,
+  Shift ranges, Cmd/Ctrl+A); one icon set `FileTypeIcon` (folded sheet with a coloured band: PDF, W, X, P, MD, PY …;
+  sizes `xs`…`lg`; `FileFamilyIcon` draws it); Finder kinds `fileKindOf` / `fileKindLabelOf` ("PDF document",
+  "Python script", context `file-kind`); a folder's size is its entry count or "—" (`folderSizeLabel`), never "Folder".
+- **Files: context menus** on files, selections, folders, places of the navigator and the list's empty space
+  (right-click, ContextMenu key, Shift+F10): `FileMenuAtPoint`, `FileMenuItems`, `EntriesMenuItems`,
+  `FolderMenuItems`, `AreaMenuItems`, `BackgroundMenuItems`, `contextMenuHandlersOf`; host entries per place
+  `FileManagerProps.areaMenuActions`.
+- **Files: selections with folders.** Folders are selectable (`folder:<id>`, `compactFolderKey`); a mixed selection
+  offers what fits every entry (download of its files, move, delete) through the new optional adapter actions
+  `moveEntries` / `trashEntries` (`FileEntriesInput`, `FileEntriesMoveInput`; without them files and folders go one by one).
+- **Files: sort, filters, columns, remembered choices.** `FileListOrder` gains `updated`, `kind`, `extension`, `status`,
+  `uploader`; the URL `order` holds `key:direction` (a bare key still reads); folders follow the list's sort
+  (`sortFoldersForList`, natural names `compareFileNames`). `FileListQuery` gains `families`, `typeFilters`,
+  `updatedFrom` / `updatedTo`, `uploadedBy`; `FileFiltersCapability` gains `types`, `updated`, `uploadedBy`,
+  `useUploaders` (`FileUploadersQuery`, `FileUploaderView`). URL keys `types`, `by`, `ufrom`, `uto`. The view, the sort
+  and the columns per view are remembered (`FileManagerProps.preferencesStorageKey`, default `ddd-admin-ui.file-manager.files`, a host
+  builds it with `storageKey('file-manager', <id>)`; `useFileListPreferences`); `?view=` wins for a visit. Family `CODE` (label "Code").
+- **Files: transfers.** `FileExportTarget.countLabel` (an ICU plural: "Copy 4 pictures to the media library") for a
+  selection the target takes only part of; the rest is skipped and named after the copy (`exportActionLabelOf`).
+  `acceptsFilesOfPolicy(FileTypePolicy)` builds an `accepts` rule from a target's type policy.
+- **Files: navigator.** `FileAreaGroupView.startsCollapsed` / `tooltip`, `FileAreaRefView.tooltip` / `leadingCrumbs`
+  (the folder bar starts with them: "World › Internal › …"), icon kinds `sharedFolder`, `myDrive`; the "Copy of …"
+  origin is a quiet icon with a tooltip (`FileOriginMark`); the status column shows only deviations (being checked,
+  blocked, failed).
+
 ## 0.12.0
 
 - **Controls: one look, chosen by the context** (`components.css`, `theme.css`, `tokens.json`, `./primitives`,

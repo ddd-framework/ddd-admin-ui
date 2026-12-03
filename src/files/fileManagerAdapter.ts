@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import type { FileListOrderKey, FileTypeFilter } from './fileListPreferences.ts';
+
 import type {
   FileAreaKey,
   FileAreaRefView,
@@ -62,6 +64,8 @@ export interface FileManagerCapabilities {
   links?: FileLinksCapability;
   /** Moves into other areas (`moveItems`, `previewMove`): a target-area picker and drops on other areas' roots. */
   moveAcrossAreas?: FileMoveAcrossAreasCapability;
+  /** "Copy to …" into other areas (the adapter's `copyEntries` gets `targetAreaKey`). */
+  copyAcrossAreas?: FileCopyAcrossAreasCapability;
   /** The list filters and orders the backend supports (absent: name search only, ordered by name). */
   filters?: FileFiltersCapability;
   /** Files with uncommitted changes of a working copy carry a badge (`FileView.hasWorkingCopyChanges`). */
@@ -138,6 +142,17 @@ export interface FileExportTarget {
   icon?: ReactNode;
   /** Whether a file can go there (a picture); absent = every file. Files not released are never offered. */
   accepts?: (file: FileView) => boolean;
+  /**
+   * The label with a count, for a selection the target takes only part of: an ICU plural key with `#`
+   * (`{count, plural, one {Copy # picture to the media library} other {Copy # pictures to the media library}}`). Absent =
+   * `label` followed by "(3 of 5)". The files it does not take are skipped and named after the copy.
+   */
+  countLabel?: string;
+  /**
+   * What the target takes, said in a short line (`JPEG, PNG, WebP, HEIC, HEIF, GIF up to 15 MB`): the menu shows it
+   * under the action when it skips files of the selection, or why it is switched off. Absent = no line.
+   */
+  acceptHint?: string;
   /** The host's dialog; it copies the files and calls `onExported`. Rendered only while open. */
   renderDialog: (props: FileExportDialogProps) => ReactNode;
 }
@@ -218,13 +233,72 @@ export interface FileMoveAcrossAreasCapability {
   useMoveTargetAreas: () => FileQueryState<readonly FileAreaRefView[]>;
 }
 
+export interface FileCopyAcrossAreasCapability {
+  /**
+   * The areas "Copy to …" may copy into (the open one included); called only while the copy dialog is open. Absent =
+   * the move targets of `moveAcrossAreas`, else only the open area.
+   */
+  useCopyTargetAreas: () => FileQueryState<readonly FileAreaRefView[]>;
+}
+
 export interface FileFiltersCapability {
   family?: boolean;
+  /**
+   * Search and filters look into the open folder and its subfolders (board RB DS-15 / DS-16 "In „<folder>“"): the list
+   * query keeps `folderId` and sets `recursive`, the type numbers too. Absent = every folder of the area.
+   */
+  subtree?: boolean;
+  /**
+   * The type filter of several choices (`FILE_TYPE_FILTERS`: folders, PDF, Word, …; `FileListQuery.typeFilters` and
+   * `families`). Replaces `family` where both are set.
+   */
+  types?: boolean;
   /** Created from / to. */
   created?: boolean;
+  /** Changed from / to (`updatedFrom`, `updatedTo`). */
+  updated?: boolean;
   uploadedByMe?: boolean;
-  /** Orders the list may be sorted by (the first is the default). */
+  /** Who uploaded (`uploadedBy`, a principal key); the choices come from `useUploaders`. */
+  uploadedBy?: boolean;
+  /**
+   * Orders the list may be sorted by (the first is the default). The backend sorts every page (folders first); a
+   * column whose order is not listed here is not sortable.
+   */
   orders?: readonly FileListOrder[];
+  /** The uploaders of an area or folder, the choices of the "Uploaded by" filter (absent: no such filter). */
+  useUploaders?: (query: FileUploadersQuery | null) => FileQueryState<FileUploadersView>;
+  /**
+   * The type menu's numbers (board DS-16): how many entries each choice would list under the other filters. The
+   * manager asks with the list's query without the type fields (`family`, `families`, `typeFilters`, the order) and
+   * only while the menu is open; absent: the menu shows no numbers.
+   */
+  useTypeCounts?: (query: FileListQuery | null) => FileQueryState<FileTypeCountsView>;
+}
+
+/** The numbers of the type menu per choice (`fileTypeCountsOf` builds them from a count per family); a choice left out shows none. */
+export interface FileTypeCountsView {
+  counts: Partial<Record<FileTypeFilter, number>>;
+}
+
+export interface FileUploadersQuery {
+  areaKey: FileAreaKey;
+  folderId?: FileItemId | 'root';
+  /** Below the folder too. */
+  recursive?: boolean;
+}
+
+/** One person who uploaded files here (an option of the "Uploaded by" filter). */
+export interface FileUploaderView {
+  /** The value of `uploadedBy` (a principal key, `account:7`). */
+  key: string;
+  name: string;
+  fileCount?: number | null;
+}
+
+export interface FileUploadersView {
+  uploaders: readonly FileUploaderView[];
+  /** The backend listed only the first ones. */
+  isTruncated?: boolean;
 }
 
 export interface FileWorkingCopyCapability {
@@ -262,22 +336,49 @@ export interface FileListState {
   hasMore: boolean;
   loadMore: () => void;
   isError: boolean;
+  /** Why the list failed, when the adapter knows (with `isError`): the list card shows that state instead of the general one. */
+  failure?: FileListFailure | null;
   /** Fetches the rows again (optional; the manager calls it when an open file's check has finished). */
   refetch?: () => void;
 }
 
-export type FileListOrder = 'name' | 'created' | 'size';
+/**
+ * Why a list could not be read, when the adapter knows more than "failed" (a connected drive's provider answer; board
+ * DS-22). `unavailable`: the source does not answer (Try again); `folderMissing`: the open folder is gone (Check again,
+ * back to the area's root); `noAccess`: the source refuses (back to the root). Title and text come translated.
+ */
+export interface FileListFailure {
+  kind: 'unavailable' | 'folderMissing' | 'noAccess';
+  title: string;
+  description?: string | null;
+}
+
+/** What the list is sorted by (`FILE_LIST_ORDERS`). */
+export type FileListOrder = FileListOrderKey;
 
 /**
  * The list query of the manager. Folder scope: a folder id, `'root'`, or `undefined` = every folder of the area (search,
- * filters, a link tab).
+ * filters, a link tab). With `recursive` the folder and every folder below it (search and filters of an adapter with
+ * `filters.subtree`).
  */
 export interface FileListQuery {
   areaKey: FileAreaKey;
   folderId?: FileItemId | 'root';
+  /** `folderId` and every folder below it; only sent to an adapter with `filters.subtree`. */
+  recursive?: boolean;
   /** Name search; already trimmed. */
   q?: string;
   family?: FileFamily;
+  /** Several families at once (the type filter; the backend lists files only then). */
+  families?: readonly FileFamily[];
+  /** The type filter's choices as picked (`FOLDER` keeps folders; the adapter may need it beside `families`). */
+  typeFilters?: readonly FileTypeFilter[];
+  /** Changed on or after this day (`YYYY-MM-DD`). */
+  updatedFrom?: string;
+  /** Changed on or before this day (`YYYY-MM-DD`). */
+  updatedTo?: string;
+  /** Uploaded by this principal (`FileUploaderView.key`). */
+  uploadedBy?: string;
   /** Files linked to this target (capability `links`). */
   linkTarget?: FileLinkRef;
   /** Only files without any link. */
@@ -344,6 +445,49 @@ export interface FolderPatch {
   parentFolderId?: FileItemId | null;
 }
 
+/** Files and folders of one area (a selection of both). */
+export interface FileEntriesInput {
+  fileIds: readonly FileItemId[];
+  folderIds: readonly FileItemId[];
+}
+
+export interface FileEntriesMoveInput extends FileEntriesInput {
+  /** `null` = the area's root. */
+  folderId: FileItemId | null;
+}
+
+/** "Copy to …": the entries and the target folder, in this area or (`targetAreaKey`) in another one. */
+export interface FileEntriesCopyInput extends FileEntriesMoveInput {
+  /** Another area of the manager's areas; absent = the open area. */
+  targetAreaKey?: FileAreaKey;
+}
+
+/** An entry a bulk action or an archive left out: its id (the manager names it) or its path, and why. */
+export interface FileSkippedEntry {
+  id?: FileItemId | null;
+  /** The name or path, when the adapter knows it (an archive names paths inside the selection). */
+  name?: string | null;
+  reason: string;
+}
+
+/** What a bulk action over entries did; absent (`void`) = all done. The manager names the skipped ones. */
+export interface FileEntriesResult {
+  doneCount?: number;
+  skipped?: readonly FileSkippedEntry[];
+  /** One sentence the manager shows after the result (copies that wait for their check in the target); absent = none. */
+  notice?: string | null;
+}
+
+/** A prepared archive (ZIP) of entries: the manager opens `downloadUrl`, then names what it left out. */
+export interface FileArchiveView {
+  fileName: string;
+  /** Opened without the session; valid for a short time only. */
+  downloadUrl: string;
+  fileCount: number;
+  folderCount: number;
+  skipped: readonly FileSkippedEntry[];
+}
+
 /** Files and / or folders into a folder of an area (another area for capability `moveAcrossAreas`). */
 export interface FileMoveInput {
   fileIds: readonly FileItemId[];
@@ -408,14 +552,31 @@ export interface FileManagerActions {
   /** A download / preview link (through the release gate). */
   getDownload: (fileId: FileItemId, options: FileDownloadOptions) => Promise<FileDownloadView>;
   patchFile: (fileId: FileItemId, patch: FilePatch) => Promise<unknown>;
-  /** Files into a folder of the open area. */
+  /** Files into a folder of the open area. May answer a `FileEntriesResult` (the manager names skipped files). */
   moveFiles: (fileIds: readonly FileItemId[], folderId: FileItemId | null) => Promise<unknown>;
-  /** Into the trash (with capability `trash`) or deleted (without it). */
+  /** Into the trash (with capability `trash`) or deleted (without it). May answer a `FileEntriesResult`. */
   trashFiles: (fileIds: readonly FileItemId[]) => Promise<unknown>;
+  /**
+   * Moves files and folders of the area at once (a selection of both); absent = files with `moveFiles`, then each
+   * folder with `patchFolder`.
+   */
+  moveEntries?: (input: FileEntriesMoveInput) => Promise<FileEntriesResult | void>;
+  /** Moves files and folders (with their contents) to the trash at once; absent = `trashFiles`, then `deleteFolder` per folder. */
+  trashEntries?: (input: FileEntriesInput) => Promise<FileEntriesResult | void>;
+  /**
+   * One archive (ZIP) of files and folders (folders with everything below them): "Download" of a selection with folders
+   * or of more than one entry. Absent = a selection downloads its files one by one, folders not at all.
+   */
+  downloadEntries?: (input: FileEntriesInput) => Promise<FileArchiveView>;
+  /**
+   * Copies files and folders (folders with everything below them) into a folder of this or another area, a result
+   * per entry: "Copy to …" in the menus of files, folders and selections (board RB DS-18). Absent = no such entry.
+   */
+  copyEntries?: (input: FileEntriesCopyInput) => Promise<FileEntriesResult | void>;
   createFolder: (input: FolderCreateInput) => Promise<FolderView>;
   patchFolder: (folderId: FileItemId, patch: FolderPatch) => Promise<unknown>;
   deleteFolder: (folderId: FileItemId) => Promise<FolderDeleteResult>;
-  // trash
+  // trash; each may answer a `FileEntriesResult` (the manager names skipped entries with their reason)
   restoreFiles?: (fileIds: readonly FileItemId[]) => Promise<unknown>;
   purgeFiles?: (fileIds: readonly FileItemId[]) => Promise<unknown>;
   emptyTrash?: (areaKey: FileAreaKey) => Promise<unknown>;

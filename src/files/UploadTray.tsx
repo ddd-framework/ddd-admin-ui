@@ -71,7 +71,7 @@ const TrayRow = ({ item, queue, scansUploads }: { item: UploadItem; queue: FileU
   const running = item.status === 'queued' || item.status === 'uploading';
   return (
     <li className="flex items-start gap-3 px-4 py-2.5">
-      <FileFamilyIcon family={item.family} size="sm" />
+      <FileFamilyIcon family={item.family} extension={item.file.name.includes('.') ? item.file.name.split('.').pop() : ''} size="sm" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <p className="min-w-0 flex-1 truncate text-[13px] font-semibold" title={item.file.name}>

@@ -1,19 +1,24 @@
 'use client';
 
-import { Copy, FilePen } from 'lucide-react';
-import { useState } from 'react';
+import { FilePen, MoreHorizontal } from 'lucide-react';
+import { type MouseEvent, useState } from 'react';
 
 import { useTranslate } from '../i18n/useTranslate.ts';
 import { StatusBadge } from '../list/StatusBadge.tsx';
 import { formatDate } from '../logic/pure/format.ts';
+import { INTERACTIVE_SELECTOR } from '../logic/pure/rowActivation.ts';
 import { useRowActivation } from '../logic/react/useRowActivation.ts';
+import { Button } from '../primitives/button.tsx';
 import { Card, CardContent, CardFooter } from '../primitives/card.tsx';
 import { Checkbox } from '../primitives/checkbox.tsx';
 import { cn } from '../primitives/cn.ts';
 import { type FileDragItem, useFileDraggable } from './fileDragAndDrop.tsx';
-import { FileFamilyIcon } from './FileFamilyIcon.tsx';
+import { FileFamilyIcon, FileTypeIcon } from './FileFamilyIcon.tsx';
 import { type FileItemHandlers, FileItemActions } from './FileItemActions.tsx';
 import { FileLinkChips } from './FileLinkChips.tsx';
+import { FileNameText } from './FileNameText.tsx';
+import { FileOriginMark } from './FileOriginMark.tsx';
+import { FILE_TILE_SELECTED_CLASS } from './FolderCard.tsx';
 import type { FileLinkKind } from './fileManagerAdapter.ts';
 import { FILE_NEWEST_VERSION_STATE, FILE_SCAN_STATUS } from './fileStatus.ts';
 import { FILE_FAMILY_LABELS, type FileView, fileSizeLabelOf, isPageThumbnail, newestVersionStateOf, personWithOnBehalfOf } from './fileView.ts';
@@ -48,12 +53,27 @@ export interface FileCardProps {
   workingCopyLabel?: string;
   /** The grid's row key (set by `EntityListGrid`): lands on the card's root, so tests and agents find the card. */
   'data-row-key'?: string;
+  /**
+   * The tile of the Finder-like grid (board RB DS-13 / DS-19): preview on the warm surface with the kind in its corner,
+   * name and "Kind · Size", "⋯"; a click selects (⌘ / Ctrl adds, Shift a range), a double click opens (`onActivate`).
+   * Absent = the card with checkbox and actions footer.
+   */
+  onSelectClick?: (modifiers: { toggle: boolean; range: boolean }) => void;
+  /** The tile is selected (the file selection surface with an edge). */
+  selected?: boolean;
+  /** "⋯" opens the file's context menu at the button. */
+  onOpenMenu?: (button: HTMLElement) => void;
+  /** The "Kind" text under the name (the list's Kind column); default the type label or the family. */
+  kindLabel?: string;
 }
 
-/** The thumbnail or the family icon; a failed thumbnail falls back to the icon. */
-const FilePreviewTile = ({ file }: { file: FileView }) => {
+/** A click outside the tile's own buttons. */
+const outsideControls = (event: MouseEvent<HTMLElement>) => !(event.target instanceof Element && event.target.closest(INTERACTIVE_SELECTOR));
+
+/** The thumbnail or the family icon; a failed thumbnail falls back to the icon (`iconSize`: the tile's 56 px). */
+const FilePreviewTile = ({ file, iconSize = 'lg' }: { file: FileView; iconSize?: 'lg' | 'preview' }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  if (file.isFolder) return <FileFamilyIcon family="FOLDER" size="lg" />;
+  if (file.isFolder) return <FileFamilyIcon family="FOLDER" size={iconSize} />;
   const src = file.thumbnailUrl && failedSrc !== file.thumbnailUrl ? file.thumbnailUrl : null;
   if (src) {
     return (
@@ -67,7 +87,7 @@ const FilePreviewTile = ({ file }: { file: FileView }) => {
       />
     );
   }
-  return <FileFamilyIcon family={file.family} size="lg" />;
+  return <FileFamilyIcon family={file.family} extension={file.extension} size={iconSize} />;
 };
 
 /**
@@ -88,12 +108,72 @@ export const FileCard = ({
   hidesUnavailable = false,
   workingCopyLabel,
   'data-row-key': rowKey,
+  onSelectClick,
+  selected = false,
+  onOpenMenu,
+  kindLabel,
 }: FileCardProps) => {
   const { t } = useTranslate();
-  const activation = useRowActivation(onActivate);
+  const activation = useRowActivation(onSelectClick ? undefined : onActivate);
   const drag = useFileDraggable(dragItem ?? null);
   const showStatus = !file.isFolder && file.scanStatus !== 'CLEAN' && file.scanStatus !== 'SKIPPED';
   const newestVersionState = showStatus ? null : newestVersionStateOf(file);
+  const statusBadges = (showStatus || newestVersionState !== null || (workingCopyLabel && file.hasWorkingCopyChanges)) && (
+    <div className="absolute top-2.5 right-2.5 flex flex-col items-end gap-1">
+      {showStatus && <StatusBadge value={file.scanStatus} map={FILE_SCAN_STATUS} className="shadow-sm" />}
+      {!showStatus && newestVersionState !== null && <StatusBadge value={newestVersionState} map={FILE_NEWEST_VERSION_STATE} className="shadow-sm" />}
+      {workingCopyLabel && file.hasWorkingCopyChanges && <StatusBadge tone="info" label={workingCopyLabel} icon={FilePen} className="shadow-sm" />}
+    </div>
+  );
+  if (onSelectClick) {
+    const kindText = kindLabel ?? (file.typeLabel || t(FILE_FAMILY_LABELS[file.family]));
+    // a file without a size of its own (a provider's document) names its kind only, no "—"
+    const facts = file.isFolder || file.hasNoSize ? kindText : `${kindText} · ${fileSizeLabelOf(file)}`;
+    return (
+      <div
+        data-row-key={rowKey}
+        aria-selected={selected}
+        className={cn(
+          'surface group/tile flex cursor-default flex-col overflow-hidden rounded-[20px] transition-colors select-none motion-reduce:transition-none',
+          selected && FILE_TILE_SELECTED_CLASS,
+          drag.isDragging && 'opacity-50'
+        )}
+        onMouseDown={event => event.shiftKey && event.preventDefault()}
+        onClick={event => outsideControls(event) && onSelectClick({ toggle: event.metaKey || event.ctrlKey, range: event.shiftKey })}
+        onDoubleClick={event => outsideControls(event) && onActivate?.()}
+        {...drag.dragProps}
+      >
+        <div className="relative mx-2 mt-2 flex h-[132px] items-center justify-center overflow-hidden rounded-[14px] bg-surface-warm">
+          <FilePreviewTile file={file} iconSize="preview" />
+          {statusBadges}
+          {/* the kind in the corner, also over a thumbnail */}
+          <FileTypeIcon family={file.family} extension={file.extension} size="corner" className="absolute bottom-2.5 left-2.5" />
+        </div>
+        <div className="flex items-center gap-2.5 px-3.5 pt-2.5 pb-3">
+          <div className="min-w-0 flex-1">
+            <h3 className="flex min-w-0 items-center gap-1.5 text-sm leading-[19px] font-semibold">
+              <FileNameText name={file.name} />
+              <FileOriginMark file={file} />
+            </h3>
+            <p className="truncate text-[12.5px] leading-[17px] text-muted-foreground">{facts}</p>
+          </div>
+          {onOpenMenu && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="rounded-full text-muted-foreground"
+              aria-label={t('Actions for %name%', { replacements: { name: file.name } })}
+              aria-haspopup="menu"
+              onClick={event => onOpenMenu(event.currentTarget)}
+            >
+              <MoreHorizontal />
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  }
   const dateLine = inTrash
     ? file.deletedBy
       ? t('Deleted %date% by %user%', { replacements: { date: formatDate(file.deletedAt), user: file.deletedBy } })
@@ -139,23 +219,22 @@ export const FileCard = ({
             {workingCopyLabel && file.hasWorkingCopyChanges && <StatusBadge tone="info" label={workingCopyLabel} icon={FilePen} className="shadow-sm" />}
           </div>
         )}
-        <span className="absolute bottom-2.5 left-2.5 rounded-md bg-card/90 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground uppercase shadow-sm">
-          {file.isFolder ? t('Folder', { context: 'file-type' }) : file.typeLabel || file.extension || t(FILE_FAMILY_LABELS[file.family])}
-        </span>
+        {/* over a thumbnail the type stays readable; the icon of a file without one says it already */}
+        {(file.thumbnailUrl || file.typeLabel) && !file.isFolder && (
+          <span className="absolute bottom-2.5 left-2.5 rounded-md bg-card/90 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground uppercase shadow-sm">
+            {file.typeLabel || file.extension || t(FILE_FAMILY_LABELS[file.family])}
+          </span>
+        )}
       </div>
       <CardContent className="flex-1 space-y-1.5 p-4">
-        <h3 className="truncate font-semibold" title={file.name}>
-          {file.name}
+        <h3 className="flex min-w-0 items-center gap-1.5 font-semibold" title={file.name}>
+          <span className="min-w-0 truncate">{file.name}</span>
+          <FileOriginMark file={file} />
         </h3>
         <p className="truncate text-sm text-muted-foreground">
           {/* a file without a size of its own (a provider's document) names its date and who changed it, no "—" */}
           {file.isFolder || file.hasNoSize ? dateLine : `${fileSizeLabelOf(file)} · ${dateLine}`}
         </p>
-        {file.originLabel && (
-          <div className="flex flex-wrap gap-1">
-            <StatusBadge tone="neutral" label={file.originLabel} icon={Copy} />
-          </div>
-        )}
         {linkKinds && <FileLinkChips links={file.links} kinds={linkKinds} showEmpty={false} />}
       </CardContent>
       <CardFooter className="justify-end gap-2 border-t px-4 pt-3 pb-4">

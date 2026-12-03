@@ -236,7 +236,7 @@ export const FileAreaSearchResults = ({ options, values, onChange, state, onOpen
                 )}
                 {group.hits.map(hit => (
                   <div key={String(hit.file.id)} className="flex min-w-0 items-center gap-3 border-b px-3 py-2 last:border-b-0">
-                    <FileFamilyIcon family={hit.file.family} size="sm" />
+                    <FileFamilyIcon family={hit.file.family} extension={hit.file.extension} size="sm" />
                     <button type="button" onClick={() => onOpenHit(group, hit)} className="flex min-w-0 flex-1 flex-col text-left">
                       <span className="truncate text-[13.5px] font-semibold">{hit.file.name}</span>
                       <span className="truncate text-[12px] text-muted-foreground">{hit.folderPath || group.name}</span>

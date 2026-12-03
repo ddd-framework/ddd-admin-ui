@@ -21,6 +21,9 @@ export interface EntityListBodyProps<TItem, TExtra extends string = never>
       | 'rowClassName'
       | 'rowKeyboardActivation'
       | 'selectionHitArea'
+      | 'onRowClick'
+      | 'rowActivation'
+      | 'onHeaderContextMenu'
       | 'fillWidth'
       | 'stickyHeader'
       | 'stickyHeaderTop'
@@ -47,6 +50,12 @@ export interface EntityListBodyProps<TItem, TExtra extends string = never>
   columns: EntityListColumn<TItem>[];
   /** Card of the grid view. Absent → table only (and no view toggle). */
   renderCard?: EntityCardRenderer<TItem>;
+  /**
+   * The grid view drawn by the host from the loaded items (sections, several grids) instead of one card per item;
+   * skeletons, empty states and the infinite-scroll tail stay the grid's. Needs `renderCard` (the narrow fallback of
+   * the table view still draws its cards).
+   */
+  renderGridItems?: (items: TItem[]) => ReactNode;
   skeletonRows?: number;
   skeletonCards?: number;
   /** Row selection of the table view (`useRowSelection()`); the grid has no checkboxes. */
@@ -95,6 +104,7 @@ export const EntityListBody = <TItem, TExtra extends string = never>({
   displayMode,
   columns,
   renderCard,
+  renderGridItems,
   skeletonRows,
   skeletonCards,
   selection,
@@ -108,6 +118,9 @@ export const EntityListBody = <TItem, TExtra extends string = never>({
   rowKeyboardActivation,
   rowClassName,
   selectionHitArea,
+  onRowClick,
+  rowActivation,
+  onHeaderContextMenu,
   fillWidth,
   stickyHeader,
   stickyHeaderTop,
@@ -163,6 +176,9 @@ export const EntityListBody = <TItem, TExtra extends string = never>({
     rowClassName,
     rowKeyboardActivation,
     selectionHitArea,
+    onRowClick,
+    rowActivation,
+    onHeaderContextMenu,
     fillWidth,
     stickyHeader,
     stickyHeaderTop,
@@ -210,7 +226,9 @@ export const EntityListBody = <TItem, TExtra extends string = never>({
     );
   }
   if (displayMode === 'grid') {
-    return <EntityListGrid {...data} renderCard={renderCard} skeletonCards={skeletonCards} scroll={scroll} className={className} />;
+    return (
+      <EntityListGrid {...data} renderCard={renderCard} renderItems={renderGridItems} skeletonCards={skeletonCards} scroll={scroll} className={className} />
+    );
   }
   return (
     <>

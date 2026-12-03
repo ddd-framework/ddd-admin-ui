@@ -41,6 +41,8 @@ export interface MoveDialogProps {
   areaPicker?: MoveDialogAreaPicker;
   /** Moves; rejects with the request error (shown in the dialog). `areaKey` is set when another area was picked. */
   onMove: (folderId: FileItemId | null, areaKey?: FileAreaKey) => Promise<unknown>;
+  /** `copy`: the same picker for "Copy to …" (the items' own folder is a target too); default `move`. */
+  mode?: 'move' | 'copy';
 }
 
 interface TargetOption {
@@ -149,7 +151,7 @@ const AreaPickerField = ({
   const fieldId = useId();
   const areas = useAreas();
   const options = useMemo(
-    () => (areas.data ?? []).map(area => ({ value: String(area.key), label: area.groupLabel ? `${area.name} (${area.groupLabel})` : area.name })),
+    () => (areas.data ?? []).map(area => ({ value: String(area.key), label: area.groupLabel && area.groupLabel !== area.name ? `${area.name} (${area.groupLabel})` : area.name })),
     [areas.data]
   );
   return (
@@ -182,6 +184,7 @@ const MoveForm = ({
   areaPicker,
   onMove,
   onOpenChange,
+  mode = 'move',
 }: Omit<MoveDialogProps, 'open'>) => {
   const { t } = useTranslate();
   const [target, setTarget] = useState<FileItemId | null>(currentFolderId ?? null);
@@ -190,7 +193,8 @@ const MoveForm = ({
   const [saving, setSaving] = useState(false);
   const otherArea =
     targetArea !== null && areaPicker !== undefined && String(targetArea.key) !== String(areaPicker.currentAreaKey) ? targetArea : null;
-  const isUnchanged = otherArea === null && currentFolderId !== undefined && sameFileId(target, currentFolderId);
+  // a copy into its own folder is a copy (the drive names it), a move there changes nothing
+  const isUnchanged = mode === 'move' && otherArea === null && currentFolderId !== undefined && sameFileId(target, currentFolderId);
 
   const move = async (blocked: string | null) => {
     if (!writesAllowed || blocked || isUnchanged) return;
@@ -228,7 +232,15 @@ const MoveForm = ({
             {t('Cancel')}
           </Button>
           <Button type="button" onClick={() => void move(blocked)} disabled={!writesAllowed || saving || blocked !== null || isUnchanged}>
-            {saving ? t('Moving…') : otherArea ? t('Continue') : t('Move here')}
+            {mode === 'copy'
+              ? saving
+                ? t('Copying…', { context: 'file-copy' })
+                : t('Copy here', { context: 'file-copy' })
+              : saving
+                ? t('Moving…')
+                : otherArea
+                  ? t('Continue')
+                  : t('Move here')}
           </Button>
         </DialogFooter>
       </>
@@ -240,7 +252,13 @@ const MoveForm = ({
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>
-          {areaPicker ? t('Pick the area and the folder to move to. A move into another area is confirmed separately.') : t('Pick the folder to move to.')}
+          {mode === 'copy'
+            ? areaPicker
+              ? t('Pick the area and the folder to copy to.', { context: 'file-copy' })
+              : t('Pick the folder to copy to.', { context: 'file-copy' })
+            : areaPicker
+              ? t('Pick the area and the folder to move to. A move into another area is confirmed separately.')
+              : t('Pick the folder to move to.')}
         </DialogDescription>
       </DialogHeader>
       {areaPicker && (

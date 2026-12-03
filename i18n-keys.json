@@ -4,6 +4,15 @@
   "generatedBy": "scripts/build-i18n-manifest.mjs",
   "keys": [
     {
+      "key": "%action% (%count% of %total%)__file-export",
+      "text": "%action% (%count% of %total%)",
+      "context": "file-export",
+      "files": [
+        "files/fileTransfers.ts"
+      ],
+      "hint": "File manager, action on a selection that copies files into another store (e.g. the media library): %action% is the action, %count% how many of the %total% selected files it takes; the others are skipped. German: „%action% (%count% von %total%)“."
+    },
+    {
       "key": "%action%: %name%__file-export",
       "text": "%action%: %name%",
       "context": "file-export",
@@ -67,6 +76,15 @@
         "workers/overview.tsx"
       ],
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): a number of jobs being handled now."
+    },
+    {
+      "key": "%count% more__files-navigator",
+      "text": "%count% more",
+      "context": "files-navigator",
+      "files": [
+        "files/FolderTree.tsx"
+      ],
+      "hint": "Row in the file manager's navigator below the first few entries of a section (e.g. the first Worlds); click to show the others. %count% is the number of hidden entries. Used when the host gives no own wording. German: „%count% weitere“."
     },
     {
       "key": "%count% skipped",
@@ -148,6 +166,69 @@
         "files/MoveAcrossAreasDialog.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). %files% is a phrase like \"3 files\"; %folders% is a phrase like \"2 folders\"."
+    },
+    {
+      "key": "%folders%, %files% selected__file-selection",
+      "text": "%folders%, %files% selected",
+      "context": "file-selection",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list), context menu of a file, a folder or a selection (right click or \"⋯\"): head line when files and folders are selected; %folders% is e.g. \"2 folders\", %files% e.g. \"3 files\". German: „%folders%, %files% ausgewählt“."
+    },
+    {
+      "key": "%format% archive__file-kind",
+      "text": "%format% archive",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A compressed archive of a format without its own name. %format% is the file extension in capitals (e.g. TIFF, MKV, ZIP); keep it before the noun.  German: „%format%-Archiv“."
+    },
+    {
+      "key": "%format% audio__file-kind",
+      "text": "%format% audio",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A sound file of a format without its own name. %format% is the file extension in capitals (e.g. TIFF, MKV, ZIP); keep it before the noun.  German: „%format%-Audio“."
+    },
+    {
+      "key": "%format% file__file-kind",
+      "text": "%format% file",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A file of a format the manager knows no kind for. %format% is the file extension in capitals (e.g. TIFF, MKV, ZIP); keep it before the noun.  German: „%format%-Datei“."
+    },
+    {
+      "key": "%format% image__file-kind",
+      "text": "%format% image",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A picture of a format without its own name (e.g. JPG image, PNG image). %format% is the file extension in capitals (e.g. TIFF, MKV, ZIP); keep it before the noun.  German: „%format%-Bild“."
+    },
+    {
+      "key": "%format% source file__file-kind",
+      "text": "%format% source file",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A programming source file of a language without its own name. %format% is the file extension in capitals (e.g. TIFF, MKV, ZIP); keep it before the noun.  German: „%format%-Quelltext“."
+    },
+    {
+      "key": "%format% video__file-kind",
+      "text": "%format% video",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A video file of a format without its own name. %format% is the file extension in capitals (e.g. TIFF, MKV, ZIP); keep it before the noun.  German: „%format%-Video“."
     },
     {
       "key": "%from%–%to% of %total%",
@@ -690,6 +771,14 @@
       "hint": "File manager, dialog to edit the links of files (checkbox list of link targets of the application)."
     },
     {
+      "key": "A folder cannot be copied into itself.",
+      "text": "A folder cannot be copied into itself.",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, dialog \"Copy to …\": why the picked target folder is not possible (it is the copied folder or a folder inside it)."
+    },
+    {
       "key": "A folder cannot move into itself.",
       "text": "A folder cannot move into itself.",
       "files": [
@@ -812,9 +901,22 @@
       "hint": "Error message from the server when a user account cannot be loaded: it does not exist or the signed-in user may not see it."
     },
     {
+      "key": "Actions for %name%",
+      "text": "Actions for %name%",
+      "files": [
+        "files/FileCard.tsx",
+        "files/FileCompactList.tsx",
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager: screen-reader name of the right-click (context) menu of one file or folder; %name% is its name. German: „Aktionen für %name%“."
+    },
+    {
       "key": "Actions for the folder %name%",
       "text": "Actions for the folder %name%",
       "files": [
+        "files/FileCompactList.tsx",
+        "files/FileManager.tsx",
+        "files/FolderCard.tsx",
         "files/FolderTree.tsx"
       ],
       "hint": "File manager, folder tree in the side panel. %name% is a file or folder name."
@@ -1281,6 +1383,15 @@
       "hint": "File manager, kind of file (type column, filter, details)."
     },
     {
+      "key": "Archive__file-kind",
+      "text": "Archive",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A compressed archive (ZIP and similar) whose format is unknown. German: „Archiv“."
+    },
+    {
       "key": "Archives are not opened in the browser. Download it to unpack it.",
       "text": "Archives are not opened in the browser. Download it to unpack it.",
       "files": [
@@ -1289,9 +1400,20 @@
       "hint": "File manager, file preview in the details drawer."
     },
     {
+      "key": "Archives__file-type-filter",
+      "text": "Archives",
+      "context": "file-type-filter",
+      "files": [
+        "files/fileAreaHead.ts"
+      ],
+      "hint": "File manager, toolbar menu \"Kind\" (filter by file type, several choices): name of the choice for archives (ZIP and the like). German: „Archive“."
+    },
+    {
       "key": "Area settings",
       "text": "Area settings",
       "files": [
+        "files/FileAreaSettingsDialog.tsx",
+        "files/FileContextMenu.tsx",
         "files/FileManager.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
@@ -1368,6 +1490,7 @@
       "key": "At most %max% characters.",
       "text": "At most %max% characters.",
       "files": [
+        "files/FileAreaSettingsDialog.tsx",
         "files/FolderNameDialog.tsx"
       ],
       "hint": "File manager, dialog to create or rename a folder. %max% is a number."
@@ -1396,6 +1519,24 @@
         "files/fileView.ts"
       ],
       "hint": "File manager, kind of file (type column, filter, details)."
+    },
+    {
+      "key": "Audio__file-kind",
+      "text": "Audio",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A sound file whose format is unknown. German: „Audio“."
+    },
+    {
+      "key": "Audio__file-type-filter",
+      "text": "Audio",
+      "context": "file-type-filter",
+      "files": [
+        "files/fileAreaHead.ts"
+      ],
+      "hint": "File manager, toolbar menu \"Kind\" (filter by file type, several choices): name of the choice for sound files. German: „Audio“."
     },
     {
       "key": "Auto-translate",
@@ -1503,6 +1644,14 @@
       "hint": "Workers admin, page of one transport (one queue of background jobs): back link to the workers overview."
     },
     {
+      "key": "Back to “%name%”",
+      "text": "Back to “%name%”",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, button in a list state of a connected drive (folder gone or no access): open the root of the place; %name% is the place's name. German: „Zurück zu „%name%““."
+    },
+    {
       "key": "Backlog__worker-transport-state",
       "text": "Backlog",
       "context": "worker-transport-state",
@@ -1571,9 +1720,19 @@
       "hint": "Status badge of a worker process: handling a job (it cannot report while it works)."
     },
     {
+      "key": "CSV table__file-kind",
+      "text": "CSV table",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A comma-separated values table (.csv). German: „CSV-Tabelle“."
+    },
+    {
       "key": "Cancel",
       "text": "Cancel",
       "files": [
+        "files/FileAreaSettingsDialog.tsx",
         "files/FileNameDialog.tsx",
         "files/FilePathBar.tsx",
         "files/FileTextEditor.tsx",
@@ -1668,6 +1827,15 @@
       "hint": "File manager, upload tray (floating panel listing the running uploads). Context: upload status."
     },
     {
+      "key": "Cards__file-view",
+      "text": "Cards",
+      "context": "file-view",
+      "files": [
+        "files/FileListToolbar.tsx"
+      ],
+      "hint": "File manager toolbar, view switch: tooltip of the view with tiles (cards). German: „Kacheln“."
+    },
+    {
       "key": "Caught",
       "text": "Caught",
       "files": [
@@ -1702,11 +1870,21 @@
       "hint": "Button label under a media field preview; click to open the picker and replace the currently chosen image. Shown only when an image is already set."
     },
     {
+      "key": "Changed: %range%",
+      "text": "Changed: %range%",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, active-filter chip of the \"changed\" date filter; %range% is a preset (Today, Last 7 days) or a date range. German: „Geändert: %range%“."
+    },
+    {
       "key": "Changed__file-date",
       "text": "Changed",
       "context": "file-date",
       "files": [
-        "files/FileAreaSearchResults.tsx"
+        "files/FileAreaSearchResults.tsx",
+        "files/FileManager.tsx",
+        "files/fileListPreferences.ts"
       ],
       "hint": "Label of the date range filter of the search over all places: when a file was last changed. German: „Geändert“."
     },
@@ -1727,6 +1905,14 @@
         "files/FileDrawer.tsx"
       ],
       "hint": "Tab of the activity card in a file's details: the history of changes (uploaded, renamed, moved …)."
+    },
+    {
+      "key": "Check again",
+      "text": "Check again",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, button in the list state \"This folder no longer exists at the provider\": read the folder again. German: „Erneut prüfen“."
     },
     {
       "key": "Check failed__file-scan-status",
@@ -1858,9 +2044,18 @@
       "text": "Clear the search",
       "context": "file-search",
       "files": [
+        "files/FileListToolbar.tsx",
         "files/FileManager.tsx"
       ],
       "hint": "Accessible label of the small × in the search field “Search in all places”: empties the field and leaves the search. German: „Suche leeren“."
+    },
+    {
+      "key": "Clear the selection",
+      "text": "Clear the selection",
+      "files": [
+        "files/FileSelectionBar.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): the \"×\" button at the end of the floating selection bar; clears the selection. German: „Auswahl aufheben“."
     },
     {
       "key": "Clear__selection-action",
@@ -1892,6 +2087,7 @@
       "text": "Close",
       "context": "action",
       "files": [
+        "files/FileAreaSettingsDialog.tsx",
         "files/FileDrawer.tsx"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: action."
@@ -1941,6 +2137,24 @@
       "hint": "Languages admin screen: column header and filter label: the two-letter language code (ISO 639-1, e.g. de)."
     },
     {
+      "key": "Code__file-family",
+      "text": "Code",
+      "context": "file-family",
+      "files": [
+        "files/fileView.ts"
+      ],
+      "hint": "File manager: name of the file family \"source code\" (Python, JavaScript, PHP, shell scripts …) in the type filter and the search over every place. German: „Code“."
+    },
+    {
+      "key": "Code__file-type-filter",
+      "text": "Code",
+      "context": "file-type-filter",
+      "files": [
+        "files/fileAreaHead.ts"
+      ],
+      "hint": "File manager, toolbar menu \"Kind\" (filter by file type, several choices): name of the choice for source code files. German: „Code“."
+    },
+    {
       "key": "Collapse %label%",
       "text": "Collapse %label%",
       "files": [
@@ -1952,6 +2166,7 @@
       "key": "Collapse %name%",
       "text": "Collapse %name%",
       "files": [
+        "files/FileCompactList.tsx",
         "files/FolderTree.tsx"
       ],
       "hint": "File manager, folder tree in the side panel. %name% is a file or folder name."
@@ -1997,6 +2212,15 @@
       "hint": "Schema diff admin screen (database changes between the code's entities and the live database): kind of a changed item in a table: a database column."
     },
     {
+      "key": "Columns__file-columns",
+      "text": "Columns",
+      "context": "file-columns",
+      "files": [
+        "files/FileColumnMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): the button and the heading of the menu that switches the table columns on and off. German: „Spalten“."
+    },
+    {
       "key": "Command",
       "text": "Command",
       "files": [
@@ -2030,6 +2254,15 @@
         "issues/IssueEventDetails.tsx"
       ],
       "hint": "Issues admin screen, one occurrence of an error in the details drawer: label of the commit tag of the client build."
+    },
+    {
+      "key": "Compact list",
+      "text": "Compact list",
+      "files": [
+        "files/FileListToolbar.tsx",
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager: name of the third list view (one slim row per file or folder, folders open in place with a disclosure triangle, like the macOS Finder list), shown as tooltip of its button next to Grid and Table. German: „Liste kompakt“."
     },
     {
       "key": "Computing the schema diff",
@@ -2207,6 +2440,15 @@
       "hint": "Issues admin screen, details drawer of one error group: button that copies the group, its issues and newest events as JSON (and the console command that prints them) for an AI coding agent."
     },
     {
+      "key": "Copy here__file-copy",
+      "text": "Copy here",
+      "context": "file-copy",
+      "files": [
+        "files/MoveDialog.tsx"
+      ],
+      "hint": "File manager, dialog \"Copy to …\": button that copies the entries into the picked folder. German: „Hierher kopieren“."
+    },
+    {
       "key": "Copy issue group hash",
       "text": "Copy issue group hash",
       "files": [
@@ -2218,6 +2460,7 @@
       "key": "Copy link",
       "text": "Copy link",
       "files": [
+        "files/FileContextMenu.tsx",
         "files/FileItemActions.tsx",
         "files/FolderTree.tsx"
       ],
@@ -2227,6 +2470,8 @@
       "key": "Copy path",
       "text": "Copy path",
       "files": [
+        "files/FileBreadcrumbs.tsx",
+        "files/FileContextMenu.tsx",
         "files/FileItemActions.tsx",
         "files/FolderTree.tsx"
       ],
@@ -2239,6 +2484,14 @@
         "files/FileItemActions.tsx"
       ],
       "hint": "Tooltip of the copy button on a file row of the file manager: opens a small menu to copy the file's path or a link to it."
+    },
+    {
+      "key": "Copy paths",
+      "text": "Copy paths",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list), context menu of a file, a folder or a selection (right click or \"⋯\"): copies the paths of all selected entries, one per line. German: „Pfade kopieren“."
     },
     {
       "key": "Copy stack",
@@ -2279,6 +2532,33 @@
         "files/FileTransferActions.tsx"
       ],
       "hint": "File manager row action menu (tooltip) that copies a file into another store, e.g. the media library."
+    },
+    {
+      "key": "Copy to …__file-action",
+      "text": "Copy to …",
+      "context": "file-action",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list), context menu of a file or a selection (right click or \"⋯\"): opens the dialog to copy the entries into a folder of this or another file area. German: „Kopieren nach …“."
+    },
+    {
+      "key": "Copy “%name%”__file-copy",
+      "text": "Copy “%name%”",
+      "context": "file-copy",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, title of the dialog \"Copy to …\" for one file or folder; %name% is its name. German: „„%name%“ kopieren“."
+    },
+    {
+      "key": "Copying…__file-copy",
+      "text": "Copying…",
+      "context": "file-copy",
+      "files": [
+        "files/MoveDialog.tsx"
+      ],
+      "hint": "File manager, dialog \"Copy to …\": the button while the copy runs. German: „Wird kopiert …“."
     },
     {
       "key": "Could not copy",
@@ -2397,6 +2677,14 @@
       "hint": "File manager, folder card in the grid: who created the folder. %user% is a display name, possibly followed by \"(on behalf: …)\"."
     },
     {
+      "key": "Created: %range%",
+      "text": "Created: %range%",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, active-filter chip of the \"created\" date filter; %range% is a preset (Today, Last 7 days) or a date range. German: „Erstellt: %range%“."
+    },
+    {
       "key": "Created__entity-metadata",
       "text": "Created",
       "context": "entity-metadata",
@@ -2411,7 +2699,8 @@
       "context": "file-date",
       "files": [
         "files/FileDrawer.tsx",
-        "files/FileManager.tsx"
+        "files/FileManager.tsx",
+        "files/fileListPreferences.ts"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: file date."
     },
@@ -2507,6 +2796,15 @@
       "hint": "Title of the dialog that crops a picked image."
     },
     {
+      "key": "Ctrl__keyboard-key",
+      "text": "Ctrl",
+      "context": "keyboard-key",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): the Control key in a keyboard shortcut shown in a menu on Windows and Linux (e.g. Ctrl+Alt+C). German: „Strg“."
+    },
+    {
       "key": "Current message",
       "text": "Current message",
       "files": [
@@ -2574,6 +2872,14 @@
       "hint": "Screen-reader word before a signed change under a key figure: the value went down."
     },
     {
+      "key": "Default columns",
+      "text": "Default columns",
+      "files": [
+        "files/FileColumnMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): last entry of the column menu, back to the default columns of the view. German: „Standardspalten“."
+    },
+    {
       "key": "Default for the country",
       "text": "Default for the country",
       "files": [
@@ -2590,12 +2896,13 @@
       "hint": "Locales admin screen (language + country combinations): column header and switch: the locale is the default one of its language."
     },
     {
-      "key": "Delete",
-      "text": "Delete",
+      "key": "Del__keyboard-key",
+      "text": "Del",
+      "context": "keyboard-key",
       "files": [
-        "files/FileManager.tsx"
+        "files/FileContextMenu.tsx"
       ],
-      "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
+      "hint": "File manager (file list as grid, table or compact list): the Delete key as the shortcut of \"Move to the trash\" on Windows and Linux. German: „Entf“."
     },
     {
       "key": "Delete %name%",
@@ -2636,6 +2943,7 @@
       "key": "Delete folder",
       "text": "Delete folder",
       "files": [
+        "files/FileContextMenu.tsx",
         "files/FileManager.tsx",
         "files/FolderTree.tsx"
       ],
@@ -2661,6 +2969,7 @@
       "key": "Delete permanently",
       "text": "Delete permanently",
       "files": [
+        "files/FileContextMenu.tsx",
         "files/FileItemActions.tsx",
         "files/FileManager.tsx"
       ],
@@ -2722,6 +3031,7 @@
       "files": [
         "crons/parts.tsx",
         "crons/useCronActions.ts",
+        "files/FileContextMenu.tsx",
         "files/FileDrawer.tsx",
         "files/FileItemActions.tsx",
         "files/FileManager.tsx",
@@ -2904,6 +3214,15 @@
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity)."
     },
     {
+      "key": "Details__file-action",
+      "text": "Details",
+      "context": "file-action",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager, context menu of one file (right click or \"⋯\"): opens the file's details panel (facts, versions, activity); shortcut Cmd/Ctrl+I. German: „Details“."
+    },
+    {
       "key": "Dev only",
       "text": "Dev only",
       "files": [
@@ -3012,6 +3331,15 @@
       "hint": "File manager, kind of file (type column, filter, details)."
     },
     {
+      "key": "Document__file-kind",
+      "text": "Document",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A document whose exact format is unknown. German: „Dokument“."
+    },
+    {
       "key": "Done__dialog-action",
       "text": "Done",
       "context": "dialog-action",
@@ -3019,6 +3347,15 @@
         "workers/WorkerRestartButton.tsx"
       ],
       "hint": "Button that closes the dialog after the action finished (workers restart dialog)."
+    },
+    {
+      "key": "Done__file-filters",
+      "text": "Done",
+      "context": "file-filters",
+      "files": [
+        "files/FileListToolbar.tsx"
+      ],
+      "hint": "File manager toolbar, file type menu and filter popover: button that closes the menu. German: „Fertig“."
     },
     {
       "key": "Done__translation-status",
@@ -3035,10 +3372,17 @@
       "text": "Download",
       "files": [
         "database/GeneratedCode.tsx",
-        "files/FileAreaSearchResults.tsx",
-        "files/FileManager.tsx"
+        "files/FileAreaSearchResults.tsx"
       ],
       "hint": "Button that saves generated code (SQL, PHP) as a file."
+    },
+    {
+      "key": "Download %count% of them",
+      "text": "Download %count% of them",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager, right-click menu of a selection: download only the files that may be downloaded (released by the virus check); %count% is how many of the selection. German: „%count% davon herunterladen“."
     },
     {
       "key": "Download %name%",
@@ -3049,12 +3393,30 @@
       "hint": "File manager, the icon buttons of one file (download, move, links, delete; restore in the trash). %name% is a file or folder name."
     },
     {
+      "key": "Download as PDF",
+      "text": "Download as PDF",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list), context menu of a file, a folder or a selection (right click or \"⋯\"): downloads the PDF the server renders of a Word, PowerPoint, Excel or Google document. German: „Als PDF herunterladen“."
+    },
+    {
+      "key": "Download as ZIP",
+      "text": "Download as ZIP",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list), context menu of a file, a folder or a selection (right click or \"⋯\"): downloads a folder or a selection as one ZIP archive. German: „Als ZIP herunterladen“."
+    },
+    {
       "key": "Download__action",
       "text": "Download",
       "context": "action",
       "files": [
+        "files/FileContextMenu.tsx",
         "files/FileDrawer.tsx",
         "files/FileItemActions.tsx",
+        "files/FileManager.tsx",
         "files/FileViewer.tsx"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: action."
@@ -3077,6 +3439,22 @@
       "hint": "Help line under the title of the image crop dialog."
     },
     {
+      "key": "Drop files here or upload them.",
+      "text": "Drop files here or upload them.",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, empty folder (list card): sentence under \"This folder is empty\" when the reader may upload. German: „Zieh Dateien hierher oder lade sie hoch.“"
+    },
+    {
+      "key": "Drop files here or upload them. They are checked, then stored.",
+      "text": "Drop files here or upload them. They are checked, then stored.",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, empty folder (list card) of an area with a malware check: sentence under \"This folder is empty\". German: „Zieh Dateien hierher oder lade sie hoch. Sie werden geprüft und dann abgelegt.“"
+    },
+    {
       "key": "Drop files to upload them to %target%",
       "text": "Drop files to upload them to %target%",
       "files": [
@@ -3097,6 +3475,7 @@
       "key": "Drop to move here",
       "text": "Drop to move here",
       "files": [
+        "files/FileCompactList.tsx",
         "files/FolderCard.tsx"
       ],
       "hint": "File manager, folder card in the grid."
@@ -3174,6 +3553,7 @@
       "key": "Edit links",
       "text": "Edit links",
       "files": [
+        "files/FileContextMenu.tsx",
         "files/FileDrawer.tsx",
         "files/FileItemActions.tsx",
         "files/FileManager.tsx"
@@ -3541,6 +3921,42 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): description of the history charts section."
     },
     {
+      "key": "Everywhere__file-search-scope",
+      "text": "Everywhere",
+      "context": "file-search-scope",
+      "files": [
+        "files/FileListToolbar.tsx"
+      ],
+      "hint": "File manager search field: switch inside the field, search in every area (all places). German: „Überall“."
+    },
+    {
+      "key": "Excel spreadsheet__file-kind",
+      "text": "Excel spreadsheet",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A Microsoft Excel workbook (.xlsx, .xls). German: „Excel-Tabelle“."
+    },
+    {
+      "key": "Excel template__file-kind",
+      "text": "Excel template",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A Microsoft Excel template (.xltx). German: „Excel-Vorlage“."
+    },
+    {
+      "key": "Excel__file-type-filter",
+      "text": "Excel",
+      "context": "file-type-filter",
+      "files": [
+        "files/fileAreaHead.ts"
+      ],
+      "hint": "File manager, toolbar menu \"Kind\" (filter by file type, several choices): name of the choice for spreadsheets (Excel and the like). German: „Excel“."
+    },
+    {
       "key": "Existing files can still be downloaded.",
       "text": "Existing files can still be downloaded.",
       "files": [
@@ -3560,6 +3976,7 @@
       "key": "Expand %name%",
       "text": "Expand %name%",
       "files": [
+        "files/FileCompactList.tsx",
         "files/FolderTree.tsx"
       ],
       "hint": "File manager, folder tree in the side panel. %name% is a file or folder name."
@@ -3579,6 +3996,15 @@
         "page/PageToolbar.tsx"
       ],
       "hint": "Sample text of the outline button specimen in the UI showcase; imperative, exports a list as a spreadsheet. Maintenance UI showcase screen, Buttons section."
+    },
+    {
+      "key": "Extension__file-extension",
+      "text": "Extension",
+      "context": "file-extension",
+      "files": [
+        "files/fileListPreferences.ts"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): column header with the file extension (pdf, docx, py) and its entry in the column menu. German: „Endung“."
     },
     {
       "key": "Facts",
@@ -3814,10 +4240,19 @@
       "text": "Files",
       "context": "files-label",
       "files": [
+        "files/FileCompactList.tsx",
         "files/FileManager.tsx",
         "files/FilePicker.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). Context: files label."
+    },
+    {
+      "key": "Filter (%count% active)",
+      "text": "Filter (%count% active)",
+      "files": [
+        "files/FileListToolbar.tsx"
+      ],
+      "hint": "File manager toolbar: screen-reader name of the Filter button while filters are set; %count% is their number. German: „Filter (%count% aktiv)“."
     },
     {
       "key": "Filter by key",
@@ -3835,6 +4270,15 @@
         "translations/LocalesScreen.tsx"
       ],
       "hint": "Languages and locales admin: accessible name of the name search field."
+    },
+    {
+      "key": "Filter__file-filters",
+      "text": "Filter",
+      "context": "file-filters",
+      "files": [
+        "files/FileListToolbar.tsx"
+      ],
+      "hint": "File manager toolbar: button that opens the filter popover, and the popover's title. German: „Filter“."
     },
     {
       "key": "Filters",
@@ -4032,9 +4476,8 @@
       "text": "Folder",
       "context": "file-type",
       "files": [
-        "files/FileCard.tsx",
-        "files/FileManager.tsx",
-        "files/FolderCard.tsx"
+        "files/FolderCard.tsx",
+        "files/fileKinds.ts"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). Context: file type."
     },
@@ -4047,6 +4490,14 @@
         "files/FolderTree.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
+    },
+    {
+      "key": "Folders are deleted with everything in them. This cannot be undone.",
+      "text": "Folders are deleted with everything in them. This cannot be undone.",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list), selection of files AND folders: text of the confirmation before deleting a selection with folders in a place without a trash. German: „Ordner werden mit ihrem ganzen Inhalt gelöscht. Das lässt sich nicht rückgängig machen.“"
     },
     {
       "key": "Folders beside %name%",
@@ -4065,12 +4516,55 @@
       "hint": "Heading of the menu that lists the folders in the same parent folder as the breadcrumb's folder."
     },
     {
+      "key": "Folders cannot be downloaded here",
+      "text": "Folders cannot be downloaded here",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): tooltip of the switched-off Download button of the selection bar when only folders are selected and this storage has no ZIP download. German: „Ordner lassen sich hier nicht herunterladen“."
+    },
+    {
+      "key": "Folders go to the trash with everything in them. They can be restored from there.",
+      "text": "Folders go to the trash with everything in them. They can be restored from there.",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list), selection of files AND folders: text of the confirmation before moving a selection with folders to the trash. German: „Ordner kommen mit ihrem ganzen Inhalt in den Papierkorb. Dort lassen sie sich wiederherstellen.“"
+    },
+    {
       "key": "Folders nest at most %max% levels deep.",
       "text": "Folders nest at most %max% levels deep.",
       "files": [
         "files/FileManager.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). %max% is a number."
+    },
+    {
+      "key": "Folders__file-type-filter",
+      "text": "Folders",
+      "context": "file-type-filter",
+      "files": [
+        "files/fileAreaHead.ts"
+      ],
+      "hint": "File manager, toolbar menu \"Kind\" (filter by file type, several choices): name of the choice that keeps folders in the list. German: „Ordner“."
+    },
+    {
+      "key": "Font (OpenType)__file-kind",
+      "text": "Font (OpenType)",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): the kind of a file as Finder names it, column \"Kind\". An OpenType font (.otf). German: „Schriftart (OpenType)“."
+    },
+    {
+      "key": "Font (TrueType)__file-kind",
+      "text": "Font (TrueType)",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): the kind of a file as Finder names it, column \"Kind\". A TrueType font (.ttf). German: „Schriftart (TrueType)“."
     },
     {
       "key": "Foreign key",
@@ -4254,6 +4748,15 @@
       "hint": "Tooltip and accessible label of the icon button in a list toolbar that switches the list to a grid of cards."
     },
     {
+      "key": "HTML document__file-kind",
+      "text": "HTML document",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A web page file (.html). German: „HTML-Dokument“."
+    },
+    {
       "key": "Handled",
       "text": "Handled",
       "files": [
@@ -4359,6 +4862,15 @@
         "translations/AppTranslationsScreen.tsx"
       ],
       "hint": "Label of a multi-select filter of the translation keys list: show only keys that have a translation in at least one of the chosen languages."
+    },
+    {
+      "key": "Here__file-search-scope",
+      "text": "Here",
+      "context": "file-search-scope",
+      "files": [
+        "files/FileListToolbar.tsx"
+      ],
+      "hint": "File manager search field: switch inside the field, search only in the open area/folder. German: „Hier“."
     },
     {
       "key": "Hide details",
@@ -4488,6 +5000,24 @@
         "files/fileView.ts"
       ],
       "hint": "File manager, kind of file (type column, filter, details)."
+    },
+    {
+      "key": "Image__file-kind",
+      "text": "Image",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A picture whose format is unknown. German: „Bild“."
+    },
+    {
+      "key": "Images__file-type-filter",
+      "text": "Images",
+      "context": "file-type-filter",
+      "files": [
+        "files/fileAreaHead.ts"
+      ],
+      "hint": "File manager, toolbar menu \"Kind\" (filter by file type, several choices): name of the choice for pictures. German: „Bilder“."
     },
     {
       "key": "Import from configuration",
@@ -4735,6 +5265,24 @@
       "hint": "In the admin screen of the scheduled jobs (Crons): tooltip of the status badge 'Overdue'."
     },
     {
+      "key": "JSON file__file-kind",
+      "text": "JSON file",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A JSON data file (.json). German: „JSON-Datei“."
+    },
+    {
+      "key": "JavaScript file__file-kind",
+      "text": "JavaScript file",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A JavaScript source file (.js). German: „JavaScript-Datei“."
+    },
+    {
       "key": "Job",
       "text": "Job",
       "files": [
@@ -4777,6 +5325,60 @@
         "translations/AppTranslationKeyDrawer.tsx"
       ],
       "hint": "App translations admin, drawer of one translation key: success toast after the key was saved."
+    },
+    {
+      "key": "Keynote presentation__file-kind",
+      "text": "Keynote presentation",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. An Apple Keynote presentation (.key). German: „Keynote-Präsentation“."
+    },
+    {
+      "key": "Kind · several possible__file-type-filter",
+      "text": "Kind · several possible",
+      "context": "file-type-filter",
+      "files": [
+        "files/FileListToolbar.tsx"
+      ],
+      "hint": "File manager toolbar, file type menu: small heading over the checkboxes (several types can be picked). German: „Art · mehrere möglich“."
+    },
+    {
+      "key": "Kind: %kinds%",
+      "text": "Kind: %kinds%",
+      "files": [
+        "files/FileListToolbar.tsx",
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager toolbar: label of the file type menu and of its active-filter chip; %kinds% lists the chosen types (e.g. \"PDF, Word\"). German: „Art: %kinds%“."
+    },
+    {
+      "key": "Kind: all__file-type-filter",
+      "text": "Kind: all",
+      "context": "file-type-filter",
+      "files": [
+        "files/FileListToolbar.tsx"
+      ],
+      "hint": "File manager toolbar: label of the file type menu while no type is chosen. German: „Art: Alle“."
+    },
+    {
+      "key": "Kind__file-kind",
+      "text": "Kind",
+      "context": "file-kind",
+      "files": [
+        "files/fileListPreferences.ts"
+      ],
+      "hint": "File manager (folder tree, file list as table or compact list): column header naming the kind of each entry (PDF-Dokument, Word-Dokument, Ordner, …), as in the macOS Finder. German: „Art“."
+    },
+    {
+      "key": "Kind__file-type-filter",
+      "text": "Kind",
+      "context": "file-type-filter",
+      "files": [
+        "files/FileListToolbar.tsx"
+      ],
+      "hint": "File manager, toolbar menu \"Kind\": screen-reader name of the list of file types. German: „Art“."
     },
     {
       "key": "Language",
@@ -5033,6 +5635,14 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
     },
     {
+      "key": "Linked to: %name%",
+      "text": "Linked to: %name%",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, active-filter chip of the \"linked to\" filter; %name% is the linked record. German: „Verknüpft mit: %name%“."
+    },
+    {
       "key": "Linked__file-event",
       "text": "Linked",
       "context": "file-event",
@@ -5067,6 +5677,15 @@
         "files/FileManager.tsx"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: file links."
+    },
+    {
+      "key": "List__file-view",
+      "text": "List",
+      "context": "file-view",
+      "files": [
+        "files/FileListToolbar.tsx"
+      ],
+      "hint": "File manager toolbar, view switch: tooltip of the table view. German: „Liste“."
     },
     {
       "key": "Live processes",
@@ -5121,6 +5740,7 @@
       "key": "Load more",
       "text": "Load more",
       "files": [
+        "files/FileCompactList.tsx",
         "files/PdfPreview.tsx"
       ],
       "hint": "File manager, PDF preview (pages drawn as images)."
@@ -5295,9 +5915,18 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): accessible name of the loading placeholder."
     },
     {
+      "key": "Loading “%name%” …",
+      "text": "Loading “%name%” …",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, list card while the folder loads: line above the skeleton rows; %name% is the folder. German: „Lädt „%name%“ …“."
+    },
+    {
       "key": "Loading…",
       "text": "Loading…",
       "files": [
+        "files/FileCompactList.tsx",
         "page/RouteLoading.tsx"
       ],
       "hint": "Screen-reader text of a page placeholder while the page loads."
@@ -5317,6 +5946,15 @@
         "translations/LocalesScreen.tsx"
       ],
       "hint": "Locales admin screen (language + country combinations): page title."
+    },
+    {
+      "key": "Log file__file-kind",
+      "text": "Log file",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A log file (.log). German: „Protokolldatei“."
     },
     {
       "key": "Longer than %max% characters",
@@ -5402,6 +6040,15 @@
         "files/fileStatus.ts"
       ],
       "hint": "File manager, malware check status of a file (badge and its tooltip). Context: file scan status."
+    },
+    {
+      "key": "Markdown text__file-kind",
+      "text": "Markdown text",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A Markdown text file (.md). German: „Markdown-Text“."
     },
     {
       "key": "Marked resolved",
@@ -5705,14 +6352,6 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): description of the transports table."
     },
     {
-      "key": "Move",
-      "text": "Move",
-      "files": [
-        "files/FileManager.tsx"
-      ],
-      "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
-    },
-    {
       "key": "Move %item% to another area?",
       "text": "Move %item% to another area?",
       "files": [
@@ -5756,10 +6395,20 @@
       "key": "Move to the trash",
       "text": "Move to the trash",
       "files": [
+        "files/FileContextMenu.tsx",
         "files/FileItemActions.tsx",
         "files/FileManager.tsx"
       ],
       "hint": "File manager, the icon buttons of one file (download, move, links, delete; restore in the trash)."
+    },
+    {
+      "key": "Move to …__file-action",
+      "text": "Move to …",
+      "context": "file-action",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list), context menu of a file, a folder or a selection (right click or \"⋯\"): opens the dialog to move the entries into another folder. German: „Verschieben nach …“."
     },
     {
       "key": "Move “%name%”",
@@ -5782,7 +6431,8 @@
       "text": "Move",
       "context": "action",
       "files": [
-        "files/FileItemActions.tsx"
+        "files/FileItemActions.tsx",
+        "files/FileManager.tsx"
       ],
       "hint": "File manager, the icon buttons of one file (download, move, links, delete; restore in the trash). Context: action."
     },
@@ -5866,7 +6516,8 @@
       "files": [
         "files/FileDrawer.tsx",
         "files/FileManager.tsx",
-        "files/FileNameDialog.tsx"
+        "files/FileNameDialog.tsx",
+        "files/fileListPreferences.ts"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: file name."
     },
@@ -5926,6 +6577,7 @@
       "key": "New folder",
       "text": "New folder",
       "files": [
+        "files/FileContextMenu.tsx",
         "files/FileManager.tsx",
         "files/FolderNameDialog.tsx",
         "files/FolderTree.tsx"
@@ -5936,6 +6588,7 @@
       "key": "New subfolder",
       "text": "New subfolder",
       "files": [
+        "files/FileContextMenu.tsx",
         "files/FolderTree.tsx"
       ],
       "hint": "File manager, folder tree in the side panel."
@@ -6096,6 +6749,14 @@
         "crons/parts.tsx"
       ],
       "hint": "In the admin screen of the scheduled jobs (Crons): empty list; 'Add Cron' is the button above it."
+    },
+    {
+      "key": "No PDF could be made of %name%",
+      "text": "No PDF could be made of %name%",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): error toast after \"Download as PDF\" when the server could not render a PDF of the document %name%. German: „Von %name% ließ sich kein PDF erstellen“."
     },
     {
       "key": "No area found",
@@ -6810,6 +7471,15 @@
       "hint": "Empty-state message shown in a list or table that contains no entries at all, before any search or filter is applied."
     },
     {
+      "key": "Nothing in the selection fits__file-export",
+      "text": "Nothing in the selection fits",
+      "context": "file-export",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list), context menu of a file, a folder or a selection (right click or \"⋯\"): second line under a switched-off copy action (e.g. into the media library) when none of the selected files fits that target. German: „Nichts in der Auswahl passt“."
+    },
+    {
       "key": "Nothing in this window",
       "text": "Nothing in this window",
       "files": [
@@ -6834,6 +7504,14 @@
       "hint": "Empty-state message shown in a list or table when the current search or filters return no rows. A Clear search button is shown below it."
     },
     {
+      "key": "Nothing matches your search and filters",
+      "text": "Nothing matches your search and filters",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, list card when the search and filters find nothing: headline. German: „Nichts passt zu deinen Filtern“."
+    },
+    {
       "key": "Nothing released yet__files-navigator",
       "text": "Nothing released yet",
       "context": "files-navigator",
@@ -6852,6 +7530,14 @@
       "hint": "Status badge of a worker transport (queue): description of Idle."
     },
     {
+      "key": "Nothing was changed. Try again in a moment.",
+      "text": "Nothing was changed. Try again in a moment.",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, list card when the file list could not be loaded: sentence under the headline. German: „Es wurde nichts verändert. Versuch es gleich noch einmal.“"
+    },
+    {
       "key": "Nothing was generated.",
       "text": "Nothing was generated.",
       "files": [
@@ -6866,6 +7552,15 @@
         "workers/transport.tsx"
       ],
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): process timeline tooltip: the job class the process is working on right now."
+    },
+    {
+      "key": "Numbers spreadsheet__file-kind",
+      "text": "Numbers spreadsheet",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. An Apple Numbers spreadsheet (.numbers). German: „Numbers-Tabelle“."
     },
     {
       "key": "OK__cron-status",
@@ -7031,6 +7726,42 @@
       "hint": "Screen-reader label of the small link on a media tile that opens the full-size original in a new tab; %title% is the item's title, e.g. 'Logo'."
     },
     {
+      "key": "OpenDocument presentation__file-kind",
+      "text": "OpenDocument presentation",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. An OpenDocument presentation (.odp). German: „OpenDocument-Präsentation“."
+    },
+    {
+      "key": "OpenDocument spreadsheet__file-kind",
+      "text": "OpenDocument spreadsheet",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. An OpenDocument spreadsheet (.ods). German: „OpenDocument-Tabelle“."
+    },
+    {
+      "key": "OpenDocument text__file-kind",
+      "text": "OpenDocument text",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. An OpenDocument text document (.odt). German: „OpenDocument-Text“."
+    },
+    {
+      "key": "Open__file-action",
+      "text": "Open",
+      "context": "file-action",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager, right-click (context) menu of a file: first entry, opens the file in its preview / details. German: „Öffnen“."
+    },
+    {
       "key": "Open__issue-status",
       "text": "Open",
       "context": "issue-status",
@@ -7098,6 +7829,15 @@
         "files/fileView.ts"
       ],
       "hint": "File manager, kind of file (type column, filter, details)."
+    },
+    {
+      "key": "Other__file-type-filter",
+      "text": "Other",
+      "context": "file-type-filter",
+      "files": [
+        "files/fileAreaHead.ts"
+      ],
+      "hint": "File manager, toolbar menu \"Kind\" (filter by file type, several choices): name of the choice for every other kind of file. German: „Sonstige“."
     },
     {
       "key": "Other__stop-reason",
@@ -7177,6 +7917,33 @@
       "hint": "File manager, kind of file (type column, filter, details)."
     },
     {
+      "key": "PDF document__file-kind",
+      "text": "PDF document",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A PDF file (.pdf). German: „PDF-Dokument“."
+    },
+    {
+      "key": "PDF__file-type-filter",
+      "text": "PDF",
+      "context": "file-type-filter",
+      "files": [
+        "files/fileAreaHead.ts"
+      ],
+      "hint": "File manager, toolbar menu \"Kind\" (filter by file type, several choices): name of the choice for PDF files. German: „PDF“."
+    },
+    {
+      "key": "PHP script__file-kind",
+      "text": "PHP script",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A PHP source file (.php). German: „PHP-Skript“."
+    },
+    {
       "key": "Page %number%",
       "text": "Page %number%",
       "files": [
@@ -7199,6 +7966,15 @@
         "issues/IssuesScreen.tsx"
       ],
       "hint": "Issues admin screen (errors grouped by root cause): current page number of the list; %page% is a number."
+    },
+    {
+      "key": "Pages document__file-kind",
+      "text": "Pages document",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. An Apple Pages document (.pages). German: „Pages-Dokument“."
     },
     {
       "key": "Partner__file-access-audience",
@@ -7233,6 +8009,14 @@
         "files/FileDrawer.tsx"
       ],
       "hint": "Heading in the file details: the path under which the AI agent reads this file, offered to copy. German: „Pfad für den Agenten“ (a host may name its agent)."
+    },
+    {
+      "key": "Paths copied",
+      "text": "Paths copied",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): toast after \"Copy paths\" of a selection. German: „Pfade kopiert“."
     },
     {
       "key": "Paused %name%",
@@ -7325,12 +8109,30 @@
       "hint": "Media picker dialog: accessible name of the tab switch between the media library and other sources (the drive)."
     },
     {
+      "key": "Pick the area and the folder to copy to.__file-copy",
+      "text": "Pick the area and the folder to copy to.",
+      "context": "file-copy",
+      "files": [
+        "files/MoveDialog.tsx"
+      ],
+      "hint": "File manager, dialog \"Copy to …\": text under the title when the entries may also be copied into another file area. German: „Wähle den Bereich und den Ordner, in den kopiert wird.“"
+    },
+    {
       "key": "Pick the area and the folder to move to. A move into another area is confirmed separately.",
       "text": "Pick the area and the folder to move to. A move into another area is confirmed separately.",
       "files": [
         "files/MoveDialog.tsx"
       ],
       "hint": "File manager, move dialog (pick the target folder, optionally another file area)."
+    },
+    {
+      "key": "Pick the folder to copy to.__file-copy",
+      "text": "Pick the folder to copy to.",
+      "context": "file-copy",
+      "files": [
+        "files/MoveDialog.tsx"
+      ],
+      "hint": "File manager, dialog \"Copy to …\": text under the title when the entries are copied within the open file area. German: „Wähle den Ordner, in den kopiert wird.“"
     },
     {
       "key": "Pick the folder to move to.",
@@ -7351,6 +8153,15 @@
       "hint": "Button on narrow screens that opens the list of places (spaces and connected drives) of the file manager; also the accessible name of that navigator. German: „Orte“."
     },
     {
+      "key": "Plain text__file-kind",
+      "text": "Plain text",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A plain text file (.txt). German: „Text“."
+    },
+    {
       "key": "Plural",
       "text": "Plural",
       "files": [
@@ -7359,12 +8170,65 @@
       "hint": "App translations admin, drawer of one translation key: context option of a value: the plural form."
     },
     {
+      "key": "PowerPoint presentation__file-kind",
+      "text": "PowerPoint presentation",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A Microsoft PowerPoint presentation (.pptx, .ppt). German: „PowerPoint-Präsentation“."
+    },
+    {
+      "key": "PowerPoint slide show__file-kind",
+      "text": "PowerPoint slide show",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A PowerPoint file that opens straight into the slide show (.ppsx). German: „PowerPoint-Bildschirmpräsentation“."
+    },
+    {
+      "key": "PowerPoint template__file-kind",
+      "text": "PowerPoint template",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A Microsoft PowerPoint template (.potx). German: „PowerPoint-Vorlage“."
+    },
+    {
+      "key": "PowerPoint__file-type-filter",
+      "text": "PowerPoint",
+      "context": "file-type-filter",
+      "files": [
+        "files/fileAreaHead.ts"
+      ],
+      "hint": "File manager, toolbar menu \"Kind\" (filter by file type, several choices): name of the choice for presentations (PowerPoint and the like). German: „PowerPoint“."
+    },
+    {
+      "key": "Preparing the ZIP…",
+      "text": "Preparing the ZIP…",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): toast while the server prepares the ZIP archive of a download. German: „ZIP wird vorbereitet …“."
+    },
+    {
       "key": "Presentation",
       "text": "Presentation",
       "files": [
         "files/fileView.ts"
       ],
       "hint": "File manager, kind of file (type column, filter, details)."
+    },
+    {
+      "key": "Presentation__file-kind",
+      "text": "Presentation",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A presentation whose exact format is unknown. German: „Präsentation“."
     },
     {
       "key": "Presets",
@@ -7507,6 +8371,15 @@
       "hint": "Validation message from the server shown next to a form field (or in the error list above a form) after a failed save. Another record already uses this value for a field that must be unique. %propertyName% and %className% are technical English names, %value% is the entered value; all stay as they are."
     },
     {
+      "key": "Python script__file-kind",
+      "text": "Python script",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A Python source file (.py). German: „Python-Skript“."
+    },
+    {
       "key": "Queue",
       "text": "Queue",
       "files": [
@@ -7562,6 +8435,15 @@
         "files/fileEventLabels.ts"
       ],
       "hint": "Event in a file's history: the AI assistant read the file's content."
+    },
+    {
+      "key": "Read only__file-area",
+      "text": "Read only",
+      "context": "file-area",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, head of an area the reader may not change: badge after the title. German: „Nur lesen“."
     },
     {
       "key": "Received a signal",
@@ -7687,6 +8569,14 @@
       "hint": "File manager, upload tray (floating panel listing the running uploads). %name% is a file or folder name."
     },
     {
+      "key": "Remove the filter %name%",
+      "text": "Remove the filter %name%",
+      "files": [
+        "files/FileListToolbar.tsx"
+      ],
+      "hint": "File manager, active-filter chip: screen-reader name of its × button; %name% is the chip text (e.g. \"Kind: PDF\"). German: „Filter %name% entfernen“."
+    },
+    {
       "key": "Remove__media-field-action",
       "text": "Remove",
       "context": "media-field-action",
@@ -7732,6 +8622,7 @@
       "text": "Rename",
       "context": "action",
       "files": [
+        "files/FileContextMenu.tsx",
         "files/FileItemActions.tsx"
       ],
       "hint": "File manager, the icon buttons of one file (download, rename, move, links, delete; restore in the trash). Context: action (tooltip of the rename button)."
@@ -7741,6 +8632,7 @@
       "text": "Rename",
       "context": "folder-action",
       "files": [
+        "files/FileContextMenu.tsx",
         "files/FolderTree.tsx"
       ],
       "hint": "File manager, folder tree in the side panel. Context: folder action."
@@ -7860,6 +8752,25 @@
       "hint": "Button of the image crop dialog: put the crop frame back to its start."
     },
     {
+      "key": "Reset all__file-filters",
+      "text": "Reset all",
+      "context": "file-filters",
+      "files": [
+        "files/FileListToolbar.tsx",
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager: button after the active-filter chips (and in the \"nothing matches\" state) that clears the search and every filter. German: „Alle zurücksetzen“."
+    },
+    {
+      "key": "Reset__file-filters",
+      "text": "Reset",
+      "context": "file-filters",
+      "files": [
+        "files/FileListToolbar.tsx"
+      ],
+      "hint": "File manager toolbar, file type menu and filter popover: button that empties the choices of this menu. German: „Zurücksetzen“."
+    },
+    {
       "key": "Resolve means fixed in a deploy: a later event reopens it as a regression. Ignore silences it for good.",
       "text": "Resolve means fixed in a deploy: a later event reopens it as a regression. Ignore silences it for good.",
       "files": [
@@ -7953,14 +8864,6 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): accessible name of the restart icon button of a row; %transport% is the queue name."
     },
     {
-      "key": "Restore",
-      "text": "Restore",
-      "files": [
-        "files/FileManager.tsx"
-      ],
-      "hint": "Drive screen (cloud drive of the admin): icon label: bring a trashed file or folder back."
-    },
-    {
       "key": "Restore %name%",
       "text": "Restore %name%",
       "files": [
@@ -8005,8 +8908,10 @@
       "text": "Restore",
       "context": "action",
       "files": [
+        "files/FileContextMenu.tsx",
         "files/FileDrawer.tsx",
-        "files/FileItemActions.tsx"
+        "files/FileItemActions.tsx",
+        "files/FileManager.tsx"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: action."
     },
@@ -8081,6 +8986,15 @@
         "files/UploadTray.tsx"
       ],
       "hint": "File manager, upload tray (floating panel listing the running uploads). %name% is a file or folder name."
+    },
+    {
+      "key": "Rich text document__file-kind",
+      "text": "Rich text document",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A rich text document (.rtf). German: „RTF-Dokument“."
     },
     {
       "key": "Right now, per transport",
@@ -8269,6 +9183,15 @@
       "hint": "In the admin screen of the scheduled jobs (Crons): label before the composed command line in the form."
     },
     {
+      "key": "SQL file__file-kind",
+      "text": "SQL file",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. An SQL script (.sql). German: „SQL-Datei“."
+    },
+    {
       "key": "SQL of %table%",
       "text": "SQL of %table%",
       "files": [
@@ -8293,9 +9216,19 @@
       "hint": "File manager, kind of file (type column, filter, details)."
     },
     {
+      "key": "SVG graphic__file-kind",
+      "text": "SVG graphic",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A vector graphic (.svg). German: „SVG-Grafik“."
+    },
+    {
       "key": "Save",
       "text": "Save",
       "files": [
+        "files/FileAreaSettingsDialog.tsx",
         "files/FileDrawer.tsx",
         "files/FileNameDialog.tsx",
         "files/FileTextEditor.tsx",
@@ -8624,6 +9557,15 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
     },
     {
+      "key": "Search results in “%name%”__file-search",
+      "text": "Search results in “%name%”",
+      "context": "file-search",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, breadcrumb tail while a search or filter is on and the list shows the open folder with all its subfolders; %name% is that folder. German: „Suchergebnisse in „%name%““."
+    },
+    {
       "key": "Search the values of this key",
       "text": "Search the values of this key",
       "files": [
@@ -8776,6 +9718,15 @@
       "hint": "Button label under an empty media field; click to open the picker and choose an existing media item (image). Shown when nothing is chosen yet."
     },
     {
+      "key": "Selection__file-selection",
+      "text": "Selection",
+      "context": "file-selection",
+      "files": [
+        "files/FileSelectionBar.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): accessible name of the floating bar with the actions for the selected entries. German: „Auswahl“."
+    },
+    {
       "key": "Select…",
       "text": "Select…",
       "files": [
@@ -8809,6 +9760,15 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): sentence in the “monitoring is off” banner naming the configuration switch; %setting% is a technical setting name, not translated."
     },
     {
+      "key": "Shell script__file-kind",
+      "text": "Shell script",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A shell script (.sh). German: „Shell-Skript“."
+    },
+    {
       "key": "Show all (%count%)",
       "text": "Show all (%count%)",
       "files": [
@@ -8831,6 +9791,15 @@
         "translations/AppTranslationsScreen.tsx"
       ],
       "hint": "App translations admin screen (the UI texts of the apps, stored in the database): button that folds a key's values back to the first few."
+    },
+    {
+      "key": "Show fewer__files-navigator",
+      "text": "Show fewer",
+      "context": "files-navigator",
+      "files": [
+        "files/FolderTree.tsx"
+      ],
+      "hint": "Row in the file manager's navigator after a section was expanded with „%count% more“; click to show only the first entries again. German: „Weniger anzeigen“."
     },
     {
       "key": "Show full path",
@@ -8971,7 +9940,7 @@
       "files": [
         "files/FileAreaSearchResults.tsx",
         "files/FileDrawer.tsx",
-        "files/FileManager.tsx"
+        "files/fileListPreferences.ts"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: file size."
     },
@@ -9044,6 +10013,15 @@
       "hint": "Screen-reader text of a small marker on a language chip in the AI translation panel: texts of this language were translated before their source text was last changed."
     },
     {
+      "key": "Source code__file-kind",
+      "text": "Source code",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager: the kind of a source-code file whose language has no own name, shown in the column \"Kind\" (Art) like the macOS Finder. German: „Quelltext“."
+    },
+    {
       "key": "Source__markdown-view",
       "text": "Source",
       "context": "markdown-view",
@@ -9059,6 +10037,15 @@
         "files/fileView.ts"
       ],
       "hint": "File manager, kind of file (type column, filter, details)."
+    },
+    {
+      "key": "Spreadsheet__file-kind",
+      "text": "Spreadsheet",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A spreadsheet whose exact format is unknown. German: „Tabelle“."
     },
     {
       "key": "Stack",
@@ -9137,7 +10124,7 @@
       "text": "Status",
       "context": "file-status",
       "files": [
-        "files/FileManager.tsx"
+        "files/fileListPreferences.ts"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). Context: file status."
     },
@@ -9217,6 +10204,15 @@
         "workers/status.ts"
       ],
       "hint": "Status badge of a worker transport (queue): jobs wait and no worker ran for a while."
+    },
+    {
+      "key": "Stylesheet__file-kind",
+      "text": "Stylesheet",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A CSS stylesheet (.css, .scss). German: „Stylesheet“."
     },
     {
       "key": "Succeeded and failed messages over the window",
@@ -9330,6 +10326,15 @@
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: file event actor."
     },
     {
+      "key": "TSV table__file-kind",
+      "text": "TSV table",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A tab-separated values table (.tsv). German: „TSV-Tabelle“."
+    },
+    {
       "key": "Table dropped",
       "text": "Table dropped",
       "files": [
@@ -9384,6 +10389,24 @@
         "translations/LanguagesScreen.tsx"
       ],
       "hint": "Languages admin screen: column header and filter label: left to right or right to left script."
+    },
+    {
+      "key": "Text document__file-kind",
+      "text": "Text document",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A text document whose exact format is unknown. German: „Textdokument“."
+    },
+    {
+      "key": "Text__file-type-filter",
+      "text": "Text",
+      "context": "file-type-filter",
+      "files": [
+        "files/fileAreaHead.ts"
+      ],
+      "hint": "File manager, toolbar menu \"Kind\" (filter by file type, several choices): name of the choice for plain text files. German: „Text“."
     },
     {
       "key": "The %locale% value is deleted; the key and its other values stay.",
@@ -9475,6 +10498,22 @@
       "hint": "Description of the panel with the generated model code; Doctrine is a product name, keep it."
     },
     {
+      "key": "The PDF is being made. Try again in a moment.",
+      "text": "The PDF is being made. Try again in a moment.",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): toast after \"Download as PDF\" while the server still renders the PDF. German: „Das PDF wird gerade erstellt. Versuch es gleich noch einmal.“."
+    },
+    {
+      "key": "The ZIP could not be prepared",
+      "text": "The ZIP could not be prepared",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): error toast when the ZIP archive of a download failed (the server message is shown when there is one). German: „Das ZIP ließ sich nicht vorbereiten“."
+    },
+    {
       "key": "The accesses could not be loaded.",
       "text": "The accesses could not be loaded.",
       "files": [
@@ -9489,6 +10528,14 @@
         "database/SchemaDiffScreen.tsx"
       ],
       "hint": "Schema diff admin screen (database changes between the code's entities and the live database): notice title when the server refused to apply a change (its message follows)."
+    },
+    {
+      "key": "The area is shown under this name in the navigator, in its head and to the agent.",
+      "text": "The area is shown under this name in the navigator, in its head and to the agent.",
+      "files": [
+        "files/FileAreaSettingsDialog.tsx"
+      ],
+      "hint": "File manager, area settings dialog: hint under the editable title field. German: „So heißt der Bereich in der Leiste, im Kopf und für Rudi.“ (the agent is called Rudi in Radbonus; elsewhere „für den Agenten“)."
     },
     {
       "key": "The clipboard is not available here.",
@@ -9576,7 +10623,8 @@
       "key": "The download unlocks after the malware check",
       "text": "The download unlocks after the malware check",
       "files": [
-        "files/FileItemActions.tsx"
+        "files/FileItemActions.tsx",
+        "files/FileManager.tsx"
       ],
       "hint": "File manager, the icon buttons of one file (download, move, links, delete; restore in the trash)."
     },
@@ -9667,6 +10715,7 @@
       "key": "The files could not be loaded.",
       "text": "The files could not be loaded.",
       "files": [
+        "files/FileCompactList.tsx",
         "files/FileManager.tsx",
         "files/FilePicker.tsx"
       ],
@@ -9952,6 +11001,14 @@
       "hint": "File manager, confirmation dialog of a move into another file area."
     },
     {
+      "key": "The name of this area and what it is.",
+      "text": "The name of this area and what it is.",
+      "files": [
+        "files/FileAreaSettingsDialog.tsx"
+      ],
+      "hint": "File manager, area settings dialog: screen-reader description of the dialog. German: „Der Name dieses Bereichs und was er ist.“"
+    },
+    {
       "key": "The nearest folder that exists is shown.",
       "text": "The nearest folder that exists is shown.",
       "files": [
@@ -10126,6 +11183,14 @@
         "database/SchemaDiffScreen.tsx"
       ],
       "hint": "Schema diff admin screen (database changes between the code's entities and the live database): error when the differences could not be computed."
+    },
+    {
+      "key": "The search and the filters find nothing in “%name%”.",
+      "text": "The search and the filters find nothing in “%name%”.",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, list card when the search and filters find nothing: sentence; %name% is the area. German: „Suche und Filter finden in „%name%“ nichts.“"
     },
     {
       "key": "The selected translation keys and all their values are deleted. This cannot be undone.",
@@ -10639,6 +11704,14 @@
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity)."
     },
     {
+      "key": "This folder is empty",
+      "text": "This folder is empty",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, empty folder: headline in the list card. German: „Dieser Ordner ist leer“."
+    },
+    {
       "key": "This folder is empty.",
       "text": "This folder is empty.",
       "files": [
@@ -10907,6 +11980,15 @@
       "hint": "In the admin screen of the scheduled jobs (Crons): note in the job's details."
     },
     {
+      "key": "Title__file-area",
+      "text": "Title",
+      "context": "file-area",
+      "files": [
+        "files/FileAreaSettingsDialog.tsx"
+      ],
+      "hint": "File manager, area settings dialog: label of the area's name field. German: „Titel“."
+    },
+    {
       "key": "To__trend-window",
       "text": "To",
       "context": "trend-window",
@@ -11154,6 +12236,7 @@
       "key": "Try again",
       "text": "Try again",
       "files": [
+        "files/FileManager.tsx",
         "page/RouteError.tsx"
       ],
       "hint": "Button on the error card of a crashed screen: render the screen again."
@@ -11175,14 +12258,6 @@
       "hint": "Error under the empty path field when the user pressed Enter without typing a path."
     },
     {
-      "key": "Type icon",
-      "text": "Type icon",
-      "files": [
-        "files/FileManager.tsx"
-      ],
-      "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
-    },
-    {
       "key": "Type not allowed__file-scan-status",
       "text": "Type not allowed",
       "context": "file-scan-status",
@@ -11198,6 +12273,15 @@
         "primitives/confirmDialogView.tsx"
       ],
       "hint": "Label above the text field of a confirmation dialog for an irreversible step; the confirm button stays off until the user types the phrase exactly. %phrase% is the phrase to type (for example the name of the item to delete). Keep the quotation marks around it."
+    },
+    {
+      "key": "TypeScript file__file-kind",
+      "text": "TypeScript file",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A TypeScript source file (.ts). German: „TypeScript-Datei“."
     },
     {
       "key": "Type__file-type",
@@ -11328,8 +12412,7 @@
       "text": "Updated",
       "context": "file-date",
       "files": [
-        "files/FileDrawer.tsx",
-        "files/FileManager.tsx"
+        "files/FileDrawer.tsx"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: file date."
     },
@@ -11354,9 +12437,18 @@
       "key": "Upload files",
       "text": "Upload files",
       "files": [
+        "files/FileContextMenu.tsx",
         "files/FileManager.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
+    },
+    {
+      "key": "Upload files here",
+      "text": "Upload files here",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager, context menu of a folder (right click or \"⋯\"): opens the file picker and uploads the picked files into this folder (not the open one). German: „Dateien hierher hochladen“."
     },
     {
       "key": "Upload__media-picker",
@@ -11372,9 +12464,18 @@
       "text": "Uploaded by",
       "files": [
         "files/FileDrawer.tsx",
-        "files/FileManager.tsx"
+        "files/FileManager.tsx",
+        "files/fileListPreferences.ts"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity)."
+    },
+    {
+      "key": "Uploaded by: %name%",
+      "text": "Uploaded by: %name%",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, active-filter chip of the \"uploaded by\" filter; %name% is the person. German: „Hochgeladen von: %name%“."
     },
     {
       "key": "Uploaded to %target%",
@@ -11558,6 +12659,24 @@
       "hint": "File manager, kind of file (type column, filter, details)."
     },
     {
+      "key": "Video__file-kind",
+      "text": "Video",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A video file whose format is unknown. German: „Video“."
+    },
+    {
+      "key": "Video__file-type-filter",
+      "text": "Video",
+      "context": "file-type-filter",
+      "files": [
+        "files/fileAreaHead.ts"
+      ],
+      "hint": "File manager, toolbar menu \"Kind\" (filter by file type, several choices): name of the choice for videos. German: „Video“."
+    },
+    {
       "key": "View",
       "text": "View",
       "files": [
@@ -11573,6 +12692,15 @@
         "files/MarkdownFilePreview.tsx"
       ],
       "hint": "File preview of a Markdown file: accessible name of the switch between the formatted text and the source."
+    },
+    {
+      "key": "View__file-view",
+      "text": "View",
+      "context": "file-view",
+      "files": [
+        "files/FileListToolbar.tsx"
+      ],
+      "hint": "File manager toolbar: screen-reader name of the view switch (tiles, list, compact list). German: „Ansicht“."
     },
     {
       "key": "Viewed__file-event",
@@ -11678,6 +12806,24 @@
       "hint": "Short form of the status 'Waiting for Customer', on a compact status button in the support ticket sidebar. Keep it to one short word."
     },
     {
+      "key": "Web font (WOFF)__file-kind",
+      "text": "Web font (WOFF)",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): the kind of a file as Finder names it, column \"Kind\". A web font (.woff). German: „Webschrift (WOFF)“."
+    },
+    {
+      "key": "Web font (WOFF2)__file-kind",
+      "text": "Web font (WOFF2)",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): the kind of a file as Finder names it, column \"Kind\". A web font (.woff2). German: „Webschrift (WOFF2)“."
+    },
+    {
       "key": "Weekly on %weekday% at %time%",
       "text": "Weekly on %weekday% at %time%",
       "files": [
@@ -11738,9 +12884,37 @@
       "text": "Where to search",
       "context": "file-search",
       "files": [
-        "files/FileAreaSearchResults.tsx"
+        "files/FileAreaSearchResults.tsx",
+        "files/FileListToolbar.tsx"
       ],
       "hint": "Accessible name of the scope switch above the search results (all places, our spaces, connected drives). German: „Wo suchen“."
+    },
+    {
+      "key": "Word document__file-kind",
+      "text": "Word document",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A Microsoft Word document (.docx, .doc). German: „Word-Dokument“."
+    },
+    {
+      "key": "Word template__file-kind",
+      "text": "Word template",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A Microsoft Word template (.dotx). German: „Word-Vorlage“."
+    },
+    {
+      "key": "Word__file-type-filter",
+      "text": "Word",
+      "context": "file-type-filter",
+      "files": [
+        "files/fileAreaHead.ts"
+      ],
+      "hint": "File manager, toolbar menu \"Kind\" (filter by file type, several choices): name of the choice for text documents (Word and the like). German: „Word“."
     },
     {
       "key": "Worker messages (MESSENGER)",
@@ -11903,6 +13077,24 @@
       "hint": "Error message on the login page when the e-mail address / username or the password is wrong."
     },
     {
+      "key": "XML document__file-kind",
+      "text": "XML document",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. An XML file (.xml). German: „XML-Dokument“."
+    },
+    {
+      "key": "YAML file__file-kind",
+      "text": "YAML file",
+      "context": "file-kind",
+      "files": [
+        "files/fileKinds.ts"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A YAML configuration file (.yaml, .yml). German: „YAML-Datei“."
+    },
+    {
       "key": "Yes",
       "text": "Yes",
       "files": [
@@ -11935,6 +13127,22 @@
         "logic/react/useUnsavedChangesGuard.ts"
       ],
       "hint": "Body text of the discard confirmation dialog, warning that closing the form drawer throws away the user's unsaved edits."
+    },
+    {
+      "key": "You may not change the trash.",
+      "text": "You may not change the trash.",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager, right-click menu inside the trash: shown instead of Restore / Delete when the reader has no write right on this place. German: „Du darfst den Papierkorb nicht ändern.“"
+    },
+    {
+      "key": "You may read this area, but not change it.",
+      "text": "You may read this area, but not change it.",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, area the reader may not change: tooltip of the disabled New folder / Upload buttons and of the \"Read only\" badge. German: „Du darfst diesen Bereich lesen, aber nicht ändern.“"
     },
     {
       "key": "Your access__file-origin",
@@ -11970,6 +13178,15 @@
       "hint": "File manager, upload error message."
     },
     {
+      "key": "ZIP__file-selection",
+      "text": "ZIP",
+      "context": "file-selection",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): button of the floating selection bar that downloads the selected entries as one ZIP archive. German: „ZIP“."
+    },
+    {
       "key": "Zoom in",
       "text": "Zoom in",
       "files": [
@@ -12000,6 +13217,24 @@
         "issues/IssueGroupDrawer.tsx"
       ],
       "hint": "Issues admin screen, details drawer of one error group: an approximate event count; %count% is a number."
+    },
+    {
+      "key": "always__file-columns",
+      "text": "always",
+      "context": "file-columns",
+      "files": [
+        "files/FileColumnMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): note on the right of the locked \"Name\" entry of the column menu (the name column is always shown). German: „immer“."
+    },
+    {
+      "key": "an entry__file-skipped",
+      "text": "an entry",
+      "context": "file-skipped",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): stand-in name in the notice of skipped entries when the server names none. German: „ein Eintrag“."
     },
     {
       "key": "at %time%",
@@ -12682,6 +13917,15 @@
       "hint": "Right side of a place's group header while that place still searches (a slow provider). German: „sucht …“."
     },
     {
+      "key": "selected__file-selection",
+      "text": "selected",
+      "context": "file-selection",
+      "files": [
+        "files/FileSelectionBar.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): word after the yellow counter of the floating selection bar (\"5 selected\"). German: „ausgewählt“."
+    },
+    {
       "key": "since %time%",
       "text": "since %time%",
       "files": [
@@ -12844,6 +14088,30 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): sentence under the “Workers over time” chart: how many transports (queues) had at least one worker process in the chosen time window."
     },
     {
+      "key": "{count, plural, one {# PDF} other {# PDFs}}",
+      "text": "{count, plural, one {# PDF} other {# PDFs}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): head line of the context menu of several selected files, what they are by family; # is the count. German: „{count, plural, one {# PDF} other {# PDFs}}“."
+    },
+    {
+      "key": "{count, plural, one {# archive} other {# archives}}",
+      "text": "{count, plural, one {# archive} other {# archives}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): head line of the context menu of several selected files, what they are by family; # is the count. German: „{count, plural, one {# Archiv} other {# Archive}}“."
+    },
+    {
+      "key": "{count, plural, one {# audio file} other {# audio files}}",
+      "text": "{count, plural, one {# audio file} other {# audio files}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): head line of the context menu of several selected files, what they are by family; # is the count. German: „{count, plural, one {# Audiodatei} other {# Audiodateien}}“."
+    },
+    {
       "key": "{count, plural, one {# blocked diff is left out.} other {# blocked diffs are left out.}}",
       "text": "{count, plural, one {# blocked diff is left out.} other {# blocked diffs are left out.}}",
       "files": [
@@ -12858,6 +14126,14 @@
         "translations/TranslatableField.tsx"
       ],
       "hint": "Warning next to the character counter of a text field that is longer than allowed (nothing is cut)."
+    },
+    {
+      "key": "{count, plural, one {# code file} other {# code files}}",
+      "text": "{count, plural, one {# code file} other {# code files}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): head line of the context menu of several selected files, what they are by family; # is the count. German: „{count, plural, one {# Code-Datei} other {# Code-Dateien}}“."
     },
     {
       "key": "{count, plural, one {# day} other {# days}}",
@@ -12886,9 +14162,67 @@
       "hint": "Why the \"Apply all\" button of the database schema comparison is disabled: the large-table safety guard blocks some table changes, so they cannot be applied from this screen; the remaining changes can be applied individually or by selecting them. # is the number of blocked changes."
     },
     {
+      "key": "{count, plural, one {# document} other {# documents}}",
+      "text": "{count, plural, one {# document} other {# documents}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): head line of the context menu of several selected files, what they are by family; # is the count. German: „{count, plural, one {# Dokument} other {# Dokumente}}“."
+    },
+    {
+      "key": "{count, plural, one {# entry copied} other {# entries copied}}__file-copy",
+      "text": "{count, plural, one {# entry copied} other {# entries copied}}",
+      "context": "file-copy",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, success toast after \"Copy to …\": how many files and folders were copied. German: „# Einträge kopiert“."
+    },
+    {
+      "key": "{count, plural, one {# entry deleted} other {# entries deleted}}",
+      "text": "{count, plural, one {# entry deleted} other {# entries deleted}}",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list), selection of files AND folders: success notice after deleting (no trash); # is the number of files and folders. German: „# Eintrag gelöscht“ / „# Einträge gelöscht“."
+    },
+    {
+      "key": "{count, plural, one {# entry moved to %target%} other {# entries moved to %target%}}",
+      "text": "{count, plural, one {# entry moved to %target%} other {# entries moved to %target%}}",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list), selection of files AND folders: success notice after a move; # is the number of files and folders, %target% the target folder. German: „# Eintrag nach %target% verschoben“ / „# Einträge nach %target% verschoben“."
+    },
+    {
+      "key": "{count, plural, one {# entry moved to the trash} other {# entries moved to the trash}}",
+      "text": "{count, plural, one {# entry moved to the trash} other {# entries moved to the trash}}",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list), selection of files AND folders: success notice after moving to the trash; # is the number of files and folders. German: „# Eintrag in den Papierkorb verschoben“ / „# Einträge in den Papierkorb verschoben“."
+    },
+    {
+      "key": "{count, plural, one {# entry was left out of the ZIP: %names%} other {# entries were left out of the ZIP: %names%}}",
+      "text": "{count, plural, one {# entry was left out of the ZIP: %names%} other {# entries were left out of the ZIP: %names%}}",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): notice after a ZIP download that left entries out; %names% lists them. German: „{count, plural, one {# Eintrag fehlt im ZIP: %names%} other {# Einträge fehlen im ZIP: %names%}}“."
+    },
+    {
+      "key": "{count, plural, one {# entry was skipped: %names%} other {# entries were skipped: %names%}}",
+      "text": "{count, plural, one {# entry was skipped: %names%} other {# entries were skipped: %names%}}",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): notice after moving or deleting a selection when entries were skipped; %names% lists them with the reason in brackets. German: „{count, plural, one {# Eintrag wurde übersprungen: %names%} other {# Einträge wurden übersprungen: %names%}}“."
+    },
+    {
       "key": "{count, plural, one {# entry} other {# entries}}",
       "text": "{count, plural, one {# entry} other {# entries}}",
       "files": [
+        "files/FileManager.tsx",
         "files/FolderCard.tsx"
       ],
       "hint": "File manager (the admin's file area): folder card and folder row: how many files and subfolders the folder contains directly (ICU plural)."
@@ -12916,6 +14250,14 @@
         "files/FileManager.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). ICU plural; # is the number."
+    },
+    {
+      "key": "{count, plural, one {# file is skipped} other {# files are skipped}}",
+      "text": "{count, plural, one {# file is skipped} other {# files are skipped}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list), context menu of a file, a folder or a selection (right click or \"⋯\"): second line under a copy action (e.g. into the media library) naming how many selected files it leaves out. German: „{count, plural, one {# Datei wird übersprungen} other {# Dateien werden übersprungen}}“."
     },
     {
       "key": "{count, plural, one {# file moved to %target%} other {# files moved to %target%}}",
@@ -12958,6 +14300,22 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). ICU plural; # is the number."
     },
     {
+      "key": "{count, plural, one {# file selected} other {# files selected}}",
+      "text": "{count, plural, one {# file selected} other {# files selected}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager: heading of the right-click (context) menu while several files are selected; # is their number. German: „# Datei ausgewählt“ / „# Dateien ausgewählt“."
+    },
+    {
+      "key": "{count, plural, one {# file skipped, the target does not take it: %names%} other {# files skipped, the target does not take them: %names%}}",
+      "text": "{count, plural, one {# file skipped, the target does not take it: %names%} other {# files skipped, the target does not take them: %names%}}",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, notice after files were copied into another store (e.g. the media library): these selected files were left out because that store does not take their type; # is their number, %names% their names. German: „# Datei übersprungen, das Ziel nimmt sie nicht: %names%“ / „# Dateien übersprungen, das Ziel nimmt sie nicht: %names%“."
+    },
+    {
       "key": "{count, plural, one {# file uploaded} other {# files uploaded}}",
       "text": "{count, plural, one {# file uploaded} other {# files uploaded}}",
       "files": [
@@ -12969,11 +14327,20 @@
       "key": "{count, plural, one {# file} other {# files}}",
       "text": "{count, plural, one {# file} other {# files}}",
       "files": [
+        "files/FileContextMenu.tsx",
         "files/FileManager.tsx",
         "files/FolderCard.tsx",
         "files/MoveAcrossAreasDialog.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). ICU plural; # is the number."
+    },
+    {
+      "key": "{count, plural, one {# folder selected} other {# folders selected}}",
+      "text": "{count, plural, one {# folder selected} other {# folders selected}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list), context menu of a file, a folder or a selection (right click or \"⋯\"): head line when only folders are selected. German: „{count, plural, one {# Ordner ausgewählt} other {# Ordner ausgewählt}}“."
     },
     {
       "key": "{count, plural, one {# folder} other {# folders}}",
@@ -13051,6 +14418,22 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): line under the live section for the quiet transports."
     },
     {
+      "key": "{count, plural, one {# other file} other {# other files}}",
+      "text": "{count, plural, one {# other file} other {# other files}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): head line of the context menu of several selected files, what they are by family; # is the count. German: „{count, plural, one {# sonstige Datei} other {# sonstige Dateien}}“."
+    },
+    {
+      "key": "{count, plural, one {# picture} other {# pictures}}",
+      "text": "{count, plural, one {# picture} other {# pictures}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): head line of the context menu of several selected files, what they are by family; # is the count. German: „{count, plural, one {# Bild} other {# Bilder}}“."
+    },
+    {
       "key": "{count, plural, one {# place is still searching} other {# places are still searching}}__file-search",
       "text": "{count, plural, one {# place is still searching} other {# places are still searching}}",
       "context": "file-search",
@@ -13067,6 +14450,14 @@
         "files/FileAreaSearchResults.tsx"
       ],
       "hint": "Part of the summary line above search results: places that could not be searched (connection expired, provider failed); each is named below. German: „{count, plural, one {# Ort nicht durchsucht} other {# Orte nicht durchsucht}}“."
+    },
+    {
+      "key": "{count, plural, one {# presentation} other {# presentations}}",
+      "text": "{count, plural, one {# presentation} other {# presentations}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): head line of the context menu of several selected files, what they are by family; # is the count. German: „{count, plural, one {# Präsentation} other {# Präsentationen}}“."
     },
     {
       "key": "{count, plural, one {# process start in this window, per transport} other {# process starts in this window, per transport}}",
@@ -13109,6 +14500,14 @@
       "hint": "In the admin screen of the scheduled jobs (Crons): number of ended runs of the last 24 hours, under the success rate."
     },
     {
+      "key": "{count, plural, one {# spreadsheet} other {# spreadsheets}}",
+      "text": "{count, plural, one {# spreadsheet} other {# spreadsheets}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): head line of the context menu of several selected files, what they are by family; # is the count. German: „{count, plural, one {# Tabelle} other {# Tabellen}}“."
+    },
+    {
       "key": "{count, plural, one {# statement runs} other {# statements run}} against the live database.",
       "text": "{count, plural, one {# statement runs} other {# statements run}} against the live database.",
       "files": [
@@ -13133,6 +14532,14 @@
       "hint": "Schema diff admin screen (database changes between the code's entities and the live database): badge with the number of tables with a pending change."
     },
     {
+      "key": "{count, plural, one {# text file} other {# text files}}",
+      "text": "{count, plural, one {# text file} other {# text files}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): head line of the context menu of several selected files, what they are by family; # is the count. German: „{count, plural, one {# Textdatei} other {# Textdateien}}“."
+    },
+    {
       "key": "{count, plural, one {# text} other {# texts}}",
       "text": "{count, plural, one {# text} other {# texts}}",
       "files": [
@@ -13149,12 +14556,28 @@
       "hint": "Second line of the red error toast after a failed save: how many fields the server rejected (the list is shown above the form)."
     },
     {
+      "key": "{count, plural, one {# video} other {# videos}}",
+      "text": "{count, plural, one {# video} other {# videos}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list): head line of the context menu of several selected files, what they are by family; # is the count. German: „{count, plural, one {# Video} other {# Videos}}“."
+    },
+    {
       "key": "{count, plural, one {# worker running} other {# workers running}}",
       "text": "{count, plural, one {# worker running} other {# workers running}}",
       "files": [
         "workers/overview.tsx"
       ],
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): summary in the live section heading."
+    },
+    {
+      "key": "{count, plural, one {%names% is skipped} other {%names% are skipped}}",
+      "text": "{count, plural, one {%names% is skipped} other {%names% are skipped}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list), context menu of a file, a folder or a selection (right click or \"⋯\"): second line under a copy action (e.g. into the media library) naming the one or two selected files it leaves out. German: „{count, plural, one {%names% wird übersprungen} other {%names% werden übersprungen}}“."
     },
     {
       "key": "{count, plural, one {+# framework frame} other {+# framework frames}}",
@@ -13173,6 +14596,22 @@
       "hint": "App translations admin, completeness per locale: sentence in the confirmation before an AI generation: the estimated number of requests to the AI service (the cost)."
     },
     {
+      "key": "{count, plural, one {Actions for # entry} other {Actions for # entries}}",
+      "text": "{count, plural, one {Actions for # entry} other {Actions for # entries}}",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list), selection of files AND folders: screen-reader name of the right-click menu of a selection with folders. German: „Aktionen für # Eintrag“ / „Aktionen für # Einträge“."
+    },
+    {
+      "key": "{count, plural, one {Actions for # file} other {Actions for # files}}",
+      "text": "{count, plural, one {Actions for # file} other {Actions for # files}}",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager: screen-reader name of the right-click (context) menu of a selection of several files; # is their number. German: „Aktionen für # Datei“ / „Aktionen für # Dateien“."
+    },
+    {
       "key": "{count, plural, one {Applied; # diff still pending} other {Applied; # diffs still pending}}",
       "text": "{count, plural, one {Applied; # diff still pending} other {Applied; # diffs still pending}}",
       "files": [
@@ -13187,6 +14626,31 @@
         "database/SchemaDiffScreen.tsx"
       ],
       "hint": "Schema diff admin screen (database changes between the code's entities and the live database): title of the confirmation before applying several table changes."
+    },
+    {
+      "key": "{count, plural, one {Copy # entry} other {Copy # entries}}__file-copy",
+      "text": "{count, plural, one {Copy # entry} other {Copy # entries}}",
+      "context": "file-copy",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, title of the dialog \"Copy to …\" for several files and folders. German: „# Einträge kopieren“."
+    },
+    {
+      "key": "{count, plural, one {Delete # entry?} other {Delete # entries?}}",
+      "text": "{count, plural, one {Delete # entry?} other {Delete # entries?}}",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list), selection of files AND folders: title of the confirmation before deleting files and folders for good (place without a trash). German: „# Eintrag löschen?“ / „# Einträge löschen?“."
+    },
+    {
+      "key": "{count, plural, one {Delete # entry} other {Delete # entries}}",
+      "text": "{count, plural, one {Delete # entry} other {Delete # entries}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list), context menu of a file, a folder or a selection (right click or \"⋯\"): delete entry of a selection where the storage has no trash. German: „{count, plural, one {# Eintrag löschen} other {# Einträge löschen}}“."
     },
     {
       "key": "{count, plural, one {Delete # file permanently?} other {Delete # files permanently?}}",
@@ -13219,6 +14683,14 @@
         "files/FileDrawer.tsx"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). ICU plural; # is the number."
+    },
+    {
+      "key": "{count, plural, one {Download # file} other {Download # files}}",
+      "text": "{count, plural, one {Download # file} other {Download # files}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list), selection of files AND folders: menu entry that downloads the selected files (folders are not downloaded); # is the number of files. German: „# Datei herunterladen“ / „# Dateien herunterladen“."
     },
     {
       "key": "{count, plural, one {Every # hour} other {Every # hours}}",
@@ -13291,6 +14763,30 @@
         "workers/transport.tsx"
       ],
       "hint": "Workers admin chart: description of the workers chart; # is the number of process starts."
+    },
+    {
+      "key": "{count, plural, one {Move # entry to the trash?} other {Move # entries to the trash?}}",
+      "text": "{count, plural, one {Move # entry to the trash?} other {Move # entries to the trash?}}",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list), selection of files AND folders: title of the confirmation before moving files and folders to the trash. German: „# Eintrag in den Papierkorb verschieben?“ / „# Einträge in den Papierkorb verschieben?“."
+    },
+    {
+      "key": "{count, plural, one {Move # entry to the trash} other {Move # entries to the trash}}",
+      "text": "{count, plural, one {Move # entry to the trash} other {Move # entries to the trash}}",
+      "files": [
+        "files/FileContextMenu.tsx"
+      ],
+      "hint": "File manager (file list as grid, table or compact list), context menu of a file, a folder or a selection (right click or \"⋯\"): delete entry of a selection (files and folders go to the trash). German: „{count, plural, one {# Eintrag in den Papierkorb} other {# Einträge in den Papierkorb}}“."
+    },
+    {
+      "key": "{count, plural, one {Move # entry} other {Move # entries}}",
+      "text": "{count, plural, one {Move # entry} other {Move # entries}}",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager (folder tree, file list as grid, table or compact list), selection of files AND folders: title of the move dialog for files and folders together. German: „# Eintrag verschieben“ / „# Einträge verschieben“."
     },
     {
       "key": "{count, plural, one {Move # file to the trash?} other {Move # files to the trash?}}",

@@ -1,3 +1,4 @@
+import type { TranslateFn } from '../i18n/useTranslate.ts';
 import type { FileExportTarget, FileExportsCapability, FileImportsCapability, FileManagerCapabilities } from './fileManagerAdapter.ts';
 import { type FileView, isFileReleased } from './fileView.ts';
 
@@ -13,6 +14,16 @@ export interface FileTransfers {
  */
 export const filesForExportTarget = (target: Pick<FileExportTarget, 'accepts'>, files: readonly FileView[]): FileView[] =>
   files.filter(file => !file.isFolder && isFileReleased(file.scanStatus) && (target.accepts?.(file) ?? true));
+
+/**
+ * The action's label for `total` files of which the target takes `accepted`: the plain label when it takes all, else
+ * the target's `countLabel` ("Copy 4 pictures to the media library"), else the label with "(4 of 5)".
+ */
+export const exportActionLabelOf = (target: Pick<FileExportTarget, 'label' | 'countLabel'>, accepted: number, total: number, t: TranslateFn): string => {
+  if (accepted >= total) return t(target.label);
+  if (target.countLabel) return t(target.countLabel, { count: accepted });
+  return t('%action% (%count% of %total%)', { context: 'file-export', replacements: { action: t(target.label), count: String(accepted), total: String(total) } });
+};
 
 /** The targets that take at least one of the files, in the capability's order. */
 export const exportTargetsFor = (exportsCapability: FileExportsCapability | undefined, files: readonly FileView[]): FileExportTarget[] =>

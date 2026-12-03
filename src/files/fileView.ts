@@ -6,6 +6,8 @@
  * offsetless UTC strings (`Y-m-d H:i:s`), drawn with `DateCell` / `formatDateTime`, never `new Date(value)`.
  */
 
+import type { ReactNode } from 'react';
+
 import { formatUiNumber } from '../i18n/format.ts';
 import { m, type TranslateFn } from '../i18n/store.ts';
 import type { FileDownloadOptions } from './fileManagerAdapter.ts';
@@ -27,6 +29,7 @@ export const FILE_FAMILIES = [
   'DOCUMENT',
   'PRESENTATION',
   'TEXT',
+  'CODE',
   'IMAGE',
   'VECTOR',
   'VIDEO',
@@ -43,6 +46,7 @@ export const FILE_FAMILY_LABELS: Readonly<Record<FileFamily, string>> = {
   DOCUMENT: m('Document'),
   PRESENTATION: m('Presentation'),
   TEXT: m('Text'),
+  CODE: m('Code', { context: 'file-family' }),
   IMAGE: m('Image'),
   VECTOR: m('SVG graphic'),
   VIDEO: m('Video'),
@@ -51,55 +55,42 @@ export const FILE_FAMILY_LABELS: Readonly<Record<FileFamily, string>> = {
   OTHER: m('Other file'),
 };
 
-const FAMILY_BY_EXTENSION: Readonly<Record<string, FileFamily>> = {
-  pdf: 'PDF',
-  xlsx: 'SPREADSHEET',
-  xls: 'SPREADSHEET',
-  ods: 'SPREADSHEET',
-  csv: 'SPREADSHEET',
-  numbers: 'SPREADSHEET',
-  docx: 'DOCUMENT',
-  doc: 'DOCUMENT',
-  odt: 'DOCUMENT',
-  rtf: 'DOCUMENT',
-  pages: 'DOCUMENT',
-  pptx: 'PRESENTATION',
-  ppt: 'PRESENTATION',
-  odp: 'PRESENTATION',
-  key: 'PRESENTATION',
-  txt: 'TEXT',
-  md: 'TEXT',
-  log: 'TEXT',
-  json: 'TEXT',
-  xml: 'TEXT',
-  yaml: 'TEXT',
-  yml: 'TEXT',
-  jpg: 'IMAGE',
-  jpeg: 'IMAGE',
-  png: 'IMAGE',
-  gif: 'IMAGE',
-  webp: 'IMAGE',
-  heic: 'IMAGE',
-  heif: 'IMAGE',
-  avif: 'IMAGE',
-  tif: 'IMAGE',
-  tiff: 'IMAGE',
-  bmp: 'IMAGE',
-  svg: 'VECTOR',
-  mp4: 'VIDEO',
-  mov: 'VIDEO',
-  webm: 'VIDEO',
-  m4v: 'VIDEO',
-  mp3: 'AUDIO',
-  wav: 'AUDIO',
-  m4a: 'AUDIO',
-  ogg: 'AUDIO',
-  zip: 'ARCHIVE',
-  gz: 'ARCHIVE',
-  tar: 'ARCHIVE',
-  '7z': 'ARCHIVE',
-  rar: 'ARCHIVE',
+// The same lists as the drive's `DriveFileFamily` (ddd-clouddrive), plus the Apple formats the drive leaves as OTHER.
+const EXTENSIONS_BY_FAMILY: Readonly<Partial<Record<FileFamily, readonly string[]>>> = {
+  PDF: ['pdf'],
+  SPREADSHEET: ['xlsx', 'xls', 'ods', 'csv', 'tsv', 'numbers'],
+  DOCUMENT: ['docx', 'doc', 'odt', 'rtf', 'pages'],
+  PRESENTATION: ['pptx', 'ppt', 'odp', 'key'],
+  CODE: [
+    'json', 'xml', 'yaml', 'yml', 'toml', 'ini', 'html', 'htm', 'css', 'scss', 'sass', 'less', 'js', 'mjs', 'cjs', 'jsx', 'ts',
+    'tsx', 'vue', 'svelte', 'php', 'py', 'rb', 'java', 'kt', 'kts', 'scala', 'groovy', 'gradle', 'go', 'rs', 'c', 'h', 'cc',
+    'cpp', 'hpp', 'cs', 'swift', 'dart', 'lua', 'pl', 'r', 'sh', 'bash', 'zsh', 'ps1', 'bat', 'sql', 'graphql',
+  ],
+  TEXT: ['txt', 'text', 'md', 'markdown', 'rst', 'log'],
+  IMAGE: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'avif', 'bmp', 'tif', 'tiff'],
+  VECTOR: ['svg'],
+  VIDEO: ['mp4', 'mov', 'webm', 'm4v', 'avi', 'mkv'],
+  AUDIO: ['mp3', 'm4a', 'wav', 'ogg', 'oga', 'flac', 'aac', 'opus', 'wma', 'aif', 'aiff', 'mid', 'midi', 'amr'],
+  ARCHIVE: ['zip', 'gz', 'tgz', 'tar', '7z', 'rar'],
 };
+
+const FAMILY_BY_EXTENSION: Readonly<Record<string, FileFamily>> = Object.fromEntries(
+  (Object.entries(EXTENSIONS_BY_FAMILY) as [FileFamily, readonly string[]][]).flatMap(([family, extensions]) =>
+    extensions.map(extension => [extension, family] as const)
+  )
+);
+
+/** Exact content types of code and markup (the drive's `CONTENT_TYPES_BY_FAMILY` for CODE). */
+const CODE_CONTENT_TYPES: ReadonlySet<string> = new Set([
+  'application/json', 'application/ld+json', 'application/xml', 'text/xml', 'application/x-yaml', 'application/yaml',
+  'text/yaml', 'text/x-yaml', 'application/toml', 'text/x-toml', 'text/html', 'application/xhtml+xml', 'text/css',
+  'text/javascript', 'application/javascript', 'application/x-javascript', 'application/typescript', 'text/x-typescript',
+  'application/x-php', 'text/x-php', 'application/x-httpd-php', 'text/x-python', 'text/x-script.python',
+  'application/x-python-code', 'text/x-java', 'text/x-java-source', 'text/x-c', 'text/x-csrc', 'text/x-chdr', 'text/x-c++',
+  'text/x-c++src', 'text/x-csharp', 'text/x-go', 'text/x-rust', 'text/x-ruby', 'application/x-ruby', 'text/x-kotlin',
+  'text/x-swift', 'text/x-shellscript', 'application/x-sh', 'application/x-shellscript', 'text/x-sh', 'application/sql',
+  'text/x-sql',
+]);
 
 /** The family of an extension (lower case, without the dot); `OTHER` for an unknown one. */
 export const fileFamilyOfExtension = (extension: string): FileFamily => FAMILY_BY_EXTENSION[extension.toLowerCase()] ?? 'OTHER';
@@ -110,13 +101,16 @@ export const fileFamilyOfContentType = (contentType: string | null | undefined):
   if (type === '') return null;
   if (type === 'application/pdf') return 'PDF';
   if (type === 'image/svg+xml') return 'VECTOR';
+  if (CODE_CONTENT_TYPES.has(type)) return 'CODE';
+  if (type === 'application/ogg') return 'AUDIO';
   if (type.startsWith('image/')) return 'IMAGE';
   if (type.startsWith('video/')) return 'VIDEO';
   if (type.startsWith('audio/')) return 'AUDIO';
-  if (type.startsWith('text/csv') || type.includes('spreadsheet') || type.includes('excel')) return 'SPREADSHEET';
+  if (type.startsWith('text/csv') || type === 'text/tab-separated-values' || type.includes('spreadsheet') || type.includes('excel')) return 'SPREADSHEET';
   if (type.includes('presentation') || type.includes('powerpoint')) return 'PRESENTATION';
   if (type.includes('wordprocessing') || type === 'application/msword' || type.includes('opendocument.text')) return 'DOCUMENT';
-  if (type.startsWith('text/') || type === 'application/json' || type === 'application/xml') return 'TEXT';
+  if (type === 'application/rtf' || type === 'text/rtf') return 'DOCUMENT';
+  if (type.startsWith('text/')) return 'TEXT';
   if (type.includes('zip') || type.includes('compressed') || type === 'application/x-tar' || type === 'application/gzip') return 'ARCHIVE';
   return null;
 };
@@ -374,10 +368,48 @@ export interface FileAreaRefView {
   /** A state dot: `warning` or `error` with `statusLabel` (`Expired`); absent or `ok` = usable. */
   status?: FileAreaStatus | null;
   statusLabel?: string | null;
+  /** The navigator row's tooltip: the full name, its kind, where it belongs (`My Drive/Clients · Shared folder · alex@…`). */
+  tooltip?: string | null;
+  /** Crumbs before the area's own in the folder bar (plain text; the account of a connected drive). */
+  leadingCrumbs?: readonly string[] | null;
+  /**
+   * The navigator: extra indentation steps of the row (a test area listed under the pinned area it belongs to). The
+   * row keeps its place in the order given; default 0.
+   */
+  depth?: number;
+  /**
+   * The navigator: drawn dimmed (an area listed only on request, a test area). Outside the pinned ones such rows follow
+   * the other rows of their section (after its "N more" row).
+   */
+  dimmed?: boolean;
+  /** The navigator: a short badge after the name (`Test`), already translated. */
+  badge?: string | null;
 }
 
-/** The icons the navigator draws for an area or a group (pure data; the tree maps them to icons). */
-export type FileAreaIconKind = 'library' | 'personal' | 'world' | 'campaign' | 'folder' | 'sharedDrive' | 'drive' | 'connection' | 'area';
+/**
+ * The icons the navigator draws for an area or a group (pure data; the tree maps them to icons): `myDrive` a drive,
+ * `sharedDrive` a team's space (people), `teamDrive` a provider's shared drive (a drive with people), `sharedFolder` a
+ * folder someone shared, `team` a team's area, `internal` an area only the staff sees (a lock), `shared` an area shared
+ * with partners (a handshake), `inbox` areas without an owner, `test` test areas.
+ */
+export type FileAreaIconKind =
+  | 'library'
+  | 'personal'
+  | 'world'
+  | 'campaign'
+  | 'folder'
+  | 'sharedDrive'
+  | 'teamDrive'
+  | 'sharedFolder'
+  | 'myDrive'
+  | 'drive'
+  | 'connection'
+  | 'team'
+  | 'internal'
+  | 'shared'
+  | 'inbox'
+  | 'test'
+  | 'area';
 
 /** The state of an area or a connection in the navigator. */
 export type FileAreaStatus = 'ok' | 'warning' | 'error';
@@ -385,7 +417,17 @@ export type FileAreaStatus = 'ok' | 'warning' | 'error';
 /** A section of the navigator (`Ours`, `Connected drives`), in the order given. */
 export interface FileAreaSectionView {
   key: string;
+  /** The heading; `''` = no heading. */
   label: string;
+  /** The number of the section's rows right of the heading (`Worlds 20`). */
+  showCount?: boolean;
+  /**
+   * Shows the first rows only (pinned rows, the row of the open area and dimmed rows not counted); the others wait
+   * behind a row "N more" that opens them. The filter field shows every row.
+   */
+  visibleLimit?: number;
+  /** The text of that row with `%count%` (`%count% more Worlds`), already translated; default "%count% more". */
+  moreLabel?: string | null;
 }
 
 /**
@@ -404,6 +446,20 @@ export interface FileAreaGroupView {
   iconKind?: FileAreaIconKind | null;
   status?: FileAreaStatus | null;
   statusLabel?: string | null;
+  /** A `group` that starts collapsed whatever its size (a World with its areas); it opens while it holds the open area. */
+  startsCollapsed?: boolean;
+  /** The row's tooltip (the full name, the account). */
+  tooltip?: string | null;
+  /** A short mark (initials, `GV`) drawn in a small brand tile instead of the icon (a World). */
+  mark?: string | null;
+  /** The group's own icon (a provider's logo), drawn before `mark` and `iconKind`. */
+  iconNode?: ReactNode;
+  /** A `group`'s count after its label; default shown, `false` hides it (a World with its few areas). */
+  showCount?: boolean;
+  /** Drawn dimmed (listed only on request, a test World); follows the other rows of its section. */
+  dimmed?: boolean;
+  /** A short badge after the label (`Test`), already translated. */
+  badge?: string | null;
 }
 
 /** One link target offered by the link dialog (a target of the adapter's kinds), its sub-targets nested. */

@@ -47,6 +47,13 @@ import {
 } from '../logic/pure/listTracks.ts';
 import { useRowActivation } from '../logic/react/useRowActivation.ts';
 import type { EntityListSelection, SelectionModifiers } from '../logic/react/useRowSelection.ts';
+import { INTERACTIVE_SELECTOR } from '../logic/pure/rowActivation.ts';
+
+/** The modifiers of a row click (`onRowClick`): `toggle` = ⌘ / Ctrl, `range` = Shift. */
+export interface RowClickModifiers {
+  toggle: boolean;
+  range: boolean;
+}
 
 export interface EntityListColumn<TItem> {
   id: string;
@@ -120,6 +127,15 @@ export interface EntityListTableProps<TItem> extends EntityListDataProps<TItem> 
    * such control.
    */
   rowKeyboardActivation?: boolean;
+  /**
+   * A click on a row (outside its buttons, links and fields): the host's own selection, e.g. a file list where a click
+   * selects only the row, ⌘ / Ctrl adds it and Shift a range. Pair it with `rowActivation="double-click"`.
+   */
+  onRowClick?: (item: TItem, modifiers: RowClickModifiers) => void;
+  /** What runs the row action: a click (default) or a double click (a list whose click selects, `onRowClick`). */
+  rowActivation?: 'click' | 'double-click';
+  /** A right click on the header row (a column menu); the handler decides whether to prevent the browser's menu. */
+  onHeaderContextMenu?: (event: MouseEvent<HTMLElement>) => void;
   /**
    * What toggles a row's selection: `checkbox` (default) the checkbox only; `cell` the whole selection cell (a larger
    * target; the click never runs the row action). Shift with a click passes `{ shiftKey: true }` to `setItemSelected`
@@ -350,6 +366,10 @@ interface EntityListTableRowProps<TItem> {
   hoverOnlyWithAction: boolean;
   /** The leading columns' own sizes and classes (`selectionColumnWidth`, `indexCellClassName`, …). */
   leadingCells: LeadingCells;
+  /** The table's `onRowClick` (stable: the table forwards it to the current handler); absent = none. */
+  onRowClick?: (item: TItem, modifiers: RowClickModifiers) => void;
+  /** The row action runs on a double click instead of a click. */
+  activateOnDoubleClick: boolean;
 }
 
 /** Sizes and classes of the selection and row index cells; one object per table (the memoised rows compare it). */
@@ -407,9 +427,33 @@ const EntityListTableRowView = <TItem,>({
   keyboardActivation = false,
   hoverOnlyWithAction,
   leadingCells,
+  onRowClick,
+  activateOnDoubleClick,
 }: EntityListTableRowProps<TItem>) => {
   const action = useMemo(() => (rowAction ? rowAction(item) : undefined), [rowAction, item]);
-  const activation = useRowActivation(action);
+  const clickActivation = useRowActivation(activateOnDoubleClick ? undefined : action);
+  const outsideControls = (event: MouseEvent<HTMLElement>) => !(event.target instanceof Element && event.target.closest(INTERACTIVE_SELECTOR));
+  const activation = {
+    ...clickActivation,
+    ...(onRowClick
+      ? {
+          onClick: (event: MouseEvent<HTMLElement>) => {
+            clickActivation.onClick?.(event);
+            if (!outsideControls(event)) return;
+            onRowClick(item, { toggle: event.metaKey || event.ctrlKey, range: event.shiftKey });
+          },
+          // Shift with a click selects a range: it must not select the page's text
+          onMouseDown: preventShiftSelection,
+        }
+      : {}),
+    ...(activateOnDoubleClick && action
+      ? {
+          onDoubleClick: (event: MouseEvent<HTMLElement>) => {
+            if (outsideControls(event)) action();
+          },
+        }
+      : {}),
+  };
   const keyboard =
     keyboardActivation && action
       ? {
@@ -533,6 +577,8 @@ const EntityListTableRow = memo(
     previous.keyboardActivation === next.keyboardActivation &&
     previous.hoverOnlyWithAction === next.hoverOnlyWithAction &&
     previous.leadingCells === next.leadingCells &&
+    previous.onRowClick === next.onRowClick &&
+    previous.activateOnDoubleClick === next.activateOnDoubleClick &&
     sameSelectionCell(previous.selection, next.selection)
 ) as typeof EntityListTableRowView;
 
@@ -588,6 +634,9 @@ export const EntityListTable = <TItem,>({
   rowClassName,
   rowKeyboardActivation = false,
   selectionHitArea = 'checkbox',
+  onRowClick: onRowClickProp,
+  rowActivation = 'click',
+  onHeaderContextMenu,
   fillWidth = false,
   stickyHeader: stickyHeaderProp,
   markUnsortedHeaders = false,
@@ -904,6 +953,14 @@ export const EntityListTable = <TItem,>({
     (item: TItem, selected: boolean, modifiers: SelectionModifiers) => selectionRef.current?.setItemSelected(item, selected, modifiers),
     []
   );
+  // the same for the host's row click: one stable function while a handler is set
+  const rowClickRef = useRef(onRowClickProp);
+  useLayoutEffect(() => {
+    rowClickRef.current = onRowClickProp;
+  });
+  const hasRowClick = onRowClickProp !== undefined;
+  const stableRowClick = useCallback((item: TItem, modifiers: RowClickModifiers) => rowClickRef.current?.(item, modifiers), []);
+  const onRowClick = hasRowClick ? stableRowClick : undefined;
 
   // `selectionHitArea="cell"`: the whole select-all cell toggles every loaded row (the checkbox keeps its own click)
   const selectAllDisabled = !selection || isLoading || items.length === 0 || selection.disabled === true;
@@ -925,6 +982,7 @@ export const EntityListTable = <TItem,>({
     <TableHeader
       ref={headerGroupRef}
       data-list-header=""
+      onContextMenu={onHeaderContextMenu}
       className={cn('[&_tr]:border-0', followsPage && 'relative z-(--layer-sticky) will-change-transform')}
       role={roleIn(layout, 'rowgroup')}
       style={sized && headerTopStyle ? headerTopStyle : undefined}
@@ -1097,6 +1155,8 @@ export const EntityListTable = <TItem,>({
                 keyboardActivation={rowKeyboardActivation}
                 hoverOnlyWithAction={rowHover === 'action'}
                 leadingCells={leadingCells}
+                onRowClick={onRowClick}
+                activateOnDoubleClick={rowActivation === 'double-click'}
               />
             );
           })}

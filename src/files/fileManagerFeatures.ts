@@ -20,6 +20,12 @@ export interface FileManagerFeatures {
   familyFilter: boolean;
   createdFilter: boolean;
   uploadedByMeFilter: boolean;
+  /** The type filter of several choices (`filters.types`). */
+  typesFilter: boolean;
+  /** Changed from / to (`filters.updated`). */
+  updatedFilter: boolean;
+  /** Uploaded by a person (`filters.uploadedBy` with `filters.useUploaders`). */
+  uploadedByFilter: boolean;
   orders: readonly FileListOrder[];
   workingCopy: boolean;
   malwareScan: boolean;
@@ -66,6 +72,9 @@ export const resolveFileManagerFeatures = (
     familyFilter: capabilities?.filters?.family === true,
     createdFilter: capabilities?.filters?.created === true,
     uploadedByMeFilter: capabilities?.filters?.uploadedByMe === true,
+    typesFilter: capabilities?.filters?.types === true,
+    updatedFilter: capabilities?.filters?.updated === true,
+    uploadedByFilter: capabilities?.filters?.uploadedBy === true && capabilities.filters.useUploaders !== undefined,
     orders,
     workingCopy: capabilities?.workingCopy !== undefined,
     malwareScan: capabilities?.malwareScan?.enabled !== false,

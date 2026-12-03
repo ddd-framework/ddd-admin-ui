@@ -4,8 +4,11 @@ import { normalizeDddError } from '@mgamadeus/ddd-web/contract';
 import {
   ArchiveRestore,
   ArrowLeft,
+  CloudOff,
   CloudUpload,
-  Copy,
+  Eye,
+  FileInput,
+  FolderOpen,
   Download,
   FileOutput,
   FilePen,
@@ -13,20 +16,25 @@ import {
   FolderPlus,
   FolderTree as FolderTreeIcon,
   Link2,
+  ListTree,
+  Lock,
+  MoreHorizontal,
+  RefreshCw,
   Search,
+  Settings,
   Settings2,
   Trash2,
+  TriangleAlert,
   Upload,
   X,
 } from 'lucide-react';
-import { type DragEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type DragEvent, Fragment, type MouseEvent as ReactMouseEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { m } from '../i18n/store.ts';
 import { type TranslateFn, useTranslate } from '../i18n/useTranslate.ts';
 import { DateCell } from '../list/cells.tsx';
 import { EmptyValue } from '../list/EmptyValue.tsx';
 import { EntityListBody } from '../list/EntityListBody.tsx';
-import { type EntityListBulkAction, EntityListBulkBar } from '../list/EntityListBulkBar.tsx';
 import { EntityListCard } from '../list/EntityListCard.tsx';
 import type { EntityListColumn } from '../list/EntityListTable.tsx';
 import { EntityListToolbar } from '../list/EntityListToolbar.tsx';
@@ -43,12 +51,39 @@ import { useMemoryUrlState } from '../logic/react/useMemoryUrlState.ts';
 import { useRowSelection } from '../logic/react/useRowSelection.ts';
 import { useUrlListState } from '../logic/react/useUrlListState.ts';
 import { useWriteAccess } from '../logic/react/writeAccess.ts';
+import { DEFAULT_DATE_RANGE_PRESETS, dateRangePresetOf } from '../logic/pure/dateRangePresets.ts';
+import { formatDate } from '../logic/pure/format.ts';
 import { PageFrame } from '../page/PageFrame.tsx';
+import { PAGE_INSET_CLASS } from '../page/PageHeader.tsx';
+import { Badge } from '../primitives/badge.tsx';
 import { Alert, AlertDescription, AlertTitle } from '../primitives/alert.tsx';
 import { Button } from '../primitives/button.tsx';
 import { cn } from '../primitives/cn.ts';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '../primitives/sheet.tsx';
+import { compactFolderKey, type FileCompactEntry, FileCompactList, type FileCompactSelectionChange } from './FileCompactList.tsx';
+import {
+  AreaMenuItems,
+  BackgroundMenuItems,
+  contextMenuHandlersOf,
+  EntriesMenuItems,
+  type FileAreaMenuAction,
+  type FileMenuActions,
+  type FileMenuAnchor,
+  FileMenuAtPoint,
+  FileMenuItems,
+  type FileMenuTarget,
+  FolderMenuItems,
+  isApplePlatform,
+  isFileShortcut,
+  keyboardMenuAnchorOf,
+} from './FileContextMenu.tsx';
+import { fileKindLabelOf } from './fileKinds.ts';
+import { FileOriginMark } from './FileOriginMark.tsx';
 import { FileBreadcrumbs } from './FileBreadcrumbs.tsx';
+import { FileAreaHeader } from './FileAreaHeader.tsx';
+import { clearedFileFilterValuesOf, FILE_TYPE_FILTER_LABELS, type FileAreaHeadView, fileFilterChipsOf, fileListStateOf } from './fileAreaHead.ts';
+import { FileFilterChips, type FileFilterChipView, FileListToolbar, type FileSearchScope } from './FileListToolbar.tsx';
+import { FileListLoading, FileStateNotice } from './FileStateNotice.tsx';
 import { FileCard } from './FileCard.tsx';
 import {
   DROP_ACTIVE_CLASS,
@@ -63,22 +98,51 @@ import {
 import { startFileDownload } from './fileDownload.ts';
 import { FileDrawer } from './FileDrawer.tsx';
 import { FileViewer } from './FileViewer.tsx';
-import { FileFamilyIcon } from './FileFamilyIcon.tsx';
+import { FileFamilyIcon, FileTypeIcon } from './FileFamilyIcon.tsx';
 import { FileItemActions, type FileItemHandlers } from './FileItemActions.tsx';
 import { FileImportActions } from './FileTransferActions.tsx';
 import { FileNameDialog } from './FileNameDialog.tsx';
-import { exportTargetsFor, filesForExportTarget, withFileTransfers } from './fileTransfers.ts';
+import { exportActionLabelOf, exportTargetsFor, filesForExportTarget, withFileTransfers } from './fileTransfers.ts';
 import { useFileTransfers } from './FileTransfersProvider.tsx';
 import { FilePathBar } from './FilePathBar.tsx';
 import { filePathText, findFolderByPath, folderIdOfParam, folderParamOf, folderPathText, parseLocationInput, pathSegments, siblingFolders } from './filePaths.ts';
 import { FileLinkChips } from './FileLinkChips.tsx';
+import {
+  defaultFileSortDirectionOf,
+  type FileListSort,
+  fileTypeFilterRequestOf,
+  DEFAULT_FILE_LIST_COLUMNS,
+  FILE_LIST_COLUMN_LABELS,
+  type FileListColumn,
+  fileListColumnOrderOf,
+  formatFileListSort,
+  formatFileTypeFilters,
+  isFileListOrder,
+  parseFileListSort,
+  visibleFileListColumnsOf,
+  parseFileTypeFilters,
+  sortFoldersForList,
+} from './fileListPreferences.ts';
+import { DEFAULT_FILE_LIST_PREFERENCES_KEY, useFileListPreferences } from './useFileListPreferences.ts';
+import { FileSelectionBar, type FileSelectionBarAction } from './FileSelectionBar.tsx';
+import { FileColumnMenuAtPoint, FileColumnsButton } from './FileColumnMenu.tsx';
+import { FileDateText, FileExtensionText, FilePersonText } from './fileListCells.tsx';
+import { FileNameText } from './FileNameText.tsx';
+import { fileSelectionRunsOf, nextFileSelection } from './fileSelection.ts';
+import { isFileEntriesResult } from './fileEntriesResult.ts';
 import type {
+  FileEntriesResult,
+  FileExportTarget,
   FileListOrder,
   FileListQuery,
   FileListState,
   FileManagerAdapter,
   FileQueryState,
+  FileSkippedEntry,
   FileTrashQuery,
+  FileUploadersQuery,
+  FileUploadersView,
+  FileTypeCountsView,
   LinkTargetsQuery,
 } from './fileManagerAdapter.ts';
 import { resolveFileManagerFeatures } from './fileManagerFeatures.ts';
@@ -109,9 +173,9 @@ import {
   sameFileId,
   fileSizeLabelOf,
 } from './fileView.ts';
-import { FolderCard, folderContentLabel } from './FolderCard.tsx';
+import { FolderCard, folderSizeLabel } from './FolderCard.tsx';
 import { FolderNameDialog } from './FolderNameDialog.tsx';
-import { type FileLocation, FolderActionsMenu, FolderTree, type FolderTreeActions, type FolderTreeNavigator, renderFileAreaIcon } from './FolderTree.tsx';
+import { type FileLocation, FolderTree, type FolderTreeActions, type FolderTreeNavigator, renderFileAreaIcon } from './FolderTree.tsx';
 import { type FileAreaSearchGroupView, type FileAreaSearchHitView, type FileAreaSearchOptions, FileAreaSearchResults, type FileAreaSearchValues, fileAreaSearchRequestOf } from './FileAreaSearchResults.tsx';
 import { LinkTargetsDialog } from './LinkTargetsDialog.tsx';
 import { type MoveAcrossAreasRequest, MoveAcrossAreasDialog } from './MoveAcrossAreasDialog.tsx';
@@ -131,11 +195,17 @@ const LIST_KEYS = [
   'view',
   'q',
   'family',
+  // the type filter of several choices (`PDF,IMAGE`), who uploaded (a principal key), the changed range
+  'types',
   'link',
   'target',
   'mine',
+  'by',
   'from',
   'to',
+  'ufrom',
+  'uto',
+  // `name:asc` (a bare `created` still reads, with its default direction)
   'order',
   // the search over every area (`areaSearch`): words, scope, type, changed range, size, content switch
   'sq',
@@ -146,7 +216,7 @@ const LIST_KEYS = [
   'ssize',
   'scontent',
 ] as const;
-const FILTER_KEYS = ['q', 'family', 'link', 'target', 'mine', 'from', 'to'] as const;
+const FILTER_KEYS = ['q', 'family', 'types', 'link', 'target', 'mine', 'by', 'from', 'to', 'ufrom', 'uto'] as const;
 const UNCOUNTED = ['area', 'folder', 'tab', 'view', 'q', 'order', 'sq', 'sscope', 'sfamily', 'sfrom', 'sto', 'ssize', 'scontent'] as const;
 const CLEARED_AREA_SEARCH = { sq: '', sscope: '', sfamily: '', sfrom: '', sto: '', ssize: '', scontent: '' } as const;
 /** Keys that are a place: a change is a history entry (Back returns), filters are replaced. */
@@ -154,7 +224,7 @@ const PLACE_KEYS = ['area', 'folder', 'tab'] as const;
 
 /** A URL key of the manager (`FileManagerProps.urlKeys` renames them for the host's URL). */
 export type FileManagerUrlKey = (typeof LIST_KEYS)[number] | 'file' | 'fileTab';
-const CLEARED_FILTERS = { q: '', family: '', link: '', target: '', mine: '', from: '', to: '' } as const;
+const CLEARED_FILTERS = { q: '', family: '', types: '', link: '', target: '', mine: '', by: '', from: '', to: '', ufrom: '', uto: '' } as const;
 const TRASH = 'trash';
 
 const LINK_OPTIONS: readonly FilterOption[] = [
@@ -162,7 +232,8 @@ const LINK_OPTIONS: readonly FilterOption[] = [
   { value: 'unlinked', label: m('Not linked', { context: 'file-link-filter' }) },
 ];
 const MINE_OPTIONS: readonly FilterOption[] = [{ value: '1', label: m('Me', { context: 'file-uploader-filter' }) }];
-const ORDER_LABELS: Readonly<Record<FileListOrder, string>> = {
+/** The orders the filter panel's sort select names (the others are sorted by a column header). */
+const ORDER_LABELS: Readonly<Partial<Record<FileListOrder, string>>> = {
   name: m('Name', { context: 'file-order' }),
   created: m('Newest first', { context: 'file-order' }),
   size: m('Largest first', { context: 'file-order' }),
@@ -172,7 +243,6 @@ const ORDER_LABELS: Readonly<Record<FileListOrder, string>> = {
 type FileManagerEntry = { kind: 'folder'; folder: FolderView } | { kind: 'file'; file: FileView };
 
 const isFamily = (value: string): value is FileFamily => FILE_FAMILIES.some(family => family === value);
-const isOrder = (value: string): value is FileListOrder => value === 'name' || value === 'created' || value === 'size';
 
 /** `1 file`, `3 files`. */
 const filesLabel = (count: number, t: TranslateFn) => t('{count, plural, one {# file} other {# files}}', { count });
@@ -189,6 +259,10 @@ const NO_TARGETS: FileQueryState<LinkTargetsView> = { data: undefined, isLoading
 /** Stand-ins for the read hooks of a missing capability (stable: the adapter's capabilities never change). */
 const useNoTrash = (_query: FileTrashQuery | null): FileListState => NO_LIST;
 const useNoLinkTargets = (_query: LinkTargetsQuery | null): FileQueryState<LinkTargetsView> => NO_TARGETS;
+const NO_UPLOADERS: FileQueryState<FileUploadersView> = { data: undefined, isLoading: false, isError: false };
+const useNoUploaders = (_query: FileUploadersQuery | null): FileQueryState<FileUploadersView> => NO_UPLOADERS;
+const NO_TYPE_COUNTS: FileQueryState<FileTypeCountsView> = { data: undefined, isLoading: false, isError: false };
+const useNoTypeCounts = (_query: FileListQuery | null): FileQueryState<FileTypeCountsView> => NO_TYPE_COUNTS;
 const NO_AREA_SEARCH = { groups: [] } as const;
 const useNoAreaSearch = (_request: unknown) => NO_AREA_SEARCH;
 
@@ -196,8 +270,8 @@ const useNoAreaSearch = (_request: unknown) => NO_AREA_SEARCH;
 const FileNameCell = ({ file, dragItem }: { file: FileView; dragItem: FileDragItem | null }) => {
   const drag = useFileDraggable(dragItem);
   return (
-    <span className={cn('block max-w-80 truncate font-medium', dragItem && 'cursor-grab', drag.isDragging && 'opacity-50')} title={file.name} {...drag.dragProps}>
-      {file.name}
+    <span className={cn('flex min-w-0', drag.isDragging && 'opacity-50')} {...drag.dragProps}>
+      <FileNameText name={file.name} className="font-semibold" />
     </span>
   );
 };
@@ -209,8 +283,7 @@ const FolderNameCell = ({ folder, draggable, dropTarget }: { folder: FolderView;
   return (
     <span
       className={cn(
-        '-mx-2 -my-1 block rounded-md px-2 py-1 font-semibold',
-        draggable && 'cursor-grab',
+        '-mx-2 -my-1 flex min-w-0 rounded-md px-2 py-1 font-semibold',
         drop.isCandidate && DROP_CANDIDATE_CLASS,
         drop.isOver && DROP_ACTIVE_CLASS,
         drag.isDragging && 'opacity-50'
@@ -218,7 +291,7 @@ const FolderNameCell = ({ folder, draggable, dropTarget }: { folder: FolderView;
       {...drag.dragProps}
       {...drop.dropProps}
     >
-      {folder.name}
+      <FileNameText name={folder.name} />
     </span>
   );
 };
@@ -266,10 +339,12 @@ export interface FileOverviewSlotProps {
 export interface FileAreaHeaderSlotProps {
   areaKey: FileAreaKey;
   area: FileAreaView | undefined;
+  /** Loads the open folder's list and the folders again (a "refresh" of a live source). */
+  refresh?: () => void;
 }
 
 /** The navigator of a manager with many areas (`FileManagerProps.navigator`). */
-export type FileAreaNavigatorOptions = Pick<FolderTreeNavigator, 'sections' | 'groups' | 'collapseAbove' | 'footer'>;
+export type FileAreaNavigatorOptions = Pick<FolderTreeNavigator, 'sections' | 'groups' | 'collapseAbove' | 'footer' | 'bottom' | 'showOverviewEntry'>;
 
 /** What the area picker slot gets (it replaces the tree's area roots). */
 export interface FileAreaPickerSlotProps {
@@ -282,7 +357,26 @@ export interface FileAreaPickerSlotProps {
  * The table columns a compact manager leaves out (a canvas, a narrow pane): what the icon, the file's own view or the
  * full screen says anyway, so name, status, size and the row's actions fit without scrolling sideways.
  */
-const COMPACT_HIDDEN_COLUMN_IDS: ReadonlySet<string> = new Set(['type', 'links', 'uploadedBy', 'created', 'updated', 'deleted']);
+const COMPACT_HIDDEN_COLUMN_IDS: ReadonlySet<string> = new Set(['kind', 'extension', 'links', 'uploader', 'created', 'updated', 'deleted']);
+
+/** The table's cells (board RB DS-15): 44 px rows, one line. */
+const ROW_CELL_CLASS = 'h-11 py-0 whitespace-nowrap';
+/** The table's header cells: 40 px, 12 / 600 in sentence case; the arrow only on the sorted column. */
+const HEADER_CELL_CLASS = cn(
+  'h-10 text-xs font-semibold tracking-normal normal-case',
+  // the sort arrow only on the sorted column; the select-all checkbox (a button too) keeps its check / minus (DS-25)
+  '[&_button]:font-semibold [&_button]:normal-case [&[aria-sort]_button]:font-bold [&:not([aria-sort])_button:not([role=checkbox])_svg]:hidden'
+);
+/** The selection run of a table row (board RB DS-20): one surface per run, rounded at its outer edge, no divider. */
+const TABLE_RUN_CLASS = {
+  base: 'data-[state=selected]:bg-transparent hover:bg-transparent border-transparent [&>td]:bg-file-selection [&:hover>td]:bg-file-selection-strong',
+  single: '[&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl',
+  start: '[&>td:first-child]:rounded-tl-xl [&>td:last-child]:rounded-tr-xl',
+  middle: '',
+  end: '[&>td:first-child]:rounded-bl-xl [&>td:last-child]:rounded-br-xl',
+} as const;
+/** An unselected row: the hover tint rounded like a run of one. */
+const TABLE_ROW_CLASS = 'hover:bg-transparent [&:hover>td]:bg-tint [&:hover>td:first-child]:rounded-l-xl [&:hover>td:last-child]:rounded-r-xl';
 
 export interface FileManagerProps {
   /** The API binding; keep its identity (and its capabilities') stable. */
@@ -324,7 +418,14 @@ export interface FileManagerProps {
   /** The host's URL adapters (`useNextUrlStateAdapter`, `useNextDrawerUrlAdapter`); component state otherwise. */
   urlStateAdapter?: UrlStateAdapter;
   drawerUrlAdapter?: EntityDrawerUrlAdapter;
-  defaultView?: 'grid' | 'table';
+  /** The first view: cards (`grid`), the table, or the compact list (`compact`, one 30 px row per entry). */
+  defaultView?: FileManagerView;
+  /**
+   * The `localStorage` key the view, the sort and the columns per view are remembered under (a host builds it with its
+   * `AdminUiProvider storageKey('file-manager', <id>)`); default `ddd-admin-ui.file-manager.files`, `null` remembers
+   * nothing. The remembered view is the default; `?view=` wins for the visit and changes it only when the person switches.
+   */
+  preferencesStorageKey?: string | null;
   /** Default 8. */
   maxFolderDepth?: number;
   /** pdf.js from the host for the PDF preview. */
@@ -378,7 +479,26 @@ export interface FileManagerProps {
    * words or a filter the main column shows the groups of `useAreaSearch`, one per area.
    */
   areaSearch?: FileAreaSearchOptions;
+  /**
+   * The host's entries of an area's context menu (a right click on the navigator's row, after Open, Copy link and Area
+   * settings): delete the area, rename it, … Keep it stable (`useCallback`).
+   */
+  areaMenuActions?: (area: FileAreaRefView) => readonly FileAreaMenuAction[];
+  /**
+   * The head of the open area (boards RB DS-10 / DS-12): what it returns (not `null`) is drawn on the page ground
+   * instead of the page title — the type tile, the eyebrow, the title with its chips, the facts, the host's actions —
+   * and the manager adds New folder, Upload files, the import sources, the area settings, the path as pill crumbs and
+   * the usage. The toolbar then stands on the ground too (one search with Here / Everywhere, the type menu, the Filter
+   * popover, active filters as chips, the view switch) and the list card shows its states (empty, no results, error,
+   * loading). Not with `variant="compact"` or a link tab (`context`).
+   */
+  areaHead?: (props: FileAreaHeaderSlotProps) => FileAreaHeadView | null;
 }
+
+/** The views of the list: cards, the table, the compact list (`?view=compact`). */
+export type FileManagerView = 'grid' | 'table' | 'compact';
+const COMPACT_VIEW = { value: 'compact', label: m('Compact list'), icon: <ListTree /> } as const;
+const EXTRA_VIEWS = [COMPACT_VIEW];
 
 /** `https://host/page?area=…&folder=/a/b&file=12` — this page at one location, every other parameter dropped. */
 const defaultLocationLink = (
@@ -418,7 +538,8 @@ export const FileManager = ({
   writeLockedMessage,
   urlStateAdapter,
   drawerUrlAdapter,
-  defaultView = 'grid',
+  defaultView: defaultViewProp = 'grid',
+  preferencesStorageKey = DEFAULT_FILE_LIST_PREFERENCES_KEY,
   maxFolderDepth = MAX_FOLDER_DEPTH,
   loadPdfJs,
   loadCodeHighlighter,
@@ -435,6 +556,8 @@ export const FileManager = ({
   renderAreaHeader,
   renderAreaLock,
   areaSearch,
+  areaMenuActions,
+  areaHead,
 }: FileManagerProps) => {
   const { t } = useTranslate();
   const memory = useMemoryUrlState(initialState);
@@ -459,7 +582,13 @@ export const FileManager = ({
   const fileTransfers = useFileTransfers();
   const capabilities = useMemo(() => withFileTransfers(adapter.capabilities, fileTransfers), [adapter.capabilities, fileTransfers]);
   const [openImportSourceKey, setOpenImportSourceKey] = useState<string | null>(null);
-  const [exportRequest, setExportRequest] = useState<{ targetKey: string; files: readonly FileView[] } | null>(null);
+  const [exportRequest, setExportRequest] = useState<{ targetKey: string; files: readonly FileView[]; skipped: readonly FileView[] } | null>(null);
+  /** An export of the files the target takes of `chosen`; the others are skipped and named after the copy. */
+  const requestExport = (target: FileExportTarget, chosen: readonly FileView[]) => {
+    const files = filesForExportTarget(target, chosen);
+    const taken = new Set(files.map(file => String(file.id)));
+    setExportRequest({ targetKey: target.key, files, skipped: chosen.filter(file => !file.isFolder && !taken.has(String(file.id))) });
+  };
   const features = useMemo(() => resolveFileManagerFeatures(capabilities, actions), [capabilities, actions]);
   const useTrash = capabilities?.trash?.useTrash ?? useNoTrash;
   const linksCapability = capabilities?.links;
@@ -472,7 +601,11 @@ export const FileManager = ({
   const lockedMessage = writeLockedMessage ?? writeAccess.reason ?? t('Writes are switched off on this server.');
   const [treeSheetOpen, setTreeSheetOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const displayMode: 'grid' | 'table' = values.view === 'grid' || values.view === 'table' ? values.view : defaultView;
+  const listPreferences = useFileListPreferences(context ? null : preferencesStorageKey);
+  // the view the person picked last is the default; the URL's `view` wins for this visit
+  const defaultView: FileManagerView = listPreferences.preferences.view ?? defaultViewProp;
+  const displayMode: FileManagerView = values.view === 'grid' || values.view === 'table' || values.view === 'compact' ? values.view : defaultView;
+  const compactList = displayMode === 'compact';
 
   // ─── Where we are ──────────────────────────────────────────────────────────────────────────────────────────────
   const requestedAreaKey = controlledAreaKey ?? (values.area !== '' ? values.area : undefined);
@@ -509,12 +642,62 @@ export const FileManager = ({
   const canWriteHere = canWrite && areaEnabled;
   const editable = canWriteHere && writesAllowed;
   const retentionDays = areaData?.trashRetentionDays ?? null;
+  // "refresh" of the head (a live source): the list and the folders again (the list is read below, so through a ref)
+  const refetchListRef = useRef<(() => void) | undefined>(undefined);
+  const refreshArea = useCallback(() => {
+    refetchListRef.current?.();
+    foldersQuery.refetch?.();
+  }, [foldersQuery]);
+  // the head of the open area (board RB DS-10): it replaces the page title, the folder bar and the list card's toolbar
+  const areaHeadView: FileAreaHeadView | null = areaHead && area && !compact && !context ? areaHead({ areaKey, area: areaData, refresh: refreshArea }) : null;
+  const headMode = areaHeadView !== null;
 
   // ─── The request ───────────────────────────────────────────────────────────────────────────────────────────────
   const q = debounced.q.trim();
   const family = features.familyFilter && isFamily(debounced.family) ? debounced.family : undefined;
-  const filterActive = q !== '' || FILTER_KEYS.some(key => key !== 'q' && debounced[key] !== '');
-  const order: FileListOrder = isOrder(debounced.order) && features.orders.includes(debounced.order) ? debounced.order : (features.orders[0] ?? 'name');
+  // a filter the open area does not offer (a URL kept from another area, e.g. a type in a connected drive) is no
+  // filter here: it neither narrows the list nor shows a chip
+  const supportsFilterKey = (key: string): boolean => {
+    switch (key) {
+      case 'family':
+        return features.familyFilter;
+      case 'types':
+        return features.typesFilter;
+      case 'link':
+      case 'target':
+        return Boolean(features.links);
+      case 'mine':
+        return features.uploadedByMeFilter;
+      case 'by':
+        return features.uploadedByFilter;
+      case 'from':
+      case 'to':
+        return features.createdFilter;
+      case 'ufrom':
+      case 'uto':
+        return features.updatedFilter;
+      default:
+        return true;
+    }
+  };
+  const filterActive = q !== '' || FILTER_KEYS.some(key => key !== 'q' && supportsFilterKey(key) && debounced[key] !== '');
+  // the sort: the URL's, else the one this view remembers, else the first order with its default direction
+  const firstOrder: FileListOrder = features.orders[0] ?? 'name';
+  const sort: FileListSort = parseFileListSort(debounced.order, features.orders) ??
+    (listPreferences.preferences.views[displayMode]?.sort && features.orders.includes(listPreferences.preferences.views[displayMode].sort.orderBy)
+      ? listPreferences.preferences.views[displayMode].sort
+      : { orderBy: firstOrder, direction: defaultFileSortDirectionOf(firstOrder) });
+  const order: FileListOrder = sort.orderBy;
+  const typeFilters = features.typesFilter ? parseFileTypeFilters(debounced.types) : [];
+  const typeRequest = fileTypeFilterRequestOf(typeFilters);
+  /** Sorts the list (a column header): into the URL and remembered for this view. */
+  const changeSort = useCallback(
+    (next: FileListSort) => {
+      listPreferences.rememberSort(displayMode, next);
+      setValue('order', formatFileListSort(next));
+    },
+    [listPreferences, displayMode, setValue]
+  );
   const targetFilter = useMemo<FileLinkRef | undefined>(() => {
     if (!features.links || debounced.target === '') return undefined;
     const separator = debounced.target.indexOf(':');
@@ -522,28 +705,69 @@ export const FileManager = ({
     const id = debounced.target.slice(separator + 1);
     return { kind: debounced.target.slice(0, separator), id: /^\d+$/.test(id) ? Number(id) : id };
   }, [features.links, debounced.target]);
+  // search and filters look into the open folder and below it (adapter `filters.subtree`), else into every folder
+  const subtreeScope = capabilities?.filters?.subtree === true && !context;
+  // the breadcrumb's tail while searching: the open folder (with its subfolders) or every folder
+  const searchTrailLabel =
+    subtreeScope && currentFolderId !== null
+      ? t('Search results in “%name%”', { context: 'file-search', replacements: { name: currentFolderName } })
+      : t('Search results in all folders');
   const query = useMemo<FileListQuery>(
     () => ({
       areaKey,
-      // Search and filters look into every folder; plain browsing shows one folder.
-      folderId: context || filterActive ? undefined : (currentFolderId ?? 'root'),
+      // plain browsing shows one folder
+      folderId: context ? undefined : filterActive ? (subtreeScope ? (currentFolderId ?? 'root') : undefined) : (currentFolderId ?? 'root'),
+      recursive: filterActive && subtreeScope ? true : undefined,
       q: q || undefined,
-      family,
+      family: typeRequest.families ? undefined : family,
+      families: typeRequest.families,
+      typeFilters: typeFilters.length > 0 ? typeFilters : undefined,
       linkTarget: context?.linkTarget ?? targetFilter,
       linked: (features.links && debounced.link === 'linked') || undefined,
       unlinked: (features.links && debounced.link === 'unlinked') || undefined,
       uploadedByMe: (features.uploadedByMeFilter && debounced.mine === '1') || undefined,
       createdFrom: (features.createdFilter && debounced.from) || undefined,
       createdTo: (features.createdFilter && debounced.to) || undefined,
-      orderBy: order,
-      orderDirection: order === 'name' ? 'asc' : 'desc',
+      updatedFrom: (features.updatedFilter && debounced.ufrom) || undefined,
+      updatedTo: (features.updatedFilter && debounced.uto) || undefined,
+      uploadedBy: (features.uploadedByFilter && debounced.by) || undefined,
+      orderBy: sort.orderBy,
+      orderDirection: sort.direction,
     }),
-    [areaKey, context, filterActive, currentFolderId, q, family, targetFilter, features, debounced, order]
+    [areaKey, context, filterActive, subtreeScope, currentFolderId, q, family, typeRequest.families, typeFilters, targetFilter, features, debounced, sort]
   );
   const files = adapter.useFiles(inTrash || !area ? null : query);
   const trash = useTrash(inTrash && area ? { areaKey } : null);
   const list = inTrash ? trash : files;
+  refetchListRef.current = list.refetch;
   const linkTargets = useLinkTargets(area && !context && features.links ? { areaKey } : null);
+  // the type menu's numbers (DS-16), only while it is open: the list a choice would give (a type filter looks into
+  // the open folder and below it, or into every folder), so the query without the type fields and the order
+  const useTypeCounts = capabilities?.filters?.useTypeCounts ?? useNoTypeCounts;
+  const [typeMenuOpen, setTypeMenuOpen] = useState(false);
+  const typeCountsQuery = useMemo<FileListQuery>(
+    () => ({
+      ...query,
+      folderId: subtreeScope ? (currentFolderId ?? 'root') : undefined,
+      recursive: subtreeScope ? true : undefined,
+      family: undefined,
+      families: undefined,
+      typeFilters: undefined,
+      orderBy: undefined,
+      orderDirection: undefined,
+    }),
+    [query, subtreeScope, currentFolderId]
+  );
+  const typeCounts = useTypeCounts(headMode && features.typesFilter && area && !inTrash && typeMenuOpen ? typeCountsQuery : null);
+  // the choices of "Uploaded by" (head mode's Filter popover): everyone who uploaded below the open folder
+  const useUploaders = capabilities?.filters?.useUploaders ?? useNoUploaders;
+  // the uploaders only once the filter popover was opened or a chip names one (no request on every visit)
+  const [uploadersWanted, setUploadersWanted] = useState(false);
+  const uploaders = useUploaders(
+    headMode && features.uploadedByFilter && area && !inTrash && (uploadersWanted || Boolean(values.by))
+      ? { areaKey, folderId: currentFolderId ?? 'root', recursive: true }
+      : null
+  );
 
   const navigate = useCallback(
     (next: FileLocation) => {
@@ -591,7 +815,7 @@ export const FileManager = ({
   const showAreaSearch = areaSearchRequest !== null && !compact && !context;
   const areaSearchInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    if (!areaSearch || compact || context) return;
+    if ((!areaSearch && !headMode) || compact || context) return;
     const focusOnSlash = (event: globalThis.KeyboardEvent) => {
       if (event.key !== '/' || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
@@ -601,8 +825,23 @@ export const FileManager = ({
     };
     document.addEventListener('keydown', focusOnSlash);
     return () => document.removeEventListener('keydown', focusOnSlash);
-  }, [areaSearch, compact, context]);
+  }, [areaSearch, headMode, compact, context]);
   const clearFilters = useCallback(() => setValues(CLEARED_FILTERS), [setValues]);
+  // the toolbar's one search field (head mode): Here searches the open area (`q`), Everywhere every area (`sq`)
+  const [searchEverywhere, setSearchEverywhere] = useState(() => values.sq !== '');
+  useEffect(() => {
+    if (values.sq !== '') setSearchEverywhere(true);
+  }, [values.sq]);
+  const everywhere = areaSearch !== undefined && searchEverywhere;
+  const changeSearchScope = useCallback(
+    (scope: FileSearchScope) => {
+      setSearchEverywhere(scope === 'everywhere');
+      // the words go along to the other scope
+      if (scope === 'everywhere') setValues({ q: '', sq: values.q });
+      else setValues({ ...CLEARED_AREA_SEARCH, q: values.sq });
+    },
+    [setValues, values.q, values.sq]
+  );
 
   // ─── Locations: the path bar, pasted paths, a URL path that is no folder ─────────────────────────────────────────
   const locationCapability = capabilities?.location;
@@ -713,10 +952,14 @@ export const FileManager = ({
     () =>
       context || inTrash || filterActive
         ? []
-        : folders
-            .filter(folder => sameFileId(folder.parentId, currentFolderId))
-            .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })),
-    [context, inTrash, filterActive, folders, currentFolderId]
+        : // a type filter without "Folders" lists files only (as the backend's `families` does)
+          typeFilters.length > 0 && !typeRequest.withFolders
+          ? []
+          : sortFoldersForList(
+              folders.filter(folder => sameFileId(folder.parentId, currentFolderId)),
+              sort
+            ),
+    [context, inTrash, filterActive, folders, currentFolderId, typeFilters.length, typeRequest.withFolders, sort]
   );
   const entries = useMemo<FileManagerEntry[]>(
     () => [...childFolders.map(folder => ({ kind: 'folder' as const, folder })), ...list.items.map(file => ({ kind: 'file' as const, file }))],
@@ -727,46 +970,132 @@ export const FileManager = ({
     [folders]
   );
 
+  // The files of subfolders the compact list has open: selected and acted on like those of the open folder.
+  const [nestedFiles, setNestedFiles] = useState<ReadonlyMap<string, readonly FileView[]>>(new Map());
+  const onNestedFilesChange = useCallback(
+    (folderId: string, nested: readonly FileView[] | null) =>
+      setNestedFiles(previous => {
+        if (nested === null ? !previous.has(folderId) : previous.get(folderId) === nested) return previous;
+        const next = new Map(previous);
+        if (nested === null) next.delete(folderId);
+        else next.set(folderId, nested);
+        return next;
+      }),
+    []
+  );
+  const selectableEntries = useMemo<FileManagerEntry[]>(
+    () =>
+      compactList && nestedFiles.size > 0
+        ? [...entries, ...[...nestedFiles.values()].flat().map(file => ({ kind: 'file' as const, file }))]
+        : entries,
+    [compactList, nestedFiles, entries]
+  );
+
   // ─── Selection (files only) ────────────────────────────────────────────────────────────────────────────────────
   const [busy, setBusy] = useState(false);
   const selectionResetKey = `${String(areaKey)}|${values.folder}|${JSON.stringify(debounced)}`;
-  const getKey = useCallback((entry: FileManagerEntry) => (entry.kind === 'file' ? String(entry.file.id) : null), []);
+  // files by their id, folders as `folder:<id>` (a selection may hold both)
+  const getKey = useCallback((entry: FileManagerEntry) => (entry.kind === 'file' ? String(entry.file.id) : compactFolderKey(entry.folder)), []);
   const selection = useRowSelection({
-    items: entries,
+    items: selectableEntries,
     getKey,
     resetKey: selectionResetKey,
     disabled: busy,
-    rowLabel: entry => (entry.kind === 'file' ? t('Select %name%', { replacements: { name: entry.file.name } }) : ''),
+    rowLabel: entry => t('Select %name%', { replacements: { name: entry.kind === 'file' ? entry.file.name : entry.folder.name } }),
+    rangeSelection: true,
   });
   const selectedFiles = useMemo(() => selection.selectedItems.flatMap(entry => (entry.kind === 'file' ? [entry.file] : [])), [selection.selectedItems]);
+  const selectedFolders = useMemo(() => selection.selectedItems.flatMap(entry => (entry.kind === 'folder' ? [entry.folder] : [])), [selection.selectedItems]);
+  /** The keys in the order the list shows them (folders, then files): the order of Shift ranges and selection runs. */
+  const orderedKeys = useMemo(() => entries.map(getKey), [entries, getKey]);
+  /** A click on a row or tile as in the Finder (board RB DS-19): only it, ⌘ / Ctrl adds or removes, Shift a range. */
+  const clickSelect = useCallback(
+    (key: string, modifiers: { toggle: boolean; range: boolean }) => {
+      const next = nextFileSelection(orderedKeys, { selected: selection.selectedKeys, anchor: selection.anchorKey }, { key, ...modifiers });
+      const chosen = new Set(next.selected);
+      for (const selectedKey of selection.selectedKeys) if (!chosen.has(selectedKey)) selection.setSelected(selectedKey, false);
+      for (const chosenKey of next.selected) selection.setSelected(chosenKey, true);
+      if (next.anchor !== selection.anchorKey) selection.setAnchorKey(next.anchor);
+    },
+    [orderedKeys, selection]
+  );
 
   // ─── Dialogs ───────────────────────────────────────────────────────────────────────────────────────────────────
-  const [moveRequest, setMoveRequest] = useState<{ files: readonly FileView[] } | { folder: FolderView } | null>(null);
+  const [moveRequest, setMoveRequest] = useState<{ files: readonly FileView[]; folders?: readonly FolderView[] } | { folder: FolderView } | null>(null);
+  // "Copy to …" (board RB DS-18): files and folders, into a folder of this or another area
+  const [copyRequest, setCopyRequest] = useState<{ files: readonly FileView[]; folders: readonly FolderView[] } | null>(null);
   const [crossAreaMove, setCrossAreaMove] = useState<MoveAcrossAreasRequest | null>(null);
   const [linkRequest, setLinkRequest] = useState<readonly FileView[] | null>(null);
   const [folderDialog, setFolderDialog] = useState<{ mode: 'create'; parentId: FileItemId | null } | { mode: 'rename'; folder: FolderView } | null>(null);
   // the compact manager has no details drawer: a file is renamed from its row
   const [fileToRename, setFileToRename] = useState<FileView | null>(null);
 
-  const run = useCallback(async (work: () => Promise<unknown>, success: string, failure: string): Promise<boolean> => {
-    setBusy(true);
-    try {
-      await work();
-      notify.success(success);
-      return true;
-    } catch (error) {
-      notify.error(normalizeDddError(error, failure).message);
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }, []);
-
   const closeDrawerFor = useCallback(
     (targets: readonly FileView[]) => {
       if (drawer.editId && targets.some(file => String(file.id) === drawer.editId)) drawer.close();
     },
     [drawer]
+  );
+
+  /** The names of the entries a bulk answer left out: the adapter's name, else the entry of the selection with that id. */
+  const skippedLinesOf = useCallback(
+    (skipped: readonly FileSkippedEntry[], files: readonly FileView[], folders: readonly FolderView[], withReason: boolean): string =>
+      skipped
+        .map(entry => {
+          const known =
+            entry.id === null || entry.id === undefined
+              ? undefined
+              : (files.find(file => sameFileId(file.id, entry.id ?? null))?.name ?? folders.find(folder => sameFileId(folder.id, entry.id ?? null))?.name);
+          const name = entry.name ?? known ?? t('an entry', { context: 'file-skipped' });
+          return withReason && entry.reason ? `${name} (${entry.reason})` : name;
+        })
+        .join(', '),
+    [t]
+  );
+  /** After a move or a trash with skipped entries: one notice naming them with the reason. */
+  const notifySkipped = useCallback(
+    (result: FileEntriesResult | void, files: readonly FileView[], folders: readonly FolderView[]) => {
+      if (result?.notice) notify.info(result.notice);
+      const skipped = result?.skipped ?? [];
+      if (skipped.length === 0) return;
+      notify.info(
+        t('{count, plural, one {# entry was skipped: %names%} other {# entries were skipped: %names%}}', {
+          count: skipped.length,
+          replacements: { names: skippedLinesOf(skipped, files, folders, true) },
+        })
+      );
+    },
+    [skippedLinesOf, t]
+  );
+
+  /**
+   * Runs one write and says how it went. With `entries` the adapter may answer a `FileEntriesResult`: the success names
+   * what was done (`success` as a function of that count; nothing when all were skipped) and the skipped ones are named.
+   */
+  const run = useCallback(
+    async (
+      work: () => Promise<unknown>,
+      success: string | ((doneCount: number) => string),
+      failure: string,
+      entries?: { files: readonly FileView[]; folders: readonly FolderView[] }
+    ): Promise<boolean> => {
+      setBusy(true);
+      try {
+        const answer = await work();
+        const result = entries && isFileEntriesResult(answer) ? answer : undefined;
+        const asked = (entries?.files.length ?? 0) + (entries?.folders.length ?? 0);
+        const doneCount = result ? (result.doneCount ?? Math.max(0, asked - (result.skipped?.length ?? 0))) : asked;
+        if (!result || doneCount > 0) notify.success(typeof success === 'function' ? success(doneCount) : success);
+        if (result && entries) notifySkipped(result, entries.files, entries.folders);
+        return true;
+      } catch (error) {
+        notify.error(normalizeDddError(error, failure).message);
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [notifySkipped]
   );
 
   const download = useCallback(
@@ -783,6 +1112,44 @@ export const FileManager = ({
     },
     [actions, t]
   );
+
+  const [preparingArchive, setPreparingArchive] = useState(false);
+  /**
+   * "Download" of a selection: one ZIP of the files and folders (`actions.downloadEntries`) when it holds a folder or more
+   * than one entry, else the file itself. Without the action the files go one by one, folders not at all.
+   */
+  const downloadEntries = useCallback(
+    async (files: readonly FileView[], folders: readonly FolderView[]) => {
+      const archive = actions.downloadEntries;
+      if (!archive || (folders.length === 0 && files.length <= 1)) {
+        await download(files);
+        return;
+      }
+      const toastId = notify.loading(t('Preparing the ZIP…'));
+      setPreparingArchive(true);
+      try {
+        const result = await archive({ fileIds: files.map(file => file.id), folderIds: folders.map(folder => folder.id) });
+        notify.dismiss(toastId);
+        startFileDownload(result.downloadUrl, result.fileName);
+        if (result.skipped.length > 0) {
+          notify.info(
+            t('{count, plural, one {# entry was left out of the ZIP: %names%} other {# entries were left out of the ZIP: %names%}}', {
+              count: result.skipped.length,
+              replacements: { names: skippedLinesOf(result.skipped, files, folders, false) },
+            })
+          );
+        }
+      } catch (error) {
+        notify.error(normalizeDddError(error, t('The ZIP could not be prepared')).message, { id: toastId });
+      } finally {
+        setPreparingArchive(false);
+      }
+    },
+    [actions, download, skippedLinesOf, t]
+  );
+  /** Whether "Download" of these entries makes one ZIP (the label "Download as ZIP"). */
+  const downloadsAsZip = (files: readonly FileView[], folders: readonly FolderView[]) =>
+    Boolean(actions.downloadEntries) && (folders.length > 0 || files.length > 1);
 
   const trashFiles = useCallback(
     async (targets: readonly FileView[]) => {
@@ -814,10 +1181,12 @@ export const FileManager = ({
       if (!confirmed) return;
       const ok = await run(
         () => actions.trashFiles(targets.map(file => file.id)),
-        features.trash
-          ? t('{count, plural, one {# file moved to the trash} other {# files moved to the trash}}', { count: targets.length })
-          : t('{count, plural, one {# file deleted} other {# files deleted}}', { count: targets.length }),
-        t('Delete failed')
+        count =>
+          features.trash
+            ? t('{count, plural, one {# file moved to the trash} other {# files moved to the trash}}', { count })
+            : t('{count, plural, one {# file deleted} other {# files deleted}}', { count }),
+        t('Delete failed'),
+        { files: targets, folders: [] }
       );
       if (ok) {
         selection.clear();
@@ -827,14 +1196,63 @@ export const FileManager = ({
     [editable, confirm, features.trash, retentionDays, run, actions, selection, closeDrawerFor, t]
   );
 
+  /** A selection of files and folders to the trash (folders with their contents); files alone go through `trashFiles`. */
+  const trashEntries = useCallback(
+    async (files: readonly FileView[], folders: readonly FolderView[]) => {
+      if (folders.length === 0) return trashFiles(files);
+      if (!editable) return;
+      const count = files.length + folders.length;
+      const confirmed = await confirm({
+        title: features.trash
+          ? t('{count, plural, one {Move # entry to the trash?} other {Move # entries to the trash?}}', { count })
+          : t('{count, plural, one {Delete # entry?} other {Delete # entries?}}', { count }),
+        description: features.trash
+          ? t('Folders go to the trash with everything in them. They can be restored from there.')
+          : t('Folders are deleted with everything in them. This cannot be undone.'),
+        confirmLabel: features.trash ? t('Move to the trash') : t('Delete', { context: 'action' }),
+        confirmVariant: 'destructive',
+      });
+      if (!confirmed) return;
+      const fileIds = files.map(file => file.id);
+      const folderIds = folders.map(folder => folder.id);
+      setBusy(true);
+      try {
+        let result: FileEntriesResult | void = undefined;
+        if (actions.trashEntries) result = await actions.trashEntries({ fileIds, folderIds });
+        else {
+          if (fileIds.length > 0) await actions.trashFiles(fileIds);
+          for (const folderId of folderIds) await actions.deleteFolder(folderId);
+        }
+        // the answer's count when the adapter gives one (skipped entries are not done)
+        const done = result?.doneCount ?? count - (result?.skipped?.length ?? 0);
+        if (done > 0) {
+          notify.success(
+            features.trash
+              ? t('{count, plural, one {# entry moved to the trash} other {# entries moved to the trash}}', { count: done })
+              : t('{count, plural, one {# entry deleted} other {# entries deleted}}', { count: done })
+          );
+        }
+        notifySkipped(result, files, folders);
+        selection.clear();
+        closeDrawerFor(files);
+      } catch (error) {
+        notify.error(normalizeDddError(error, t('Delete failed')).message);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [trashFiles, editable, confirm, features.trash, actions, selection, closeDrawerFor, notifySkipped, t]
+  );
+
   const restoreFiles = useCallback(
     async (targets: readonly FileView[]) => {
       const restore = actions.restoreFiles;
       if (!canWrite || !writesAllowed || targets.length === 0 || !restore) return;
       const ok = await run(
         () => restore(targets.map(file => file.id)),
-        t('{count, plural, one {# file restored} other {# files restored}}', { count: targets.length }),
-        t('Restore failed')
+        count => t('{count, plural, one {# file restored} other {# files restored}}', { count }),
+        t('Restore failed'),
+        { files: targets, folders: [] }
       );
       if (ok) {
         selection.clear();
@@ -860,8 +1278,9 @@ export const FileManager = ({
       if (!confirmed) return;
       const ok = await run(
         () => purge(targets.map(file => file.id)),
-        t('{count, plural, one {# file deleted permanently} other {# files deleted permanently}}', { count: targets.length }),
-        t('Delete failed')
+        count => t('{count, plural, one {# file deleted permanently} other {# files deleted permanently}}', { count }),
+        t('Delete failed'),
+        { files: targets, folders: [] }
       );
       if (ok) {
         selection.clear();
@@ -883,7 +1302,8 @@ export const FileManager = ({
       confirmVariant: 'destructive',
     });
     if (!confirmed) return;
-    const ok = await run(() => empty(areaKey), t('Trash emptied'), t('The trash could not be emptied'));
+    // the trash's entries are not all listed: skipped ones are named by the adapter's name or as "an entry"
+    const ok = await run(() => empty(areaKey), t('Trash emptied'), t('The trash could not be emptied'), { files: [], folders: [] });
     if (ok) selection.clear();
   };
 
@@ -899,7 +1319,7 @@ export const FileManager = ({
       onCopyPath: file => void copyText(filePathText(folders, file), t('Path copied')),
       onCopyLink: file => void copyText(linkTo(folderPathText(folders, file.folderId), file.id), t('Link copied')),
       exportTargets: features.exports ? capabilities?.exports?.targets : undefined,
-      onExport: features.exports ? (file, targetKey) => setExportRequest({ targetKey, files: [file] }) : undefined,
+      onExport: features.exports ? (file, targetKey) => setExportRequest({ targetKey, files: [file], skipped: [] }) : undefined,
     }),
     [download, trashFiles, restoreFiles, purgeFiles, features, copyText, linkTo, folders, t, compact, capabilities?.exports?.targets]
   );
@@ -964,6 +1384,244 @@ export const FileManager = ({
     [canWriteHere, deleteFolder, copyFolderPath, copyFolderLink]
   );
 
+  // ─── Context menus: files (the selection), folders, areas, the list's empty space ──────────────────────────────────
+  const [menu, setMenu] = useState<{ anchor: FileMenuAnchor; target: FileMenuTarget } | null>(null);
+  const openMenu = useCallback((anchor: FileMenuAnchor, target: FileMenuTarget) => setMenu({ anchor, target }), []);
+  const fileByKey = useMemo(() => {
+    const map = new Map<string, FileView>();
+    for (const entry of selectableEntries) if (entry.kind === 'file') map.set(String(entry.file.id), entry.file);
+    return map;
+  }, [selectableEntries]);
+  /** A file of the selection acts with the selection; any other file alone. */
+  const menuFilesOf = (file: FileView): readonly FileView[] =>
+    selection.count > 1 && selection.isSelected(String(file.id)) ? selectedFiles : [file];
+  /** A selected entry of a selection with folders opens the selection's menu (what fits every entry). */
+  const selectionMenuOf = (key: string): FileMenuTarget | null =>
+    selection.count > 1 && selectedFolders.length > 0 && selection.isSelected(key) ? { kind: 'entries', files: selectedFiles, folders: selectedFolders } : null;
+  const fileMenuTargetOf = (file: FileView): FileMenuTarget => selectionMenuOf(String(file.id)) ?? { kind: 'files', files: menuFilesOf(file) };
+  const folderMenuTargetOf = (folder: FolderView): FileMenuTarget => selectionMenuOf(compactFolderKey(folder)) ?? { kind: 'folder', folder };
+  const menuTargetOfEntry = (entry: FileManagerEntry): FileMenuTarget =>
+    entry.kind === 'folder' ? folderMenuTargetOf(entry.folder) : fileMenuTargetOf(entry.file);
+  const openEntryMenu = (entry: FileManagerEntry, button: HTMLElement) => openMenu(keyboardMenuAnchorOf(button), menuTargetOfEntry(entry));
+  const resolveMenuTarget = (element: HTMLElement): { target: FileMenuTarget; element: HTMLElement } | null => {
+    const areaElement = element.closest<HTMLElement>('[data-file-area-key]');
+    if (areaElement) {
+      const menuArea = areas.find(candidate => String(candidate.key) === areaElement.dataset.fileAreaKey);
+      return menuArea ? { target: { kind: 'area', area: menuArea }, element: areaElement } : null;
+    }
+    const treeFolder = element.closest<HTMLElement>('[data-file-folder-id]');
+    if (treeFolder) {
+      const folder = folders.find(candidate => String(candidate.id) === treeFolder.dataset.fileFolderId);
+      return folder ? { target: { kind: 'folder', folder }, element: treeFolder } : null;
+    }
+    const row = element.closest<HTMLElement>('[data-row-key]');
+    if (row) {
+      const rowKey = row.dataset.rowKey ?? '';
+      // a right click on an entry outside the selection selects only it (board RB DS-19)
+      const selectionKey = rowKey.startsWith('file-') ? rowKey.slice('file-'.length) : rowKey.startsWith('folder-') ? `folder:${rowKey.slice('folder-'.length)}` : null;
+      if (selectionKey !== null && !inTrash && !selection.isSelected(selectionKey)) clickSelect(selectionKey, { toggle: false, range: false });
+      if (rowKey.startsWith('file-')) {
+        const file = fileByKey.get(rowKey.slice('file-'.length));
+        return file ? { target: fileMenuTargetOf(file), element: row } : null;
+      }
+      if (rowKey.startsWith('folder-')) {
+        const folder = folders.find(candidate => String(candidate.id) === rowKey.slice('folder-'.length));
+        return folder ? { target: folderMenuTargetOf(folder), element: row } : null;
+      }
+      return null;
+    }
+    const region = element.closest<HTMLElement>('[data-file-list-region]');
+    return region && !inTrash && !context && area ? { target: { kind: 'background' }, element: region } : null;
+  };
+  const menuHandlers = contextMenuHandlersOf(resolveMenuTarget, openMenu);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  // The list's keys (board RB DS-18 / DS-19): ⌘ / Ctrl+A all, Esc none (the compact list has both itself), Enter opens,
+  // F2 renames, ⌥⌘C copies the path of one entry, ⌘⌫ (Del) moves the selection to the trash. Not while typing or in a
+  // dialog or menu.
+  const listKeysRef = useRef<(event: KeyboardEvent) => void>(() => undefined);
+  listKeysRef.current = (event: KeyboardEvent) => {
+    // A key sent to the document itself (no element target) counts like one on the body.
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="menu"]')) return;
+    if (document.querySelector('[role="dialog"], [role="menu"]')) return;
+    const inList = target === null || target === document.body || Boolean(target.closest('[data-file-list-region]'));
+    if (!inList || inTrash || !area) return;
+    const apple = isApplePlatform();
+    const singleFile = selectedFiles.length === 1 && selectedFolders.length === 0 ? selectedFiles[0] : undefined;
+    const singleFolder = selectedFolders.length === 1 && selectedFiles.length === 0 ? selectedFolders[0] : undefined;
+    if (!compactList && isFileShortcut('selectAll', event, apple)) {
+      event.preventDefault();
+      selection.setAllLoadedSelected(true);
+    } else if (!compactList && event.key === 'Escape' && selection.count > 0) {
+      selection.clear();
+    } else if (!compactList && isFileShortcut('open', event, apple) && (singleFile || singleFolder) && target === document.body) {
+      event.preventDefault();
+      if (singleFile) drawer.openEdit(singleFile.id);
+      else if (singleFolder) navigate({ kind: 'folder', folderId: singleFolder.id });
+    } else if (isFileShortcut('rename', event, apple) && canWriteHere && writesAllowed && (singleFile || singleFolder)) {
+      event.preventDefault();
+      if (singleFile && !singleFile.detailsReadOnly) setFileToRename(singleFile);
+      else if (singleFolder) folderActions?.onRename?.(singleFolder);
+    } else if (isFileShortcut('details', event, apple) && singleFile) {
+      event.preventDefault();
+      drawer.openEdit(singleFile.id);
+    } else if (isFileShortcut('copyPath', event, apple) && (singleFile || singleFolder)) {
+      event.preventDefault();
+      if (singleFile) handlers.onCopyPath?.(singleFile);
+      else if (singleFolder) copyFolderPath(singleFolder);
+    } else if (isFileShortcut('trash', event, apple) && selection.count > 0 && canWriteHere) {
+      event.preventDefault();
+      void trashEntries(selectedFiles, selectedFolders);
+    }
+  };
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => listKeysRef.current(event);
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+  /** "Download as PDF": the PDF the server renders of a document (it may still be in the making). */
+  const downloadPdf = async (file: FileView) => {
+    try {
+      const result = await actions.getDownload(file.id, { disposition: 'attachment', variant: 'PDF_RENDITION' });
+      if (result.state === 'pending') notify.info(t('The PDF is being made. Try again in a moment.'));
+      else if (result.state === 'failed') notify.error(result.message || t('No PDF could be made of %name%', { replacements: { name: file.name } }));
+      else startFileDownload(result.url, result.fileName || file.name.replace(/\.[^.]+$/, '.pdf'));
+    } catch (error) {
+      notify.error(normalizeDddError(error, t('%name% could not be downloaded', { replacements: { name: file.name } })).message);
+    }
+  };
+  /** The paths of entries, one per line (the menu of a selection). */
+  const copyEntryPaths = (files: readonly FileView[], entryFolders: readonly FolderView[]) =>
+    void copyText(
+      [...entryFolders.map(folder => folderPathText(folders, folder.id)), ...files.map(file => filePathText(folders, file))].join('\n'),
+      t('Paths copied')
+    );
+  const menuActions: FileMenuActions = {
+    onOpen: file => drawer.openEdit(file.id),
+    onDownload: targets => void downloadEntries(targets, []),
+    downloadsAsZip: Boolean(actions.downloadEntries),
+    onDownloadPdf: file => void downloadPdf(file),
+    onRename: canWriteHere ? file => setFileToRename(file) : undefined,
+    onMove: targets => setMoveRequest({ files: targets }),
+    onCopyTo: actions.copyEntries && !inTrash ? targets => setCopyRequest({ files: targets, folders: [] }) : undefined,
+    onDetails: file => drawer.openEdit(file.id),
+    onLink: features.editLinks ? targets => setLinkRequest(targets) : undefined,
+    exportTargets: features.exports ? capabilities?.exports?.targets : undefined,
+    onExport: features.exports ? (targets, target) => requestExport(target, targets) : undefined,
+    onCopyPath: handlers.onCopyPath,
+    onCopyLink: handlers.onCopyLink,
+    onTrash: targets => void trashFiles(targets),
+    onRestore: features.restore ? targets => void restoreFiles(targets) : undefined,
+    onPurge: features.purge ? targets => void purgeFiles(targets) : undefined,
+  };
+  const areaLinkOf = (menuArea: FileAreaRefView) =>
+    buildLink ? buildLink({ areaKey: menuArea.key, path: '/', fileId: null }) : defaultLocationLink(linkKeys, { areaKey: menuArea.key, path: '', fileId: null });
+  const menuLabel = (target: FileMenuTarget): string =>
+    target.kind === 'entries'
+      ? t('{count, plural, one {Actions for # entry} other {Actions for # entries}}', { count: target.files.length + target.folders.length })
+      : target.kind === 'files'
+      ? target.files.length === 1
+        ? t('Actions for %name%', { replacements: { name: target.files[0]?.name ?? '' } })
+        : t('{count, plural, one {Actions for # file} other {Actions for # files}}', { count: target.files.length })
+      : target.kind === 'folder'
+        ? t('Actions for the folder %name%', { replacements: { name: target.folder.name } })
+        : target.kind === 'area'
+          ? t('Actions for %name%', { replacements: { name: target.area.name } })
+          : t('Actions for %name%', { replacements: { name: currentFolderName } });
+  const renderMenuItems = (target: FileMenuTarget): ReactNode => {
+    if (target.kind === 'entries') {
+      return (
+        <EntriesMenuItems
+          files={target.files}
+          folders={target.folders}
+          onDownload={(files, entryFolders) => void downloadEntries(files, entryFolders)}
+          downloadsAsZip={downloadsAsZip(target.files, target.folders)}
+          onCopyPaths={() => copyEntryPaths(target.files, target.folders)}
+          onMove={canWriteHere && !inTrash ? () => setMoveRequest({ files: target.files, folders: target.folders }) : undefined}
+          onCopyTo={canWriteHere && !inTrash && actions.copyEntries ? () => setCopyRequest({ files: target.files, folders: target.folders }) : undefined}
+          onDelete={canWriteHere && !inTrash ? () => void trashEntries(target.files, target.folders) : undefined}
+          hasTrash={features.trash}
+          writesAllowed={writesAllowed}
+        />
+      );
+    }
+    if (target.kind === 'files') {
+      return (
+        <FileMenuItems files={target.files} actions={menuActions} inTrash={inTrash} canWrite={canWriteHere} writesAllowed={writesAllowed} hasTrash={features.trash} />
+      );
+    }
+    if (target.kind === 'folder') {
+      const { folder } = target;
+      return (
+        <FolderMenuItems
+          folder={folder}
+          onOpen={() => navigate({ kind: 'folder', folderId: folder.id })}
+          onCreate={folderActions?.onCreate ? (folderDepth(folders, folder.id) >= maxFolderDepth ? null : () => folderActions.onCreate?.(folder.id)) : undefined}
+          onUpload={canWriteHere && !inTrash ? (canUploadHere ? () => pickUploadInto(folder) : null) : undefined}
+          onRename={folderActions?.onRename ? () => folderActions.onRename?.(folder) : undefined}
+          onMove={folderActions?.onMove ? () => folderActions.onMove?.(folder) : undefined}
+          onDownload={actions.downloadEntries ? () => void downloadEntries([], [folder]) : undefined}
+          onCopyPath={() => copyFolderPath(folder)}
+          onCopyLink={() => copyFolderLink(folder)}
+          onDelete={folderActions?.onDelete ? () => folderActions.onDelete?.(folder) : undefined}
+          writesAllowed={writesAllowed}
+          hasTrash={features.trash}
+        />
+      );
+    }
+    if (target.kind === 'area') {
+      const menuArea = target.area;
+      const isOpenArea = String(menuArea.key) === String(areaKey);
+      return (
+        <AreaMenuItems
+          onOpen={() => (isOpenArea ? navigate({ kind: 'folder', folderId: null }) : selectArea(menuArea.key))}
+          onCopyLink={() => void copyText(areaLinkOf(menuArea), t('Link copied'))}
+          onSettings={
+            renderAreaSettings && !features.partner
+              ? () => {
+                  if (!isOpenArea) selectArea(menuArea.key);
+                  setSettingsOpen(true);
+                }
+              : undefined
+          }
+          hostActions={areaMenuActions?.(menuArea)}
+        />
+      );
+    }
+    return (
+      <BackgroundMenuItems
+        onCreateFolder={
+          canWriteHere && folderActions?.onCreate && !filterActive
+            ? folderDepth(folders, currentFolderId) >= maxFolderDepth
+              ? null
+              : () => folderActions.onCreate?.(currentFolderId)
+            : undefined
+        }
+        onUpload={canWriteHere ? (canUploadHere ? () => uploadInputRef.current?.click() : null) : undefined}
+        onCopyPath={() => void copyText(folderPathText(folders, currentFolderId), t('Path copied'))}
+        writesAllowed={writesAllowed}
+      />
+    );
+  };
+  const changeCompactSelection = (change: FileCompactSelectionChange) => {
+    if (change.mode === 'clear') {
+      selection.clear();
+      return;
+    }
+    if (change.mode === 'toggle') {
+      selection.setSelected(change.key, !selection.isSelected(change.key));
+      selection.setAnchorKey(change.key);
+      return;
+    }
+    selection.clear();
+    if ('keys' in change) {
+      for (const key of change.keys) selection.setSelected(key, true);
+      return;
+    }
+    selection.setSelected(change.key, true);
+    selection.setAnchorKey(change.key);
+  };
+
   // ─── Moves by drag and drop ────────────────────────────────────────────────────────────────────────────────────
   const { previewMove, moveItems } = actions;
   const dragEnabled = editable && !inTrash && !context && area !== undefined;
@@ -1021,13 +1679,15 @@ export const FileManager = ({
             moving.map(file => file.id),
             target.folderId
           ),
-        moving.length === 1
-          ? t('“%name%” moved to %target%', { replacements: { name: moving[0]?.name ?? '', target: target.label } })
-          : t('{count, plural, one {# file moved to %target%} other {# files moved to %target%}}', {
-              count: moving.length,
-              replacements: { target: target.label },
-            }),
-        t('The files could not be moved')
+        count =>
+          moving.length === 1 && count === 1
+            ? t('“%name%” moved to %target%', { replacements: { name: moving[0]?.name ?? '', target: target.label } })
+            : t('{count, plural, one {# file moved to %target%} other {# files moved to %target%}}', {
+                count,
+                replacements: { target: target.label },
+              }),
+        t('The files could not be moved'),
+        { files: moving, folders: [] }
       ).then(ok => ok && selection.clear());
     },
     [areaKey, run, actions, selection, t]
@@ -1059,6 +1719,32 @@ export const FileManager = ({
   const addFiles = (picked: readonly File[]) => {
     if (!canUploadHere || picked.length === 0) return;
     uploads.add(picked, uploadTarget);
+  };
+  // "Upload files here" of a folder's menu: the next pick goes into that folder, not the open one
+  const uploadIntoRef = useRef<FolderView | null>(null);
+  const pickUploadInto = (folder: FolderView) => {
+    uploadIntoRef.current = folder;
+    uploadInputRef.current?.click();
+  };
+  // a closed picker (cancel) leaves the next upload in the open folder
+  useEffect(() => {
+    const input = uploadInputRef.current;
+    if (!input) return undefined;
+    const forget = () => {
+      uploadIntoRef.current = null;
+    };
+    input.addEventListener('cancel', forget);
+    return () => input.removeEventListener('cancel', forget);
+  });
+  const addPickedFiles = (picked: readonly File[]) => {
+    const into = uploadIntoRef.current;
+    uploadIntoRef.current = null;
+    if (into === null) {
+      addFiles(picked);
+      return;
+    }
+    if (!canUploadHere || picked.length === 0) return;
+    uploads.add(picked, { areaKey, folderId: into.id, label: into.name, links: [] });
   };
 
   const [draggingFiles, setDraggingFiles] = useState(false);
@@ -1095,34 +1781,95 @@ export const FileManager = ({
     : {};
 
   // ─── Columns and cards ─────────────────────────────────────────────────────────────────────────────────────────
-  const showStatusOf = (file: FileView) => features.malwareScan || !isFileReleased(file.scanStatus);
+  // a state is shown only where it deviates: checked (or released unchecked where no check runs) is the normal case
+  const scanDeviates = (file: FileView) => !file.isFolder && file.scanStatus !== 'CLEAN' && !(file.scanStatus === 'SKIPPED' && !features.malwareScan);
+  const hasStatusMarks = (file: FileView) =>
+    scanDeviates(file) || (isFileReleased(file.scanStatus) && newestVersionStateOf(file) !== null) || Boolean(workingCopyLabel && file.hasWorkingCopyChanges);
+  const renderStatusMarks = (file: FileView) => (
+    <>
+      {scanDeviates(file) && <StatusBadge value={file.scanStatus} map={FILE_SCAN_STATUS} />}
+      {isFileReleased(file.scanStatus) && newestVersionStateOf(file) !== null && (
+        <StatusBadge value={newestVersionStateOf(file) ?? 'checking'} map={FILE_NEWEST_VERSION_STATE} />
+      )}
+      {workingCopyLabel && file.hasWorkingCopyChanges && (
+        <StatusBadge
+          tone="info"
+          label={workingCopyLabel}
+          icon={FilePen}
+          title={capabilities?.workingCopy?.description ?? t('A working copy holds changes that are not saved yet.')}
+        />
+      )}
+    </>
+  );
+  /** After a file's name: where a copy came from (an icon with its tooltip). */
+  const renderFileMarks = (file: FileView) => <FileOriginMark file={file} />;
+  const kindLabelOf = (entry: FileManagerEntry): string =>
+    entry.kind === 'folder' ? fileKindLabelOf({ family: 'FOLDER' }, t) : fileKindLabelOf({ ...entry.file, isFolder: entry.file.isFolder }, t);
+  // the columns of the list views, as the person chose them per view (boards RB DS-14 / DS-15; grid: none)
+  const columnView: 'table' | 'compact' = compactList ? 'compact' : 'table';
+  const visibleColumns = visibleFileListColumnsOf(
+    listPreferences.preferences.views[columnView]?.columns,
+    DEFAULT_FILE_LIST_COLUMNS[columnView],
+    fileListColumnOrderOf(columnView)
+  );
+  const shows = (column: FileListColumn) => visibleColumns.includes(column);
+  const chooseColumns = (next: readonly FileListColumn[] | null) => listPreferences.rememberColumns(columnView, next);
+  /** The column button of the toolbar (list views only) and the same menu by a right click on the header. */
+  const columnsButton =
+    displayMode === 'grid' ? null : (
+      <FileColumnsButton columns={fileListColumnOrderOf(columnView)} visible={visibleColumns} onChange={chooseColumns} />
+    );
+  const [columnMenuAnchor, setColumnMenuAnchor] = useState<{ x: number; y: number } | null>(null);
+  const openColumnMenu = (event: ReactMouseEvent<HTMLElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setColumnMenuAnchor({ x: event.clientX, y: event.clientY });
+  };
+  const sortKeyOf = (column: FileListColumn) => (features.orders.includes(column) ? column : undefined);
+  const uploaderOf = (entry: FileManagerEntry): { name: string | null | undefined; full: string | null } =>
+    entry.kind === 'folder'
+      ? { name: entry.folder.createdBy, full: personWithOnBehalfOf(entry.folder.createdBy, entry.folder.createdOnBehalfOf, t) }
+      : inTrash
+        ? { name: entry.file.deletedBy, full: entry.file.deletedBy ?? null }
+        : { name: entry.file.uploadedBy, full: personWithOnBehalfOf(entry.file.uploadedBy, entry.file.uploadedOnBehalfOf, t) };
+  const fileColumn = (
+    column: FileListColumn,
+    definition: Omit<EntityListColumn<FileManagerEntry>, 'id' | 'header' | 'sortKey' | 'sortStart'>
+  ): EntityListColumn<FileManagerEntry>[] => {
+    if (!shows(column)) return [];
+    const { label, context: labelContext } = FILE_LIST_COLUMN_LABELS[column];
+    const sortKey = inTrash ? undefined : sortKeyOf(column);
+    return [
+      {
+        id: column,
+        header: column === 'uploader' && inTrash ? t('Deleted by') : labelContext ? t(label, { context: labelContext }) : t(label),
+        sortKey,
+        sortStart: isFileListOrder(column) ? defaultFileSortDirectionOf(column) : undefined,
+        cellClassName: ROW_CELL_CLASS,
+        ...definition,
+      },
+    ];
+  };
   const columns: EntityListColumn<FileManagerEntry>[] = [
-    {
-      id: 'icon',
-      header: <span className="sr-only">{t('Type icon')}</span>,
-      className: 'w-14',
-      cell: entry =>
-        entry.kind === 'folder' ? (
-          <FileFamilyIcon family="FOLDER" size="sm" />
-        ) : entry.file.isFolder ? (
-          <FileFamilyIcon family="FOLDER" size="sm" />
-        ) : entry.file.thumbnailUrl ? (
-          <span className="flex size-8 overflow-hidden rounded-lg bg-tint">
-            <img src={entry.file.thumbnailUrl} alt="" loading="lazy" className={cn('size-full object-cover', isPageThumbnail(entry.file) && 'object-top')} />
-          </span>
-        ) : (
-          <FileFamilyIcon family={entry.file.family} size="sm" />
-        ),
-    },
     {
       id: 'name',
       header: t('Name', { context: 'file-name' }),
-      className: 'min-w-56',
+      sortKey: inTrash ? undefined : sortKeyOf('name'),
+      // the name takes the rest of the width and shortens in the middle (min 180 px)
+      className: 'w-full max-w-0 min-w-[180px]',
+      cellClassName: ROW_CELL_CLASS,
       cell: entry =>
         entry.kind === 'folder' ? (
-          <FolderNameCell folder={entry.folder} draggable={dragEnabled} dropTarget={dropTargetOf(entry.folder.id, entry.folder.name)} />
+          <span className="flex min-w-0 items-center gap-2.5">
+            <FileTypeIcon family="FOLDER" size="row" />
+            <FolderNameCell folder={entry.folder} draggable={dragEnabled} dropTarget={dropTargetOf(entry.folder.id, entry.folder.name)} />
+          </span>
         ) : (
-          <FileNameCell file={entry.file} dragItem={dragEnabled ? dragItemFor(entry.file) : null} />
+          <span className="flex min-w-0 items-center gap-2.5">
+            <FileFamilyIcon family={entry.file.isFolder ? 'FOLDER' : entry.file.family} extension={entry.file.extension} size="row" />
+            <FileNameCell file={entry.file} dragItem={dragEnabled ? dragItemFor(entry.file) : null} />
+            {renderFileMarks(entry.file)}
+          </span>
         ),
     },
     // The Folder column only where a list spans folders (search, filters).
@@ -1132,8 +1879,17 @@ export const FileManager = ({
           {
             id: 'folder',
             header: t('Folder', { context: 'file-location' }),
+            // at most 160 px, cut at the end: the name keeps the room (board RB DS-15)
+            className: 'w-[160px] max-w-[160px]',
+            cellClassName: ROW_CELL_CLASS,
             cell: (entry: FileManagerEntry) =>
-              entry.kind === 'folder' ? <EmptyValue /> : <span className="text-muted-foreground">{folderNameOf(entry.file) ?? rootLabel}</span>,
+              entry.kind === 'folder' ? (
+                <EmptyValue />
+              ) : (
+                <span className="block truncate text-muted-foreground" title={folderNameOf(entry.file) ?? rootLabel}>
+                  {folderNameOf(entry.file) ?? rootLabel}
+                </span>
+              ),
           },
         ]),
     ...(features.links
@@ -1142,122 +1898,87 @@ export const FileManager = ({
             id: 'links',
             header: t('Links', { context: 'file-links' }),
             className: 'min-w-40',
+            cellClassName: ROW_CELL_CLASS,
             cell: (entry: FileManagerEntry) => (entry.kind === 'folder' ? <EmptyValue /> : <FileLinkChips links={entry.file.links} kinds={linkKinds} />),
           },
         ]
       : []),
-    {
-      id: 'type',
-      header: t('Type', { context: 'file-type' }),
-      cell: entry =>
-        entry.kind === 'folder' || entry.file.isFolder ? (
-          t('Folder', { context: 'file-type' })
-        ) : (
-          <span className="whitespace-nowrap">
-            {t(FILE_FAMILY_LABELS[entry.file.family])}{' '}
-            {entry.file.extension && <span className="font-mono text-xs text-muted-foreground">.{entry.file.extension}</span>}
-          </span>
-        ),
-    },
-    {
-      id: 'status',
-      header: t('Status', { context: 'file-status' }),
-      cell: entry =>
-        entry.kind === 'folder' || entry.file.isFolder ? (
-          <EmptyValue />
-        ) : (
-          <span className="flex flex-wrap gap-1">
-            {showStatusOf(entry.file) && <StatusBadge value={entry.file.scanStatus} map={FILE_SCAN_STATUS} />}
-            {isFileReleased(entry.file.scanStatus) && newestVersionStateOf(entry.file) !== null && (
-              <StatusBadge value={newestVersionStateOf(entry.file) ?? 'checking'} map={FILE_NEWEST_VERSION_STATE} />
-            )}
-            {workingCopyLabel && entry.file.hasWorkingCopyChanges && (
-              <StatusBadge
-                tone="info"
-                label={workingCopyLabel}
-                icon={FilePen}
-                title={capabilities?.workingCopy?.description ?? t('A working copy holds changes that are not saved yet.')}
-              />
-            )}
-            {entry.file.originLabel && <StatusBadge tone="neutral" label={entry.file.originLabel} icon={Copy} />}
-          </span>
-        ),
-    },
-    {
-      id: 'size',
-      header: t('Size', { context: 'file-size' }),
-      className: 'text-right',
+    ...fileColumn('size', {
+      className: 'w-[84px] text-right',
+      align: 'end',
       cell: entry => (
-        <span className="whitespace-nowrap tabular-nums">{entry.kind === 'folder' ? folderContentLabel(entry.folder, t) : entry.file.isFolder ? <EmptyValue /> : fileSizeLabelOf(entry.file)}</span>
+        <span className="whitespace-nowrap tabular-nums">
+          {entry.kind === 'folder' ? (folderSizeLabel(entry.folder, t) ?? <EmptyValue />) : entry.file.isFolder ? <EmptyValue /> : fileSizeLabelOf(entry.file)}
+        </span>
       ),
-    },
-    {
-      id: 'uploadedBy',
-      header: inTrash ? t('Deleted by') : t('Uploaded by'),
+    }),
+    ...(inTrash
+      ? []
+      : [
+          ...fileColumn('updated', {
+            className: 'w-[138px]',
+            cell: entry => (
+              <FileDateText
+                value={entry.kind === 'folder' ? (entry.folder.updatedAt ?? entry.folder.createdAt) : (entry.file.updatedAt ?? entry.file.createdAt)}
+                className="text-muted-foreground"
+              />
+            ),
+          }),
+          ...fileColumn('created', {
+            className: 'w-[100px]',
+            cell: entry => (
+              <FileDateText value={entry.kind === 'folder' ? entry.folder.createdAt : entry.file.createdAt} dateOnly className="text-muted-foreground" />
+            ),
+          }),
+        ]),
+    // the kind never shortens: its column fits "PowerPoint presentation"
+    ...fileColumn('kind', {
+      className: 'w-[190px]',
+      cell: entry => <span className="whitespace-nowrap text-muted-foreground">{kindLabelOf(entry)}</span>,
+    }),
+    ...fileColumn('extension', {
+      className: 'w-[64px]',
+      cell: entry => <FileExtensionText extension={entry.kind === 'file' && !entry.file.isFolder ? entry.file.extension : null} />,
+    }),
+    // a state only where it deviates (being checked, refused, failed, unsaved changes)
+    ...fileColumn('status', {
+      className: 'w-[112px]',
       cell: entry =>
-        (entry.kind === 'folder'
-          ? personWithOnBehalfOf(entry.folder.createdBy, entry.folder.createdOnBehalfOf, t)
-          : inTrash
-            ? entry.file.deletedBy
-            : personWithOnBehalfOf(entry.file.uploadedBy, entry.file.uploadedOnBehalfOf, t)) || <EmptyValue />,
-    },
+        entry.kind === 'folder' || entry.file.isFolder || !hasStatusMarks(entry.file) ? null : (
+          <span className="flex flex-wrap gap-1">{renderStatusMarks(entry.file)}</span>
+        ),
+    }),
+    ...fileColumn('uploader', {
+      className: 'w-[118px] max-w-[140px]',
+      cell: entry => {
+        const person = uploaderOf(entry);
+        return <FilePersonText name={person.name} full={person.full} />;
+      },
+    }),
     ...(inTrash
       ? [
           {
             id: 'deleted',
             header: t('Deleted', { context: 'file-date' }),
+            cellClassName: ROW_CELL_CLASS,
             cell: (entry: FileManagerEntry) => (entry.kind === 'file' ? <DateCell value={entry.file.deletedAt} /> : null),
           },
           {
             id: 'purge',
             header: t('Removed for good'),
+            cellClassName: ROW_CELL_CLASS,
             cell: (entry: FileManagerEntry) => (entry.kind === 'file' ? <DateCell value={entry.file.purgeAfter} format="date" /> : null),
           },
         ]
-      : [
-          {
-            id: 'created',
-            header: t('Created', { context: 'file-date' }),
-            cell: (entry: FileManagerEntry) =>
-              entry.kind === 'file' ? (
-                <DateCell value={entry.file.createdAt} />
-              ) : entry.folder.createdAt ? (
-                <DateCell value={entry.folder.createdAt} />
-              ) : (
-                <EmptyValue />
-              ),
-          },
-          {
-            id: 'updated',
-            header: t('Updated', { context: 'file-date' }),
-            cell: (entry: FileManagerEntry) =>
-              entry.kind === 'file' ? (
-                <DateCell value={entry.file.updatedAt} />
-              ) : entry.folder.updatedAt ? (
-                <DateCell value={entry.folder.updatedAt} />
-              ) : (
-                <EmptyValue />
-              ),
-          },
-        ]),
+      : []),
     {
       id: 'actions',
       header: <span className="sr-only">{t('Actions', { context: 'table-column' })}</span>,
-      className: 'w-40 text-right',
+      className: inTrash ? 'w-24 text-right' : 'w-10 text-right',
+      cellClassName: ROW_CELL_CLASS,
+      // "⋯": the same menu as a right click on the row (the trash keeps its restore / delete buttons)
       cell: entry =>
-        entry.kind === 'folder' ? (
-          folderActions ? (
-            <div className="flex justify-end">
-              <FolderActionsMenu
-                folder={entry.folder}
-                depth={folderDepth(folders, entry.folder.id)}
-                actions={folderActions}
-                writesAllowed={writesAllowed}
-                maxFolderDepth={maxFolderDepth}
-              />
-            </div>
-          ) : null
-        ) : (
+        entry.kind === 'file' && inTrash ? (
           <FileItemActions
             file={entry.file}
             handlers={handlers}
@@ -1267,6 +1988,23 @@ export const FileManager = ({
             hasTrash={features.trash}
             hidesUnavailable={compact}
           />
+        ) : (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="rounded-full text-muted-foreground"
+            data-row-action-ignore
+            aria-label={
+              entry.kind === 'folder'
+                ? t('Actions for the folder %name%', { replacements: { name: entry.folder.name } })
+                : t('Actions for %name%', { replacements: { name: entry.file.name } })
+            }
+            aria-haspopup="menu"
+            onClick={event => openEntryMenu(entry, event.currentTarget)}
+          >
+            <MoreHorizontal />
+          </Button>
         ),
     },
   ];
@@ -1281,6 +2019,20 @@ export const FileManager = ({
     [navigate, drawer]
   );
 
+  // ─── Selection visuals: runs in the table, clicks on rows and tiles ──────────────────────────────────────────────
+  const selectionRuns = useMemo(() => fileSelectionRunsOf(orderedKeys, key => selection.isSelected(key)), [orderedKeys, selection]);
+  const tableRowClassName = (entry: FileManagerEntry): string => {
+    const key = getKey(entry);
+    const position = selectionRuns.positions.get(key);
+    if (position) return cn(TABLE_RUN_CLASS.base, TABLE_RUN_CLASS[position]);
+    return cn(TABLE_ROW_CLASS, selectionRuns.beforeRun.has(key) && 'border-transparent');
+  };
+  const onRowClick = (entry: FileManagerEntry, modifiers: { toggle: boolean; range: boolean }) => clickSelect(getKey(entry), modifiers);
+  const tableSort = inTrash ? null : { key: sort.orderBy, direction: sort.direction };
+  const onTableSortChange = (next: { key: string; direction: 'asc' | 'desc' } | null) => {
+    if (next && isFileListOrder(next.key)) changeSort({ orderBy: next.key, direction: next.direction });
+  };
+
   const anySelected = selection.count > 0;
   const renderCard = ({ item, onActivate }: { item: FileManagerEntry; onActivate?: (() => void) | null }) =>
     item.kind === 'folder' ? (
@@ -1293,11 +2045,15 @@ export const FileManager = ({
         maxFolderDepth={maxFolderDepth}
         draggable={dragEnabled}
         dropTarget={dropTargetOf(item.folder.id, item.folder.name)}
+        data-row-key={`folder-${String(item.folder.id)}`}
+        onSelectClick={modifiers => clickSelect(getKey(item), modifiers)}
+        selected={selection.isItemSelected(item)}
+        onOpenMenu={button => openEntryMenu(item, button)}
       />
     ) : (
       <FileCard
         file={item.file}
-        onActivate={onActivate}
+        onActivate={onActivate ?? rowAction(item)}
         handlers={handlers}
         inTrash={inTrash}
         canWrite={canWriteHere}
@@ -1307,6 +2063,11 @@ export const FileManager = ({
         hasTrash={features.trash}
         hidesUnavailable={compact}
         workingCopyLabel={workingCopyLabel}
+        data-row-key={`file-${String(item.file.id)}`}
+        onSelectClick={inTrash ? undefined : modifiers => clickSelect(getKey(item), modifiers)}
+        selected={selection.isItemSelected(item)}
+        onOpenMenu={button => openEntryMenu(item, button)}
+        kindLabel={kindLabelOf(item)}
         selection={
           canWriteHere
             ? {
@@ -1319,6 +2080,27 @@ export const FileManager = ({
         }
       />
     );
+  /** The tiles (board RB DS-13): folders in their grid, then the files under a heading; 4 columns from 1000 px. */
+  const renderTiles = (items: FileManagerEntry[]) => {
+    const folderTiles = items.filter(item => item.kind === 'folder');
+    const fileTiles = items.filter(item => item.kind === 'file');
+    const gridClass = 'grid grid-cols-1 gap-3 @min-[480px]:grid-cols-2 @min-[740px]:grid-cols-3 @min-[1000px]:grid-cols-4';
+    return (
+      <div className="@container flex flex-col gap-3">
+        {folderTiles.length > 0 && <div className={gridClass}>{folderTiles.map(item => <Fragment key={getKey(item)}>{renderCard({ item })}</Fragment>)}</div>}
+        {folderTiles.length > 0 && fileTiles.length > 0 && (
+          <h3 className="px-0.5 pt-1 text-xs font-bold tracking-[0.1em] text-muted-foreground uppercase">{t('Files', { context: 'files-label' })}</h3>
+        )}
+        {fileTiles.length > 0 && (
+          <div className={gridClass}>
+            {fileTiles.map(item => (
+              <Fragment key={getKey(item)}>{renderCard({ item, onActivate: rowAction(item) })}</Fragment>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   // ─── Toolbar and bulk bar ──────────────────────────────────────────────────────────────────────────────────────
   const targetOptions = useMemo<FilterOption[]>(() => {
@@ -1342,48 +2124,66 @@ export const FileManager = ({
     [t]
   );
   const orderOptions = useMemo<FilterOption[]>(
-    () => features.orders.map(value => ({ value, label: t(ORDER_LABELS[value], { context: 'file-order' }) })),
+    () => features.orders.flatMap(value => {
+      const label = ORDER_LABELS[value];
+      return label ? [{ value, label: t(label, { context: 'file-order' }) }] : [];
+    }),
     [features.orders, t]
   );
 
-  const bulkActions: EntityListBulkAction[] = inTrash
-    ? features.restore
-      ? [{ id: 'restore', label: m('Restore'), icon: <ArchiveRestore aria-hidden />, onClick: () => void restoreFiles(selectedFiles) }]
-      : []
-    : [
-        { id: 'move', label: m('Move'), icon: <FolderInput aria-hidden />, onClick: () => setMoveRequest({ files: selectedFiles }) },
-        ...(features.bulkLinks
-          ? [{ id: 'link', label: m('Edit links'), icon: <Link2 aria-hidden />, onClick: () => setLinkRequest(selectedFiles) }]
+  // The floating bar of a selection (board RB DS-19): ZIP (or the files' downloads), move, delete; the trash restores
+  // and deletes for good. Writes switched off say why.
+  const lockedReason = writesAllowed ? undefined : lockedMessage;
+  const selectionActions: FileSelectionBarAction[] = inTrash
+    ? [
+        ...(features.restore && canWriteHere
+          ? [{ key: 'restore', label: t('Restore', { context: 'action' }), icon: <ArchiveRestore aria-hidden />, onClick: () => void restoreFiles(selectedFiles), disabled: !writesAllowed || busy, disabledReason: lockedReason }]
           : []),
-        {
-          id: 'download',
-          label: m('Download'),
-          icon: <Download aria-hidden />,
-          onClick: () => void download(selectedFiles),
-          disabled: !selectedFiles.some(file => isFileReleased(file.scanStatus)),
-        },
-        ...(features.exports
-          ? exportTargetsFor(capabilities?.exports, selectedFiles).map<EntityListBulkAction>(target => ({
-              id: `export-${target.key}`,
-              label: target.label,
-              icon: target.icon ?? <FileOutput aria-hidden />,
-              onClick: () => setExportRequest({ targetKey: target.key, files: filesForExportTarget(target, selectedFiles) }),
-            }))
+        ...(features.purge && canWriteHere
+          ? [{ key: 'purge', label: t('Delete permanently'), icon: <Trash2 aria-hidden />, onClick: () => void purgeFiles(selectedFiles), disabled: !writesAllowed || busy, disabledReason: lockedReason, destructive: true }]
+          : []),
+      ]
+    : [
+        downloadsAsZip(selectedFiles, selectedFolders)
+          ? { key: 'zip', label: t('ZIP', { context: 'file-selection' }), icon: <Download aria-hidden />, onClick: () => void downloadEntries(selectedFiles, selectedFolders), loading: preparingArchive }
+          : {
+              key: 'download',
+              label: t('Download', { context: 'action' }),
+              icon: <Download aria-hidden />,
+              onClick: () => void download(selectedFiles),
+              disabled: !selectedFiles.some(file => isFileReleased(file.scanStatus)),
+              disabledReason: selectedFolders.length > 0 && selectedFiles.length === 0 ? t('Folders cannot be downloaded here') : t('The download unlocks after the malware check'),
+            },
+        ...(canWriteHere
+          ? [
+              { key: 'move', label: t('Move', { context: 'action' }), icon: <FolderInput aria-hidden />, onClick: () => setMoveRequest({ files: selectedFiles, folders: selectedFolders }), disabled: !writesAllowed || busy, disabledReason: lockedReason },
+              // links are a file's: offered only while no folder is selected
+              ...(features.bulkLinks && selectedFolders.length === 0
+                ? [{ key: 'link', label: t('Edit links'), icon: <Link2 aria-hidden />, onClick: () => setLinkRequest(selectedFiles), disabled: !writesAllowed || busy, disabledReason: lockedReason }]
+                : []),
+              ...(features.exports
+                ? exportTargetsFor(capabilities?.exports, selectedFiles).map<FileSelectionBarAction>(target => ({
+                    key: `export-${target.key}`,
+                    label: exportActionLabelOf(target, filesForExportTarget(target, selectedFiles).length, selectedFiles.length, t),
+                    icon: target.icon ?? <FileOutput aria-hidden />,
+                    onClick: () => requestExport(target, selectedFiles),
+                    disabled: !writesAllowed,
+                    disabledReason: lockedReason,
+                  }))
+                : []),
+              {
+                key: 'delete',
+                label: t('Delete', { context: 'action' }),
+                icon: <Trash2 aria-hidden />,
+                onClick: () => void trashEntries(selectedFiles, selectedFolders),
+                disabled: !writesAllowed || busy,
+                disabledReason: lockedReason,
+                destructive: true,
+              },
+            ]
           : []),
       ];
-  const canDeleteSelection = inTrash ? features.purge : true;
-  const bulkBar = canWriteHere ? (
-    <EntityListBulkBar
-      selection={selection}
-      actions={bulkActions}
-      onDelete={canDeleteSelection ? () => void (inTrash ? purgeFiles(selectedFiles) : trashFiles(selectedFiles)) : undefined}
-      deleteLabel={inTrash ? m('Delete permanently') : m('Delete')}
-      disabled={!writesAllowed}
-      busy={busy}
-    >
-      {!writesAllowed && <span className="text-xs text-muted-foreground">{lockedMessage}</span>}
-    </EntityListBulkBar>
-  ) : undefined;
+  const bulkBar = <FileSelectionBar count={selection.count} actions={selectionActions} onClear={selection.clear} />;
 
   const showTree = !context && !compact;
   const anyFilter = features.familyFilter || features.links || features.uploadedByMeFilter || features.createdFilter || orderOptions.length > 1;
@@ -1406,7 +2206,7 @@ export const FileManager = ({
             {orderOptions.length > 1 && (
               <FilterSelect
                 label={t('Sort by', { context: 'file-order' })}
-                allLabel={t(ORDER_LABELS[features.orders[0] ?? 'name'], { context: 'file-order' })}
+                allLabel={t(ORDER_LABELS[features.orders[0] ?? 'name'] ?? ORDER_LABELS.name ?? 'Name', { context: 'file-order' })}
                 options={orderOptions.slice(1)}
                 value={values.order}
                 onChange={value => setValue('order', value)}
@@ -1479,7 +2279,19 @@ export const FileManager = ({
           </>
         ) : undefined
       }
-      viewToggle={<EntityListViewToggle displayMode={displayMode} onDisplayModeChange={mode => setValue('view', mode === defaultView ? '' : mode)} />}
+      viewToggle={
+        <>
+          {columnsButton}
+          <EntityListViewToggle<'compact'>
+          displayMode={displayMode}
+          extraViews={EXTRA_VIEWS}
+          onDisplayModeChange={mode => {
+            listPreferences.rememberView(mode);
+            setValue('view', '');
+          }}
+          />
+        </>
+      }
       bulkBar={bulkBar}
     />
   );
@@ -1501,6 +2313,453 @@ export const FileManager = ({
             ? t('This folder is empty. Drop files here or upload.')
             : t('This folder is empty.');
 
+  const AREA_SEARCH_URL_KEYS: Readonly<Record<keyof FileAreaSearchValues, (typeof LIST_KEYS)[number]>> = {
+    q: 'sq',
+    scope: 'sscope',
+    family: 'sfamily',
+    from: 'sfrom',
+    to: 'sto',
+    size: 'ssize',
+    content: 'scontent',
+  };
+  const openAreaSearchHit = (group: FileAreaSearchGroupView, hit: FileAreaSearchHitView) => {
+    const folder = hit.folderParam === '/' ? '' : hit.folderParam;
+    if (onAreaKeyChange) {
+      onAreaKeyChange(group.areaKey);
+      setValues({ folder, tab: '', ...CLEARED_AREA_SEARCH, ...CLEARED_FILTERS });
+    } else {
+      setValues({ area: String(group.areaKey), folder, tab: '', ...CLEARED_AREA_SEARCH, ...CLEARED_FILTERS });
+    }
+    setLocationMiss(null);
+    drawer.openEdit(hit.file.id);
+  };
+  // ─── Head mode (boards RB DS-10, DS-12, DS-16, DS-22): head, toolbar and list on the page ground ─────────────────
+  const writeLockReason = areaHeadView?.writeLockReason ?? t('You may read this area, but not change it.');
+  /** Why the write actions are off: no right here, or writes are switched off on this server. */
+  const writeBlockReason = !canWriteHere ? writeLockReason : !writesAllowed ? lockedMessage : undefined;
+  /** A disabled control keeps its tooltip: the reason sits on a wrapper (a disabled button gets no pointer events). */
+  const withReason = (control: ReactNode, reason: string | undefined, key?: string) =>
+    reason ? (
+      <span key={key} title={reason} className="inline-flex">
+        {control}
+      </span>
+    ) : (
+      control
+    );
+  const importSources = headMode && features.imports && !inTrash ? (capabilities?.imports?.sources ?? []) : [];
+  const headActions = headMode ? (
+    <>
+      {headerActions}
+      {inTrash
+        ? features.emptyTrash && (
+            <Button
+              type="button"
+              variant="danger"
+              onClick={() => void emptyTrash()}
+              disabled={!canWrite || !writesAllowed || busy || trash.items.length === 0}
+            >
+              <Trash2 />
+              {t('Empty the trash')}
+            </Button>
+          )
+        : (
+            <>
+              {withReason(
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => folderActions?.onCreate?.(currentFolderId)}
+                  disabled={!editable || !folderActions?.onCreate || filterActive || folderDepth(folders, currentFolderId) >= maxFolderDepth}
+                >
+                  <FolderPlus />
+                  {t('New folder')}
+                </Button>,
+                writeBlockReason
+              )}
+              {withReason(
+                <Button type="button" variant="cta" onClick={() => uploadInputRef.current?.click()} disabled={!canUploadHere}>
+                  <Upload />
+                  {t('Upload files')}
+                </Button>,
+                writeBlockReason
+              )}
+            </>
+          )}
+    </>
+  ) : null;
+  const headAreaActions = headMode ? (
+    <>
+      {areaHeadView?.areaActions}
+      {importSources.map(source =>
+        withReason(
+          <Button
+            key={source.key}
+            type="button"
+            variant="secondary"
+            size="sm"
+            rounded="full"
+            disabled={!canUploadHere}
+            onClick={() => setOpenImportSourceKey(source.key)}
+          >
+            {source.icon ?? <FileInput aria-hidden />}
+            {t(source.label)}
+          </Button>,
+          writeBlockReason,
+          source.key
+        )
+      )}
+      {!features.partner && renderAreaMaintenance?.({ areaKey, area: areaData, inTrash })}
+      {renderAreaSettings && !features.partner && (
+        <Button
+          type="button"
+          variant="secondary"
+          size="icon-sm"
+          rounded="full"
+          aria-label={t('Area settings')}
+          title={t('Area settings')}
+          onClick={() => setSettingsOpen(true)}
+        >
+          <Settings />
+        </Button>
+      )}
+    </>
+  ) : null;
+  const headChips = headMode ? (
+    <>
+      {areaHeadView?.chips}
+      {!canWriteHere && areaHeadView?.readOnlyChip !== false && (
+        <Badge variant="neutral" title={writeLockReason} className="h-[22px] gap-1.5 px-[9px] text-xs font-semibold">
+          <Eye aria-hidden />
+          {t('Read only', { context: 'file-area' })}
+        </Badge>
+      )}
+    </>
+  ) : null;
+  const headPath = !headMode ? null : editingPath && !inTrash ? (
+    <FilePathBar initialPath={folderPathText(folders, currentFolderId)} folders={folders} onSubmit={goToLocation} onCancel={() => setEditingPath(false)} />
+  ) : (
+    <FileBreadcrumbs
+      variant="pills"
+      rootLabel={rootLabel}
+      path={path}
+      inTrash={inTrash}
+      trailLabel={filterActive && !inTrash ? searchTrailLabel : undefined}
+      onNavigate={folderId => {
+        clearFilters();
+        navigate({ kind: 'folder', folderId });
+      }}
+      dropAreaKey={dragEnabled ? areaKey : undefined}
+      siblingsOf={parentId => siblingFolders(folders, parentId)}
+      onEditPath={inTrash ? undefined : () => setEditingPath(true)}
+      leadingCrumbs={areaHeadView?.pathLeading ?? area?.leadingCrumbs ?? undefined}
+      leadingIcon={areaHeadView?.pathIcon}
+      onCopyPath={inTrash ? undefined : () => void copyText(folderPathText(folders, currentFolderId), t('Path copied'))}
+    />
+  );
+  const headMeta = !headMode
+    ? null
+    : (areaHeadView?.meta ??
+      (areaHeadView?.hideUsage ? null : (
+        <QuotaPill
+          variant="meter"
+          usedBytes={areaData?.usedBytes}
+          quotaBytes={areaData?.quotaBytes}
+          isLoading={areaQuery.isLoading}
+          note={areaData?.quotaNote}
+          parts={areaData?.usageParts}
+        />
+      )));
+
+  // the toolbar's filters: the Filter popover's fields and the active filters as chips
+  const rangeLabelOf = (from: string, to: string): string => {
+    const presetId = dateRangePresetOf({ from, to });
+    const preset = DEFAULT_DATE_RANGE_PRESETS.find(candidate => candidate.id === presetId && candidate.resolve);
+    return preset ? t(preset.label, preset.context ? { context: preset.context } : undefined) : `${from ? formatDate(from) : '…'} – ${to ? formatDate(to) : '…'}`;
+  };
+  const uploaderOptions = useMemo<FilterOption[]>(
+    () => (uploaders.data?.uploaders ?? []).map(uploader => ({ value: uploader.key, label: uploader.name })),
+    [uploaders.data]
+  );
+  const typeLabelsOf = (value: string) =>
+    parseFileTypeFilters(value)
+      .map(filter => t(FILE_TYPE_FILTER_LABELS[filter], { context: 'file-type-filter' }))
+      .join(', ');
+  const familyLabel = isFamily(values.family) ? t(FILE_FAMILY_LABELS[values.family]) : values.family;
+  const meLabel = t('Me', { context: 'file-uploader-filter' });
+  const chipLabelOf = (key: ReturnType<typeof fileFilterChipsOf>[number]['key']): string => {
+    switch (key) {
+      case 'types':
+        return t('Kind: %kinds%', { replacements: { kinds: typeLabelsOf(values.types) } });
+      case 'family':
+        return t('Kind: %kinds%', { replacements: { kinds: familyLabel } });
+      case 'updated':
+        return t('Changed: %range%', { replacements: { range: rangeLabelOf(values.ufrom, values.uto) } });
+      case 'created':
+        return t('Created: %range%', { replacements: { range: rangeLabelOf(values.from, values.to) } });
+      case 'by':
+        return t('Uploaded by: %name%', { replacements: { name: uploaderOptions.find(option => option.value === values.by)?.label ?? values.by } });
+      case 'mine':
+        return t('Uploaded by: %name%', { replacements: { name: meLabel } });
+      case 'link':
+        return linkOptions.find(option => option.value === values.link)?.label ?? values.link;
+      case 'target':
+        return t('Linked to: %name%', { replacements: { name: targetOptions.find(option => option.value === values.target)?.label ?? values.target } });
+    }
+  };
+  const activeFilterChips =
+    headMode && !inTrash
+      ? fileFilterChipsOf(Object.fromEntries(FILTER_KEYS.map(key => [key, supportsFilterKey(key) ? values[key] : ''])))
+      : [];
+  const filterChipViews: FileFilterChipView[] = activeFilterChips.map(chip => ({
+    key: chip.key,
+    label: chipLabelOf(chip.key),
+    onRemove: () => setValues(clearedFileFilterValuesOf(chip.clears)),
+  }));
+  // the popover's filters (the type menu has its own button)
+  const popoverFilterCount = activeFilterChips.filter(chip => chip.key !== 'types').length;
+  const resetPopoverFilters = () => setValues(clearedFileFilterValuesOf(['family', 'ufrom', 'uto', 'from', 'to', 'by', 'mine', 'link', 'target']));
+  const headFilterFields =
+    headMode && !inTrash ? (
+      <>
+        {features.updatedFilter && (
+          <FilterDateRange
+            label={t('Changed', { context: 'file-date' })}
+            presets
+            from={values.ufrom}
+            to={values.uto}
+            onFromChange={value => setValue('ufrom', value)}
+            onToChange={value => setValue('uto', value)}
+            onRangeChange={range => setValues({ ufrom: range.from, uto: range.to })}
+          />
+        )}
+        {features.uploadedByFilter ? (
+          <FilterSelect
+            label={t('Uploaded by')}
+            allLabel={t('Anyone')}
+            options={uploaderOptions}
+            value={values.by}
+            onChange={value => setValue('by', value)}
+            isLoading={uploaders.isLoading}
+          />
+        ) : (
+          features.uploadedByMeFilter && (
+            <FilterSelect label={t('Uploaded by')} allLabel={t('Anyone')} options={mineOptions} value={values.mine} onChange={value => setValue('mine', value)} />
+          )
+        )}
+        {features.createdFilter && (
+          <FilterDateRange
+            label={t('Created', { context: 'file-date' })}
+            presets
+            from={values.from}
+            to={values.to}
+            onFromChange={value => setValue('from', value)}
+            onToChange={value => setValue('to', value)}
+            onRangeChange={range => setValues({ from: range.from, to: range.to })}
+          />
+        )}
+        {features.familyFilter && !features.typesFilter && (
+          <FilterSelect label={t('Type', { context: 'file-type' })} allLabel={t('All types')} options={familyOptions} value={values.family} onChange={value => setValue('family', value)} />
+        )}
+        {features.links && (
+          <>
+            <FilterSelect
+              label={t('Links', { context: 'file-links' })}
+              allLabel={t('Any', { context: 'filter-option' })}
+              options={linkOptions}
+              value={values.link}
+              onChange={value => setValue('link', value)}
+            />
+            <FilterSelect
+              label={t('Linked to')}
+              allLabel={t('Anything', { context: 'filter-option' })}
+              options={targetOptions}
+              value={values.target}
+              onChange={value => setValue('target', value)}
+            />
+          </>
+        )}
+        {displayMode === 'grid' && orderOptions.length > 1 && (
+          <FilterSelect
+            label={t('Sort by', { context: 'file-order' })}
+            allLabel={t(ORDER_LABELS[features.orders[0] ?? 'name'] ?? ORDER_LABELS.name ?? 'Name', { context: 'file-order' })}
+            options={orderOptions.slice(1)}
+            value={values.order}
+            onChange={value => setValue('order', value)}
+          />
+        )}
+      </>
+    ) : null;
+  const hasPopoverFilters =
+    features.updatedFilter ||
+    features.uploadedByFilter ||
+    features.uploadedByMeFilter ||
+    features.createdFilter ||
+    (features.familyFilter && !features.typesFilter) ||
+    features.links ||
+    (displayMode === 'grid' && orderOptions.length > 1);
+  // the column menu (board RB DS-15): `columnsButton` of the columns block
+  const headToolbar = headMode ? (
+    <FileListToolbar
+      search={
+        inTrash
+          ? undefined
+          : {
+              value: everywhere ? values.sq : values.q,
+              onChange: value => setValue(everywhere ? 'sq' : 'q', value),
+              placeholder: everywhere
+                ? t('Search in all places …', { context: 'file-search' })
+                : t('Search in “%name%”…', { replacements: { name: currentFolderName } }),
+              'aria-label': everywhere ? t('Search in all places', { context: 'file-search' }) : t('Search file names'),
+              onClear: () => (everywhere ? setValues(CLEARED_AREA_SEARCH) : setValue('q', '')),
+              onKeyDown: event => {
+                if (event.key !== 'Escape') return;
+                if (everywhere) setValues(CLEARED_AREA_SEARCH);
+                else setValue('q', '');
+              },
+              inputRef: areaSearchInputRef,
+            }
+      }
+      scope={areaSearch && !inTrash ? { value: everywhere ? 'everywhere' : 'here', onChange: changeSearchScope } : null}
+      types={
+        features.typesFilter && !inTrash && !everywhere
+          ? { value: typeFilters, onChange: next => setValue('types', formatFileTypeFilters(next)), counts: typeCounts.data?.counts ?? null, onOpenChange: setTypeMenuOpen }
+          : null
+      }
+      filters={hasPopoverFilters && !inTrash && !everywhere ? headFilterFields : undefined}
+      filterCount={popoverFilterCount}
+      onResetFilters={resetPopoverFilters}
+      onFiltersOpenChange={open => {
+        if (open) setUploadersWanted(true);
+      }}
+      columns={columnsButton}
+      view={
+        everywhere && showAreaSearch
+          ? null
+          : {
+              value: displayMode,
+              onChange: mode => {
+                listPreferences.rememberView(mode);
+                setValue('view', '');
+              },
+            }
+      }
+      trailing={
+        <>
+          {inTrash && retentionDays !== null && (
+            <span className="text-[12.5px] font-bold text-muted-foreground">
+              {t('Deleted files stay here for %days% days, then they are removed for good.', { replacements: { days: retentionDays } })}
+            </span>
+          )}
+          {showTree && (
+            <Button type="button" variant="secondary" size="sm" rounded="full" className="md:hidden" onClick={() => setTreeSheetOpen(true)}>
+              <FolderTreeIcon />
+              {t('Folders')}
+            </Button>
+          )}
+        </>
+      }
+    />
+  ) : null;
+  const filterSummary =
+    filterChipViews.length > 0 && !list.isLoading && !list.hasMore ? t('{count, plural, one {# entry} other {# entries}}', { count: entries.length }) : undefined;
+
+  // the list card's states (DS-22): loading, error, empty, no results — the head and the toolbar stay
+  const listFailure = list.isError ? (list.failure ?? null) : null;
+  const listStateKind = fileListStateOf({
+    isLoading: list.isLoading || (foldersQuery.isLoading && !inTrash),
+    isError: list.isError,
+    // a known reason (the folder is gone, no access, the source is down) wins over the folders the tree still knows
+    count: listFailure ? 0 : entries.length,
+    filterActive: !inTrash && filterActive,
+  });
+  const headListState =
+    !headMode || listStateKind === 'rows' ? null : listStateKind === 'loading' ? (
+      <FileListLoading label={inTrash ? t('Loading the trash') : t('Loading “%name%” …', { replacements: { name: currentFolderName } })} />
+    ) : listStateKind === 'error' ? (
+      // the adapter's reason when it knows one (a connected drive: provider gone, folder gone, access gone; DS-22)
+      <FileStateNotice
+        tone={listFailure?.kind === 'folderMissing' ? 'warning' : listFailure?.kind === 'noAccess' ? 'mute' : 'error'}
+        role="alert"
+        icon={listFailure?.kind === 'folderMissing' ? <TriangleAlert /> : listFailure?.kind === 'noAccess' ? <Lock /> : <CloudOff />}
+        title={listFailure?.title ?? t('The files could not be loaded.')}
+        description={listFailure ? (listFailure.description ?? undefined) : t('Nothing was changed. Try again in a moment.')}
+        actions={
+          <>
+            {list.refetch && listFailure?.kind !== 'noAccess' && (
+              <Button type="button" variant={listFailure?.kind === 'folderMissing' ? 'secondary' : 'ink'} onClick={() => list.refetch?.()}>
+                <RefreshCw />
+                {listFailure?.kind === 'folderMissing' ? t('Check again') : t('Try again')}
+              </Button>
+            )}
+            {listFailure && listFailure.kind !== 'unavailable' && !inTrash && currentFolderId !== null && (
+              <Button type="button" variant="secondary" onClick={() => navigate({ kind: 'folder', folderId: null })}>
+                {t('Back to “%name%”', { replacements: { name: rootLabel } })}
+              </Button>
+            )}
+          </>
+        }
+      />
+    ) : listStateKind === 'noResults' ? (
+      <FileStateNotice
+        icon={<Search />}
+        title={t('Nothing matches your search and filters')}
+        description={t('The search and the filters find nothing in “%name%”.', { replacements: { name: rootLabel } })}
+        actions={
+          <Button type="button" variant="secondary" onClick={clearFilters}>
+            {t('Reset all', { context: 'file-filters' })}
+          </Button>
+        }
+      />
+    ) : inTrash ? (
+      <FileStateNotice icon={<Trash2 />} title={t('The trash is empty.')} />
+    ) : canUploadHere ? (
+      <FileStateNotice
+        tone="brand"
+        icon={<Upload />}
+        title={t('This folder is empty')}
+        description={
+          features.malwareScan
+            ? t('Drop files here or upload them. They are checked, then stored.')
+            : t('Drop files here or upload them.')
+        }
+        actions={
+          <>
+            <Button type="button" variant="cta" onClick={() => uploadInputRef.current?.click()}>
+              <Upload />
+              {t('Upload files')}
+            </Button>
+            {folderActions?.onCreate && folderDepth(folders, currentFolderId) < maxFolderDepth && (
+              <Button type="button" variant="secondary" onClick={() => folderActions.onCreate?.(currentFolderId)}>
+                <FolderPlus />
+                {t('New folder')}
+              </Button>
+            )}
+          </>
+        }
+      />
+    ) : (
+      <FileStateNotice icon={<FolderOpen />} title={t('This folder is empty')} description={!areaEnabled ? t('Uploads and changes are switched off for this area.') : undefined} />
+    );
+
+  const headAlerts = (
+    <>
+      {!areaEnabled && (
+        <Alert>
+          <AlertTitle>{t('Uploads and changes are switched off for this area')}</AlertTitle>
+          <AlertDescription>{t('Existing files can still be downloaded.')}</AlertDescription>
+        </Alert>
+      )}
+      {locationMiss && (
+        <Alert variant="destructive">
+          <AlertTitle>{t('This location was not found')}</AlertTitle>
+          <AlertDescription>
+            {locationMiss}
+            <span className="mt-1 block text-muted-foreground">{t('The nearest folder that exists is shown.')}</span>
+          </AlertDescription>
+        </Alert>
+      )}
+    </>
+  );
   const treeAreas = navigator ? areas : renderAreaPicker && area ? [area] : areas;
   const treeNavigator = useMemo<FolderTreeNavigator | undefined>(
     () =>
@@ -1552,7 +2811,7 @@ export const FileManager = ({
           rootLabel={rootLabel}
           path={path}
           inTrash={inTrash}
-          trailLabel={context ? context.label : filterActive ? t('Search results in all folders') : undefined}
+          trailLabel={context ? context.label : filterActive ? searchTrailLabel : undefined}
           onNavigate={folderId => {
             clearFilters();
             navigate({ kind: 'folder', folderId });
@@ -1560,6 +2819,7 @@ export const FileManager = ({
           dropAreaKey={dragEnabled ? areaKey : undefined}
           siblingsOf={context ? undefined : parentId => siblingFolders(folders, parentId)}
           onEditPath={context || inTrash ? undefined : () => setEditingPath(true)}
+          leadingCrumbs={area?.leadingCrumbs ?? undefined}
         />
       )}
       {!compact && (
@@ -1573,29 +2833,130 @@ export const FileManager = ({
   const areaHeaderSlot = renderAreaHeader && area && !compact ? renderAreaHeader({ areaKey, area: areaData }) : null;
   const areaLockSlot = renderAreaLock && area && !compact ? renderAreaLock({ areaKey, area: areaData }) : null;
   const body = (
-    <div className={cn('flex flex-col gap-4 md:flex-row', pageFill && 'md:min-h-0 md:flex-1', compact && 'min-h-0 flex-1')}>
-      {tree && <aside className="surface hidden w-64 shrink-0 overflow-hidden rounded-2xl md:flex md:flex-col">{tree}</aside>}
+    <div className={cn('flex flex-col gap-4 md:flex-row', pageFill && 'md:min-h-0 md:flex-1', compact && 'min-h-0 flex-1')} {...menuHandlers}>
+      {tree && (
+        <aside
+          className={cn(
+            'surface hidden shrink-0 overflow-hidden md:flex md:flex-col',
+            // the navigator card (board RB DS-11): 272 px, the surface corner, as tall as the window below the chrome
+            navigator
+              ? cn('w-[272px] rounded-(--surface-radius)', !pageFill && 'md:sticky md:top-[calc(var(--nav-h)+0.75rem)] md:h-[calc(100dvh-var(--nav-h)-1.5rem)] md:self-start')
+              : 'w-64 rounded-2xl'
+          )}
+        >
+          {tree}
+        </aside>
+      )}
       <div
-        className={cn('relative flex min-w-0 flex-1 flex-col', (areaHeaderSlot !== null || folderBarInMain) && 'gap-3', pageFill && 'md:min-h-0', compact && 'min-h-0')}
+        data-file-list-region=""
+        className={cn('relative flex min-w-0 flex-1 flex-col', (areaHeaderSlot !== null || folderBarInMain || headMode) && 'gap-3', pageFill && 'md:min-h-0', compact && 'min-h-0')}
         {...uploadDropHandlers}
       >
+        {headMode && (
+          <FileAreaHeader
+            tile={areaHeadView?.tile}
+            eyebrow={areaHeadView?.eyebrow}
+            title={areaHeadView?.title ?? rootLabel}
+            chips={headChips}
+            facts={areaHeadView?.facts}
+            actions={headActions}
+            areaActions={headAreaActions}
+            path={headPath}
+            meta={headMeta}
+          />
+        )}
+        {headMode && headAlerts}
         {areaHeaderSlot}
-        {folderBarInMain && (areaLockSlot === null || areaLockSlot === undefined) && folderBar}
-        {areaLockSlot !== null && areaLockSlot !== undefined ? areaLockSlot : (
+        {!headMode && folderBarInMain && (areaLockSlot === null || areaLockSlot === undefined) && folderBar}
+        {headMode && (areaLockSlot === null || areaLockSlot === undefined) && (
+          <>
+            {headToolbar}
+            {filterChipViews.length > 0 && <FileFilterChips chips={filterChipViews} onClearAll={clearFilters} summary={filterSummary} />}
+            {bulkBar && <div className="empty:hidden">{bulkBar}</div>}
+          </>
+        )}
+        {areaLockSlot !== null && areaLockSlot !== undefined ? areaLockSlot : headMode && showAreaSearch && areaSearch ? (
+          <FileAreaSearchResults
+            options={areaSearch}
+            values={{ q: values.sq, scope: values.sscope, family: values.sfamily, from: values.sfrom, to: values.sto, size: values.ssize, content: values.scontent }}
+            onChange={(key, value) => setValue(AREA_SEARCH_URL_KEYS[key], value)}
+            state={areaSearchState}
+            onOpenHit={openAreaSearchHit}
+            renderAreaIcon={renderFileAreaIcon}
+          />
+        ) : (
         <EntityListCard
           label={inTrash ? t('Trash', { context: 'files-label' }) : t('Files', { context: 'files-label' })}
-          toolbar={toolbar}
+          toolbar={headMode ? undefined : toolbar}
           isRefetching={list.isRefetching}
-          fill={variant === 'page' || compact}
+          // with the area head (boards RB DS-10/13/15): the list card is as tall as its rows, the page scrolls; the
+          // tiles lie on the page ground (no card behind them)
+          fill={(variant === 'page' && !headMode) || compact}
+          className={
+            headMode && displayMode === 'grid' && !compactList && !headListState
+              ? 'overflow-visible rounded-none bg-transparent shadow-none [backdrop-filter:none] [-webkit-backdrop-filter:none]'
+              : undefined
+          }
         >
+          {headListState ?? (compactList ? (
+            <FileCompactList
+              entries={entries}
+              folders={folders}
+              baseQuery={query}
+              useFiles={adapter.useFiles}
+              isLoading={list.isLoading || (foldersQuery.isLoading && !context && !inTrash)}
+              isFetchingMore={list.isFetchingMore}
+              hasMore={list.hasMore}
+              onLoadMore={list.loadMore}
+              error={list.isError ? (list.failure?.title ?? t('The files could not be loaded.')) : undefined}
+              emptyMessage={!inTrash && filterActive ? t('No files match the search and filters.') : emptyMessage}
+              onNestedFilesChange={onNestedFilesChange}
+              selectedKeys={new Set(selection.selectedKeys)}
+              onSelectionChange={changeCompactSelection}
+              anchorKey={selection.anchorKey}
+              onOpenFile={file => (file.isFolder ? undefined : drawer.openEdit(file.id))}
+              onOpenFolder={folder => navigate({ kind: 'folder', folderId: folder.id })}
+              kindLabelOf={kindLabelOf}
+              renderFileMarks={file => (
+                <>
+                  {renderFileMarks(file)}
+                  {/* without a Status column the deviating state follows the name */}
+                  {!shows('status') && hasStatusMarks(file) && renderStatusMarks(file)}
+                </>
+              )}
+              onOpenMenu={openEntryMenu}
+              dragItemFor={dragEnabled ? dragItemFor : undefined}
+              dropTargetOf={dragEnabled ? dropTargetOf : undefined}
+              folderDraggable={dragEnabled}
+              columns={visibleColumns}
+              sort={inTrash ? null : sort}
+              onSortChange={inTrash ? undefined : changeSort}
+              sortableOrders={features.orders}
+              onHeaderContextMenu={openColumnMenu}
+              renderFileStatus={file => (hasStatusMarks(file) ? renderStatusMarks(file) : null)}
+              uploaderOf={entry => uploaderOf(entry).full}
+            />
+          ) : (
           <EntityListBody
             displayMode={displayMode}
             columns={compact ? columns.filter(column => !COMPACT_HIDDEN_COLUMN_IDS.has(column.id)) : columns}
             renderCard={renderCard}
+            renderGridItems={inTrash ? undefined : renderTiles}
             items={entries}
             getRowKey={entry => (entry.kind === 'folder' ? `folder-${String(entry.folder.id)}` : `file-${String(entry.file.id)}`)}
             rowAction={rowAction}
-            selection={canWriteHere ? selection : undefined}
+            // the checkboxes appear while something is selected (a click selects, boards RB DS-15 / DS-25)
+            // (a compact manager in a pane keeps one click to open and its checkboxes)
+            selection={inTrash || compact ? (canWriteHere ? selection : undefined) : selection.count > 0 ? selection : undefined}
+            onRowClick={inTrash || compact ? undefined : onRowClick}
+            rowActivation={inTrash || compact ? 'click' : 'double-click'}
+            rowClassName={tableRowClassName}
+            sort={tableSort}
+            onSortChange={inTrash ? undefined : onTableSortChange}
+            sortRequired
+            onHeaderContextMenu={openColumnMenu}
+            cellPaddingX={10}
+            headerCellClassName={HEADER_CELL_CLASS}
             isLoading={list.isLoading || (foldersQuery.isLoading && !context && !inTrash)}
             isFetchingMore={list.isFetchingMore}
             hasMore={list.hasMore}
@@ -1605,8 +2966,9 @@ export const FileManager = ({
             isSearchActive={!inTrash && filterActive}
             onClearSearch={clearFilters}
             loadingMessage={inTrash ? t('Loading the trash') : t('Loading files')}
-            error={list.isError ? t('The files could not be loaded.') : undefined}
+            error={list.isError ? (list.failure?.title ?? t('The files could not be loaded.')) : undefined}
           />
+          ))}
         </EntityListCard>
         )}
         {draggingFiles && (
@@ -1654,6 +3016,21 @@ export const FileManager = ({
     </div>
   );
 
+  const uploadInput = (
+    <input
+      ref={uploadInputRef}
+      type="file"
+      multiple
+      className="hidden"
+      tabIndex={-1}
+      aria-hidden
+      accept={areaData?.allowedTypes?.length ? areaData.allowedTypes.map(type => `.${type.extension}`).join(',') : undefined}
+      onChange={event => {
+        addPickedFiles(Array.from(event.target.files ?? []));
+        event.target.value = '';
+      }}
+    />
+  );
   const pageActions = (
     <div className="flex flex-wrap items-center gap-2">
       {headerActions}
@@ -1705,32 +3082,11 @@ export const FileManager = ({
           </>
         )
       )}
-      <input
-        ref={uploadInputRef}
-        type="file"
-        multiple
-        className="hidden"
-        tabIndex={-1}
-        aria-hidden
-        accept={areaData?.allowedTypes?.length ? areaData.allowedTypes.map(type => `.${type.extension}`).join(',') : undefined}
-        onChange={event => {
-          addFiles(Array.from(event.target.files ?? []));
-          event.target.value = '';
-        }}
-      />
+      {uploadInput}
     </div>
   );
 
   // ─── The search field, the overview and the search results ────────────────────────────────────────────────────────
-  const AREA_SEARCH_URL_KEYS: Readonly<Record<keyof FileAreaSearchValues, (typeof LIST_KEYS)[number]>> = {
-    q: 'sq',
-    scope: 'sscope',
-    family: 'sfamily',
-    from: 'sfrom',
-    to: 'sto',
-    size: 'ssize',
-    content: 'scontent',
-  };
   const areaSearchField =
     areaSearch && !compact && !context ? (
       <label className="flex h-9 w-full min-w-0 items-center gap-2 rounded-lg border border-input bg-background px-3 text-[13px] focus-within:ring-2 focus-within:ring-ring sm:w-72">
@@ -1758,18 +3114,7 @@ export const FileManager = ({
         )}
       </label>
     ) : null;
-  const openAreaSearchHit = (group: FileAreaSearchGroupView, hit: FileAreaSearchHitView) => {
-    const folder = hit.folderParam === '/' ? '' : hit.folderParam;
-    if (onAreaKeyChange) {
-      onAreaKeyChange(group.areaKey);
-      setValues({ folder, tab: '', ...CLEARED_AREA_SEARCH, ...CLEARED_FILTERS });
-    } else {
-      setValues({ area: String(group.areaKey), folder, tab: '', ...CLEARED_AREA_SEARCH, ...CLEARED_FILTERS });
-    }
-    setLocationMiss(null);
-    drawer.openEdit(hit.file.id);
-  };
-  const mainOverride = showAreaSearch && areaSearch ? (
+  const mainOverride = showAreaSearch && areaSearch && !headMode ? (
     <FileAreaSearchResults
       options={areaSearch}
       values={{ q: values.sq, scope: values.sscope, family: values.sfamily, from: values.sfrom, to: values.sto, size: values.ssize, content: values.scontent }}
@@ -1782,8 +3127,20 @@ export const FileManager = ({
     renderOverview({ onSelectArea: selectArea })
   ) : null;
   const overrideBody = mainOverride !== null && (
-    <div className={cn('flex flex-col gap-4 md:flex-row', pageFill && 'md:min-h-0 md:flex-1')}>
-      {tree && <aside className="surface hidden w-64 shrink-0 overflow-hidden rounded-2xl md:flex md:flex-col">{tree}</aside>}
+    <div className={cn('flex flex-col gap-4 md:flex-row', pageFill && 'md:min-h-0 md:flex-1')} {...menuHandlers}>
+      {tree && (
+        <aside
+          className={cn(
+            'surface hidden shrink-0 overflow-hidden md:flex md:flex-col',
+            // the navigator card (board RB DS-11): 272 px, the surface corner, as tall as the window below the chrome
+            navigator
+              ? cn('w-[272px] rounded-(--surface-radius)', !pageFill && 'md:sticky md:top-[calc(var(--nav-h)+0.75rem)] md:h-[calc(100dvh-var(--nav-h)-1.5rem)] md:self-start')
+              : 'w-64 rounded-2xl'
+          )}
+        >
+          {tree}
+        </aside>
+      )}
       <div className="min-w-0 flex-1 space-y-3">
         {tree && (
           <Button type="button" variant="outline" size="sm" className="h-8 text-[13px] font-bold md:hidden" onClick={() => setTreeSheetOpen(true)}>
@@ -1797,9 +3154,12 @@ export const FileManager = ({
   );
 
   const moveFiles = moveRequest && 'files' in moveRequest ? moveRequest.files : null;
+  // one folder (its menu) or the folders of a selection with files
+  const moveFolders: readonly FolderView[] = moveRequest && 'folder' in moveRequest ? [moveRequest.folder] : moveRequest && 'files' in moveRequest ? (moveRequest.folders ?? []) : [];
   const moveFolder = moveRequest && 'folder' in moveRequest ? moveRequest.folder : null;
-  const moveSubtree = moveFolder ? folderSubtreeIds(folders, moveFolder.id) : null;
-  const moveSubtreeHeight = moveFolder ? folderSubtreeHeight(folders, moveFolder.id) : 0;
+  const movesEntries = moveFolder === null && moveFolders.length > 0;
+  const moveSubtree = moveFolders.length > 0 ? new Set(moveFolders.flatMap(folder => [...folderSubtreeIds(folders, folder.id)])) : null;
+  const moveSubtreeHeight = moveFolders.reduce((height, folder) => Math.max(height, folderSubtreeHeight(folders, folder.id)), 0);
   const sharedFolderId = moveFiles?.every(file => sameFileId(file.folderId, moveFiles[0]?.folderId ?? null)) ? (moveFiles[0]?.folderId ?? null) : undefined;
   const useMoveTargetAreas = capabilities?.moveAcrossAreas?.useMoveTargetAreas;
   const areaPicker = useMemo<MoveDialogAreaPicker | undefined>(
@@ -1808,6 +3168,12 @@ export const FileManager = ({
         ? { currentAreaKey: areaKey, useAreas: useMoveTargetAreas, useFolders: adapter.useFolders }
         : undefined,
     [features.moveAcrossAreas, useMoveTargetAreas, context, areaKey, adapter.useFolders]
+  );
+  // "Copy to …" into other areas: the adapter's copy targets, else the move targets
+  const useCopyTargetAreas = capabilities?.copyAcrossAreas?.useCopyTargetAreas;
+  const copyAreaPicker = useMemo<MoveDialogAreaPicker | undefined>(
+    () => (useCopyTargetAreas && !context ? { currentAreaKey: areaKey, useAreas: useCopyTargetAreas, useFolders: adapter.useFolders } : areaPicker),
+    [useCopyTargetAreas, context, areaKey, adapter.useFolders, areaPicker]
   );
   const depthReason = t('Folders nest at most %max% levels deep.', { replacements: { max: maxFolderDepth } });
 
@@ -1837,7 +3203,18 @@ export const FileManager = ({
           },
           areaKey,
           files: exportRequest.files,
-          onExported: () => selection.clear(),
+          onExported: () => {
+            selection.clear();
+            const skipped = exportRequest.skipped;
+            if (skipped.length > 0) {
+              notify.info(
+                t('{count, plural, one {# file skipped, the target does not take it: %names%} other {# files skipped, the target does not take them: %names%}}', {
+                  count: skipped.length,
+                  replacements: { names: skipped.map(file => file.name).join(', ') },
+                })
+              );
+            }
+          },
         })}
       {!compact && (
       <FileDrawer
@@ -1870,7 +3247,9 @@ export const FileManager = ({
         title={
           moveFolder
             ? t('Move the folder “%name%”', { replacements: { name: moveFolder.name } })
-            : moveFiles?.length === 1
+            : movesEntries
+              ? t('{count, plural, one {Move # entry} other {Move # entries}}', { count: (moveFiles?.length ?? 0) + moveFolders.length })
+              : moveFiles?.length === 1
               ? t('Move “%name%”', { replacements: { name: moveFiles[0]?.name ?? '' } })
               : t('{count, plural, one {Move # file} other {Move # files}}', { count: moveFiles?.length ?? 0 })
         }
@@ -1878,7 +3257,7 @@ export const FileManager = ({
         folders={folders}
         currentFolderId={moveFolder ? moveFolder.parentId : sharedFolderId}
         targetBlockedReason={(target, targetAreaKey, areaFolders) => {
-          if (!moveFolder || !moveSubtree) return null;
+          if (moveFolders.length === 0 || !moveSubtree) return null;
           if (targetAreaKey !== undefined && areaFolders) {
             return folderDepth(areaFolders, target) + moveSubtreeHeight > maxFolderDepth ? depthReason : null;
           }
@@ -1893,12 +3272,14 @@ export const FileManager = ({
             setCrossAreaMove({
               itemLabel: moveFolder
                 ? t('the folder “%name%”', { replacements: { name: moveFolder.name } })
-                : moveFiles?.length === 1
+                : movesEntries
+                  ? t('{count, plural, one {# entry} other {# entries}}', { count: (moveFiles?.length ?? 0) + moveFolders.length })
+                  : moveFiles?.length === 1
                   ? t('“%name%”', { replacements: { name: moveFiles[0]?.name ?? '' } })
                   : filesLabel(moveFiles?.length ?? 0, t),
               input: {
                 fileIds: moveFiles ? moveFiles.map(file => file.id) : [],
-                folderIds: moveFolder ? [moveFolder.id] : [],
+                folderIds: moveFolders.map(folder => folder.id),
                 targetAreaKey,
                 folderId: target,
               },
@@ -1909,16 +3290,70 @@ export const FileManager = ({
           if (moveFolder) {
             await actions.patchFolder(moveFolder.id, { parentFolderId: target });
             notify.success(t('Folder moved to %target%', { replacements: { target: targetName } }));
+          } else if (movesEntries) {
+            const fileIds = (moveFiles ?? []).map(file => file.id);
+            const folderIds = moveFolders.map(folder => folder.id);
+            let result: FileEntriesResult | void = undefined;
+            if (actions.moveEntries) result = await actions.moveEntries({ fileIds, folderIds, folderId: target });
+            else {
+              if (fileIds.length > 0) await actions.moveFiles(fileIds, target);
+              for (const folderId of folderIds) await actions.patchFolder(folderId, { parentFolderId: target });
+            }
+            const moved = result?.doneCount ?? fileIds.length + folderIds.length - (result?.skipped?.length ?? 0);
+            if (moved > 0) {
+              notify.success(t('{count, plural, one {# entry moved to %target%} other {# entries moved to %target%}}', { count: moved, replacements: { target: targetName } }));
+            }
+            notifySkipped(result, moveFiles ?? [], moveFolders);
+            selection.clear();
           } else if (moveFiles) {
-            await actions.moveFiles(
+            const answer = await actions.moveFiles(
               moveFiles.map(file => file.id),
               target
             );
-            notify.success(t('{count, plural, one {# file moved} other {# files moved}}', { count: moveFiles.length }));
+            const result = isFileEntriesResult(answer) ? answer : undefined;
+            const moved = result?.doneCount ?? moveFiles.length - (result?.skipped?.length ?? 0);
+            if (moved > 0) notify.success(t('{count, plural, one {# file moved} other {# files moved}}', { count: moved }));
+            notifySkipped(result, moveFiles, []);
             selection.clear();
           }
         }}
       />
+      {actions.copyEntries && (
+        <MoveDialog
+          mode="copy"
+          open={copyRequest !== null}
+          onOpenChange={open => !open && setCopyRequest(null)}
+          title={
+            copyRequest && copyRequest.files.length + copyRequest.folders.length === 1
+              ? t('Copy “%name%”', { context: 'file-copy', replacements: { name: (copyRequest.files[0]?.name ?? copyRequest.folders[0]?.name) || '' } })
+              : t('{count, plural, one {Copy # entry} other {Copy # entries}}', { context: 'file-copy', count: (copyRequest?.files.length ?? 0) + (copyRequest?.folders.length ?? 0) })
+          }
+          rootLabel={rootLabel}
+          folders={folders}
+          currentFolderId={copyRequest?.files[0]?.folderId ?? copyRequest?.folders[0]?.parentId ?? null}
+          targetBlockedReason={(target, targetAreaKey) => {
+            // a folder is not copied into itself (in its own area)
+            if (!copyRequest || copyRequest.folders.length === 0 || target === null) return null;
+            if (targetAreaKey !== undefined && String(targetAreaKey) !== String(areaKey)) return null;
+            const subtree = new Set(copyRequest.folders.flatMap(folder => [...folderSubtreeIds(folders, folder.id)]));
+            return subtree.has(String(target)) ? t('A folder cannot be copied into itself.') : null;
+          }}
+          writesAllowed={editable}
+          areaPicker={copyAreaPicker}
+          onMove={async (target, targetAreaKey) => {
+            if (!copyRequest || !actions.copyEntries) return;
+            const fileIds = copyRequest.files.map(file => file.id);
+            const folderIds = copyRequest.folders.map(folder => folder.id);
+            const otherArea = targetAreaKey !== undefined && String(targetAreaKey) !== String(areaKey) ? targetAreaKey : undefined;
+            const result = await actions.copyEntries({ fileIds, folderIds, folderId: target, ...(otherArea !== undefined ? { targetAreaKey: otherArea } : {}) });
+            const copied = result?.doneCount ?? fileIds.length + folderIds.length - (result?.skipped?.length ?? 0);
+            if (copied > 0) notify.success(t('{count, plural, one {# entry copied} other {# entries copied}}', { context: 'file-copy', count: copied }));
+            notifySkipped(result, copyRequest.files, copyRequest.folders);
+            if (otherArea === undefined) list.refetch?.();
+            selection.clear();
+          }}
+        />
+      )}
       {previewMove && moveItems && features.moveAcrossAreas && (
         <MoveAcrossAreasDialog
           request={crossAreaMove}
@@ -2013,6 +3448,16 @@ export const FileManager = ({
         </SheetContent>
       </Sheet>
       <UploadTray queue={uploads} scansUploads={features.malwareScan} />
+      <FileMenuAtPoint anchor={menu?.anchor ?? null} onClose={closeMenu} label={menu ? menuLabel(menu.target) : ''}>
+        {menu && renderMenuItems(menu.target)}
+      </FileMenuAtPoint>
+      <FileColumnMenuAtPoint
+        anchor={columnMenuAnchor}
+        onClose={() => setColumnMenuAnchor(null)}
+        columns={fileListColumnOrderOf(columnView)}
+        visible={visibleColumns}
+        onChange={chooseColumns}
+      />
       {renderAreaSettings && !features.partner && area && renderAreaSettings({ open: settingsOpen, onClose: () => setSettingsOpen(false), areaKey, area: areaData })}
     </>
   );
@@ -2085,6 +3530,36 @@ export const FileManager = ({
         >
           {overrideBody}
         </PageFrame>
+        {overlays}
+      </FileDndProvider>
+    );
+  }
+
+  if (headMode) {
+    // no page title: the area's head is the heading (board RB DS-10); the frame keeps the page inset and `fill`
+    const areaPickerBelowMd = areaPickerSlot && <div className="md:hidden">{areaPickerSlot}</div>;
+    return (
+      <FileDndProvider enabled={dragEnabled} canDrop={canDrop} onDrop={onDrop}>
+        {variant === 'embedded' ? (
+          <div data-slot="file-manager" className="flex flex-col gap-3">
+            {areaPickerBelowMd}
+            {body}
+            {uploadInput}
+          </div>
+        ) : (
+          <div
+            data-page-frame=""
+            data-page-fill={pageFill ? '' : undefined}
+            data-slot="file-manager"
+            className={cn('flex flex-col', pageFill && 'md:h-[calc(100dvh_-_var(--nav-h))] md:min-h-[520px]')}
+          >
+            <div className={cn('flex flex-col gap-3', pageFill && 'md:min-h-0 md:flex-1', PAGE_INSET_CLASS)}>
+              {areaPickerBelowMd}
+              {body}
+              {uploadInput}
+            </div>
+          </div>
+        )}
         {overlays}
       </FileDndProvider>
     );

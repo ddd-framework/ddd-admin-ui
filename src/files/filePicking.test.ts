@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { acceptsImageFiles, isFilePickable } from './filePicking.ts';
+import { acceptsFilesOfPolicy, acceptsImageFiles, isFilePickable } from './filePicking.ts';
 import type { FileView } from './fileView.ts';
 
 const file = (extension: string, family: FileView['family'], scanStatus: FileView['scanStatus'] = 'CLEAN'): FileView => ({
@@ -30,5 +30,17 @@ describe('file picking', () => {
     assert.equal(acceptsImageFiles(file('HEIC', 'IMAGE')), true);
     assert.equal(acceptsImageFiles(file('svg', 'IMAGE')), false);
     assert.equal(acceptsImageFiles(file('pdf', 'PDF')), false);
+  });
+});
+
+describe('acceptsFilesOfPolicy', () => {
+  it('takes files of the policy only: family, extension, size; never a folder', () => {
+    const accepts = acceptsFilesOfPolicy({ families: ['IMAGE'], extensions: ['jpg', 'png', 'heic'], maxBytes: 100 });
+    assert.equal(accepts(file('JPG', 'IMAGE')), true);
+    assert.equal(accepts(file('tiff', 'IMAGE')), false);
+    assert.equal(accepts(file('pdf', 'PDF')), false);
+    assert.equal(accepts({ ...file('png', 'IMAGE'), sizeBytes: 101 }), false);
+    assert.equal(accepts({ ...file('png', 'IMAGE'), sizeBytes: 101, hasNoSize: true }), true);
+    assert.equal(accepts({ ...file('png', 'IMAGE'), isFolder: true }), false);
   });
 });

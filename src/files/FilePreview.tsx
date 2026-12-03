@@ -147,7 +147,7 @@ export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter,
   if (trashed) {
     return (
       <Panel className={className}>
-        <FileFamilyIcon family={file.family} size="lg" />
+        <FileFamilyIcon family={file.family} extension={file.extension} size="lg" />
         <p className="max-w-sm text-[13px] text-muted-foreground">{t('Files in the trash have no preview. Restore the file to see it.')}</p>
       </Panel>
     );
@@ -156,7 +156,7 @@ export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter,
   if (!released) {
     return (
       <Panel className={className}>
-        <FileFamilyIcon family={file.family} size="lg" />
+        <FileFamilyIcon family={file.family} extension={file.extension} size="lg" />
         <StatusBadge value={file.scanStatus} map={FILE_SCAN_STATUS} />
         <p className="max-w-sm text-[13px] text-muted-foreground">{t(SCAN_STATUS_EXPLANATION[file.scanStatus])}</p>
       </Panel>
@@ -166,7 +166,7 @@ export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter,
   if (kind === 'none' || (kind === 'sanitized-image' && preview.failed)) {
     return (
       <Panel className={className}>
-        <FileFamilyIcon family={file.family} size="lg" />
+        <FileFamilyIcon family={file.family} extension={file.extension} size="lg" />
         <p className="max-w-sm text-[13px] text-muted-foreground">{noPreviewText(file, t)}</p>
       </Panel>
     );
@@ -174,7 +174,7 @@ export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter,
   if (preview.failed) {
     return (
       <Panel className={className}>
-        <FileFamilyIcon family={file.family} size="lg" />
+        <FileFamilyIcon family={file.family} extension={file.extension} size="lg" />
         <p className="max-w-sm text-[13px] text-muted-foreground">{t('No preview could be made of this file. Download it to open it.')}</p>
         {preview.error && <p className="max-w-sm text-xs text-muted-foreground">{preview.error}</p>}
       </Panel>
@@ -183,7 +183,7 @@ export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter,
   if (preview.pending) {
     return (
       <Panel className={cn(fills && 'min-h-56 flex-1 justify-center', className)}>
-        <FileFamilyIcon family={file.family} size="lg" />
+        <FileFamilyIcon family={file.family} extension={file.extension} size="lg" />
         <p className="max-w-sm text-[13px] text-muted-foreground" role="status">
           {t('The preview is being prepared. This can take a moment for a large document.')}
         </p>
@@ -193,7 +193,7 @@ export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter,
   if (preview.error) {
     return (
       <Panel className={className}>
-        <FileFamilyIcon family={file.family} size="lg" />
+        <FileFamilyIcon family={file.family} extension={file.extension} size="lg" />
         <p className="max-w-sm text-[13px] text-destructive">{preview.error}</p>
       </Panel>
     );

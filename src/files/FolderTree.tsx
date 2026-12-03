@@ -5,31 +5,39 @@ import {
   ChevronRight,
   Cloud,
   Copy,
+  FlaskRound,
   Folder,
   FolderInput,
   FolderOpen,
   FolderPen,
   FolderPlus,
+  FolderUser,
   Globe,
+  Handshake,
   HardDrive,
   House,
+  Inbox,
   Layers,
   Library,
   Link,
+  Lock,
   MoreHorizontal,
   Search,
   Trash2,
   User,
+  UsersRound,
 } from 'lucide-react';
-import { type KeyboardEvent, type ReactNode, useMemo, useState } from 'react';
+import { type ComponentType, type KeyboardEvent, type ReactNode, useMemo, useState } from 'react';
 
 import { useTranslate } from '../i18n/useTranslate.ts';
 import { Button } from '../primitives/button.tsx';
 import { cn } from '../primitives/cn.ts';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '../primitives/dropdown-menu.tsx';
+import { CONTROL_SURFACE_CLASS } from '../primitives/fieldSurface.ts';
 import { Skeleton } from '../primitives/skeleton.tsx';
+import { NAV_ICON_CLASS, NAV_ROW_ACTIVE_CLASS as SHELL_NAV_ROW_ACTIVE_CLASS, NAV_ROW_CLASS as SHELL_NAV_ROW_CLASS } from '../logic/pure/navClasses.ts';
 import { DROP_ACTIVE_CLASS, DROP_CANDIDATE_CLASS, type FileDropTarget, useFileDraggable, useFileDropTarget } from './fileDragAndDrop.tsx';
-import { buildFileAreaTree } from './fileAreaTree.ts';
+import { buildFileAreaTree, type FileAreaTreeEntry } from './fileAreaTree.ts';
 import {
   type FileAreaGroupView,
   type FileAreaIconKind,
@@ -82,9 +90,10 @@ export interface FolderTreeProps {
   maxFolderDepth?: number;
   className?: string;
   /**
-   * Draws the areas as a navigator: a filter field, "Overview", sections, groups (collapsed above a count) and
-   * connections with their areas, each with its icon, second line and state; the open area's folders under its row.
-   * Without it, several areas are plain roots.
+   * Draws the areas as a navigator card (board RB DS-11): a filter field, "Overview", sections (a heading with a count,
+   * the first rows and "N more"), groups (collapsed above a count; a World with its mark) and connections (the
+   * account with its logo and state dot) with their areas, each with its icon; the open area as the active pill. No
+   * folders: they are walked in the folder bar and the list. Without it, several areas are plain roots.
    */
   navigator?: FolderTreeNavigator;
 }
@@ -98,8 +107,12 @@ export interface FolderTreeNavigator {
   /** An "Overview" row at the top (no area open); absent = none. */
   onSelectOverview?: () => void;
   isOverviewActive?: boolean;
+  /** `false` leaves the "Overview" row out although the manager has an overview (a host that always opens an area). */
+  showOverviewEntry?: boolean;
   /** Rows below the areas (a host action such as connecting another drive). */
   footer?: ReactNode;
+  /** The navigator's foot, below a line at the bottom of the card (a switch such as "Show test areas"). */
+  bottom?: ReactNode;
 }
 
 const ROW_CLASS =
@@ -231,6 +244,7 @@ const TreeNode = ({
           drag.isDragging && 'opacity-50'
         )}
         style={{ paddingLeft: `${(depth + indent) * 14}px` }}
+        data-file-folder-id={String(folder.id)}
         {...drag.dragProps}
         {...drop.dropProps}
       >
@@ -310,6 +324,10 @@ interface RootRowProps {
   statusLabel?: string | null;
   /** The navigator's grayed row of an area that cannot be read right now. */
   dim?: boolean;
+  /** The area the row stands for (its context menu); absent for Overview and Trash. */
+  areaKey?: FileAreaKey;
+  /** A tooltip of the row (the full name, its kind, its account). */
+  title?: string;
 }
 
 /** A state dot (`warning`, `error`; nothing for `ok`) with its label as text for a warning, as a tooltip otherwise. */
@@ -323,12 +341,14 @@ const StatusDot = ({ status, label }: { status: FileAreaStatus | null | undefine
   );
 };
 
-const RootRow = ({ icon, label, active, onClick, trailing, dropTarget = null, depth = 0, status, statusLabel, dim = false }: RootRowProps) => {
+const RootRow = ({ icon, label, active, onClick, trailing, dropTarget = null, depth = 0, status, statusLabel, dim = false, areaKey, title }: RootRowProps) => {
   const drop = useFileDropTarget(dropTarget);
   return (
     <div
       className={cn(ROW_CLASS, 'pl-1', active && ROW_ACTIVE_CLASS, dim && !active && 'opacity-60', drop.isCandidate && DROP_CANDIDATE_CLASS, drop.isOver && DROP_ACTIVE_CLASS)}
       style={depth > 0 ? { paddingLeft: `${4 + depth * 14}px` } : undefined}
+      data-file-area-key={areaKey === undefined ? undefined : String(areaKey)}
+      title={title}
       {...drop.dropProps}
     >
       <button
@@ -347,25 +367,174 @@ const RootRow = ({ icon, label, active, onClick, trailing, dropTarget = null, de
   );
 };
 
-const AREA_ICONS: Readonly<Record<FileAreaIconKind, typeof Folder>> = {
+type AreaIconComponent = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
+
+/** A provider's shared drive: a drive with two people above it (lucide has no such icon; drawn in its stroke style). */
+const TeamDriveIcon: AreaIconComponent = ({ className, ...props }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+    <path d="M3 14h18v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    <path d="M7 17.5h.01" />
+    <circle cx="9" cy="6.5" r="2.5" />
+    <path d="M4.8 11.5a4.3 4.3 0 0 1 8.4 0" />
+    <circle cx="16.5" cy="7.5" r="2" />
+    <path d="M15 11.5a3 3 0 0 1 5 0" />
+  </svg>
+);
+
+const AREA_ICONS: Readonly<Record<FileAreaIconKind, AreaIconComponent>> = {
   library: Library,
   personal: User,
   world: Globe,
   campaign: Layers,
   folder: Folder,
-  sharedDrive: HardDrive,
+  sharedDrive: UsersRound,
+  teamDrive: TeamDriveIcon,
+  sharedFolder: FolderUser,
+  myDrive: HardDrive,
   drive: HardDrive,
   connection: Cloud,
+  team: UsersRound,
+  internal: Lock,
+  shared: Handshake,
+  inbox: Inbox,
+  test: FlaskRound,
   area: HardDrive,
 };
 
-const areaIcon = (kind: FileAreaIconKind | null | undefined, active: boolean) => {
+const areaIcon = (kind: FileAreaIconKind | null | undefined, className = 'text-muted-foreground', sizeClass = 'size-4') => {
   const Icon = AREA_ICONS[kind ?? 'area'] ?? HardDrive;
-  return <Icon aria-hidden className={cn('size-4 shrink-0', active ? 'text-primary-emphasis' : 'text-muted-foreground')} />;
+  return <Icon aria-hidden className={cn('shrink-0', sizeClass, className)} />;
 };
 
+/** The navigator's icon sizes, as in the main menu: 18 px on the first level, 16 px below (`NAV_ICON_CLASS`). */
+const NAV_TOP_ICON_SIZE = NAV_ICON_CLASS;
+const NAV_CHILD_ICON_SIZE = 'size-4 [stroke-width:1.75]';
+
 /** The navigator's icon of an area kind (the search groups draw the same). */
-export const renderFileAreaIcon = (kind: FileAreaIconKind | null | undefined): ReactNode => areaIcon(kind, false);
+export const renderFileAreaIcon = (kind: FileAreaIconKind | null | undefined): ReactNode => areaIcon(kind);
+
+/** The navigator's 18 px mark of a group (a World's initials) on the brand surface. */
+const AreaMark = ({ text }: { text: string }) => (
+  <span
+    aria-hidden
+    className="inline-flex size-[18px] shrink-0 items-center justify-center rounded-[6px] bg-surface-brand text-[9.5px] font-extrabold tracking-[-0.02em] text-surface-brand-foreground"
+  >
+    {text}
+  </span>
+);
+
+/** The open / close chevron at the end of a navigator row (16 px, like the main menu's groups); turns up when open. */
+const DisclosureChevron = ({ open, active = false }: { open: boolean; active?: boolean }) => (
+  <ChevronDown
+    aria-hidden
+    className={cn(
+      'size-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none',
+      active ? 'text-nav-active-icon' : 'text-muted-foreground',
+      open && 'rotate-180'
+    )}
+  />
+);
+
+/** The inset of a navigator row: the main menu's 12 px, plus 16 px per level (a narrow step from the parent's icon). */
+const navInsetOf = (depth: number): string | undefined => (depth > 0 ? `${12 + depth * 16}px` : undefined);
+
+/** A small neutral badge after a row's name (`Test`). */
+const RowBadge = ({ text }: { text: string }) => (
+  <span className="inline-flex h-[18px] shrink-0 items-center rounded-full bg-tint px-1.5 text-[10.5px] font-semibold text-muted-foreground">{text}</span>
+);
+
+/** The state dot of a connection or an area (8 px): `ok` green, `warning` orange, `error` red; its label for screen readers. */
+const StateDot = ({ status, label }: { status: FileAreaStatus; label?: string | null }) => (
+  <span className="ml-auto flex shrink-0 items-center" title={label ?? undefined}>
+    <span aria-hidden className={cn('size-2 rounded-full', status === 'error' ? 'bg-destructive' : status === 'warning' ? 'bg-warning' : 'bg-success')} />
+    {label && <span className="sr-only">{label}</span>}
+  </span>
+);
+
+/**
+ * One row of the navigator card, as a row of the main menu (`NAV_ROW_CLASS` of the shell: 36 px, 12 px inset, icon and
+ * label 12 px apart, the row radius `--nav-row-radius`): the icon on the common left edge, then the name, badge, count,
+ * state dot and, for a row with children, the chevron at the end. Each level indents 16 px.
+ */
+const NAV_ROW_CLASS = cn(SHELL_NAV_ROW_CLASS, 'group/navrow shrink-0 whitespace-nowrap focus-visible:ring-inset motion-reduce:transition-none');
+const NAV_ROW_ACTIVE_CLASS = SHELL_NAV_ROW_ACTIVE_CLASS;
+
+/** A host's own row in the navigator (`footer`, `bottom`: "Connect a drive", a switch) takes the rows' class and icon size. */
+export const FILE_NAVIGATOR_ROW_CLASS = NAV_ROW_CLASS;
+export const FILE_NAVIGATOR_ICON_CLASS = NAV_ICON_CLASS;
+
+interface NavigatorRowProps {
+  depth?: number;
+  /** The chevron at the end of the row (`open` / `closed`); `null` = a row without children (no chevron). */
+  disclosure?: 'open' | 'closed' | null;
+  icon: ReactNode;
+  label: ReactNode;
+  active?: boolean;
+  dimmed?: boolean;
+  /** A count after the label (a group's areas, a section of a few). */
+  count?: number | null;
+  badge?: string | null;
+  status?: FileAreaStatus | null;
+  statusLabel?: string | null;
+  onClick: () => void;
+  ariaExpanded?: boolean;
+  title?: string;
+  areaKey?: FileAreaKey;
+  dropTarget?: FileDropTarget | null;
+  className?: string;
+}
+
+const NavigatorRow = ({
+  depth = 0,
+  disclosure = null,
+  icon,
+  label,
+  active = false,
+  dimmed = false,
+  count,
+  badge,
+  status,
+  statusLabel,
+  onClick,
+  ariaExpanded,
+  title,
+  areaKey,
+  dropTarget = null,
+  className,
+}: NavigatorRowProps) => {
+  const drop = useFileDropTarget(dropTarget);
+  return (
+    <button
+      type="button"
+      data-tree-row=""
+      data-file-area-key={areaKey === undefined ? undefined : String(areaKey)}
+      data-active={active ? '' : undefined}
+      aria-current={active ? 'page' : undefined}
+      aria-expanded={ariaExpanded}
+      title={title}
+      onClick={onClick}
+      className={cn(
+        NAV_ROW_CLASS,
+        active && NAV_ROW_ACTIVE_CLASS,
+        dimmed && !active && 'text-muted-foreground',
+        drop.isCandidate && DROP_CANDIDATE_CLASS,
+        drop.isOver && DROP_ACTIVE_CLASS,
+        className
+      )}
+      style={{ paddingInlineStart: navInsetOf(depth) }}
+      {...drop.dropProps}
+    >
+      {icon}
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {badge && <RowBadge text={badge} />}
+      {typeof count === 'number' && (
+        <span className={cn('shrink-0 text-xs font-semibold tabular-nums', active ? 'text-inherit opacity-75' : 'text-muted-foreground')}>{count}</span>
+      )}
+      {status && status !== 'ok' && <StateDot status={status} label={statusLabel} />}
+      {disclosure !== null && <DisclosureChevron open={disclosure === 'open'} active={active} />}
+    </button>
+  );
+};
 
 /** Arrow keys, Home and End move the focus between the rows of a tree (each row is one tab stop of its own). */
 const moveTreeFocus = (event: KeyboardEvent<HTMLElement>) => {
@@ -407,6 +576,7 @@ export const FolderTree = ({
   const [expandedState, setExpandedState] = useState<ReadonlySet<string>>(new Set());
   const [navigatorFilter, setNavigatorFilter] = useState('');
   const [toggledGroups, setToggledGroups] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const [expandedSections, setExpandedSections] = useState<ReadonlySet<string>>(new Set());
 
   const childrenOf = useMemo(() => {
     const map = new Map<string | null, FolderView[]>();
@@ -499,116 +669,181 @@ export const FolderTree = ({
       openAreaKey: areaKey === '' ? null : areaKey,
       toggledGroups,
       collapseAbove: navigator.collapseAbove,
+      expandedSections,
     });
     const filtering = navigatorFilter.trim() !== '';
+    const inArea = location.kind === 'folder';
+    const iconClass = (active: boolean) => (active ? 'text-nav-active-icon' : 'text-muted-foreground');
     const areaRow = (area: FileAreaRefView, depth: number) => {
       const selected = areaKey !== '' && String(area.key) === String(areaKey);
+      const active = selected && inArea;
       const acceptsDrop = dragEnabled && (selected || crossAreaDrops);
+      const rowDepth = depth + (area.depth ?? 0);
       return (
         <li key={`area-${String(area.key)}`}>
-          <RootRow
-            icon={areaIcon(area.iconKind, selected && atRoot)}
+          <NavigatorRow
+            areaKey={area.key}
+            title={area.tooltip ?? undefined}
+            depth={rowDepth}
+            icon={areaIcon(area.iconKind, iconClass(active), rowDepth > 0 ? NAV_CHILD_ICON_SIZE : NAV_TOP_ICON_SIZE)}
             label={area.name}
-            active={selected && atRoot}
-            depth={depth}
+            active={active}
+            dimmed={area.dimmed === true}
+            badge={area.badge}
             status={area.status}
             statusLabel={area.statusLabel}
-            dim={area.status === 'warning' || area.status === 'error'}
             onClick={() => (selected ? onNavigate({ kind: 'folder', folderId: null }) : onSelectArea(area.key))}
-            trailing={selected ? rootTrailing : undefined}
             dropTarget={acceptsDrop ? { areaKey: area.key, folderId: null, label: area.name } : null}
           />
-          {selected && folderListAt(depth)}
         </li>
       );
     };
-    return (
-      <nav aria-label={t('Places', { context: 'files-navigator' })} className={cn('flex min-h-0 flex-col', className)} onKeyDown={moveTreeFocus}>
-        <div className="shrink-0 px-2 pt-2">
-          <label className="flex h-8 items-center gap-2 rounded-md border border-input bg-background px-2 text-[13px] text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
-            <Search aria-hidden className="size-3.5 shrink-0" />
-            <input
-              type="search"
-              value={navigatorFilter}
-              onChange={event => setNavigatorFilter(event.target.value)}
-              placeholder={t('Find a place …', { context: 'files-navigator' })}
-              aria-label={t('Find a place', { context: 'files-navigator' })}
-              className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
-            />
-          </label>
-        </div>
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-2">
-          {navigator.onSelectOverview && !filtering && (
-            <RootRow
-              icon={<House aria-hidden className={cn('size-4 shrink-0', navigator.isOverviewActive ? 'text-primary-emphasis' : 'text-muted-foreground')} />}
-              label={t('Overview', { context: 'files-navigator' })}
-              active={navigator.isOverviewActive === true}
-              onClick={navigator.onSelectOverview}
-            />
-          )}
-          {sections.length === 0 && <p className="px-2 py-3 text-[13px] text-muted-foreground">{t('No place matches “%text%”.', { context: 'files-navigator', replacements: { text: navigatorFilter.trim() } })}</p>}
-          {sections.map(section => (
-            <section key={section.key} aria-label={section.label || undefined}>
-              {section.label && <h3 className="px-2 pb-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">{section.label}</h3>}
-              <ul className="space-y-0.5">
-                {section.entries.map(entry => {
-                  if (entry.kind === 'area') return areaRow(entry.area, 0);
-                  const { group } = entry;
-                  if (group.kind === 'connection') {
-                    return (
-                      <li key={`group-${group.key}`} className="pt-1">
-                        <div className="flex min-w-0 items-center gap-2 px-1 py-1" title={group.detail ?? undefined}>
-                          {areaIcon(group.iconKind ?? 'connection', false)}
-                          <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                            <span className="truncate text-[13px] font-semibold text-foreground">{group.label}</span>
-                            {group.detail && <span className="truncate text-[11px] text-muted-foreground">{group.detail}</span>}
-                          </span>
-                          <StatusDot status={group.status} label={group.statusLabel} />
-                        </div>
-                        <ul className="space-y-0.5">
-                          {entry.areas.length > 0 ? (
-                            entry.areas.map(area => areaRow(area, 1))
-                          ) : (
-                            <li className="py-1 pl-8 text-[12px] text-muted-foreground">{t('Nothing released yet', { context: 'files-navigator' })}</li>
-                          )}
-                        </ul>
-                      </li>
-                    );
-                  }
-                  const toggleGroup = () => setToggledGroups(previous => new Map(previous).set(group.key, !entry.isOpen));
-                  return (
-                    <li key={`group-${group.key}`}>
-                      <div className={cn(ROW_CLASS, 'pl-1')}>
-                        <button
-                          type="button"
-                          data-tree-row=""
-                          onClick={toggleGroup}
-                          aria-expanded={entry.isOpen}
-                          className="flex h-full min-w-0 flex-1 items-center gap-2 rounded text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                        >
-                          {areaIcon(group.iconKind ?? 'folder', false)}
-                          <span className="min-w-0 flex-1 truncate">{group.label}</span>
-                          <span className="shrink-0 text-[11px] font-semibold text-muted-foreground tabular-nums">{entry.count}</span>
-                          {entry.isOpen ? <ChevronDown aria-hidden className="size-3.5 shrink-0" /> : <ChevronRight aria-hidden className="size-3.5 shrink-0" />}
-                        </button>
-                      </div>
-                      {entry.isOpen && <ul className="space-y-0.5">{entry.areas.map(area => areaRow(area, 1))}</ul>}
-                    </li>
-                  );
-                })}
+    const groupIcon = (group: FileAreaGroupView, fallback: FileAreaIconKind) =>
+      group.iconNode ?? (group.mark ? <AreaMark text={group.mark} /> : areaIcon(group.iconKind ?? fallback, undefined, NAV_TOP_ICON_SIZE));
+    const entryRow = (entry: FileAreaTreeEntry) => {
+      if (entry.kind === 'area') return areaRow(entry.area, 0);
+      const { group } = entry;
+      const toggleGroup = () => setToggledGroups(previous => new Map(previous).set(group.key, !entry.isOpen));
+      if (group.kind === 'connection') {
+        // an account: a row of two lines (address, connection name) that opens and closes like a group
+        return (
+          <li key={`group-${group.key}`} className="mt-0.5">
+            <button
+              type="button"
+              data-tree-row=""
+              aria-expanded={entry.isOpen}
+              onClick={toggleGroup}
+              title={group.tooltip ?? group.detail ?? undefined}
+              className={cn(NAV_ROW_CLASS, 'h-auto min-h-11 py-1 pointer-coarse:h-auto', group.dimmed && 'text-muted-foreground')}
+            >
+              <span className="inline-flex size-[1.125rem] shrink-0 items-center justify-center [&>svg]:size-[1.125rem]">{groupIcon(group, 'connection')}</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className={cn('truncate text-sm leading-[18px] font-semibold', !group.dimmed && 'text-foreground')}>{group.label}</span>
+                {group.detail && <span className="truncate text-[11.5px] leading-[15px] font-medium text-muted-foreground">{group.detail}</span>}
+              </span>
+              {group.badge && <RowBadge text={group.badge} />}
+              {group.status && <StateDot status={group.status} label={group.statusLabel} />}
+              <DisclosureChevron open={entry.isOpen} />
+            </button>
+            {entry.isOpen && (
+              <ul className="mt-0.5 flex flex-col gap-0.5">
+                {entry.areas.length > 0 ? (
+                  entry.areas.map(area => areaRow(area, 1))
+                ) : (
+                  <li className="py-1.5 pe-3 ps-14 text-[12px] text-muted-foreground">{t('Nothing released yet', { context: 'files-navigator' })}</li>
+                )}
               </ul>
-            </section>
-          ))}
-          {navigator.footer && <div className="space-y-0.5 border-t pt-2">{navigator.footer}</div>}
+            )}
+          </li>
+        );
+      }
+      return (
+        <li key={`group-${group.key}`}>
+          <NavigatorRow
+            title={group.tooltip ?? undefined}
+            disclosure={entry.isOpen ? 'open' : 'closed'}
+            ariaExpanded={entry.isOpen}
+            icon={groupIcon(group, 'folder')}
+            label={group.label}
+            dimmed={group.dimmed === true}
+            badge={group.badge}
+            count={group.showCount === false ? null : entry.count}
+            onClick={toggleGroup}
+          />
+          {entry.isOpen && <ul className="mt-0.5 flex flex-col gap-0.5">{entry.areas.map(area => areaRow(area, 1))}</ul>}
+        </li>
+      );
+    };
+    const showOverview = navigator.onSelectOverview !== undefined && navigator.showOverviewEntry !== false && !filtering;
+    const showTrashRow = showTrash && areaKey !== '';
+    return (
+      <nav aria-label={t('Places', { context: 'files-navigator' })} className={cn('flex min-h-0 flex-col px-2 py-2.5', className)} onKeyDown={moveTreeFocus}>
+        {/* the search icon, the headings and the first-level icons share one left edge (12 px inside the card's 8 px) */}
+        <label className={cn(CONTROL_SURFACE_CLASS, 'mb-2 flex h-8 shrink-0 items-center gap-3 px-3 text-[13px] text-muted-foreground focus-within:control-field-focus')}>
+          <Search aria-hidden className={NAV_ICON_CLASS} />
+          <input
+            type="search"
+            value={navigatorFilter}
+            onChange={event => setNavigatorFilter(event.target.value)}
+            placeholder={t('Find a place …', { context: 'files-navigator' })}
+            aria-label={t('Find a place', { context: 'files-navigator' })}
+            className="min-w-0 flex-1 bg-transparent font-medium text-foreground outline-none placeholder:text-muted-foreground"
+          />
+        </label>
+        <div className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2">
+          {showOverview && (
+            <ul className="flex flex-col gap-0.5">
+              <li>
+                <NavigatorRow
+                  icon={<House aria-hidden className={cn(NAV_ICON_CLASS, iconClass(navigator.isOverviewActive === true))} />}
+                  label={t('Overview', { context: 'files-navigator' })}
+                  active={navigator.isOverviewActive === true}
+                  onClick={navigator.onSelectOverview ?? (() => undefined)}
+                />
+              </li>
+            </ul>
+          )}
+          {sections.length === 0 && (
+            <p className="px-3 py-3 text-[13px] text-muted-foreground">
+              {t('No place matches “%text%”.', { context: 'files-navigator', replacements: { text: navigatorFilter.trim() } })}
+            </p>
+          )}
+          {sections.map(section => {
+            const toggleMore = () =>
+              setExpandedSections(previous => {
+                const next = new Set(previous);
+                if (section.isMoreOpen) next.delete(section.key);
+                else next.add(section.key);
+                return next;
+              });
+            const moreCount = section.moreEntries.length;
+            return (
+              <section key={section.key} aria-label={section.label || undefined}>
+                {section.label && (
+                  <h3 className="flex items-center gap-1.5 px-3 pt-3.5 pb-[5px] text-[11px] leading-4 font-bold tracking-[0.12em] text-muted-foreground uppercase">
+                    <span className="min-w-0 flex-1 truncate">{section.label}</span>
+                    {section.count !== null && <span className="shrink-0 font-semibold tracking-normal tabular-nums">{section.count}</span>}
+                  </h3>
+                )}
+                <ul className="flex flex-col gap-0.5">
+                  {section.entries.map(entryRow)}
+                  {section.isMoreOpen && section.moreEntries.map(entryRow)}
+                  {moreCount > 0 && (
+                    <li key="more">
+                      <NavigatorRow
+                        icon={<span aria-hidden className="size-[1.125rem] shrink-0" />}
+                        disclosure={section.isMoreOpen ? 'open' : 'closed'}
+                        label={
+                          section.isMoreOpen
+                            ? t('Show fewer', { context: 'files-navigator' })
+                            : section.moreLabel
+                              ? section.moreLabel.replace('%count%', String(moreCount))
+                              : t('%count% more', { context: 'files-navigator', replacements: { count: moreCount } })
+                        }
+                        dimmed
+                        ariaExpanded={section.isMoreOpen}
+                        onClick={toggleMore}
+                      />
+                    </li>
+                  )}
+                  {section.trailingEntries.map(entryRow)}
+                </ul>
+              </section>
+            );
+          })}
+          {navigator.footer && <div className="mt-0.5 flex flex-col gap-0.5">{navigator.footer}</div>}
         </div>
-        {showTrash && areaKey !== '' && (
-          <div className="shrink-0 border-t p-2">
-            <RootRow
-              icon={<Trash2 aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
-              label={t('Trash', { context: 'files-label' })}
-              active={location.kind === 'trash'}
-              onClick={() => onNavigate({ kind: 'trash' })}
-            />
+        {(showTrashRow || navigator.bottom) && (
+          <div className="mt-auto shrink-0 border-t border-border pt-1.5">
+            {showTrashRow && (
+              <NavigatorRow
+                icon={<Trash2 aria-hidden className={cn(NAV_ICON_CLASS, iconClass(location.kind === 'trash'))} />}
+                label={t('Trash', { context: 'files-label' })}
+                active={location.kind === 'trash'}
+                onClick={() => onNavigate({ kind: 'trash' })}
+              />
+            )}
+            {navigator.bottom}
           </div>
         )}
       </nav>
@@ -626,6 +861,8 @@ export const FolderTree = ({
               return (
                 <li key={String(area.key)}>
                   <RootRow
+                    areaKey={area.key}
+                    title={area.tooltip ?? undefined}
                     icon={rootIcon(selected && atRoot)}
                     label={area.name}
                     active={selected && atRoot}

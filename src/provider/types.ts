@@ -27,7 +27,8 @@ export interface TranslationAdapter {
   };
 }
 
-export type StorageKind = 'list-filters' | 'list-view';
+/** `file-manager`: the file manager's remembered view, sort and columns per view (the key a host passes as `FileManager preferencesStorageKey`). */
+export type StorageKind = 'list-filters' | 'list-view' | 'file-manager';
 /** Builds a browser storage key. Default `ddd-admin-ui.<kind>.<id>`. Must be pure and stable. */
 export type StorageKeyFn = (kind: StorageKind, id: string) => string;
 

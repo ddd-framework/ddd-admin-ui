@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { buildFileAreaTree, visibleAreasOfTree } from './fileAreaTree.ts';
+import { buildFileAreaTree, type FileAreaTreeEntry, fileAreaMarkOf, shownEntriesOfSection, visibleAreasOfTree } from './fileAreaTree.ts';
 import type { FileAreaGroupView, FileAreaRefView, FileAreaSectionView } from './fileView.ts';
 
 const SECTIONS: FileAreaSectionView[] = [
@@ -32,7 +32,7 @@ const buildLargeTree = () => {
 };
 
 describe('file area tree', () => {
-  it('draws 150 areas in 8 groups: pinned first, large groups collapsed with their count, connections open', () => {
+  it('draws 150 areas in 8 groups: pinned first, large groups collapsed with their count, connections open (and collapsible)', () => {
     const { areas, groups } = buildLargeTree();
     assert.equal(areas.length, 150);
     const sections = buildFileAreaTree({ areas, sections: SECTIONS, groups });
@@ -51,9 +51,11 @@ describe('file area tree', () => {
     );
     const connected = sections[1]?.entries ?? [];
     assert.deepEqual(connected.map(entry => (entry.kind === 'group' ? [entry.group.label, entry.isOpen, entry.isCollapsible, entry.areas.length] : null)), [
-      ['Connection 1', true, false, 6],
-      ['Connection 2', true, false, 4],
+      ['Connection 1', true, true, 6],
+      ['Connection 2', true, true, 4],
     ]);
+    const closedConnection = buildFileAreaTree({ areas, sections: SECTIONS, groups, toggledGroups: new Map([['c1', false]]) })[1]?.entries ?? [];
+    assert.deepEqual(closedConnection.map(entry => (entry.kind === 'group' ? entry.isOpen : null)), [false, true], 'the reader closes a connection');
     assert.equal(visibleAreasOfTree(sections).length, 2 + 8 + 10);
   });
 
@@ -95,5 +97,90 @@ describe('file area tree', () => {
     const sections = buildFileAreaTree({ areas: [{ key: 'b', name: 'B' }, { key: 'a', name: 'A' }] });
     assert.equal(sections.length, 1);
     assert.deepEqual(sections[0]?.entries.map(entry => (entry.kind === 'area' ? entry.area.key : null)), ['b', 'a']);
+  });
+});
+
+it('a group that starts collapsed stays closed until it holds the open area', () => {
+  const areas = [
+    { key: 1, name: 'Internal', groupKey: 'world-7' },
+    { key: 2, name: 'Shared with partners', groupKey: 'world-7' },
+  ];
+  const groups = [{ key: 'world-7', label: 'Musterwelt', kind: 'group' as const, startsCollapsed: true }];
+  const closed = buildFileAreaTree({ areas, groups });
+  const closedEntry = closed[0]?.entries[0];
+  assert.equal(closedEntry?.kind === 'group' && closedEntry.isOpen, false);
+  const open = buildFileAreaTree({ areas, groups, openAreaKey: 2 });
+  const openEntry = open[0]?.entries[0];
+  assert.equal(openEntry?.kind === 'group' && openEntry.isOpen, true);
+});
+
+describe('file area tree: limited sections, dimmed rows, marks', () => {
+  /** A Worlds section of 20 Worlds (one area each), a dimmed test World among them, and a pinned area on top. */
+  const buildWorlds = () => {
+    const sections: FileAreaSectionView[] = [
+      { key: 'own', label: '' },
+      { key: 'worlds', label: 'Worlds', showCount: true, visibleLimit: 4, moreLabel: '%count% more Worlds' },
+    ];
+    const groups: FileAreaGroupView[] = [];
+    const areas: FileAreaRefView[] = [{ key: 'library', name: 'Library', sectionKey: 'own', pinned: true }];
+    for (let index = 0; index < 20; index++) {
+      const dimmed = index === 0;
+      groups.push({ key: `w${index}`, label: `World ${index}`, kind: 'group', sectionKey: 'worlds', startsCollapsed: true, dimmed, badge: dimmed ? 'Test' : null });
+      areas.push({ key: index + 1, name: 'Internal', sectionKey: 'worlds', groupKey: `w${index}`, dimmed });
+    }
+    return { sections, groups, areas };
+  };
+  const labels = (entries: readonly FileAreaTreeEntry[]) => entries.map(entry => (entry.kind === 'group' ? entry.group.label : entry.area.name));
+
+  it('shows the first rows, keeps the rest behind the more row and the dimmed rows after it, counts all', () => {
+    const { sections, groups, areas } = buildWorlds();
+    const worlds = buildFileAreaTree({ areas, sections, groups }).find(section => section.key === 'worlds');
+    assert.ok(worlds);
+    assert.deepEqual(labels(worlds.entries), ['World 1', 'World 2', 'World 3', 'World 4']);
+    assert.equal(worlds.moreEntries.length, 15);
+    assert.equal(worlds.isMoreOpen, false);
+    assert.equal(worlds.moreLabel, '%count% more Worlds');
+    assert.deepEqual(labels(worlds.trailingEntries), ['World 0']);
+    assert.equal(worlds.count, 20);
+    assert.equal(shownEntriesOfSection(worlds).length, 5);
+  });
+
+  it('shows the row of the open area beyond the limit, opens the rest on request, the filter shows everything', () => {
+    const { sections, groups, areas } = buildWorlds();
+    const open = buildFileAreaTree({ areas, sections, groups, openAreaKey: 12 }).find(section => section.key === 'worlds');
+    assert.deepEqual(labels(open?.entries ?? []), ['World 1', 'World 2', 'World 3', 'World 4', 'World 11']);
+    assert.equal(open?.moreEntries.length, 14);
+    const expanded = buildFileAreaTree({ areas, sections, groups, expandedSections: new Set(['worlds']) }).find(section => section.key === 'worlds');
+    assert.ok(expanded);
+    assert.equal(expanded.isMoreOpen, true);
+    assert.equal(shownEntriesOfSection(expanded).length, 20);
+    const filtered = buildFileAreaTree({ areas, sections, groups, filter: 'world 1' }).find(section => section.key === 'worlds');
+    assert.equal(filtered?.moreEntries.length, 0);
+    assert.equal(filtered?.entries.length, 11, 'World 1 and World 10 … 19');
+    assert.equal(filtered?.count, 11);
+  });
+
+  it('keeps a pinned area with a depth in its place after its pinned parent', () => {
+    const sections = buildFileAreaTree({
+      areas: [
+        { key: 1, name: 'Personal', pinned: true },
+        { key: 2, name: 'Test person', pinned: true, depth: 1, dimmed: true, badge: 'Test' },
+        { key: 3, name: 'Other' },
+      ],
+    });
+    assert.deepEqual(sections[0]?.entries.map(entry => (entry.kind === 'area' ? [entry.area.name, entry.area.depth ?? 0] : null)), [
+      ['Personal', 0],
+      ['Test person', 1],
+      ['Other', 0],
+    ]);
+  });
+
+  it('builds the initials of a mark', () => {
+    assert.equal(fileAreaMarkOf('GoGo VELO'), 'GV');
+    assert.equal(fileAreaMarkOf('Bertrange'), 'B');
+    assert.equal(fileAreaMarkOf('[RUDI-EVAL] Musterwelt'), 'RE');
+    assert.equal(fileAreaMarkOf('Kayl/Tétange'), 'KT');
+    assert.equal(fileAreaMarkOf('élan vital'), 'ÉV');
+    assert.equal(fileAreaMarkOf(''), '');
   });
 });
