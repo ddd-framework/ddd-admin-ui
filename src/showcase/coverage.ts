@@ -161,6 +161,7 @@ export const SHOWCASE_COVERAGE: Readonly<Record<string, ShowcaseEntryCoverage>> 
       UploadError: 'an error class (rejections of uploadWithProgress)',
       UploadTray: DRAWN_BY('FileManager while uploads run'),
       UploadConflictDialog: DRAWN_BY('FileManager when an upload\'s name is taken (adapter checkUploadNames)'),
+      FileTrashOverview: DRAWN_BY('FileManager in the trash tab when the adapter has trash.useTrashOverview (feature trashOverview)'),
       AreaMenuItems: DRAWN_BY('FileContextMenu (the place menu)'),
       BackgroundMenuItems: DRAWN_BY('FileContextMenu (the list background)'),
       EntriesMenuItems: DRAWN_BY('FileContextMenu (a selection of several entries)'),
