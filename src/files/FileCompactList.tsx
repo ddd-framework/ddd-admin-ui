@@ -499,7 +499,7 @@ export const FileCompactList = ({ entries, isLoading, isFetchingMore, hasMore, o
         <div
           role="row"
           style={gridStyle}
-          className="grid h-8 items-center gap-x-4 px-2 text-[11.5px] font-semibold text-muted-foreground shadow-[inset_0_-1px_0_var(--color-border)]"
+          className="grid h-8 items-center gap-x-4 px-2 text-[11.5px] font-semibold text-muted-foreground border-b border-border"
           onContextMenu={rest.onHeaderContextMenu}
         >
           {columns.map(column => (
