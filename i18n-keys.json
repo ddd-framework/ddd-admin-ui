@@ -143,6 +143,14 @@
       "hint": "File manager, upload tray (floating panel listing the running uploads). %done% is a number; %problems% is a number."
     },
     {
+      "key": "%done% uploaded · %skipped% skipped",
+      "text": "%done% uploaded · %skipped% skipped",
+      "files": [
+        "files/UploadTray.tsx"
+      ],
+      "hint": "File manager, upload tray (floating panel listing the running uploads). Summary line when all uploads ended and some were skipped (name taken). German: „%done% hochgeladen · %skipped% übersprungen“"
+    },
+    {
       "key": "%entity% not found or current authenticated Account is not authorized to access it",
       "text": "%entity% not found or current authenticated Account is not authorized to access it",
       "files": [
@@ -425,6 +433,15 @@
       "hint": "File viewer: success message after the edited text of a file was saved as a new version. %name% is the file name."
     },
     {
+      "key": "%name% · version of %date%__trash-entry",
+      "text": "%name% · version of %date%",
+      "context": "trash-entry",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "A trashed older version as a trash entry: the file's name and when the version was written (\"plan.pdf · version of 03.12.2026, 10:15\")."
+    },
+    {
       "key": "%name%: %message%",
       "text": "%name%: %message%",
       "files": [
@@ -559,6 +576,22 @@
         "files/MoveAcrossAreasDialog.tsx"
       ],
       "hint": "File manager, confirmation dialog of a move into another file area. %size% is a file size like \"1.5 MB\"; %summary% is a phrase like \"3 files and 1 folder\"."
+    },
+    {
+      "key": "%target% has a file of this name. What should happen with the upload?",
+      "text": "%target% has a file of this name. What should happen with the upload?",
+      "files": [
+        "files/UploadConflictDialog.tsx"
+      ],
+      "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Description; %target% is the folder or area name. German: „In %target% gibt es schon eine Datei mit diesem Namen. Was soll mit dem Upload passieren?“"
+    },
+    {
+      "key": "%target% has a folder of this name. How should the file go in?",
+      "text": "%target% has a folder of this name. How should the file go in?",
+      "files": [
+        "files/UploadConflictDialog.tsx"
+      ],
+      "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Description; %target% is the folder or area name. German: „In %target% gibt es einen Ordner mit diesem Namen. Wie soll die Datei hinein?“"
     },
     {
       "key": "%thrown% thrown · %caught% caught",
@@ -787,6 +820,14 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
     },
     {
+      "key": "A folder named “%name%” exists already",
+      "text": "A folder named “%name%” exists already",
+      "files": [
+        "files/UploadConflictDialog.tsx"
+      ],
+      "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Title when the name belongs to a folder. German: „Es gibt bereits einen Ordner „%name%““"
+    },
+    {
       "key": "A link labels the file; it does not share it.",
       "text": "A link labels the file; it does not share it.",
       "files": [
@@ -809,6 +850,15 @@
         "files/FileDrawer.tsx"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity)."
+    },
+    {
+      "key": "A new version only where it is allowed; you are asked about the others.__upload-conflict",
+      "text": "A new version only where it is allowed; you are asked about the others.",
+      "context": "upload-conflict",
+      "files": [
+        "files/UploadConflictDialog.tsx"
+      ],
+      "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Small note under the checkbox. German: „Eine neue Version nur, wo sie erlaubt ist; zu den anderen wirst du gefragt.“"
     },
     {
       "key": "A path may not contain “..”.",
@@ -928,6 +978,7 @@
       "files": [
         "crons/parts.tsx",
         "files/FileManager.tsx",
+        "files/FileTrashOverview.tsx",
         "list/ActionsHeaderText.tsx",
         "list/columns.tsx",
         "translations/AppTranslationsScreen.tsx",
@@ -1079,6 +1130,14 @@
         "crons/runs.tsx"
       ],
       "hint": "First option of the \"Cron\" filter on the list of runs of scheduled tasks (Crons): show the runs of every scheduled task."
+    },
+    {
+      "key": "All areas · %count%",
+      "text": "All areas · %count%",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Area filter of the trash over every area: no filter, with the number of entries."
     },
     {
       "key": "All environments",
@@ -1407,6 +1466,14 @@
         "files/fileAreaHead.ts"
       ],
       "hint": "File manager, toolbar menu \"Kind\" (filter by file type, several choices): name of the choice for archives (ZIP and the like). German: „Archive“."
+    },
+    {
+      "key": "Area",
+      "text": "Area",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Accessible name of the area filter of the trash over every area."
     },
     {
       "key": "Area settings",
@@ -1898,6 +1965,14 @@
       "hint": "Small badge on a database table in the schema comparison: this table's pending change differs from what was shown before the last reload."
     },
     {
+      "key": "Changes are switched off on this server.",
+      "text": "Changes are switched off on this server.",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Tooltip of a disabled trash control: writes are off on this server."
+    },
+    {
       "key": "Changes__file-history-tab",
       "text": "Changes",
       "context": "file-history-tab",
@@ -1939,6 +2014,14 @@
         "files/fileStatus.ts"
       ],
       "hint": "File manager, malware check status of a file (badge and its tooltip). Context: file scan status."
+    },
+    {
+      "key": "Checking the name in %target% …",
+      "text": "Checking the name in %target% …",
+      "files": [
+        "files/UploadTray.tsx"
+      ],
+      "hint": "File manager, upload tray (floating panel listing the running uploads). State of a file before upload: its name is being looked up in the target folder. %target% is a folder or area name. German: „Name wird in %target% geprüft …“"
     },
     {
       "key": "Checking the schedule…",
@@ -2280,6 +2363,15 @@
         "primitives/confirmDialogView.tsx"
       ],
       "hint": "Button on the right of a generic confirmation dialog that carries out the action asked about. Shown when the caller did not set its own label."
+    },
+    {
+      "key": "Conflict %position% of %count%__upload-conflict",
+      "text": "Conflict %position% of %count%",
+      "context": "upload-conflict",
+      "files": [
+        "files/UploadConflictDialog.tsx"
+      ],
+      "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Small counter above the title when several files clash. German: „Konflikt %position% von %count%“"
     },
     {
       "key": "Console command",
@@ -2915,6 +3007,14 @@
       "hint": "In the admin screen of the scheduled jobs (Crons): accessible name of the delete button of a job."
     },
     {
+      "key": "Delete %name% for good",
+      "text": "Delete %name% for good",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Accessible name of the button that deletes one trash entry for good."
+    },
+    {
       "key": "Delete %name% permanently",
       "text": "Delete %name% permanently",
       "files": [
@@ -2948,6 +3048,15 @@
         "files/FolderTree.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
+    },
+    {
+      "key": "Delete for good__action",
+      "text": "Delete for good",
+      "context": "action",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Button / confirm label: delete a trash entry for good (cannot be undone)."
     },
     {
       "key": "Delete key",
@@ -3007,6 +3116,30 @@
         "translations/AppTranslationKeyDrawer.tsx"
       ],
       "hint": "App translations admin, drawer of one translation key: title of the confirmation before one translated value of the key is deleted."
+    },
+    {
+      "key": "Delete this version for good?",
+      "text": "Delete this version for good?",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Confirm title before an older version in the trash is deleted for good."
+    },
+    {
+      "key": "Delete version %number%",
+      "text": "Delete version %number%",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Accessible name of the button that moves an older file version to the trash."
+    },
+    {
+      "key": "Delete “%name%” for good?",
+      "text": "Delete “%name%” for good?",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Confirm title before a trashed file or folder is deleted for good."
     },
     {
       "key": "Delete “%name%” permanently?",
@@ -3100,9 +3233,18 @@
       "key": "Deleted by",
       "text": "Deleted by",
       "files": [
-        "files/FileManager.tsx"
+        "files/FileManager.tsx",
+        "files/FileTrashOverview.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
+    },
+    {
+      "key": "Deleted entries stay here for %days% days and are then deleted for good.",
+      "text": "Deleted entries stay here for %days% days and are then deleted for good.",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Note under the trash title: how long trashed entries are kept."
     },
     {
       "key": "Deleted files stay here for %days% days, then they are removed for good.",
@@ -3127,6 +3269,14 @@
         "files/FileManager.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). %days% is a number of days."
+    },
+    {
+      "key": "Deleted on",
+      "text": "Deleted on",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Column of the trash: when an entry was moved to the trash."
     },
     {
       "key": "Deleted permanently",
@@ -3528,7 +3678,8 @@
       "text": "EMPTY",
       "context": "confirm-phrase",
       "files": [
-        "files/FileManager.tsx"
+        "files/FileManager.tsx",
+        "files/FileTrashOverview.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). Context: confirm phrase."
     },
@@ -3651,6 +3802,15 @@
         "files/FileManager.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). Title of a confirmation dialog. %root% is the name of the file area."
+    },
+    {
+      "key": "Empty trash__action",
+      "text": "Empty trash",
+      "context": "action",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Button / confirm label: empty the trash of the areas the reader may empty."
     },
     {
       "key": "Ended and reported its stop__worker-process-state",
@@ -3919,6 +4079,14 @@
         "workers/WorkersOverviewScreen.tsx"
       ],
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): description of the history charts section."
+    },
+    {
+      "key": "Everything in the trash of %areas% is deleted for good. This cannot be undone.",
+      "text": "Everything in the trash of %areas% is deleted for good. This cannot be undone.",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Confirm text of emptying the trash; %areas% lists the areas that are emptied."
     },
     {
       "key": "Everywhere__file-search-scope",
@@ -5223,6 +5391,15 @@
       "hint": "In the admin screen of the scheduled jobs (Crons): why 'Run now' is unavailable: the job runs right now."
     },
     {
+      "key": "It leaves the version list and stays restorable in the trash until it is deleted for good.__file-version",
+      "text": "It leaves the version list and stays restorable in the trash until it is deleted for good.",
+      "context": "file-version",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Confirm text before an older file version is moved to the trash."
+    },
+    {
       "key": "It will be tried again.",
       "text": "It will be tried again.",
       "files": [
@@ -5289,6 +5466,15 @@
         "issues/IssueEventDetails.tsx"
       ],
       "hint": "Issues admin screen, one occurrence of an error in the details drawer: heading of the block about the failed worker message (class, handler, attempt, origin)."
+    },
+    {
+      "key": "Keep both__upload-conflict",
+      "text": "Keep both",
+      "context": "upload-conflict",
+      "files": [
+        "files/UploadConflictDialog.tsx"
+      ],
+      "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Choice: keep the existing file and upload under a new name. German: „Beide behalten“"
     },
     {
       "key": "Keep editing",
@@ -5894,7 +6080,8 @@
       "key": "Loading the trash",
       "text": "Loading the trash",
       "files": [
-        "files/FileManager.tsx"
+        "files/FileManager.tsx",
+        "files/FileTrashOverview.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
     },
@@ -6392,6 +6579,14 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). %name% is a file or folder name."
     },
     {
+      "key": "Move this version to the trash",
+      "text": "Move this version to the trash",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Tooltip of the button that moves an older file version to the trash."
+    },
+    {
       "key": "Move to the trash",
       "text": "Move to the trash",
       "files": [
@@ -6402,6 +6597,15 @@
       "hint": "File manager, the icon buttons of one file (download, move, links, delete; restore in the trash)."
     },
     {
+      "key": "Move to trash__action",
+      "text": "Move to trash",
+      "context": "action",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Confirm label: move an older file version to the trash."
+    },
+    {
       "key": "Move to …__file-action",
       "text": "Move to …",
       "context": "file-action",
@@ -6409,6 +6613,14 @@
         "files/FileContextMenu.tsx"
       ],
       "hint": "File manager (file list as grid, table or compact list), context menu of a file, a folder or a selection (right click or \"⋯\"): opens the dialog to move the entries into another folder. German: „Verschieben nach …“."
+    },
+    {
+      "key": "Move version %number% to the trash?",
+      "text": "Move version %number% to the trash?",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Confirm title before an older file version is moved to the trash."
     },
     {
       "key": "Move “%name%”",
@@ -6504,6 +6716,7 @@
       "files": [
         "crons/CronFormDrawer.tsx",
         "crons/parts.tsx",
+        "files/FileTrashOverview.tsx",
         "translations/LanguagesScreen.tsx",
         "translations/LocalesScreen.tsx"
       ],
@@ -7429,6 +7642,14 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): the queue was not counted (shown instead of a number)."
     },
     {
+      "key": "Not emptied (you may not delete there for good): %areas%",
+      "text": "Not emptied (you may not delete there for good): %areas%",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Part of the empty-trash confirm: areas with entries the reader may not empty."
+    },
+    {
       "key": "Not enough storage left (%free% free).",
       "text": "Not enough storage left (%free% free).",
       "files": [
@@ -7486,6 +7707,15 @@
         "workers/charts.tsx"
       ],
       "hint": "Workers admin chart: placeholder when the chart has nothing to show in the chosen time window."
+    },
+    {
+      "key": "Nothing is uploaded; the existing entry stays as it is.__upload-conflict",
+      "text": "Nothing is uploaded; the existing entry stays as it is.",
+      "context": "upload-conflict",
+      "files": [
+        "files/UploadConflictDialog.tsx"
+      ],
+      "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Explanation under „Skip“. German: „Nichts wird hochgeladen, das Vorhandene bleibt, wie es ist.“"
     },
     {
       "key": "Nothing matches this search.",
@@ -7578,6 +7808,22 @@
         "crons/runs.tsx"
       ],
       "hint": "In the admin screen of the scheduled jobs (Crons): pager button of the runs list: the older page."
+    },
+    {
+      "key": "Older version deleted permanently",
+      "text": "Older version deleted permanently",
+      "files": [
+        "files/fileEventLabels.ts"
+      ],
+      "hint": "File activity entry: an older version of the file was deleted for good from the trash."
+    },
+    {
+      "key": "Older version moved to the trash",
+      "text": "Older version moved to the trash",
+      "files": [
+        "files/fileEventLabels.ts"
+      ],
+      "hint": "File activity entry: someone moved an older version of the file to the trash (restorable there)."
     },
     {
       "key": "Older version restored",
@@ -7726,6 +7972,22 @@
       "hint": "Screen-reader label of the small link on a media tile that opens the full-size original in a new tab; %title% is the item's title, e.g. 'Logo'."
     },
     {
+      "key": "Open the file",
+      "text": "Open the file",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Tooltip of the original place of a trashed version: opens its file."
+    },
+    {
+      "key": "Open the folder",
+      "text": "Open the folder",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Tooltip of the original place of a trashed entry: opens its folder."
+    },
+    {
       "key": "OpenDocument presentation__file-kind",
       "text": "OpenDocument presentation",
       "context": "file-kind",
@@ -7804,6 +8066,14 @@
         "files/FileDrawer.tsx"
       ],
       "hint": "Heading of the section of the file details that says where a file comes from (provider, account, connection, shared drive or folder, path). German: „Herkunft“."
+    },
+    {
+      "key": "Original location",
+      "text": "Original location",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Column of the trash: the area and folder an entry was deleted from."
     },
     {
       "key": "Original__file-access-variant",
@@ -8867,7 +9137,8 @@
       "key": "Restore %name%",
       "text": "Restore %name%",
       "files": [
-        "files/FileItemActions.tsx"
+        "files/FileItemActions.tsx",
+        "files/FileTrashOverview.tsx"
       ],
       "hint": "File manager, the icon buttons of one file (download, move, links, delete; restore in the trash). %name% is a file or folder name."
     },
@@ -8911,7 +9182,8 @@
         "files/FileContextMenu.tsx",
         "files/FileDrawer.tsx",
         "files/FileItemActions.tsx",
-        "files/FileManager.tsx"
+        "files/FileManager.tsx",
+        "files/FileTrashOverview.tsx"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: action."
     },
@@ -9940,6 +10212,7 @@
       "files": [
         "files/FileAreaSearchResults.tsx",
         "files/FileDrawer.tsx",
+        "files/FileTrashOverview.tsx",
         "files/fileListPreferences.ts"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: file size."
@@ -9951,6 +10224,31 @@
         "shell/AppShell.tsx"
       ],
       "hint": "A link that appears only when it gets keyboard focus, as the first stop on every page: jumps past the navigation to the page content."
+    },
+    {
+      "key": "Skip__upload-conflict",
+      "text": "Skip",
+      "context": "upload-conflict",
+      "files": [
+        "files/UploadConflictDialog.tsx"
+      ],
+      "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Choice: do not upload this file. German: „Überspringen“"
+    },
+    {
+      "key": "Skipped: %target% has a file of this name already",
+      "text": "Skipped: %target% has a file of this name already",
+      "files": [
+        "files/UploadTray.tsx"
+      ],
+      "hint": "File manager, upload tray (floating panel listing the running uploads). State of a file the person chose to skip because the name exists. %target% is a folder or area name. German: „Übersprungen: In %target% gibt es schon eine Datei mit diesem Namen“"
+    },
+    {
+      "key": "Some areas hold more in their trash than is listed here: filter by the area to see its newest entries.",
+      "text": "Some areas hold more in their trash than is listed here: filter by the area to see its newest entries.",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Note when the trash over every area lists only the newest entries of some areas."
     },
     {
       "key": "Some environments or groups could not be read and are missing from this trend.",
@@ -10588,6 +10886,14 @@
       "hint": "File viewer: error message when saving the edited text as a copy beside the original file failed."
     },
     {
+      "key": "The current version cannot be deleted on its own: restore an older version first, or delete the file.",
+      "text": "The current version cannot be deleted on its own: restore an older version first, or delete the file.",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Tooltip of the disabled delete button of a file's current version."
+    },
+    {
       "key": "The current version is %number%.",
       "text": "The current version is %number%.",
       "files": [
@@ -10643,6 +10949,22 @@
         "files/FileManager.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
+    },
+    {
+      "key": "The entry could not be deleted",
+      "text": "The entry could not be deleted",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Error toast: deleting a trash entry for good failed."
+    },
+    {
+      "key": "The entry could not be restored",
+      "text": "The entry could not be restored",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Error toast: restoring a trash entry failed."
     },
     {
       "key": "The error group could not be loaded.",
@@ -10768,6 +11090,14 @@
         "files/FolderNameDialog.tsx"
       ],
       "hint": "File manager, dialog to create or rename a folder. %location% is a phrase like \"in Reports\"."
+    },
+    {
+      "key": "The folder no longer exists: restored to the top level of the area",
+      "text": "The folder no longer exists: restored to the top level of the area",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Note under the original place of a trash entry whose folder is gone."
     },
     {
       "key": "The generation runs in the background.",
@@ -11007,6 +11337,14 @@
         "files/FileAreaSettingsDialog.tsx"
       ],
       "hint": "File manager, area settings dialog: screen-reader description of the dialog. German: „Der Name dieses Bereichs und was er ist.“"
+    },
+    {
+      "key": "The names could not be checked: %reason%",
+      "text": "The names could not be checked: %reason%",
+      "files": [
+        "files/useFileUploadQueue.ts"
+      ],
+      "hint": "File manager, upload tray (floating panel listing the running uploads). Error of a file before upload: the lookup of its name in the folder failed; %reason% is the server or network message. German: „Die Namen konnten nicht geprüft werden: %reason%“"
     },
     {
       "key": "The nearest folder that exists is shown.",
@@ -11365,7 +11703,8 @@
       "key": "The trash could not be emptied",
       "text": "The trash could not be emptied",
       "files": [
-        "files/FileManager.tsx"
+        "files/FileManager.tsx",
+        "files/FileTrashOverview.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
     },
@@ -11373,9 +11712,18 @@
       "key": "The trash is empty.",
       "text": "The trash is empty.",
       "files": [
-        "files/FileManager.tsx"
+        "files/FileManager.tsx",
+        "files/FileTrashOverview.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
+    },
+    {
+      "key": "The trash of this area is empty.",
+      "text": "The trash of this area is empty.",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Empty state of the trash filtered to one area."
     },
     {
       "key": "The trend could not be loaded.",
@@ -11395,12 +11743,30 @@
       "hint": "Issues admin screen (errors grouped by root cause): note under the trend for an unknown reason code %code%."
     },
     {
+      "key": "The upload becomes the current version; the older ones stay in the file’s versions.__upload-conflict",
+      "text": "The upload becomes the current version; the older ones stay in the file’s versions.",
+      "context": "upload-conflict",
+      "files": [
+        "files/UploadConflictDialog.tsx"
+      ],
+      "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Explanation under the choice „Upload as a new version“. German: „Der Upload wird zur aktuellen Version, die älteren bleiben in den Versionen der Datei.“"
+    },
+    {
       "key": "The upload did not reach the server. Check the connection and try again.",
       "text": "The upload did not reach the server. Check the connection and try again.",
       "files": [
         "files/uploadWithProgress.ts"
       ],
       "hint": "File manager, upload error message."
+    },
+    {
+      "key": "The upload goes in as “%name%”.__upload-conflict",
+      "text": "The upload goes in as “%name%”.",
+      "context": "upload-conflict",
+      "files": [
+        "files/UploadConflictDialog.tsx"
+      ],
+      "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Explanation under „Keep both“; %name% is the new name such as „Notes (2).md“. German: „Der Upload kommt als „%name%“ hinzu.“"
     },
     {
       "key": "The upload has not finished yet.",
@@ -11426,6 +11792,14 @@
         "i18n/serverMessages.ts"
       ],
       "hint": "Validation message from the server shown next to a form field (or in the error list above a form) after a failed save. A dropdown field contains a value that is not one of the allowed options."
+    },
+    {
+      "key": "The version could not be moved to the trash",
+      "text": "The version could not be moved to the trash",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Error toast: moving an older file version to the trash failed."
     },
     {
       "key": "The version could not be restored",
@@ -11585,7 +11959,8 @@
       "key": "This cannot be undone.",
       "text": "This cannot be undone.",
       "files": [
-        "files/FileManager.tsx"
+        "files/FileManager.tsx",
+        "files/FileTrashOverview.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
     },
@@ -12206,12 +12581,21 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
     },
     {
+      "key": "Trash · %area%",
+      "text": "Trash · %area%",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Title of the trash filtered to one area."
+    },
+    {
       "key": "Trash__files-label",
       "text": "Trash",
       "context": "files-label",
       "files": [
         "files/FileBreadcrumbs.tsx",
         "files/FileManager.tsx",
+        "files/FileTrashOverview.tsx",
         "files/FolderTree.tsx"
       ],
       "hint": "File manager, breadcrumb path of the open folder. Context: files label."
@@ -12415,6 +12799,15 @@
         "files/FileDrawer.tsx"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: file date."
+    },
+    {
+      "key": "Upload as a new version__upload-conflict",
+      "text": "Upload as a new version",
+      "context": "upload-conflict",
+      "files": [
+        "files/UploadConflictDialog.tsx"
+      ],
+      "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Choice: the upload replaces the file as its new version (older versions are kept). German: „Als neue Version hochladen“"
     },
     {
       "key": "Upload cancelled",
@@ -12627,12 +13020,36 @@
       "hint": "File viewer: an entry of the version choice, the version every reader gets by default. %number% is the version's number."
     },
     {
+      "key": "Version %number% moved to the trash",
+      "text": "Version %number% moved to the trash",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Success toast after an older file version went to the trash."
+    },
+    {
       "key": "Version %number% restored",
       "text": "Version %number% restored",
       "files": [
         "files/FileDrawer.tsx"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). %number% is a version or page number."
+    },
+    {
+      "key": "Version deleted for good",
+      "text": "Version deleted for good",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Success toast after a trashed version was deleted for good."
+    },
+    {
+      "key": "Version restored into the versions of “%name%”",
+      "text": "Version restored into the versions of “%name%”",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Success toast: a trashed version is back in its file's version list (not as the current version)."
     },
     {
       "key": "Version shown",
@@ -13129,12 +13546,29 @@
       "hint": "Body text of the discard confirmation dialog, warning that closing the form drawer throws away the user's unsaved edits."
     },
     {
+      "key": "You may not change the existing file, so the upload cannot become its new version.__upload-conflict",
+      "text": "You may not change the existing file, so the upload cannot become its new version.",
+      "context": "upload-conflict",
+      "files": [
+        "files/UploadConflictDialog.tsx"
+      ],
+      "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Note when the person lacks the right to change the existing file. German: „Du darfst die vorhandene Datei nicht ändern, deshalb kann der Upload nicht ihre neue Version werden.“"
+    },
+    {
       "key": "You may not change the trash.",
       "text": "You may not change the trash.",
       "files": [
         "files/FileContextMenu.tsx"
       ],
       "hint": "File manager, right-click menu inside the trash: shown instead of Restore / Delete when the reader has no write right on this place. German: „Du darfst den Papierkorb nicht ändern.“"
+    },
+    {
+      "key": "You may not delete for good in these areas.",
+      "text": "You may not delete for good in these areas.",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Tooltip of the disabled Empty button: no manage right in the filtered areas."
     },
     {
       "key": "You may read this area, but not change it.",
@@ -13235,6 +13669,24 @@
         "files/FileManager.tsx"
       ],
       "hint": "File manager (file list as grid, table or compact list): stand-in name in the notice of skipped entries when the server names none. German: „ein Eintrag“."
+    },
+    {
+      "key": "as a new version__upload-status",
+      "text": "as a new version",
+      "context": "upload-status",
+      "files": [
+        "files/UploadTray.tsx"
+      ],
+      "hint": "File manager, upload tray (floating panel listing the running uploads). Appended to the state: the upload became a new version of the existing file. German: „als neue Version“"
+    },
+    {
+      "key": "as “%name%”__upload-status",
+      "text": "as “%name%”",
+      "context": "upload-status",
+      "files": [
+        "files/UploadTray.tsx"
+      ],
+      "hint": "File manager, upload tray (floating panel listing the running uploads). Appended to the state: the upload went in under another name (keep both). %name% is the new file name. German: „als „%name%““"
     },
     {
       "key": "at %time%",
@@ -14219,6 +14671,14 @@
       "hint": "File manager (file list as grid, table or compact list): notice after moving or deleting a selection when entries were skipped; %names% lists them with the reason in brackets. German: „{count, plural, one {# Eintrag wurde übersprungen: %names%} other {# Einträge wurden übersprungen: %names%}}“."
     },
     {
+      "key": "{count, plural, one {# entry was skipped: %reason%} other {# entries were skipped: %reason%}}",
+      "text": "{count, plural, one {# entry was skipped: %reason%} other {# entries were skipped: %reason%}}",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Error toast: some trash entries were skipped, with the first reason."
+    },
+    {
       "key": "{count, plural, one {# entry} other {# entries}}",
       "text": "{count, plural, one {# entry} other {# entries}}",
       "files": [
@@ -14685,12 +15145,29 @@
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). ICU plural; # is the number."
     },
     {
+      "key": "{count, plural, one {Do the same for the other conflict} other {Do the same for the other # conflicts}}__upload-conflict",
+      "text": "{count, plural, one {Do the same for the other conflict} other {Do the same for the other # conflicts}}",
+      "context": "upload-conflict",
+      "files": [
+        "files/UploadConflictDialog.tsx"
+      ],
+      "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Checkbox: apply the next choice to the remaining clashing files. German: „{count, plural, one {Für den anderen Konflikt genauso} other {Für die anderen # Konflikte genauso}}“"
+    },
+    {
       "key": "{count, plural, one {Download # file} other {Download # files}}",
       "text": "{count, plural, one {Download # file} other {Download # files}}",
       "files": [
         "files/FileContextMenu.tsx"
       ],
       "hint": "File manager (folder tree, file list as grid, table or compact list), selection of files AND folders: menu entry that downloads the selected files (folders are not downloaded); # is the number of files. German: „# Datei herunterladen“ / „# Dateien herunterladen“."
+    },
+    {
+      "key": "{count, plural, one {Empty the trash of %areas%?} other {Empty the trash of # areas?}}",
+      "text": "{count, plural, one {Empty the trash of %areas%?} other {Empty the trash of # areas?}}",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Confirm title of emptying the trash of one or several areas."
     },
     {
       "key": "{count, plural, one {Every # hour} other {Every # hours}}",
@@ -14853,6 +15330,14 @@
       "hint": "Validation message from the server shown next to a form field (or in the error list above a form) after a failed save. The text must have exactly this many characters (e.g. a code)."
     },
     {
+      "key": "{count, plural, one {Trash of %areas% emptied} other {Trash of # areas emptied}}",
+      "text": "{count, plural, one {Trash of %areas% emptied} other {Trash of # areas emptied}}",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Success toast after emptying the trash of one or several areas."
+    },
+    {
       "key": "{count, plural, one {column} other {columns}}",
       "text": "{count, plural, one {column} other {columns}}",
       "files": [
@@ -14917,6 +15402,14 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). %name% is a file or folder name."
     },
     {
+      "key": "“%name%” deleted for good",
+      "text": "“%name%” deleted for good",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Success toast after a trashed file or folder was deleted for good."
+    },
+    {
       "key": "“%name%” does not exist in %folder%.",
       "text": "“%name%” does not exist in %folder%.",
       "files": [
@@ -14925,12 +15418,36 @@
       "hint": "Error under the path field or in an alert: the folder or file name %name% was not found inside %folder% (a folder name or path like /Templates)."
     },
     {
+      "key": "“%name%” exists already",
+      "text": "“%name%” exists already",
+      "files": [
+        "files/UploadConflictDialog.tsx"
+      ],
+      "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Title; %name% is the file name. German: „„%name%“ gibt es schon“"
+    },
+    {
       "key": "“%name%” moved to %target%",
       "text": "“%name%” moved to %target%",
       "files": [
         "files/FileManager.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). %name% is a file or folder name; %target% is a folder or area name."
+    },
+    {
+      "key": "“%name%” restored to %place%",
+      "text": "“%name%” restored to %place%",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Success toast after a restore: %place% = area · folder path."
+    },
+    {
+      "key": "“%name%” restored to the top level of %area%: its folder no longer exists",
+      "text": "“%name%” restored to the top level of %area%: its folder no longer exists",
+      "files": [
+        "files/FileTrashOverview.tsx"
+      ],
+      "hint": "Success toast: the original folder is gone, the entry went to the area's root."
     },
     {
       "key": "≈ %duration% at this rate",

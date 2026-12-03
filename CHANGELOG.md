@@ -3,6 +3,33 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+**Added:**
+
+- **Files: the upload asks on a taken name before any byte is sent** (`./files`). With `actions.checkUploadNames` the
+  queue checks the names per folder (chunks of `UPLOAD_NAME_CHECK_LIMIT`), and `UploadConflictDialog` asks per
+  conflict "New version" (only where the adapter says `canAddVersion`) / "Keep both" / "Skip", with "apply to all" when
+  several conflict; pure helpers in `uploadConflicts.ts`. New queue statuses `checking` and `skipped`.
+- **Files: one trash over every area** (`./files`). Capability `trash.useTrashOverview` with
+  `actions.restoreTrashEntries` (and `purgeTrashEntries`): the Trash shows `FileTrashOverview` (original location as
+  area · folder path, a link while the folder exists; deleted on / by; size; an area filter preset to the open area,
+  the title then "Trash · <area>"; restore to the original place or the area's root with a message that says so;
+  delete for good with a confirmation; "Empty" per area, only the areas the reader may empty, named in the
+  confirmation; more entries load page by page, `hasMore` / `loadMore`). With an overview the navigator's Trash row
+  is always there: without an open area, and in an area marked `FileAreaRefView.trashExcluded` (a connected drive),
+  it opens the trash without an area, filter "All areas". Pure helpers in `fileTrash.ts`.
+- **Files: delete single older versions** (`./files`). `actions.trashVersion` and `FileVersionView.canTrash` /
+  `trashRefusal`: the versions card offers "Delete version" (to the trash) where the version says `canTrash`; the
+  current version explains why it cannot be deleted on its own. Activity labels `VERSION_TRASHED`, `VERSION_PURGED`.
+
+**Fixed:**
+
+- **Files: the upload tray and the selection bar stay above floating bottom chrome** (token `--floating-foot-inset`,
+  host-set for e.g. an assistant bar); error texts wrap instead of being cut.
+- **Files: table rows are square** (`TABLE_ROW_CLASS`, `TABLE_RUN_CLASS`): hover and selection without rounded corners,
+  a run of selected rows is one surface. The compact list and the tiles keep their shapes.
+
 ## 0.13.2
 
 **Added:**

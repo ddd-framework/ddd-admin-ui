@@ -43,6 +43,21 @@ describe('file manager capabilities', () => {
     assert.equal(partial.editLinks, true);
     assert.equal(partial.bulkLinks, false);
     assert.equal(partial.moveAcrossAreas, false, 'previewMove is missing');
+    assert.equal(partial.trashVersion, false, 'no trashVersion action: no "Delete version"');
+    assert.equal(partial.trashOverview, false, 'no useTrashOverview: the area keeps its own trash');
+  });
+
+  it('offers the trash over every area and the version trash only with their hooks and actions', () => {
+    const overview = { entries: [], areas: [], includesVersions: true, isLoading: false };
+    const features = resolveFileManagerFeatures(
+      { trash: { useTrash: () => listState, useTrashOverview: () => overview }, versions: {} },
+      { restoreFiles: noop, restoreTrashEntries: noop, trashVersion: noop }
+    );
+    assert.equal(features.trashOverview, true);
+    assert.equal(features.trashVersion, true);
+    const withoutRestore = resolveFileManagerFeatures({ trash: { useTrash: () => listState, useTrashOverview: () => overview } }, { restoreFiles: noop });
+    assert.equal(withoutRestore.trashOverview, false, 'restoreTrashEntries is missing');
+    assert.equal(withoutRestore.trashVersion, false, 'no versions capability');
   });
 
   it('reads filters, orders, working copies and the malware check', () => {

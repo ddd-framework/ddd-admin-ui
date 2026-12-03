@@ -19,6 +19,8 @@ export const FILE_EVENT_LABELS: Readonly<Record<string, string>> = {
   SCAN_FAILED: m('Malware check failed'),
   VERSION_RESTORED: m('Older version restored'),
   OLD_VERSIONS_DELETED: m('Older versions deleted'),
+  VERSION_TRASHED: m('Older version moved to the trash'),
+  VERSION_PURGED: m('Older version deleted permanently'),
   RENAMED: m('Renamed', { context: 'file-event' }),
   MOVED: m('Moved', { context: 'file-event' }),
   DESCRIPTION_CHANGED: m('Description changed'),

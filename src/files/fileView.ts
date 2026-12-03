@@ -283,7 +283,14 @@ export interface FileVersionView {
   comment?: string | null;
   /** A note the system wrote, drawn in the reader's language (wins over `comment`). */
   systemNote?: FileVersionSystemNote | null;
+  /** The reader may put this version in the trash on its own; `null` / absent = the backend cannot trash versions. */
+  canTrash?: boolean | null;
+  /** Why not (`canTrash` false). */
+  trashRefusal?: FileVersionTrashRefusal | null;
 }
+
+/** Why a version cannot go to the trash: the one the file shows, its newest, no right to change the file, held by a transfer. */
+export type FileVersionTrashRefusal = 'current' | 'latest' | 'noRight' | 'locked';
 
 /** What the system noted on a version; unknown codes fall back to `comment`. */
 export interface FileVersionSystemNote {
@@ -384,6 +391,12 @@ export interface FileAreaRefView {
   dimmed?: boolean;
   /** The navigator: a short badge after the name (`Test`), already translated. */
   badge?: string | null;
+  /**
+   * The area keeps no entries in the manager's trash over every area (a connected drive with its provider's own trash).
+   * Where the manager has an overview, its navigator still offers the trash, opened without an area (filter: every
+   * area); the host serves `tab=trash` without an area with the adapter that holds the trash over every area.
+   */
+  trashExcluded?: boolean;
 }
 
 /**

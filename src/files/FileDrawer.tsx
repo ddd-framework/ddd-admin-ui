@@ -258,6 +258,25 @@ const VersionsCard = ({ file, actions, features, editable, replacementExtension,
     }
   };
 
+  const trashVersion = async (version: FileVersionView) => {
+    if (!editable || !actions.trashVersion) return;
+    const confirmed = await confirm({
+      title: t('Move version %number% to the trash?', { replacements: { number: version.versionNumber } }),
+      description: t('It leaves the version list and stays restorable in the trash until it is deleted for good.', { context: 'file-version' }),
+      confirmLabel: t('Move to trash', { context: 'action' }),
+    });
+    if (!confirmed) return;
+    setBusy(true);
+    try {
+      await actions.trashVersion(file.id, version.id);
+      notify.success(t('Version %number% moved to the trash', { replacements: { number: version.versionNumber } }));
+    } catch (error) {
+      notify.error(normalizeDddError(error, t('The version could not be moved to the trash')).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const deleteOlder = async () => {
     if (!editable || older.length === 0 || !actions.deleteOlderVersions) return;
     const confirmed = await confirm({
@@ -318,6 +337,27 @@ const VersionsCard = ({ file, actions, features, editable, replacementExtension,
                     >
                       <RotateCcw />
                     </Button>
+                  )}
+                  {features.trashVersion && version.canTrash === true && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t('Delete version %number%', { replacements: { number: version.versionNumber } })}
+                      title={t('Move this version to the trash')}
+                      disabled={!editable || busy}
+                      onClick={() => void trashVersion(version)}
+                    >
+                      <Trash2 />
+                    </Button>
+                  )}
+                  {features.trashVersion && version.trashRefusal === 'current' && versions.length > 1 && (
+                    // the current version is never deleted on its own: the reason stays readable on the disabled control
+                    <span className="inline-flex" title={t('The current version cannot be deleted on its own: restore an older version first, or delete the file.')}>
+                      <Button type="button" variant="ghost" size="icon-sm" disabled aria-label={t('Delete version %number%', { replacements: { number: version.versionNumber } })}>
+                        <Trash2 />
+                      </Button>
+                    </span>
                   )}
                 </span>
                 {(() => {

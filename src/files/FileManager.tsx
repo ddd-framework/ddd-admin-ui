@@ -184,7 +184,11 @@ import type { MarkdownFileRenderer } from './MarkdownFilePreview.tsx';
 import type { PdfJsLoader } from './PdfPreview.tsx';
 import type { CodeHighlighterLoader } from './codeHighlighting.ts';
 import { QuotaPill } from './QuotaPill.tsx';
+import { UploadConflictDialog } from './UploadConflictDialog.tsx';
+import type { UploadConflict, UploadConflictDecisions } from './uploadConflicts.ts';
 import { UploadTray } from './UploadTray.tsx';
+import { FileTrashOverview } from './FileTrashOverview.tsx';
+import { type FileTrashAreaFilter, type FileTrashOverviewState, initialTrashAreaFilterOf } from './fileTrash.ts';
 import { useFileUploadQueue } from './useFileUploadQueue.ts';
 
 /** The URL keys of the manager: where it stands, the view and the filters. */
@@ -258,6 +262,8 @@ const NO_LIST: FileListState = {
 const NO_TARGETS: FileQueryState<LinkTargetsView> = { data: undefined, isLoading: false, isError: false };
 /** Stand-ins for the read hooks of a missing capability (stable: the adapter's capabilities never change). */
 const useNoTrash = (_query: FileTrashQuery | null): FileListState => NO_LIST;
+const NO_TRASH_OVERVIEW: FileTrashOverviewState = { entries: [], areas: [], includesVersions: false, isLoading: false };
+const useNoTrashOverview = (_query: unknown): FileTrashOverviewState => NO_TRASH_OVERVIEW;
 const useNoLinkTargets = (_query: LinkTargetsQuery | null): FileQueryState<LinkTargetsView> => NO_TARGETS;
 const NO_UPLOADERS: FileQueryState<FileUploadersView> = { data: undefined, isLoading: false, isError: false };
 const useNoUploaders = (_query: FileUploadersQuery | null): FileQueryState<FileUploadersView> => NO_UPLOADERS;
@@ -367,16 +373,20 @@ const HEADER_CELL_CLASS = cn(
   // the sort arrow only on the sorted column; the select-all checkbox (a button too) keeps its check / minus (DS-25)
   '[&_button]:font-semibold [&_button]:normal-case [&[aria-sort]_button]:font-bold [&:not([aria-sort])_button:not([role=checkbox])_svg]:hidden'
 );
-/** The selection run of a table row (board DS-20): one surface per run, rounded at its outer edge, no divider. */
+/**
+ * The selection run of a table row: one surface per run over the full row width, square like a table
+ * row (no rounded corners in the table), no divider inside the run. `single` / `start` / `middle` /
+ * `end` stay as hooks; the compact list (`FileCompactList`) and the tiles keep their rounded selection.
+ */
 const TABLE_RUN_CLASS = {
   base: 'data-[state=selected]:bg-transparent hover:bg-transparent border-transparent [&>td]:bg-file-selection [&:hover>td]:bg-file-selection-strong',
-  single: '[&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl',
-  start: '[&>td:first-child]:rounded-tl-xl [&>td:last-child]:rounded-tr-xl',
+  single: '',
+  start: '',
   middle: '',
-  end: '[&>td:first-child]:rounded-bl-xl [&>td:last-child]:rounded-br-xl',
+  end: '',
 } as const;
-/** An unselected row: the hover tint rounded like a run of one. */
-const TABLE_ROW_CLASS = 'hover:bg-transparent [&:hover>td]:bg-tint [&:hover>td:first-child]:rounded-l-xl [&:hover>td:last-child]:rounded-r-xl';
+/** An unselected row: the hover tint over the full row, square like the selection. */
+const TABLE_ROW_CLASS = 'hover:bg-transparent [&:hover>td]:bg-tint';
 
 export interface FileManagerProps {
   /** The API binding; keep its identity (and its capabilities') stable. */
@@ -591,6 +601,7 @@ export const FileManager = ({
   };
   const features = useMemo(() => resolveFileManagerFeatures(capabilities, actions), [capabilities, actions]);
   const useTrash = capabilities?.trash?.useTrash ?? useNoTrash;
+  const useTrashOverview = capabilities?.trash?.useTrashOverview ?? useNoTrashOverview;
   const linksCapability = capabilities?.links;
   const useLinkTargets = linksCapability?.useLinkTargets ?? useNoLinkTargets;
   const linkKinds = linksCapability?.kinds;
@@ -611,9 +622,13 @@ export const FileManager = ({
   const requestedAreaKey = controlledAreaKey ?? (values.area !== '' ? values.area : undefined);
   // with an overview the manager opens on it while the URL names no area (or one the reader does not have)
   const requestedArea = areas.find(candidate => requestedAreaKey !== undefined && String(candidate.key) === String(requestedAreaKey));
-  const showOverview = renderOverview !== undefined && !context && !compact && requestedArea === undefined;
-  const area = showOverview ? undefined : (requestedArea ?? areas[0]);
+  // the trash over every area opens without an area where the manager has an overview (filter: every area)
+  const trashWithoutArea = features.trashOverview && !context && values.tab === TRASH && renderOverview !== undefined && requestedArea === undefined;
+  const showOverview = renderOverview !== undefined && !context && !compact && requestedArea === undefined && !trashWithoutArea;
+  const area = showOverview || trashWithoutArea ? undefined : (requestedArea ?? areas[0]);
   const areaKey: FileAreaKey = area?.key ?? '';
+  // an area outside the trash over every area (a connected drive) still offers that trash, opened without an area
+  const trashOutsideArea = area?.trashExcluded === true && renderOverview !== undefined && !context && !onAreaKeyChange;
   const rootLabel = area?.name ?? t('Files', { context: 'files-label' });
   const areaQuery = adapter.useArea(areaKey);
   const areaData = areaQuery.data;
@@ -737,7 +752,12 @@ export const FileManager = ({
     [areaKey, context, filterActive, subtreeScope, currentFolderId, q, family, typeRequest.families, typeFilters, targetFilter, features, debounced, sort]
   );
   const files = adapter.useFiles(inTrash || !area ? null : query);
-  const trash = useTrash(inTrash && area ? { areaKey } : null);
+  // the trash over every area replaces the area's own trash list (its filter starts with the open area)
+  const trashOverviewActive = inTrash && features.trashOverview;
+  const [trashFilterChoice, setTrashFilterChoice] = useState<{ openAreaKey: string; filter: FileTrashAreaFilter } | null>(null);
+  const trashFilter = trashFilterChoice && trashFilterChoice.openAreaKey === String(areaKey) ? trashFilterChoice.filter : initialTrashAreaFilterOf(areaKey);
+  const trashOverview = useTrashOverview(trashOverviewActive ? { areaKey: trashFilter } : null);
+  const trash = useTrash(inTrash && area && !trashOverviewActive ? { areaKey } : null);
   const list = inTrash ? trash : files;
   refetchListRef.current = list.refetch;
   const linkTargets = useLinkTargets(area && !context && features.links ? { areaKey } : null);
@@ -773,14 +793,14 @@ export const FileManager = ({
     (next: FileLocation) => {
       setValues(
         next.kind === 'trash'
-          ? { tab: TRASH, folder: '' }
+          ? { tab: TRASH, folder: '', ...(trashOutsideArea ? { area: '' } : {}) }
           : { tab: '', folder: folderParamOf(folders, next.folderId) || (next.folderId === null ? '' : String(next.folderId)) }
       );
       setLocationMiss(null);
       setEditingPath(false);
       setTreeSheetOpen(false);
     },
-    [setValues, folders]
+    [setValues, folders, trashOutsideArea]
   );
   const selectArea = useCallback(
     (key: FileAreaKey) => {
@@ -1694,8 +1714,20 @@ export const FileManager = ({
   );
 
   // ─── Upload ────────────────────────────────────────────────────────────────────────────────────────────────────
+  // a taken name asks before any byte is sent (the adapter's `checkUploadNames`): one question per batch, in a dialog
+  const [conflictQuestion, setConflictQuestion] = useState<{
+    conflicts: readonly UploadConflict[];
+    answer: (decisions: UploadConflictDecisions) => void;
+  } | null>(null);
+  const askUploadConflicts = useCallback(
+    (conflicts: readonly UploadConflict[]) =>
+      new Promise<UploadConflictDecisions>(resolve => setConflictQuestion({ conflicts, answer: resolve })),
+    []
+  );
   const uploads = useFileUploadQueue({
     upload: actions.upload,
+    checkNames: actions.checkUploadNames,
+    askConflicts: actions.checkUploadNames ? askUploadConflicts : undefined,
     area: areaData,
     onUploaded: file =>
       notify.success(
@@ -2780,7 +2812,8 @@ export const FileManager = ({
       onNavigate={navigate}
       actions={folderActions}
       writesAllowed={writesAllowed}
-      showTrash={features.trash}
+      showTrash={features.trash || trashOutsideArea}
+      trashWithoutArea={features.trashOverview && renderOverview !== undefined}
       dragEnabled={dragEnabled}
       crossAreaDrops={features.moveAcrossAreas}
       maxFolderDepth={maxFolderDepth}
@@ -2829,6 +2862,21 @@ export const FileManager = ({
   );
 
   /** With the navigator the folder bar stands in the main column, below the place's header (board DS-02). */
+  // one trash over every area: in the list column with an open area, as the main view without one
+  const trashOverviewView = trashOverviewActive ? (
+    <FileTrashOverview
+      state={trashOverview}
+      filter={trashFilter}
+      onFilterChange={filter => setTrashFilterChoice({ openAreaKey: String(areaKey), filter })}
+      onOpenOrigin={target => openResolvedLocation(target.areaKey, target.folder, target.fileId)}
+      restoreEntries={entries => actions.restoreTrashEntries?.(entries) ?? Promise.resolve()}
+      // per entry and area the overview offers only what the backend allows (canPurge, canEmpty); never to a partner
+      purgeEntries={features.partner ? undefined : actions.purgeTrashEntries}
+      emptyArea={features.partner ? undefined : actions.emptyTrash}
+      writesAllowed={writesAllowed}
+      partner={features.partner}
+    />
+  ) : null;
   const folderBarInMain = Boolean(navigator) && !compact;
   const areaHeaderSlot = renderAreaHeader && area && !compact ? renderAreaHeader({ areaKey, area: areaData }) : null;
   const areaLockSlot = renderAreaLock && area && !compact ? renderAreaLock({ areaKey, area: areaData }) : null;
@@ -2847,6 +2895,11 @@ export const FileManager = ({
           {tree}
         </aside>
       )}
+      {trashOverviewActive && area ? (
+        <div data-file-list-region="" className="relative flex min-w-0 flex-1 flex-col">
+          {trashOverviewView}
+        </div>
+      ) : (
       <div
         data-file-list-region=""
         className={cn('relative flex min-w-0 flex-1 flex-col', (areaHeaderSlot !== null || folderBarInMain || headMode) && 'gap-3', pageFill && 'md:min-h-0', compact && 'min-h-0')}
@@ -2986,6 +3039,7 @@ export const FileManager = ({
           </div>
         )}
       </div>
+      )}
     </div>
   );
 
@@ -3042,7 +3096,7 @@ export const FileManager = ({
         </Button>
       )}
       {inTrash ? (
-        features.emptyTrash && (
+        features.emptyTrash && !trashOverviewActive && (
           <Button
             type="button"
             variant="outline"
@@ -3123,6 +3177,8 @@ export const FileManager = ({
       onOpenHit={openAreaSearchHit}
       renderAreaIcon={renderFileAreaIcon}
     />
+  ) : trashOverviewActive && !area ? (
+    trashOverviewView
   ) : showOverview && renderOverview ? (
     renderOverview({ onSelectArea: selectArea })
   ) : null;
@@ -3448,6 +3504,13 @@ export const FileManager = ({
         </SheetContent>
       </Sheet>
       <UploadTray queue={uploads} scansUploads={features.malwareScan} />
+      <UploadConflictDialog
+        conflicts={conflictQuestion?.conflicts ?? null}
+        onAnswered={decisions => {
+          conflictQuestion?.answer(decisions);
+          setConflictQuestion(null);
+        }}
+      />
       <FileMenuAtPoint anchor={menu?.anchor ?? null} onClose={closeMenu} label={menu ? menuLabel(menu.target) : ''}>
         {menu && renderMenuItems(menu.target)}
       </FileMenuAtPoint>

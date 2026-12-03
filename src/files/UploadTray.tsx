@@ -3,11 +3,13 @@
 import { Ban, CheckCircle2, ChevronDown, ChevronUp, CircleAlert, Loader2, RotateCcw, X } from 'lucide-react';
 import { useState } from 'react';
 
+import type { TranslateFn } from '../i18n/store.ts';
 import { useTranslate } from '../i18n/useTranslate.ts';
 import { Button } from '../primitives/button.tsx';
 import { cn } from '../primitives/cn.ts';
 import { FileFamilyIcon } from './FileFamilyIcon.tsx';
 import { formatBytes } from './fileView.ts';
+import { UPLOAD_TRAY_CLASS, uploadTrayStatusLineClassOf } from './uploadTrayLayout.ts';
 import type { FileUploadQueue, UploadItem } from './useFileUploadQueue.ts';
 
 export interface UploadTrayProps {
@@ -20,11 +22,28 @@ export interface UploadTrayProps {
 const percentOf = (item: UploadItem): number =>
   item.status === 'done' ? 100 : item.file.size > 0 ? Math.round((item.loaded / item.file.size) * 100) : 0;
 
+/** What a taken name became: a new version of the existing file, or the other name of "Keep both". */
+const resolutionLabel = (item: UploadItem, t: TranslateFn): string =>
+  item.resolution?.kind === 'version'
+    ? t('as a new version', { context: 'upload-status' })
+    : item.resolution?.kind === 'keepBoth'
+      ? t('as “%name%”', { context: 'upload-status', replacements: { name: item.resolution.name } })
+      : '';
+
 const StatusLine = ({ item, scansUploads }: { item: UploadItem; scansUploads: boolean }) => {
   const { t } = useTranslate();
   switch (item.status) {
+    case 'checking':
+      return <span className="text-muted-foreground">{t('Checking the name in %target% …', { replacements: { target: item.target.label } })}</span>;
+    case 'skipped':
+      return <span className="text-muted-foreground">{t('Skipped: %target% has a file of this name already', { replacements: { target: item.target.label } })}</span>;
     case 'queued':
-      return <span className="text-muted-foreground">{t('Waiting · %size%', { replacements: { size: formatBytes(item.file.size) } })}</span>;
+      return (
+        <span className="text-muted-foreground">
+          {t('Waiting · %size%', { replacements: { size: formatBytes(item.file.size) } })}
+          {item.resolution && <> · {resolutionLabel(item, t)}</>}
+        </span>
+      );
     case 'uploading':
       return (
         <span className="text-muted-foreground tabular-nums">
@@ -36,11 +55,15 @@ const StatusLine = ({ item, scansUploads }: { item: UploadItem; scansUploads: bo
     case 'done':
       return scansUploads ? (
         <span className="text-muted-foreground">
+          {item.resolution && <>{resolutionLabel(item, t)} · </>}
           {t('Uploaded to %target% ·', { replacements: { target: item.target.label } })}{' '}
           <span className="text-warning">{t('being checked', { context: 'upload-status' })}</span>
         </span>
       ) : (
-        <span className="text-muted-foreground">{t('Uploaded to %target%', { replacements: { target: item.target.label } })}</span>
+        <span className="text-muted-foreground">
+          {item.resolution && <>{resolutionLabel(item, t)} · </>}
+          {t('Uploaded to %target%', { replacements: { target: item.target.label } })}
+        </span>
       );
     case 'cancelled':
       return <span className="text-muted-foreground">{t('Cancelled', { context: 'upload-status' })}</span>;
@@ -53,6 +76,7 @@ const StatusLine = ({ item, scansUploads }: { item: UploadItem; scansUploads: bo
 const StatusIcon = ({ item }: { item: UploadItem }) => {
   switch (item.status) {
     case 'uploading':
+    case 'checking':
       return <Loader2 aria-hidden className="size-4 animate-spin text-muted-foreground motion-reduce:animate-none" />;
     case 'done':
       return <CheckCircle2 aria-hidden className="size-4 text-success" />;
@@ -60,6 +84,7 @@ const StatusIcon = ({ item }: { item: UploadItem }) => {
     case 'failed':
       return <CircleAlert aria-hidden className="size-4 text-destructive" />;
     case 'cancelled':
+    case 'skipped':
       return <Ban aria-hidden className="size-4 text-muted-foreground" />;
     case 'queued':
       return null;
@@ -68,7 +93,7 @@ const StatusIcon = ({ item }: { item: UploadItem }) => {
 
 const TrayRow = ({ item, queue, scansUploads }: { item: UploadItem; queue: FileUploadQueue; scansUploads: boolean }) => {
   const { t } = useTranslate();
-  const running = item.status === 'queued' || item.status === 'uploading';
+  const running = item.status === 'checking' || item.status === 'queued' || item.status === 'uploading';
   return (
     <li className="flex items-start gap-3 px-4 py-2.5">
       <FileFamilyIcon family={item.family} extension={item.file.name.includes('.') ? item.file.name.split('.').pop() : ''} size="sm" />
@@ -79,7 +104,7 @@ const TrayRow = ({ item, queue, scansUploads }: { item: UploadItem; queue: FileU
           </p>
           <StatusIcon item={item} />
         </div>
-        <p className="mt-0.5 line-clamp-2 text-xs">
+        <p className={uploadTrayStatusLineClassOf(item.status)}>
           <StatusLine item={item} scansUploads={scansUploads} />
         </p>
         {item.status === 'uploading' && (
@@ -99,7 +124,7 @@ const TrayRow = ({ item, queue, scansUploads }: { item: UploadItem; queue: FileU
         )}
       </div>
       <div className="flex shrink-0 items-center">
-        {(item.status === 'failed' || item.status === 'cancelled') && (
+        {(item.status === 'failed' || item.status === 'cancelled' || item.status === 'skipped') && (
           <Button type="button" variant="ghost" size="icon-sm" aria-label={t('Retry %name%', { replacements: { name: item.file.name } })} onClick={() => queue.retry(item.id)}>
             <RotateCcw />
           </Button>
@@ -135,21 +160,24 @@ export const UploadTray = ({ queue, scansUploads = true, className }: UploadTray
 
   const done = items.filter(item => item.status === 'done').length;
   const problems = items.filter(item => item.status === 'failed' || item.status === 'refused').length;
-  // "Uploading 3 of 5": refused and cancelled files never started, so they do not count.
-  const started = items.filter(item => item.status !== 'refused' && item.status !== 'cancelled').length;
+  // "Uploading 3 of 5": refused, cancelled and skipped files never started, so they do not count.
+  const started = items.filter(item => item.status !== 'refused' && item.status !== 'cancelled' && item.status !== 'skipped').length;
+  const skipped = items.filter(item => item.status === 'skipped').length;
   const finished = started - activeCount;
   const summary =
     activeCount > 0
       ? t('Uploading · %finished% of %started% done', { replacements: { finished, started } })
       : problems > 0
         ? t('%done% uploaded · %problems% not uploaded', { replacements: { done, problems } })
-        : t('{count, plural, one {# file uploaded} other {# files uploaded}}', { count: done });
+        : skipped > 0
+          ? t('%done% uploaded · %skipped% skipped', { replacements: { done, skipped } })
+          : t('{count, plural, one {# file uploaded} other {# files uploaded}}', { count: done });
 
   return (
     <section
       aria-label={t('Uploads')}
       className={cn(
-        'glass-bar fixed right-4 bottom-4 z-(--layer-sticky) flex max-h-[min(60dvh,28rem)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl shadow-[var(--glass-shadow)]',
+        UPLOAD_TRAY_CLASS,
         className
       )}
     >

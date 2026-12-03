@@ -83,6 +83,8 @@ export interface FolderTreeProps {
   writesAllowed: boolean;
   /** The Trash node at the bottom (capability `trash`). */
   showTrash?: boolean;
+  /** The navigator's Trash node also without an open area (one trash over every area: it opens on every area). */
+  trashWithoutArea?: boolean;
   /** Folders drag with their subtree; folders and area roots take drops (another area's root = a move between areas). */
   dragEnabled?: boolean;
   /** Drops onto other areas' roots (capability `moveAcrossAreas`). */
@@ -570,6 +572,7 @@ export const FolderTree = ({
   actions,
   writesAllowed,
   showTrash = true,
+  trashWithoutArea = false,
   dragEnabled = false,
   crossAreaDrops = false,
   maxFolderDepth = MAX_FOLDER_DEPTH,
@@ -807,7 +810,7 @@ export const FolderTree = ({
       );
     };
     const showOverview = navigator.onSelectOverview !== undefined && navigator.showOverviewEntry !== false && !filtering;
-    const showTrashRow = showTrash && areaKey !== '';
+    const showTrashRow = showTrash && (areaKey !== '' || trashWithoutArea);
     return (
       <nav aria-label={t('Places', { context: 'files-navigator' })} className={cn('flex min-h-0 flex-col px-2 py-2.5', className)} onKeyDown={moveTreeFocus}>
         {/* the search icon, the headings and the first-level icons share one left edge (12 px inside the card's 8 px) */}

@@ -1027,7 +1027,9 @@ export const FilesPage = ({ areas }) => (
 |---|---|---|
 | (always) | `upload`, `getDownload`, `patchFile`, `moveFiles`, `trashFiles`, `createFolder`, `patchFolder`, `deleteFolder` | browse, search, upload tray, rename and description, moves inside the area, folders, delete |
 | `trash` (`useTrash`) | `restoreFiles`; optional `purgeFiles`, `emptyTrash` | the Trash node, restore, final delete, empty (typed confirmation) |
-| `versions` | optional `uploadVersion`, `restoreVersion`, `deleteOlderVersions` | the versions in the drawer, Replace, Restore an older version, Delete older |
+| `trash.useTrashOverview` | `restoreTrashEntries`; optional `purgeTrashEntries`, `emptyTrash` | one Trash over every area (`FileTrashOverview`): original location, deleted on / by, area filter preset to the open area, restore to the original place (or the root, said in the message), final delete and empty per area where the area allows it; pages (`hasMore` / `loadMore`); with an overview the navigator's Trash row also without an open area and in areas marked `trashExcluded` (filter "All areas") |
+| `versions` | optional `uploadVersion`, `restoreVersion`, `deleteOlderVersions`, `trashVersion` | the versions in the drawer, Replace, Restore an older version, Delete older; with `trashVersion` "Delete version" on a version that says `canTrash` (to the trash) |
+| (upload) | optional `checkUploadNames` | the name question before the bytes: New version (where `canAddVersion`) / Keep both / Skip, "apply to all" |
 | `activity` (optional `useAccessEvents`) | — | the file's events in the drawer (`formatEventType` names the host's types); with `useAccessEvents` a Changes / Accesses switch (viewed, downloaded, by whom, staff or partner, the address when given) |
 | `location` (`resolveLocation`) | — | the path bar resolves what the tree cannot: `drive/<id>`, a path into another area, a file's path (opens its folder and details) |
 | `audience: 'partner'` | — | no staff-only control: no purge, no empty trash, no area settings or maintenance slots |

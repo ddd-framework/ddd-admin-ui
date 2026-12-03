@@ -49,7 +49,7 @@ export const FileSelectionBar = ({ count, actions, onClear, className }: FileSel
       aria-label={t('Selection', { context: 'file-selection' })}
       data-control-surface="flat"
       className={cn(
-        'fixed bottom-(--file-selection-bar-offset,22px) left-1/2 z-(--layer-sticky) flex h-[52px] max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1.5 overflow-x-auto rounded-[26px] bg-popover pr-2 pl-2.5 whitespace-nowrap text-popover-foreground shadow-xl ring-1 ring-foreground/5',
+        'fixed bottom-[var(--file-selection-bar-offset,calc(22px_+_var(--floating-foot-inset,0px)))] left-1/2 z-(--layer-sticky) flex h-[52px] max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1.5 overflow-x-auto rounded-[26px] bg-popover pr-2 pl-2.5 whitespace-nowrap text-popover-foreground shadow-xl ring-1 ring-foreground/5',
         className
       )}
     >

@@ -10,6 +10,10 @@ export interface FileManagerFeatures {
   replaceVersion: boolean;
   restoreVersion: boolean;
   deleteOlderVersions: boolean;
+  /** "Delete version": an older version into the trash (`trashVersion`; each version says whether it may) */
+  trashVersion: boolean;
+  /** One trash over every area (`trash.useTrashOverview` with `restoreTrashEntries`) */
+  trashOverview: boolean;
   /** Text files are edited in place (`saveText` and `saveTextAsCopy`). */
   editText: boolean;
   activity: boolean;
@@ -63,6 +67,8 @@ export const resolveFileManagerFeatures = (
     replaceVersion: versions && actions.uploadVersion !== undefined,
     restoreVersion: versions && actions.restoreVersion !== undefined,
     deleteOlderVersions: versions && actions.deleteOlderVersions !== undefined,
+    trashVersion: versions && actions.trashVersion !== undefined,
+    trashOverview: trash && capabilities?.trash?.useTrashOverview !== undefined && actions.restoreTrashEntries !== undefined,
     editText: versions && actions.saveText !== undefined && actions.saveTextAsCopy !== undefined,
     activity: capabilities?.activity !== undefined,
     links,

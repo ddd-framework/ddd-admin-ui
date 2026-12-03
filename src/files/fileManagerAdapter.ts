@@ -17,6 +17,7 @@ import type {
   FolderView,
   LinkTargetsView,
 } from './fileView.ts';
+import type { FileTrashEntryView, FileTrashOverviewState } from './fileTrash.ts';
 import type { UploadProgressCallbacks } from './uploadWithProgress.ts';
 
 /**
@@ -193,6 +194,11 @@ export interface FileLocationCapability {
 export interface FileTrashCapability {
   /** The area's trash; `null` = skip (the trash is not shown). */
   useTrash: (query: FileTrashQuery | null) => FileListState;
+  /**
+   * One trash over every area (with `restoreTrashEntries`): the Trash shows all areas with an area filter instead of
+   * the open area's trash; `null` = skip. Absent = the per-area trash of `useTrash`.
+   */
+  useTrashOverview?: (query: FileTrashOverviewQuery | null) => FileTrashOverviewState;
 }
 
 export interface FileVersionsCapability {
@@ -398,6 +404,12 @@ export interface FileTrashQuery {
   areaKey: FileAreaKey;
 }
 
+/** The trash over areas: every area the reader can read (`areaKeys` null) or the named ones. */
+export interface FileTrashOverviewQuery {
+  /** Only this area's entries (the area filter); `null` = every area. The areas and their counts come either way. */
+  areaKey: FileAreaKey | null;
+}
+
 export interface LinkTargetsQuery {
   areaKey: FileAreaKey;
   q?: string;
@@ -412,6 +424,48 @@ export interface FileUploadInput {
   description?: string;
   /** Links set on the new file (a link tab's target). */
   links: readonly FileLinkRef[];
+  /**
+   * The answer to the conflict question when the name was taken in the folder (`checkUploadNames`): the upload
+   * becomes the existing file's next version, or goes in under another name. Absent = a plain upload (a taken name
+   * is the adapter's refusal).
+   */
+  resolution?: FileUploadResolution;
+}
+
+/** What an upload does with a name that is taken in its folder (the answer of the conflict question). */
+export type FileUploadResolution =
+  /** The existing file's next version, written on top of `baseVersionId` (null: on top of whatever is newest). */
+  | { kind: 'version'; fileId: FileItemId; baseVersionId: FileItemId | null }
+  /** A new file beside the existing one, under `name` (`Notes (2).md`). */
+  | { kind: 'keepBoth'; name: string };
+
+/** The choices of the conflict question; `skip` sends nothing. */
+export type FileUploadConflictChoice = 'version' | 'keepBoth' | 'skip';
+
+/** One name of a batch of uploads, checked in its folder before any byte is sent (`checkUploadNames`). */
+export interface FileUploadNameCheck {
+  /** The name as asked. */
+  name: string;
+  /** A file or folder of this name is in the folder. */
+  isTaken: boolean;
+  /** The name "Keep both" gives the upload (the asked name while it is free). */
+  keepBothName: string;
+  /** The entry of this name is a folder. */
+  isFolder?: boolean;
+  /** The existing file, when it is one. */
+  existingFileId?: FileItemId | null;
+  /** The existing file's newest version: the base of a new version. */
+  existingVersionId?: FileItemId | null;
+  /** The viewer may write the upload as the existing file's next version (a file it may change). */
+  canAddVersion: boolean;
+}
+
+/** The names of one batch of uploads into one folder. */
+export interface FileUploadNamesInput {
+  areaKey: FileAreaKey;
+  /** `null` = the area's root. */
+  folderId: FileItemId | null;
+  names: readonly string[];
 }
 
 /** Only the named fields. */
@@ -549,6 +603,12 @@ export interface FileTextCopyInput {
 export interface FileManagerActions {
   /** One upload with progress (`uploadWithProgress` or a direct upload to a store). Resolves with the new file. */
   upload: (input: FileUploadInput, callbacks: UploadProgressCallbacks) => Promise<FileView>;
+  /**
+   * The names of a batch of uploads checked in their folder before any byte is sent (one answer per asked name). A
+   * taken name raises the conflict question (new version, keep both, skip; "for all" with several) and the upload
+   * goes with its `resolution`. Absent = no question: a taken name is the upload's own refusal.
+   */
+  checkUploadNames?: (input: FileUploadNamesInput) => Promise<readonly FileUploadNameCheck[]>;
   /** A download / preview link (through the release gate). */
   getDownload: (fileId: FileItemId, options: FileDownloadOptions) => Promise<FileDownloadView>;
   patchFile: (fileId: FileItemId, patch: FilePatch) => Promise<unknown>;
@@ -584,6 +644,13 @@ export interface FileManagerActions {
   uploadVersion?: (fileId: FileItemId, file: File, callbacks: UploadProgressCallbacks) => Promise<FileView>;
   restoreVersion?: (fileId: FileItemId, versionId: FileItemId) => Promise<unknown>;
   deleteOlderVersions?: (fileId: FileItemId) => Promise<unknown>;
+  /** An older version into the trash on its own (offered where the version says `canTrash`). */
+  trashVersion?: (fileId: FileItemId, versionId: FileItemId) => Promise<unknown>;
+  // the trash over every area (capability `trash.useTrashOverview`)
+  /** Restores entries of any areas (files and folders to their folder, versions into their file's history). */
+  restoreTrashEntries?: (entries: readonly FileTrashEntryView[]) => Promise<FileEntriesResult | void>;
+  /** Deletes entries of any areas for good. */
+  purgeTrashEntries?: (entries: readonly FileTrashEntryView[]) => Promise<FileEntriesResult | void>;
   // editing in place (text files): both must be there for "Edit"
   /** A new version with this text on top of `baseVersionId`; never on top of a newer one. */
   saveText?: (fileId: FileItemId, input: FileTextSaveInput) => Promise<FileTextSaveResult>;

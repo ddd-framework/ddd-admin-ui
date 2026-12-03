@@ -22,6 +22,7 @@ export type {
   FileArchiveView,
   FileEntriesInput,
   FileEntriesResult,
+  FileTrashOverviewQuery,
   FileEntriesCopyInput,
   FileEntriesMoveInput,
   FileListFailure,
@@ -61,7 +62,11 @@ export type {
   FileTextSaveResult,
   FileTrashCapability,
   FileTrashQuery,
+  FileUploadConflictChoice,
   FileUploadInput,
+  FileUploadNameCheck,
+  FileUploadNamesInput,
+  FileUploadResolution,
   FileVersionsCapability,
   FileWorkingCopyCapability,
   FolderCreateInput,
@@ -254,6 +259,7 @@ export type {
   FileScanStatus,
   FileVersionSystemNote,
   FileVersionView,
+  FileVersionTrashRefusal,
   FileView,
   FolderView,
   LinkTargetsView,
@@ -308,6 +314,33 @@ export type { QuotaPillProps } from './QuotaPill.tsx';
 export { UploadTray } from './UploadTray.tsx';
 export type { UploadTrayProps } from './UploadTray.tsx';
 export { precheckUpload, uploadFamilyOf } from './uploadPrecheck.ts';
+export { FileTrashOverview } from './FileTrashOverview.tsx';
+export type { FileTrashOverviewProps } from './FileTrashOverview.tsx';
+export {
+  initialTrashAreaFilterOf,
+  isTrashOriginOpenable,
+  trashAreasToEmptyOf,
+  trashEntriesByArea,
+  trashEntriesOfFilter,
+  trashOriginPathOf,
+  trashOriginTargetOf,
+  trashRestoreGoesToRoot,
+} from './fileTrash.ts';
+export type { FileTrashAreaFilter, FileTrashAreaView, FileTrashEntryView, FileTrashOverviewState } from './fileTrash.ts';
+export { UploadConflictDialog } from './UploadConflictDialog.tsx';
+export type { UploadConflictDialogProps } from './UploadConflictDialog.tsx';
+export {
+  answerUploadConflict,
+  currentUploadConflictOf,
+  isUploadConflictChoiceOffered,
+  remainingUploadConflictsFor,
+  skipUnansweredUploadConflicts,
+  UPLOAD_NAME_CHECK_LIMIT,
+  uploadConflictChoicesOf,
+  uploadNameChunksOf,
+  uploadResolutionOf,
+} from './uploadConflicts.ts';
+export type { UploadConflict, UploadConflictDecisions } from './uploadConflicts.ts';
 export { UPLOAD_CONCURRENCY, useFileUploadQueue } from './useFileUploadQueue.ts';
 export type { FileUploadQueue, UploadItem, UploadItemStatus, UploadTarget, UseFileUploadQueueOptions } from './useFileUploadQueue.ts';
 export { isUploadAborted, UploadError, uploadErrorMessage, uploadWithProgress } from './uploadWithProgress.ts';
