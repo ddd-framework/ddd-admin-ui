@@ -22,13 +22,13 @@ row, the other areas list below it and the chevron shows only when there are any
 | `FileAreaNavigatorOptions` | the manager prop; a `Pick` of `FolderTreeNavigator` (`sections`, `groups`, `collapseAbove`, `footer`) |
 | `FolderTreeNavigator` | the same options on `FolderTree` (`FolderTreeProps.navigator`) for a host that draws the tree itself |
 | `FileAreaSectionView` | a section (`key`, `label`), e.g. "Ours" and "Connected drives" |
-| `FileAreaGroupView` | a group node an area hangs under, or a `connection` (the account an external area belongs to); a group is no area, it only expands |
+| `FileAreaGroupView` | a group node an area hangs under, or a `connection` (the account an external area belongs to); a group is no area and only expands, unless `areaKey` names its own area (then its row opens it); `accessIconKind` / `accessLabel`: the small icon after the label and its text |
 | `FileAreaRefView` (new fields) | `sectionKey`, `groupKey`, `pinned` (listed first, never collapsed), `iconKind`, `detail` (second line), `status`, `statusLabel` |
 | `FileAreaIconKind` | the icon names of an area or group, pure data; `renderFileAreaIcon(kind)` draws one (e.g. in an overview card) |
 | `FileAreaStatus` | `ok` / `warning` / `error`; with `statusLabel` ("Expired") a state dot |
 | `FILE_AREA_GROUP_COLLAPSE_ABOVE` | 8: the default of `collapseAbove`; a group with more areas starts collapsed unless it holds the open area or the reader opened it |
-| `buildFileAreaTree(input)` | the navigator as pure data (`FileAreaTreeInput` → `FileAreaTreeSection[]` of `FileAreaTreeEntry`: an area or a group with its areas); order: sections as given, pinned areas first; a filter keeps areas whose name or detail and groups whose label or detail contain it, opens every group and leaves out empty sections; open/closed groups by hand come in as `toggledGroups` |
-| `visibleAreasOfTree(sections)` | the areas in reading order, a group's areas only while it is open (keyboard next / previous) |
+| `buildFileAreaTree(input)` | the navigator as pure data (`FileAreaTreeInput` → `FileAreaTreeSection[]` of `FileAreaTreeEntry`: an area, or a group with its areas and its `ownArea` (`null` = the row only expands); `isCollapsible` is false for a group with an own area and no other areas; order: sections as given, pinned areas first; a filter keeps areas whose name or detail and groups whose label or detail (or own area's name) contain it, opens every group and leaves out empty sections; open/closed groups by hand come in as `toggledGroups` |
+| `visibleAreasOfTree(sections)` | the areas in reading order, a group's own area always, its other areas only while it is open (keyboard next / previous) |
 
 ## Overview, area head, area lock
 

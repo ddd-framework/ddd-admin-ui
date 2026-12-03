@@ -104,7 +104,7 @@ Types: `FileListColumn`, `FileListOrderKey`, `FileSortDirection`, `FileListSort`
 - Navigator: `FileAreaSectionView` `showCount` / `visibleLimit` / `moreLabel`; `FileAreaGroupView` `mark` / `iconNode`
   / `showCount` / `startsCollapsed` / `tooltip`; `FileAreaRefView` `dimmed` / `badge` / `depth` / `tooltip` /
   `leadingCrumbs`; `FolderTreeNavigator` `bottom`, `showOverviewEntry`; `FileAreaTreeEntry.isCollapsible` (true for
-  connections). The rows take the shell's nav row classes (`NAV_ROW_CLASS`, `NAV_ROW_ACTIVE_CLASS`, now in
+  connections; false for a group with an own area and no other areas). The rows take the shell's nav row classes (`NAV_ROW_CLASS`, `NAV_ROW_ACTIVE_CLASS`, now in
   `src/logic/pure/navClasses.ts` so `./files` need not import the shell).
 
 ## List props of `./list` the file views use
