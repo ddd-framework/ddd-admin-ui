@@ -444,7 +444,7 @@ export interface FileAreaSectionView {
 /**
  * A group node of the navigator: `group` collects areas of one kind (`Worlds`, 38 areas) and is collapsed above the
  * navigator's `collapseAbove`; `connection` is the account an external area belongs to (always open, with its state).
- * A group is no area: it only expands.
+ * A group is no area (it only expands), unless it names its own area in `areaKey`.
  */
 export interface FileAreaGroupView {
   key: string;
@@ -471,6 +471,18 @@ export interface FileAreaGroupView {
   dimmed?: boolean;
   /** A short badge after the label (`Test`), already translated. */
   badge?: string | null;
+  /**
+   * A `group`'s own area (one of `areas`): its row opens that area like an area row (a World whose row is its shared
+   * area), the group's other areas are listed below it, and the chevron is drawn only when there are any. The area is
+   * not listed again below. Absent, or the area not among `areas` = the group only expands.
+   */
+  areaKey?: FileAreaKey | null;
+  /**
+   * A small icon after the label that says who sees the group's own area (`shared`: partners see it), with
+   * `accessLabel` (already translated) as its tooltip and screen-reader text.
+   */
+  accessIconKind?: FileAreaIconKind | null;
+  accessLabel?: string | null;
 }
 
 /** One link target offered by the link dialog (a target of the adapter's kinds), its sub-targets nested. */

@@ -184,3 +184,54 @@ describe('file area tree: limited sections, dimmed rows, marks', () => {
     assert.equal(fileAreaMarkOf(''), '');
   });
 });
+
+describe('file area tree: a group with its own area', () => {
+  const groups: FileAreaGroupView[] = [
+    { key: 'world-7', label: 'Musterwelt', kind: 'group', startsCollapsed: true, areaKey: 'w7', accessIconKind: 'shared', accessLabel: 'Shared with partners' },
+    { key: 'world-8', label: 'Leere Welt', kind: 'group', startsCollapsed: true, areaKey: 'w8' },
+  ];
+  const areas: FileAreaRefView[] = [
+    { key: 'w7', name: 'World files · Musterwelt', groupKey: 'world-7' },
+    { key: 'c1', name: 'Spring ride', groupKey: 'world-7' },
+    { key: 'c2', name: 'Autumn ride', groupKey: 'world-7' },
+    { key: 'w8', name: 'World files · Leere Welt', groupKey: 'world-8' },
+  ];
+  const entriesOf = (input: Partial<Parameters<typeof buildFileAreaTree>[0]> = {}) =>
+    (buildFileAreaTree({ areas, groups, ...input })[0]?.entries ?? []).filter((entry): entry is Extract<FileAreaTreeEntry, { kind: 'group' }> => entry.kind === 'group');
+
+  it('names the own area as the row and lists only the other areas below', () => {
+    const [world, emptyWorld] = entriesOf();
+    assert.equal(world?.ownArea?.key, 'w7');
+    assert.deepEqual(world?.areas.map(area => area.key), ['c1', 'c2']);
+    assert.equal(world?.count, 2);
+    assert.equal(world?.isCollapsible, true);
+    assert.equal(emptyWorld?.ownArea?.key, 'w8');
+    assert.equal(emptyWorld?.isCollapsible, false, 'a World without campaigns has no chevron');
+    assert.equal(emptyWorld?.isOpen, false);
+  });
+
+  it('opens the group while its own area or one of its areas is open', () => {
+    assert.equal(entriesOf()[0]?.isOpen, false);
+    assert.equal(entriesOf({ openAreaKey: 'w7' })[0]?.isOpen, true);
+    assert.equal(entriesOf({ openAreaKey: 'c2' })[0]?.isOpen, true);
+  });
+
+  it('lists the own area once in reading order, the others only while open', () => {
+    assert.deepEqual(visibleAreasOfTree(buildFileAreaTree({ areas, groups })).map(area => area.key), ['w7', 'w8']);
+    assert.deepEqual(visibleAreasOfTree(buildFileAreaTree({ areas, groups, openAreaKey: 'c1' })).map(area => area.key), ['w7', 'c1', 'c2', 'w8']);
+  });
+
+  it('keeps a group whose own area matches the filter', () => {
+    const [world] = entriesOf({ filter: 'world files · muster' });
+    assert.equal(world?.ownArea?.key, 'w7');
+    assert.deepEqual(world?.areas.map(area => area.key), ['c1', 'c2']);
+    const [byCampaign] = entriesOf({ filter: 'autumn' });
+    assert.deepEqual(byCampaign?.areas.map(area => area.key), ['c2']);
+  });
+
+  it('falls back to a group that only expands when its area is not listed', () => {
+    const [world] = buildFileAreaTree({ areas: areas.filter(area => area.key !== 'w7'), groups })[0]?.entries ?? [];
+    assert.equal(world?.kind === 'group' && world.ownArea, null);
+    assert.equal(world?.kind === 'group' && world.isCollapsible, true);
+  });
+});

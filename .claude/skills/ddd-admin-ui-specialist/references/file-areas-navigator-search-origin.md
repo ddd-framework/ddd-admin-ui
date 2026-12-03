@@ -13,6 +13,9 @@ Contents: [Navigator](#navigator) · [Overview, area head, area lock](#overview-
 areas from `md` as a navigator on the left: a filter field, sections in the given order, groups collapsed above a
 count, connection nodes (always open, second line, state dot; a connection without areas says so). The open area's
 folders sit under its row; arrow keys move between rows. With a navigator, `renderAreaPicker` is drawn only below `md`.
+A `group` may name its own area (`FileAreaGroupView.areaKey`, one of its areas): its row opens that area like an area
+row, the other areas list below it and the chevron shows only when there are any (`FileAreaTreeEntry.ownArea`,
+`isCollapsible`); `accessIconKind` / `accessLabel` add a small icon after the label that says who sees it.
 
 | Symbol | Role |
 |---|---|

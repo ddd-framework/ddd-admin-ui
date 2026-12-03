@@ -3,6 +3,17 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+**Added:**
+
+- **Files: a navigator group with its own area** (`./files`). `FileAreaGroupView.areaKey` names one of the areas as the
+  group's own: the group's row opens it like an area row (active state, drop target), its other areas are listed
+  below, and the chevron (a separate button, "Expand / Collapse %name%") is drawn only when there are any.
+  `accessIconKind` + `accessLabel` draw a small icon after the label (e.g. `shared`: partners see it). The tree entry
+  carries `ownArea`; `isCollapsible` is false for an own-area group without other areas; `visibleAreasOfTree` lists
+  the own area always; the filter also matches the own area's name. Groups without `areaKey` are unchanged.
+
 ## 0.13.1
 
 **Fixed:**

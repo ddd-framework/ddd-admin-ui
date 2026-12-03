@@ -474,6 +474,8 @@ interface NavigatorRowProps {
   /** A count after the label (a group's areas, a section of a few). */
   count?: number | null;
   badge?: string | null;
+  /** A small icon after the label (who sees the row's area, `FileAreaGroupView.accessIconKind`). */
+  accessIcon?: ReactNode;
   status?: FileAreaStatus | null;
   statusLabel?: string | null;
   onClick: () => void;
@@ -493,6 +495,7 @@ const NavigatorRow = ({
   dimmed = false,
   count,
   badge,
+  accessIcon,
   status,
   statusLabel,
   onClick,
@@ -526,6 +529,7 @@ const NavigatorRow = ({
     >
       {icon}
       <span className="min-w-0 flex-1 truncate">{label}</span>
+      {accessIcon}
       {badge && <RowBadge text={badge} />}
       {typeof count === 'number' && (
         <span className={cn('shrink-0 text-xs font-semibold tabular-nums', active ? 'text-inherit opacity-75' : 'text-muted-foreground')}>{count}</span>
@@ -734,6 +738,54 @@ export const FolderTree = ({
                 )}
               </ul>
             )}
+          </li>
+        );
+      }
+      const { ownArea } = entry;
+      if (ownArea) {
+        // a group with its own area (a World and its shared area): the row opens the area, a chevron of its own (only
+        // when the group has other areas) opens and closes the rows below
+        const selected = areaKey !== '' && String(ownArea.key) === String(areaKey);
+        const active = selected && inArea;
+        const acceptsDrop = dragEnabled && (selected || crossAreaDrops);
+        const accessIcon = group.accessIconKind ? (
+          <span className="inline-flex shrink-0 items-center" title={group.accessLabel ?? undefined}>
+            {areaIcon(group.accessIconKind, active ? 'text-nav-active-icon' : 'text-muted-foreground', 'size-3.5')}
+            {group.accessLabel && <span className="sr-only">{group.accessLabel}</span>}
+          </span>
+        ) : null;
+        return (
+          <li key={`group-${group.key}`}>
+            <div className="relative">
+              <NavigatorRow
+                areaKey={ownArea.key}
+                title={group.tooltip ?? ownArea.tooltip ?? undefined}
+                icon={group.iconNode ?? (group.mark ? <AreaMark text={group.mark} /> : areaIcon(group.iconKind ?? ownArea.iconKind ?? 'folder', iconClass(active), NAV_TOP_ICON_SIZE))}
+                label={group.label}
+                active={active}
+                dimmed={group.dimmed === true}
+                badge={group.badge}
+                accessIcon={accessIcon}
+                status={ownArea.status}
+                statusLabel={ownArea.statusLabel}
+                onClick={() => (selected ? onNavigate({ kind: 'folder', folderId: null }) : onSelectArea(ownArea.key))}
+                dropTarget={acceptsDrop ? { areaKey: ownArea.key, folderId: null, label: group.label } : null}
+                className={entry.isCollapsible ? 'pe-9' : undefined}
+              />
+              {entry.isCollapsible && (
+                <button
+                  type="button"
+                  data-tree-row=""
+                  aria-expanded={entry.isOpen}
+                  aria-label={entry.isOpen ? t('Collapse %name%', { replacements: { name: group.label } }) : t('Expand %name%', { replacements: { name: group.label } })}
+                  onClick={toggleGroup}
+                  className="absolute end-1 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-md hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <DisclosureChevron open={entry.isOpen} active={active} />
+                </button>
+              )}
+            </div>
+            {entry.isOpen && <ul className="mt-0.5 flex flex-col gap-0.5">{entry.areas.map(area => areaRow(area, 1))}</ul>}
           </li>
         );
       }
