@@ -48,7 +48,18 @@ export interface FileManagerAdapter {
   useActions: () => FileManagerActions;
   /** The optional features this API offers. */
   capabilities?: FileManagerCapabilities;
+  /**
+   * The kind of the adapter: adapters of one kind call the same hooks in the same order. The manager keys its body by
+   * it, so a host that hands a mounted manager an adapter of another kind (other hooks) gets a fresh body instead of a
+   * broken hook order; adapters of the same kind keep the mounted body (selection, upload tray, dialogs). Absent:
+   * `'default'` — every adapter without a kind counts as one kind.
+   */
+  kind?: string;
 }
+
+/** The kind the manager keys its body by: the adapter's `kind`, else `'default'`. */
+export const fileManagerAdapterKindOf = (adapter: Pick<FileManagerAdapter, 'kind'>): string =>
+  adapter.kind !== undefined && adapter.kind !== '' ? adapter.kind : 'default';
 
 /** The optional features of an adapter. Absent = the manager offers no control for it. */
 export interface FileManagerCapabilities {

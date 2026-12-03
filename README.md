@@ -1023,6 +1023,12 @@ export const FilesPage = ({ areas }) => (
 );
 ```
 
+**Switching adapters under a mounted manager.** The manager calls the adapter's hooks in its own render. A host that
+hands a mounted `FileManager` an adapter of another kind (other hooks, e.g. from its own wrapper to a drive adapter)
+sets `FileManagerAdapter.kind` (`'clouddrive'`, `'my-app-world'`): the manager keys its body by the kind, so another kind
+mounts a fresh body instead of breaking the hook order ("change in the order of Hooks"), and adapters of the same kind
+keep the mounted body (selection, upload tray, open dialogs). Adapters without a kind count as one kind (`'default'`).
+
 | Capability | Needs the actions | The manager offers |
 |---|---|---|
 | (always) | `upload`, `getDownload`, `patchFile`, `moveFiles`, `trashFiles`, `createFolder`, `patchFolder`, `deleteFolder` | browse, search, upload tray, rename and description, moves inside the area, folders, delete |

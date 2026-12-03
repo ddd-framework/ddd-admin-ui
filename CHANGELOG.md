@@ -3,6 +3,13 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **Fixed:** a mounted `FileManager` that gets an adapter of another kind (other hooks) no longer breaks React's hook
+  order ("change in the order of Hooks"). New optional `FileManagerAdapter.kind`: the manager keys its body by it, so a
+  switch of kind mounts a fresh body and a switch within a kind keeps the mounted one (selection, upload tray, dialogs).
+  Adapters without a kind count as one kind: unchanged for hosts that do not set it.
+
 ## 0.14.0
 
 **Added:**

@@ -234,7 +234,9 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
 - **File manager adapter identity.** `FileManager` calls the adapter's read hooks (and the capabilities' `useTrash`,
   `useLinkTargets`, `useMoveTargetAreas`, the `areaSearch` hook `useAreaSearch`) once per render: the adapter, its
   `capabilities` (`imports` and `exports` too) and `areaSearch` keep their identity (module scope or `useMemo`);
-  `withFileTransfers` keeps the capabilities' identity when nothing is added. A control appears only when its capability and the actions it needs are both there
+  `withFileTransfers` keeps the capabilities' identity when nothing is added. Adapters of different kinds (other hooks)
+  under one mounted manager set `FileManagerAdapter.kind`: the manager keys its body by it, so a switch of kind mounts a
+  fresh body, a switch within a kind keeps it (absent: one kind `'default'`). A control appears only when its capability and the actions it needs are both there
   (`resolveFileManagerFeatures`). Previews never render HTML or the uploaded bytes of an SVG (an SVG shows only as an `<img>` of the server's sanitised copy: `FileView.hasSanitizedImage`, `getDownload` variant `SANITIZED_IMAGE`, the adapter answers `failed` when it has no such copy); a PDF needs `loadPdfJs`, coloured source files `loadCodeHighlighter`, the
   "Preview" of a Markdown file `renderMarkdown` (`<MarkdownPreview untrusted />` of `./markdown`). `FileViewer` shows one
   file on a wide surface (`FilePreview layout="canvas"`, version choice, download) and, with `canWrite` and the actions

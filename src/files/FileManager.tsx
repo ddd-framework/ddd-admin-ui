@@ -130,6 +130,7 @@ import { FileDateText, FileExtensionText, FilePersonText } from './fileListCells
 import { FileNameText } from './FileNameText.tsx';
 import { fileSelectionRunsOf, nextFileSelection } from './fileSelection.ts';
 import { isFileEntriesResult } from './fileEntriesResult.ts';
+import { fileManagerAdapterKindOf } from './fileManagerAdapter.ts';
 import type {
   FileEntriesResult,
   FileExportTarget,
@@ -531,7 +532,12 @@ const defaultLocationLink = (
  * folders onto folders, breadcrumbs and other areas, bulk move / link / download / delete, the dialogs, the details
  * drawer (`?file=`) and the trash. Everything API-specific comes through the `adapter` and its capabilities.
  */
-export const FileManager = ({
+export const FileManager = (props: FileManagerProps) => (
+  <FileManagerBody key={fileManagerAdapterKindOf(props.adapter)} {...props} />
+);
+
+/** The body of {@link FileManager}; keyed by the adapter's kind, so another kind of adapter mounts a fresh body. */
+const FileManagerBody = ({
   adapter,
   areas,
   areaKey: controlledAreaKey,
