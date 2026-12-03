@@ -1,7 +1,7 @@
 # `./files`: the Finder-like file manager, API by purpose
 
 Contents: breaking changes for hosts · adapter contract · components · constants and types · hook · pure helpers ·
-list props of `./list` · theme roles.
+list props of `./list` · theme roles · upload name question · trash over every area · version trash.
 
 The blocks and helpers behind the file manager's area head, lists, selection, context menus, filters and remembered
 choices. `FileManager` wires all of them; a host uses them directly only for its own surface (a pane, a custom
@@ -116,3 +116,44 @@ Types: `FileListColumn`, `FileListOrderKey`, `FileSortDirection`, `FileListSort`
 
 Optional `--file-selection` / `--file-selection-strong` (the selection run), `--file-selection-bar-offset` (above a
 host's bottom dock), `--switch-on` / `--switch-on-foreground` (`Switch`; default the check roles).
+
+## Upload name question (0.14.0)
+
+Adapter action `checkUploadNames(FileUploadNamesInput { areaKey, folderId, names })` answers one `FileUploadNameCheck`
+per name (`name`, `isTaken`, `keepBothName`, `isFolder`, whether a version can be added). The queue
+(`useFileUploadQueue`) asks it before any byte is sent, in chunks of `uploadNameChunksOf(names, UPLOAD_NAME_CHECK_LIMIT)`
+(100); items wait as `checking`, a skipped one ends as `skipped`. `UploadConflictDialog` (`UploadConflictDialogProps`)
+asks one `UploadConflict` at a time; the choice is a `FileUploadConflictChoice` (`version`, `keepBoth`, `skip`), kept in
+`UploadConflictDecisions` (a map by name, "apply to all" answers the rest).
+
+| Helper | Purpose |
+|---|---|
+| `uploadConflictChoicesOf`, `isUploadConflictChoiceOffered` | the choices of a conflict ("New version" only where the check allows it; a folder offers no version) |
+| `currentUploadConflictOf`, `remainingUploadConflictsFor`, `answerUploadConflict`, `skipUnansweredUploadConflicts` | the dialog's state steps: next unanswered, those still to ask, record an answer (optionally for all), close with Skip for the rest |
+| `uploadResolutionOf(check, choice)` | the `FileUploadResolution` the upload input carries (`{ kind: 'version', fileId, baseVersionId }` or `{ kind: 'keepBoth', name }`; `null` for Skip) |
+
+The upload tray and the selection bar sit above floating bottom chrome: the host sets the token
+`--floating-foot-inset` (`uploadTrayLayout.ts`); table rows are square (`TABLE_ROW_CLASS`, `TABLE_RUN_CLASS`).
+
+## Trash over every area (0.14.0)
+
+Capability `trash.useTrashOverview(query: FileTrashOverviewQuery)` returns a `FileTrashOverviewState` (areas as
+`FileTrashAreaView`, entries as `FileTrashEntryView`, `hasMore` / `loadMore`); actions `restoreTrashEntries`, optional
+`purgeTrashEntries` and `emptyTrash`. `FileTrashOverview` (`FileTrashOverviewProps`) draws it; the area filter is a
+`FileTrashAreaFilter` (an area key, `null` = all areas). Feature `trashOverview`. `FolderTree` `trashWithoutArea` keeps
+the Trash row without an open area; `FileAreaRefView.trashExcluded` (a connected drive) opens the trash with the filter
+"All areas".
+
+| Helper (`fileTrash.ts`) | Purpose |
+|---|---|
+| `initialTrashAreaFilterOf(openAreaKey)` | the filter preset to the open area |
+| `trashEntriesOfFilter`, `trashEntriesByArea` | entries under a filter; grouped by area |
+| `trashAreasToEmptyOf` | the areas the reader may empty (named in the confirmation) |
+| `trashOriginTargetOf`, `isTrashOriginOpenable`, `trashOriginPathOf` | where "Original location" leads, whether it can open (the folder still exists), its path text |
+| `trashRestoreGoesToRoot` | restore lands in the area's root because the folder is gone (the message says so) |
+
+## Version trash (0.14.0)
+
+Action `trashVersion` (feature `trashVersion`); `FileVersionView.canTrash` and `trashRefusal`
+(`FileVersionTrashRefusal`: `current`, `latest`, `noRight`, `locked`). The versions card offers "Delete version" where
+`canTrash` is true and explains the refusal otherwise.
