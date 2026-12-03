@@ -1,7 +1,7 @@
 import {
   Cloud,
   Folder,
-  FolderUser,
+  FolderSymlink,
   Globe,
   Handshake,
   HardDrive,
@@ -28,7 +28,7 @@ const TILE_ICONS: Readonly<Partial<Record<FileAreaTileKind, typeof Folder>>> = {
   campaign: Layers,
   folder: Folder,
   unassigned: Inbox,
-  sharedFolder: FolderUser,
+  sharedFolder: FolderSymlink,
   myDrive: HardDrive,
   drive: HardDrive,
   connection: Cloud,
