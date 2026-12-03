@@ -1,5 +1,5 @@
 // A long file name shortened in the middle, as the Finder does: the end with the extension stays visible
-// ("gogo-velo-perf…vs-2025.pptx"). Pure: the split; the list draws the head truncating and the tail whole.
+// ("quarterly-perf…vs-2025.pptx"). Pure: the split; the list draws the head truncating and the tail whole.
 
 /** The part that may shorten (`head`, ending in "…" when it does) and the part that always shows (`tail`). */
 export interface FileNameParts {
@@ -26,5 +26,5 @@ export const fileNamePartsOf = (name: string, keep: number = DEFAULT_KEEP): File
   return { head: characters.slice(0, characters.length - tailLength).join(''), tail: characters.slice(characters.length - tailLength).join('') };
 };
 
-/** A person in a narrow column: the first name ("Katharina" of "Katharina Gerdan-Dörenhoff"); the full name is the tooltip. */
+/** A person in a narrow column: the first name ("Anna" of "Anna Maria Example-Smith"); the full name is the tooltip. */
 export const personShortNameOf = (name: string | null | undefined): string => (name ?? '').trim().split(/\s+/)[0] ?? '';

@@ -9,32 +9,32 @@ is in 0.x.
   `purgeFiles` and `emptyTrash` may answer a `FileEntriesResult` (new guard `isFileEntriesResult`); the manager then
   counts what was done and names the skipped entries with their reason, as for `moveEntries` / `trashEntries`.
 
-- **Files: search and filters of an open folder can cover its subtree** (`./files`, boards RB DS-15 / DS-16). An
+- **Files: search and filters of an open folder can cover its subtree** (`./files`, board DS-15 / DS-16). An
   adapter with `filters.subtree` gets `folderId` plus `FileListQuery.recursive` while a search or filter is on (the
   type numbers too) instead of the whole area; the breadcrumb then says "Search results in “<folder>”". Without the
   flag nothing changes.
 
-- **Files: "Copy to …" into other areas** (`./files`, board RB DS-18). New capability `copyAcrossAreas.useCopyTargetAreas`
+- **Files: "Copy to …" into other areas** (`./files`, board DS-18). New capability `copyAcrossAreas.useCopyTargetAreas`
   (`FileCopyAcrossAreasCapability`) gives the copy dialog its own target areas (absent: the move targets, else the
   open area); `FileEntriesResult.notice` is shown after a bulk result; the copy dialog has its own sentence
   ("Pick the area and the folder to copy to."); an area option no longer repeats a group label equal to its name.
 
-- **Files: the navigator's rows as the main menu's** (`./files`, owner 2026-12-03, board RB DS-11). `FolderTree`'s
+- **Files: the navigator's rows as the main menu's** (`./files`, board DS-11). `FolderTree`'s
   navigator takes the shell's `NAV_ROW_CLASS` / `NAV_ROW_ACTIVE_CLASS` (36 px pill, 12 px inset, 18 px icon, 14 px text,
   `--nav-row-radius`): every first-level icon, the search icon and the section headings share one left edge (the card's
   inset is 8 px); no disclosure slot before the icon any more, the open / close chevron sits at the end of the row (count
   left of it), also on a connection's account row, which now opens and closes (`FileAreaTreeEntry.isCollapsible` is true
   for connections; they start open); each level indents 16 px. `FILE_NAVIGATOR_ROW_CLASS` and
   `FILE_NAVIGATOR_ICON_CLASS` for a host's own rows (`footer`, `bottom`).
-- **Files: why a list failed** (`./files`, board RB DS-22). `FileListState.failure` (`FileListFailure`: `unavailable`,
+- **Files: why a list failed** (`./files`, board DS-22). `FileListState.failure` (`FileListFailure`: `unavailable`,
   `folderMissing`, `noAccess` with translated title and text) replaces the general error state: Try again, Check again,
   "Back to “%name%”" (the area's root).
-- **Files: numbers in the type menu** (`./files`, board RB DS-16). `FileFiltersCapability.useTypeCounts` (asked only
+- **Files: numbers in the type menu** (`./files`, board DS-16). `FileFiltersCapability.useTypeCounts` (asked only
   while the menu is open, with the list's query without the type fields and the order), `FileTypeCountsView`, pure
   `fileTypeCountsOf` (a count per family + the folders → a number per choice). Each choice shows its number; a choice
   with 0 is dimmed and stays choosable. `FileListToolbarProps.types.counts` / `.onOpenChange`.
 
-- **Files: the area head, toolbar, states and settings of boards RB DS-10, 12, 16, 21, 22, 23** (`./files`).
+- **Files: the area head, toolbar, states and settings of board DS-10, 12, 16, 21, 22, 23** (`./files`).
   `FileManagerProps.areaHead` (a `FileAreaHeadView` per open area: tile, eyebrow, title, chips, facts, actions, pill
   crumbs with a copy-path icon, a usage meter or a live line, a write lock): with it the manager drops the page frame
   and the white title row; without it nothing changes. Blocks `FileAreaHeader`, `FileAreaTile` (48 px, tones),
@@ -54,13 +54,13 @@ is in 0.x.
   own bottom dock. The search results' folder column is at most 160 px wide and cut at the end; the list keys accept
   a key event sent to the document itself. A filter the open area does not offer (a URL kept from another area, e.g. a
   type in a connected drive) neither counts as active nor shows a chip.
-- **Files: menu entries of board RB DS-18.** "Details" (⌘I / Ctrl+I) in a file's menu opens its drawer; "Upload files
+- **Files: menu entries of board DS-18.** "Details" (⌘I / Ctrl+I) in a file's menu opens its drawer; "Upload files
   here" in a folder's menu uploads into that folder; "Copy to …" in the menus of files and selections (with folders)
   when the adapter offers the new optional action `copyEntries(FileEntriesCopyInput) → FileEntriesResult`
   (`targetAreaKey` for another area); `MoveDialog mode="copy"` (its own folder is a target, "Copy here").
   The table's select-all checkbox shows its check / minus again (the rule hiding the sort arrow of unsorted headers
   hid it too).
-- **Files: the list surfaces of boards RB DS-13 … DS-25** (`./files`). Table: 44 px rows, 40 px header in sentence
+- **Files: the list surfaces of board DS-13 … DS-25** (`./files`). Table: 44 px rows, 40 px header in sentence
   case, the arrow only on the sorted column, a click on a header sorts (second click reverses), columns Name, Size,
   Changed, Created, Kind, Extension, Status, Uploaded by chosen per view (`FileColumnsButton`, `FileColumnMenuAtPoint`,
   right click on the header; `DEFAULT_FILE_LIST_COLUMNS`, `FILE_LIST_COLUMN_LABELS`, `fileListColumnOrderOf`,
@@ -79,7 +79,7 @@ is in 0.x.
   (ttf, otf, woff, woff2: "Aa"). `EntityListTable` / `EntityListBody`: `onRowClick`, `rowActivation`,
   `onHeaderContextMenu`; `EntityListBody.renderGridItems`.
 
-- **Files: the navigator as a card** (`./files`, board RB DS-11). 34 px pill rows, 18 px per level, a disclosure
+- **Files: the navigator as a card** (`./files`, board DS-11). 34 px pill rows, 18 px per level, a disclosure
   triangle, the active area as the `nav-active` pill; no folder tree under the areas any more. Sections with a count
   and a "N more" row (`FileAreaSectionView.showCount` / `visibleLimit` / `moreLabel`); groups with a mark, an own icon
   node, no count (`FileAreaGroupView.mark` / `iconNode` / `showCount`); dimmed test rows with a badge

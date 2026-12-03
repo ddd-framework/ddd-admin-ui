@@ -54,7 +54,7 @@ export interface FileCardProps {
   /** The grid's row key (set by `EntityListGrid`): lands on the card's root, so tests and agents find the card. */
   'data-row-key'?: string;
   /**
-   * The tile of the Finder-like grid (board RB DS-13 / DS-19): preview on the warm surface with the kind in its corner,
+   * The tile of the Finder-like grid (board DS-13 / DS-19): preview on the warm surface with the kind in its corner,
    * name and "Kind · Size", "⋯"; a click selects (⌘ / Ctrl adds, Shift a range), a double click opens (`onActivate`).
    * Absent = the card with checkbox and actions footer.
    */

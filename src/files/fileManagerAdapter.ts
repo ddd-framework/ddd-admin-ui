@@ -244,7 +244,7 @@ export interface FileCopyAcrossAreasCapability {
 export interface FileFiltersCapability {
   family?: boolean;
   /**
-   * Search and filters look into the open folder and its subfolders (board RB DS-15 / DS-16 "In „<folder>“"): the list
+   * Search and filters look into the open folder and its subfolders (board DS-15 / DS-16 "In „<folder>“"): the list
    * query keeps `folderId` and sets `recursive`, the type numbers too. Absent = every folder of the area.
    */
   subtree?: boolean;
@@ -570,7 +570,7 @@ export interface FileManagerActions {
   downloadEntries?: (input: FileEntriesInput) => Promise<FileArchiveView>;
   /**
    * Copies files and folders (folders with everything below them) into a folder of this or another area, a result
-   * per entry: "Copy to …" in the menus of files, folders and selections (board RB DS-18). Absent = no such entry.
+   * per entry: "Copy to …" in the menus of files, folders and selections (board DS-18). Absent = no such entry.
    */
   copyEntries?: (input: FileEntriesCopyInput) => Promise<FileEntriesResult | void>;
   createFolder: (input: FolderCreateInput) => Promise<FolderView>;

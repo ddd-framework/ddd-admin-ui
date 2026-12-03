@@ -26,7 +26,7 @@ const TONE_CLASS: Readonly<Record<FileKindTone, string>> = {
 
 /**
  * The box of each size (the former tile sizes, so layouts keep their rhythm) and the icon inside it. The set's own
- * sizes (board RB DS-17): 16 `xs` (compact list, menus), 20 `row` (list), 26 `corner` (the corner of a tile's preview), 30 `tile` (a folder tile),
+ * sizes (board DS-17): 16 `xs` (compact list, menus), 20 `row` (list), 26 `corner` (the corner of a tile's preview), 30 `tile` (a folder tile),
  * 40 `head` (heads, dialogs), 56 `preview` (a tile without a preview).
  */
 const SIZE_CLASS = {

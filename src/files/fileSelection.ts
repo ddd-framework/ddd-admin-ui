@@ -1,4 +1,4 @@
-// The selection of the file lists as the Finder has it (board RB DS-19 / DS-20): which rows a click selects, and the
+// The selection of the file lists as the Finder has it (board DS-19 / DS-20): which rows a click selects, and the
 // runs of consecutive selected rows that are drawn as one surface. Pure: no React, no DOM.
 
 /** Where a row stands in its run of consecutive selected rows. */

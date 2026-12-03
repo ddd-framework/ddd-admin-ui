@@ -359,7 +359,7 @@ export interface FileAreaPickerSlotProps {
  */
 const COMPACT_HIDDEN_COLUMN_IDS: ReadonlySet<string> = new Set(['kind', 'extension', 'links', 'uploader', 'created', 'updated', 'deleted']);
 
-/** The table's cells (board RB DS-15): 44 px rows, one line. */
+/** The table's cells (board DS-15): 44 px rows, one line. */
 const ROW_CELL_CLASS = 'h-11 py-0 whitespace-nowrap';
 /** The table's header cells: 40 px, 12 / 600 in sentence case; the arrow only on the sorted column. */
 const HEADER_CELL_CLASS = cn(
@@ -367,7 +367,7 @@ const HEADER_CELL_CLASS = cn(
   // the sort arrow only on the sorted column; the select-all checkbox (a button too) keeps its check / minus (DS-25)
   '[&_button]:font-semibold [&_button]:normal-case [&[aria-sort]_button]:font-bold [&:not([aria-sort])_button:not([role=checkbox])_svg]:hidden'
 );
-/** The selection run of a table row (board RB DS-20): one surface per run, rounded at its outer edge, no divider. */
+/** The selection run of a table row (board DS-20): one surface per run, rounded at its outer edge, no divider. */
 const TABLE_RUN_CLASS = {
   base: 'data-[state=selected]:bg-transparent hover:bg-transparent border-transparent [&>td]:bg-file-selection [&:hover>td]:bg-file-selection-strong',
   single: '[&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl',
@@ -485,7 +485,7 @@ export interface FileManagerProps {
    */
   areaMenuActions?: (area: FileAreaRefView) => readonly FileAreaMenuAction[];
   /**
-   * The head of the open area (boards RB DS-10 / DS-12): what it returns (not `null`) is drawn on the page ground
+   * The head of the open area (boards DS-10 / DS-12): what it returns (not `null`) is drawn on the page ground
    * instead of the page title — the type tile, the eyebrow, the title with its chips, the facts, the host's actions —
    * and the manager adds New folder, Upload files, the import sources, the area settings, the path as pill crumbs and
    * the usage. The toolbar then stands on the ground too (one search with Here / Everywhere, the type menu, the Filter
@@ -648,7 +648,7 @@ export const FileManager = ({
     refetchListRef.current?.();
     foldersQuery.refetch?.();
   }, [foldersQuery]);
-  // the head of the open area (board RB DS-10): it replaces the page title, the folder bar and the list card's toolbar
+  // the head of the open area (board DS-10): it replaces the page title, the folder bar and the list card's toolbar
   const areaHeadView: FileAreaHeadView | null = areaHead && area && !compact && !context ? areaHead({ areaKey, area: areaData, refresh: refreshArea }) : null;
   const headMode = areaHeadView !== null;
 
@@ -1008,7 +1008,7 @@ export const FileManager = ({
   const selectedFolders = useMemo(() => selection.selectedItems.flatMap(entry => (entry.kind === 'folder' ? [entry.folder] : [])), [selection.selectedItems]);
   /** The keys in the order the list shows them (folders, then files): the order of Shift ranges and selection runs. */
   const orderedKeys = useMemo(() => entries.map(getKey), [entries, getKey]);
-  /** A click on a row or tile as in the Finder (board RB DS-19): only it, ⌘ / Ctrl adds or removes, Shift a range. */
+  /** A click on a row or tile as in the Finder (board DS-19): only it, ⌘ / Ctrl adds or removes, Shift a range. */
   const clickSelect = useCallback(
     (key: string, modifiers: { toggle: boolean; range: boolean }) => {
       const next = nextFileSelection(orderedKeys, { selected: selection.selectedKeys, anchor: selection.anchorKey }, { key, ...modifiers });
@@ -1022,7 +1022,7 @@ export const FileManager = ({
 
   // ─── Dialogs ───────────────────────────────────────────────────────────────────────────────────────────────────
   const [moveRequest, setMoveRequest] = useState<{ files: readonly FileView[]; folders?: readonly FolderView[] } | { folder: FolderView } | null>(null);
-  // "Copy to …" (board RB DS-18): files and folders, into a folder of this or another area
+  // "Copy to …" (board DS-18): files and folders, into a folder of this or another area
   const [copyRequest, setCopyRequest] = useState<{ files: readonly FileView[]; folders: readonly FolderView[] } | null>(null);
   const [crossAreaMove, setCrossAreaMove] = useState<MoveAcrossAreasRequest | null>(null);
   const [linkRequest, setLinkRequest] = useState<readonly FileView[] | null>(null);
@@ -1417,7 +1417,7 @@ export const FileManager = ({
     const row = element.closest<HTMLElement>('[data-row-key]');
     if (row) {
       const rowKey = row.dataset.rowKey ?? '';
-      // a right click on an entry outside the selection selects only it (board RB DS-19)
+      // a right click on an entry outside the selection selects only it (board DS-19)
       const selectionKey = rowKey.startsWith('file-') ? rowKey.slice('file-'.length) : rowKey.startsWith('folder-') ? `folder:${rowKey.slice('folder-'.length)}` : null;
       if (selectionKey !== null && !inTrash && !selection.isSelected(selectionKey)) clickSelect(selectionKey, { toggle: false, range: false });
       if (rowKey.startsWith('file-')) {
@@ -1435,7 +1435,7 @@ export const FileManager = ({
   };
   const menuHandlers = contextMenuHandlersOf(resolveMenuTarget, openMenu);
   const closeMenu = useCallback(() => setMenu(null), []);
-  // The list's keys (board RB DS-18 / DS-19): ⌘ / Ctrl+A all, Esc none (the compact list has both itself), Enter opens,
+  // The list's keys (board DS-18 / DS-19): ⌘ / Ctrl+A all, Esc none (the compact list has both itself), Enter opens,
   // F2 renames, ⌥⌘C copies the path of one entry, ⌘⌫ (Del) moves the selection to the trash. Not while typing or in a
   // dialog or menu.
   const listKeysRef = useRef<(event: KeyboardEvent) => void>(() => undefined);
@@ -1805,7 +1805,7 @@ export const FileManager = ({
   const renderFileMarks = (file: FileView) => <FileOriginMark file={file} />;
   const kindLabelOf = (entry: FileManagerEntry): string =>
     entry.kind === 'folder' ? fileKindLabelOf({ family: 'FOLDER' }, t) : fileKindLabelOf({ ...entry.file, isFolder: entry.file.isFolder }, t);
-  // the columns of the list views, as the person chose them per view (boards RB DS-14 / DS-15; grid: none)
+  // the columns of the list views, as the person chose them per view (boards DS-14 / DS-15; grid: none)
   const columnView: 'table' | 'compact' = compactList ? 'compact' : 'table';
   const visibleColumns = visibleFileListColumnsOf(
     listPreferences.preferences.views[columnView]?.columns,
@@ -1879,7 +1879,7 @@ export const FileManager = ({
           {
             id: 'folder',
             header: t('Folder', { context: 'file-location' }),
-            // at most 160 px, cut at the end: the name keeps the room (board RB DS-15)
+            // at most 160 px, cut at the end: the name keeps the room (board DS-15)
             className: 'w-[160px] max-w-[160px]',
             cellClassName: ROW_CELL_CLASS,
             cell: (entry: FileManagerEntry) =>
@@ -2080,7 +2080,7 @@ export const FileManager = ({
         }
       />
     );
-  /** The tiles (board RB DS-13): folders in their grid, then the files under a heading; 4 columns from 1000 px. */
+  /** The tiles (board DS-13): folders in their grid, then the files under a heading; 4 columns from 1000 px. */
   const renderTiles = (items: FileManagerEntry[]) => {
     const folderTiles = items.filter(item => item.kind === 'folder');
     const fileTiles = items.filter(item => item.kind === 'file');
@@ -2131,7 +2131,7 @@ export const FileManager = ({
     [features.orders, t]
   );
 
-  // The floating bar of a selection (board RB DS-19): ZIP (or the files' downloads), move, delete; the trash restores
+  // The floating bar of a selection (board DS-19): ZIP (or the files' downloads), move, delete; the trash restores
   // and deletes for good. Writes switched off say why.
   const lockedReason = writesAllowed ? undefined : lockedMessage;
   const selectionActions: FileSelectionBarAction[] = inTrash
@@ -2333,7 +2333,7 @@ export const FileManager = ({
     setLocationMiss(null);
     drawer.openEdit(hit.file.id);
   };
-  // ─── Head mode (boards RB DS-10, DS-12, DS-16, DS-22): head, toolbar and list on the page ground ─────────────────
+  // ─── Head mode (boards DS-10, DS-12, DS-16, DS-22): head, toolbar and list on the page ground ─────────────────
   const writeLockReason = areaHeadView?.writeLockReason ?? t('You may read this area, but not change it.');
   /** Why the write actions are off: no right here, or writes are switched off on this server. */
   const writeBlockReason = !canWriteHere ? writeLockReason : !writesAllowed ? lockedMessage : undefined;
@@ -2597,7 +2597,7 @@ export const FileManager = ({
     (features.familyFilter && !features.typesFilter) ||
     features.links ||
     (displayMode === 'grid' && orderOptions.length > 1);
-  // the column menu (board RB DS-15): `columnsButton` of the columns block
+  // the column menu (board DS-15): `columnsButton` of the columns block
   const headToolbar = headMode ? (
     <FileListToolbar
       search={
@@ -2828,7 +2828,7 @@ export const FileManager = ({
     </div>
   );
 
-  /** With the navigator the folder bar stands in the main column, below the place's header (board RB DS-02). */
+  /** With the navigator the folder bar stands in the main column, below the place's header (board DS-02). */
   const folderBarInMain = Boolean(navigator) && !compact;
   const areaHeaderSlot = renderAreaHeader && area && !compact ? renderAreaHeader({ areaKey, area: areaData }) : null;
   const areaLockSlot = renderAreaLock && area && !compact ? renderAreaLock({ areaKey, area: areaData }) : null;
@@ -2838,7 +2838,7 @@ export const FileManager = ({
         <aside
           className={cn(
             'surface hidden shrink-0 overflow-hidden md:flex md:flex-col',
-            // the navigator card (board RB DS-11): 272 px, the surface corner, as tall as the window below the chrome
+            // the navigator card (board DS-11): 272 px, the surface corner, as tall as the window below the chrome
             navigator
               ? cn('w-[272px] rounded-(--surface-radius)', !pageFill && 'md:sticky md:top-[calc(var(--nav-h)+0.75rem)] md:h-[calc(100dvh-var(--nav-h)-1.5rem)] md:self-start')
               : 'w-64 rounded-2xl'
@@ -2889,7 +2889,7 @@ export const FileManager = ({
           label={inTrash ? t('Trash', { context: 'files-label' }) : t('Files', { context: 'files-label' })}
           toolbar={headMode ? undefined : toolbar}
           isRefetching={list.isRefetching}
-          // with the area head (boards RB DS-10/13/15): the list card is as tall as its rows, the page scrolls; the
+          // with the area head (boards DS-10/13/15): the list card is as tall as its rows, the page scrolls; the
           // tiles lie on the page ground (no card behind them)
           fill={(variant === 'page' && !headMode) || compact}
           className={
@@ -2945,7 +2945,7 @@ export const FileManager = ({
             items={entries}
             getRowKey={entry => (entry.kind === 'folder' ? `folder-${String(entry.folder.id)}` : `file-${String(entry.file.id)}`)}
             rowAction={rowAction}
-            // the checkboxes appear while something is selected (a click selects, boards RB DS-15 / DS-25)
+            // the checkboxes appear while something is selected (a click selects, boards DS-15 / DS-25)
             // (a compact manager in a pane keeps one click to open and its checkboxes)
             selection={inTrash || compact ? (canWriteHere ? selection : undefined) : selection.count > 0 ? selection : undefined}
             onRowClick={inTrash || compact ? undefined : onRowClick}
@@ -3132,7 +3132,7 @@ export const FileManager = ({
         <aside
           className={cn(
             'surface hidden shrink-0 overflow-hidden md:flex md:flex-col',
-            // the navigator card (board RB DS-11): 272 px, the surface corner, as tall as the window below the chrome
+            // the navigator card (board DS-11): 272 px, the surface corner, as tall as the window below the chrome
             navigator
               ? cn('w-[272px] rounded-(--surface-radius)', !pageFill && 'md:sticky md:top-[calc(var(--nav-h)+0.75rem)] md:h-[calc(100dvh-var(--nav-h)-1.5rem)] md:self-start')
               : 'w-64 rounded-2xl'
@@ -3536,7 +3536,7 @@ export const FileManager = ({
   }
 
   if (headMode) {
-    // no page title: the area's head is the heading (board RB DS-10); the frame keeps the page inset and `fill`
+    // no page title: the area's head is the heading (board DS-10); the frame keeps the page inset and `fill`
     const areaPickerBelowMd = areaPickerSlot && <div className="md:hidden">{areaPickerSlot}</div>;
     return (
       <FileDndProvider enabled={dragEnabled} canDrop={canDrop} onDrop={onDrop}>

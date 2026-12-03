@@ -1,4 +1,4 @@
-// The head of an open file area (board RB DS-10 / DS-12) and the filters of its toolbar (DS-16), as data.
+// The head of an open file area (board DS-10 / DS-12) and the filters of its toolbar (DS-16), as data.
 // Pure: no React at run time (`ReactNode` is a type only), no storage, no clock (today comes in).
 import type { ReactNode } from 'react';
 

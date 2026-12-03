@@ -1037,6 +1037,17 @@ export const FilesPage = ({ areas }) => (
 | `workingCopy` | — | a badge on files with `hasWorkingCopyChanges` |
 | `malwareScan: { enabled: false }` | — | no scan badges (an area without a malware check) |
 
+- **Finder-like lists:** three views (`grid`, `table`, `compact`), sortable columns chosen per view, selection with
+  ⌘ / Ctrl and Shift, context menus with shortcuts, a floating selection bar, an area head (`areaHead` →
+  `FileAreaHeader`) and the toolbar's type, date and uploader filters. Optional adapter actions `downloadEntries` (ZIP),
+  `copyEntries` ("Copy to …", also into other areas with `copyAcrossAreas`), `moveEntries` / `trashEntries`; a bulk
+  write may answer a `FileEntriesResult` and the manager names the skipped entries. `FileListState.failure`
+  (`FileListFailure`) says why a list failed. The view, sort and columns are remembered under
+  `preferencesStorageKey`. Every block, type, constant and pure helper by purpose: the skill reference
+  [`files-api.md`](.claude/skills/ddd-admin-ui-specialist/references/files-api.md).
+- **Breaking in 0.13.0:** `FileFamily` gains `CODE`, `FileListOrder` gains `updated`, `kind`, `extension`, `status`,
+  `uploader` (the URL `order` is `key:direction`, a bare key still reads): exhaustive switches and order mappings handle
+  them. The remembered choices take `preferencesStorageKey` (no `preferencesId`).
 - **Slots:** `headerActions`, `renderAreaSettings` (the manager adds an "Area settings" button that opens it),
   `renderAreaMaintenance` (a purge, a usage link), `renderAreaPicker` (a grouped, searchable picker above the list; the
   tree then shows the open area only), `formatEventType`.

@@ -1,0 +1,117 @@
+# `./files`: the Finder-like file manager, API by purpose
+
+Contents: breaking changes for hosts · adapter contract · components · constants and types · hook · pure helpers ·
+list props of `./list` · theme roles.
+
+The blocks and helpers behind the file manager's area head, lists, selection, context menus, filters and remembered
+choices. `FileManager` wires all of them; a host uses them directly only for its own surface (a pane, a custom
+toolbar, its own cells). Everything below is exported from `@mgamadeus/ddd-admin-ui/files`.
+
+## Breaking changes for hosts (0.13.0)
+
+- **`FileFamily` gains `CODE`** (label "Code": source files, before `TEXT`). A `switch` or a `Record<FileFamily, …>`
+  that names every family must handle it (TypeScript reports the gap).
+- **`FileListOrder` gains `updated`, `kind`, `extension`, `status`, `uploader`** (`FileListOrder` is now
+  `FileListOrderKey`, the members of `FILE_LIST_ORDERS`). An adapter that maps the order to its API, and an exhaustive
+  `switch`, handle them or leave them out of `filters.orders`. The URL `order` holds `key:direction` (`name:asc`); a
+  bare key still reads.
+- **Remembered choices: `FileManagerProps.preferencesStorageKey`** (a `localStorage` key; default
+  `DEFAULT_FILE_LIST_PREFERENCES_KEY` = `ddd-admin-ui.file-manager.files`, `null` remembers nothing). A host with
+  several managers builds one key per manager with the provider's `storageKey('file-manager', <id>)`. A build that
+  passed `preferencesId` renames the prop (there is no `preferencesId`: `./files` may not import the provider).
+- **The navigator shows no folder tree under the areas any more**: folders are walked through the list and the
+  breadcrumbs.
+
+## Adapter contract (types of `fileManagerAdapter.ts`)
+
+| Need | Adapter part | Types |
+|---|---|---|
+| one write over files and folders (a mixed selection) | actions `moveEntries`, `trashEntries` (optional; without them files and folders go one by one) | `FileEntriesInput`, `FileEntriesMoveInput` |
+| "Copy to …" (this area or another) | action `copyEntries`; capability `copyAcrossAreas.useCopyTargetAreas` (absent: the move targets, else the open area) | `FileEntriesCopyInput` (`targetAreaKey`), `FileCopyAcrossAreasCapability` |
+| "Download as ZIP" | action `downloadEntries`: the manager opens `downloadUrl` and names what was left out | `FileArchiveView` |
+| what a bulk write did | `moveFiles`, `trashFiles`, `restoreFiles`, `purgeFiles`, `emptyTrash` and the `*Entries` actions may answer it (`void` = all done): `doneCount`, `skipped`, `notice` | `FileEntriesResult`, `FileSkippedEntry` (id or path + reason), guard `isFileEntriesResult` |
+| why a list failed (Try again, Check again, back to the area's root) | `FileListState.failure` | `FileListFailure` (`kind`: `unavailable`, `folderMissing`, `noAccess`; translated `title`, `description`) |
+| "Uploaded by" filter choices | `filters.uploadedBy`, `filters.useUploaders` (asked once the filter popover opened) | `FileUploadersQuery`, `FileUploadersView`, `FileUploaderView` |
+| numbers in the type menu | `filters.useTypeCounts` (asked only while the menu is open) | `FileTypeCountsView`; build it with `fileTypeCountsOf` |
+| search and filters over an open folder's subtree | `filters.subtree`: the query carries `folderId` + `recursive` | — |
+
+`FileManagerProps` additions: `areaHead` (a `FileAreaHeadView` per open area: with it the manager draws
+`FileAreaHeader` instead of the page frame and title row), `areaMenuActions` (host entries of an area's menu,
+`FileAreaMenuAction`), the third view of `FileManagerView` (`compact`, `?view=compact`), `preferencesStorageKey`.
+
+## Components
+
+| Block | What | Props / types |
+|---|---|---|
+| `FileAreaHeader` | the head of an open area on the page ground: tile, eyebrow, title, chips, facts, actions, pill crumbs with copy-path, usage meter or live line, write lock | `FileAreaHeaderProps`, `FileAreaHeadView` |
+| `FileAreaTile` | the 48 px type tile of an area in its tone | `FileAreaTileProps`, `FileAreaTileView`, `FileAreaTileKind`, `FileAreaTileTone` |
+| `FileListToolbar` | one search field with Here / Everywhere, the type menu with counts, the Filter pill (dates, uploader), the column button, the view switch | `FileListToolbarProps`, `FileListToolbarSearch`, `FileListToolbarView`, `FileSearchScope` |
+| `FileFilterChips` | the active filters as chips with ×, "Reset all" | `FileFilterChipsProps`, `FileFilterChipView` |
+| `FileStateNotice`, `FileListLoading` | loading, error, nothing found, empty (with upload / read-only), empty trash | `FileStateNoticeProps`, `FileStateNoticeTone`, `FileListLoadingProps` |
+| `FileAreaSettingsDialog` | an area's title (editable, or locked with a reason and a link) and facts; `MAX_FILE_AREA_TITLE_LENGTH` (120) | `FileAreaSettingsDialogProps`, `FileAreaSettingsFact` |
+| `FileCompactList` | the compact view: 30 px rows, folders open in place, keyboard, ⌘ / Ctrl and Shift selection; keys `compactFileKey`, `compactFolderKey` (`folder:<id>`) | `FileCompactListProps`, `FileCompactEntry`, `FileCompactSelectionChange` |
+| `FileSelectionBar` | the floating bar of a selection (ZIP, move, delete; lifted by the role `--file-selection-bar-offset`) | `FileSelectionBarProps`, `FileSelectionBarAction` |
+| `FileMenuAtPoint`, `FileMenuHead` | a menu at a point (right click, ContextMenu key, Shift+F10) and its head row; surface `FILE_MENU_CONTENT_CLASS` | `FileMenuAtPointProps`, `FileMenuAnchor`, `FileMenuTarget` |
+| `FileMenuItems`, `EntriesMenuItems`, `FolderMenuItems`, `AreaMenuItems`, `BackgroundMenuItems` | the entries of a file / selection, a mixed selection, a folder, an area of the navigator, the list's empty space | `FileMenuItemsProps`, `EntriesMenuItemsProps`, `FolderMenuItemsProps`, `AreaMenuItemsProps`, `BackgroundMenuItemsProps`, `FileMenuActions`, `FileMenuShortcut`, `FileAreaMenuAction` |
+| `FileColumnsButton`, `FileColumnMenuItems`, `FileColumnMenuAtPoint` | the column chooser (toolbar button, right click on a header) | `FileColumnMenuProps`, `FileColumnMenuAtPointProps` |
+| `FileTypeIcon` | the one icon set (folded sheet with a coloured band: PDF, W, X, P, MD, …); `FileFamilyIcon` draws it | `FileTypeIconProps` |
+| `FileNameText`, `FileDateText`, `FileExtensionText`, `FilePersonText` | list cells: name shortened in the middle, "Today, 09:12", extension in monospace, first name with the full name as tooltip | `FileNameTextProps` |
+| `FileOriginMark` | the quiet "Copy of …" icon with a tooltip | — |
+| `FILE_TILE_SELECTED_CLASS`, `FILE_NAVIGATOR_ROW_CLASS`, `FILE_NAVIGATOR_ICON_CLASS` | a selected tile; a host's own row in the navigator (`footer`, `bottom`) with the shell's nav row look | — |
+
+## Constants and types
+
+| Constant | Meaning |
+|---|---|
+| `FILE_LIST_ORDERS`, `FILE_LIST_COLUMNS`, `FILE_LIST_COLUMN_LABELS` | sort keys; columns of the table and compact list (`name` always); their headers (`m()` keys with context) |
+| `DEFAULT_FILE_LIST_COLUMNS`, `COMPACT_FILE_LIST_COLUMN_ORDER` | the default columns per view; the compact list's column order |
+| `FILE_TYPE_FILTERS`, `FILE_TYPE_FILTER_LABELS` | the type menu's choices (families plus `FOLDER`) and their names |
+| `EMPTY_FILE_LIST_PREFERENCES`, `DEFAULT_FILE_LIST_PREFERENCES_KEY` | nothing remembered; the default storage key |
+
+Types: `FileListColumn`, `FileListOrderKey`, `FileSortDirection`, `FileListSort`, `FileTypeFilter`, `FileListView`,
+`FileListPreferences`, `FileListViewPreferences`, `FileListPreferencesState`, `FileFilterChip`, `FileFilterUrlKey`
+(URL keys `types`, `by`, `ufrom`, `uto`, …), `FileListStateKind`, `FileKind`, `FileKindGlyph`, `FileKindSource`,
+`FileKindTone`, `FileKindTranslate`, `FileNameParts`, `FileDateOptions`, `FileSelectionState`, `FileSelectionClick`,
+`FileSelectionRuns`, `FileSelectionRunPosition`, `FileTypePolicy`.
+
+## Hook
+
+`useFileListPreferences(storageKey)` returns a `FileListPreferencesState` (`preferences`, `rememberView`,
+`rememberSort`, the columns per view): reads after hydration, a refused write still holds for the visit.
+
+## Pure helpers (no React; tests and server code)
+
+| Purpose | Helpers |
+|---|---|
+| sort | `nextFileListSort` (same column reverses), `defaultFileSortDirectionOf` (names A–Z, dates and sizes newest / largest first), `fileListOrderOfColumn`, `isFileListOrder`, `parseFileListSort` / `formatFileListSort` (`name:asc`), `compareFileNames` (natural), `sortFoldersForList` |
+| type filter | `parseFileTypeFilters` / `formatFileTypeFilters` (`PDF,IMAGE`), `familiesOfTypeFilter` (images take `VECTOR`), `fileTypeFilterRequestOf`, `fileTypeCountsOf` |
+| columns and preferences | `visibleFileListColumnsOf`, `fileListColumnOrderOf`, `parseFileListPreferences` (never throws) / `formatFileListPreferences` |
+| area head and states | `fileAreaUsageMeterOf` (share and tone, warning from 90 %), `fileFilterChipsOf`, `clearedFileFilterValuesOf`, `fileListStateOf`, `defaultFileAreaTileToneOf` |
+| navigator | `shownEntriesOfSection` (first entries, "more" ones while open, dimmed ones), `fileAreaMarkOf` (initials of the first two words) |
+| kinds and labels | `fileKindOf`, `fileKindLabelOf` ("PDF document", context `file-kind`; a `typeLabel` wins), `folderSizeLabel` (entry count, never "Folder"), `fileNamePartsOf`, `personShortNameOf`, `fileDateLabelOf`, `fileDateTimeLabelOf` |
+| selection | `nextFileSelection` (click, ⌘ / Ctrl toggle, Shift range over the rows as shown), `fileSelectionRunsOf` (one surface per run of selected rows), `fileSelectionSummaryOf` (what a selection holds) |
+| menus and keys | `contextMenuHandlersOf` (right click and keyboard to one open call), `keyboardMenuAnchorOf`, `isContextMenuKey`, `isFileShortcut`, `fileMenuShortcutText` (`⌥⌘C` on a Mac, `Ctrl+Alt+C` elsewhere), `isApplePlatform` (client only) |
+| transfers | `acceptsFilesOfPolicy(FileTypePolicy)` builds a `FileExportTarget.accepts` rule from a target's type policy |
+
+## Props added to existing blocks
+
+- `FileCard` / `FolderCard`: `onSelectClick`, `selected`, `onOpenMenu`; `FileCard` `kindLabel`.
+- `MoveDialog` `mode="copy"` (its own folder is a target, "Copy here"); `QuotaPill` `variant="meter"`;
+  `FileBreadcrumbs` `variant="pills"` with `leadingIcon`, `onCopyPath`.
+- `FileExportTarget` `countLabel` (an ICU plural for a selection the target takes only part of; the rest is named as
+  skipped) and `acceptHint`.
+- Navigator: `FileAreaSectionView` `showCount` / `visibleLimit` / `moreLabel`; `FileAreaGroupView` `mark` / `iconNode`
+  / `showCount` / `startsCollapsed` / `tooltip`; `FileAreaRefView` `dimmed` / `badge` / `depth` / `tooltip` /
+  `leadingCrumbs`; `FolderTreeNavigator` `bottom`, `showOverviewEntry`; `FileAreaTreeEntry.isCollapsible` (true for
+  connections). The rows take the shell's nav row classes (`NAV_ROW_CLASS`, `NAV_ROW_ACTIVE_CLASS`, now in
+  `src/logic/pure/navClasses.ts` so `./files` need not import the shell).
+
+## List props of `./list` the file views use
+
+`EntityListTable` / `EntityListBody` `onRowClick(row, RowClickModifiers)` (`toggle` = ⌘ / Ctrl, `range` = Shift),
+`rowActivation`, `onHeaderContextMenu`; `EntityListBody.renderGridItems`.
+
+## Theme roles
+
+Optional `--file-selection` / `--file-selection-strong` (the selection run), `--file-selection-bar-offset` (above a
+host's bottom dock), `--switch-on` / `--switch-on-foreground` (`Switch`; default the check roles).

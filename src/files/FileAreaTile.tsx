@@ -59,7 +59,7 @@ export interface FileAreaTileProps {
 }
 
 /**
- * The type tile of a file area (boards RB DS-10 / DS-12 / DS-26): a square with 30 % corners in the tone of its kind
+ * The type tile of a file area (boards DS-10 / DS-12 / DS-26): a square with 30 % corners in the tone of its kind
  * (`--surface-brand`, `--surface-highlight`, `--surface-warm`, `--nav-active`, `--tint`), the kind's icon at 46 % of the
  * edge; a connected drive on the card with an edge and its provider's logo bottom right. Decorative.
  */

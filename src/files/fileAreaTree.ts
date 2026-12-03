@@ -175,7 +175,7 @@ export const visibleAreasOfTree = (sections: readonly FileAreaTreeSection[]): Fi
     shownEntriesOfSection(section).flatMap(entry => (entry.kind === 'area' ? [entry.area] : entry.isOpen ? [...entry.areas] : []))
   );
 
-/** The initials of a name for a small mark (`GoGo VELO` → `GV`, `[RUDI-EVAL] Musterwelt` → `RE`): the first letter of its first two words. */
+/** The initials of a name for a small mark (`North Harbour` → `NH`, `[TEST] Sample World` → `TS`): the first letter of its first two words. */
 export const fileAreaMarkOf = (name: string): string =>
   (name.match(/[\p{L}\p{N}]+/gu) ?? [])
     .slice(0, 2)

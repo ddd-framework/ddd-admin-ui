@@ -31,7 +31,7 @@ export interface FileStateNoticeProps {
 }
 
 /**
- * A state inside the list card (board RB DS-22): the cause in one sentence and the next step. An icon square in the
+ * A state inside the list card (board DS-22): the cause in one sentence and the next step. An icon square in the
  * state's tone (64 px, 20 px corners), a display title, the text (13.5 px, muted, at most 460 px wide), the actions.
  * Head, navigator and toolbar stay where they are.
  */

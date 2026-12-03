@@ -10,7 +10,7 @@ export interface FileNameTextProps {
 
 /**
  * A file name that shortens in the middle when its column is too narrow, as the Finder does: the end with the
- * extension stays ("gogo-velo-perf…-vs-2025.pptx"). The full name is the tooltip.
+ * extension stays ("quarterly-perf…-vs-2025.pptx"). The full name is the tooltip.
  */
 export const FileNameText = ({ name, className, keep }: FileNameTextProps) => {
   const { head, tail } = fileNamePartsOf(name, keep);

@@ -176,9 +176,9 @@ describe('file area tree: limited sections, dimmed rows, marks', () => {
   });
 
   it('builds the initials of a mark', () => {
-    assert.equal(fileAreaMarkOf('GoGo VELO'), 'GV');
+    assert.equal(fileAreaMarkOf('Acme Studio'), 'AS');
     assert.equal(fileAreaMarkOf('Bertrange'), 'B');
-    assert.equal(fileAreaMarkOf('[RUDI-EVAL] Musterwelt'), 'RE');
+    assert.equal(fileAreaMarkOf('[AGENT-EVAL] Musterwelt'), 'AE');
     assert.equal(fileAreaMarkOf('Kayl/Tétange'), 'KT');
     assert.equal(fileAreaMarkOf('élan vital'), 'ÉV');
     assert.equal(fileAreaMarkOf(''), '');

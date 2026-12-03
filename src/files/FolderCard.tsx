@@ -29,7 +29,7 @@ export interface FolderCardProps {
   /** The grid's row key (set by `EntityListGrid`): lands on the card's root. */
   'data-row-key'?: string;
   /**
-   * The tile of the Finder-like grid (board RB DS-13 / DS-19): a click selects (⌘ / Ctrl adds, Shift a range), a double
+   * The tile of the Finder-like grid (board DS-13 / DS-19): a click selects (⌘ / Ctrl adds, Shift a range), a double
    * click opens. Absent = a click opens.
    */
   onSelectClick?: (modifiers: { toggle: boolean; range: boolean }) => void;
@@ -42,7 +42,7 @@ export interface FolderCardProps {
 /** A click outside the tile's own buttons. */
 const outsideControls = (event: MouseEvent<HTMLElement>) => !(event.target instanceof Element && event.target.closest(INTERACTIVE_SELECTOR));
 
-/** The tile's look (board RB DS-13): 64 px, radius 20, the card surface; selected on the file selection surface. */
+/** The tile's look (board DS-13): 64 px, radius 20, the card surface; selected on the file selection surface. */
 export const FILE_TILE_SELECTED_CLASS = 'bg-file-selection ring-2 ring-brand-emphasis hover:bg-file-selection-strong';
 
 /** `3 files`, or "Folder" when the backend sends no count. */

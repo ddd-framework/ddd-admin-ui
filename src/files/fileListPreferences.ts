@@ -158,11 +158,11 @@ export const visibleFileListColumnsOf = (
   return order.filter(column => chosen.has(column));
 };
 
-/** The column order of the compact list (board RB DS-14: Name, Changed, Size, Kind, then the optional ones). */
+/** The column order of the compact list (board DS-14: Name, Changed, Size, Kind, then the optional ones). */
 export const COMPACT_FILE_LIST_COLUMN_ORDER: readonly FileListColumn[] = ['name', 'updated', 'size', 'kind', 'extension', 'status', 'uploader', 'created'];
 
 /**
- * The columns a view shows until the person picks (owner 2026-12-03, boards RB DS-14 / DS-15): the table Name, Size,
+ * The columns a view shows until the person picks ( boards DS-14 / DS-15): the table Name, Size,
  * Changed, Kind, Extension, Status, Uploaded by (Created on request); the compact list Name, Changed, Size, Kind.
  */
 export const DEFAULT_FILE_LIST_COLUMNS: Readonly<Record<'table' | 'compact', readonly FileListColumn[]>> = {

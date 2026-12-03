@@ -817,7 +817,7 @@ export const FileDrawer = ({
             renderMarkdown={renderMarkdown}
           />
           {(file.origin || file.accessNote || file.agentPath) && <FileOriginCard file={file} />}
-          {/* a provider keeps the details of its files: they stand read only in the origin card (board RB DS-03) */}
+          {/* a provider keeps the details of its files: they stand read only in the origin card (board DS-03) */}
           {!file.detailsReadOnly && <FileDetailsForm key={String(file.id)} file={file} actions={actions} editable={editable} onClose={drawer.close} />}
           {!file.detailsReadOnly && (
           <Card className="gap-4">

@@ -6,7 +6,7 @@ import { cn } from '../primitives/cn.ts';
 import { fileDateLabelOf, fileDateTimeLabelOf } from './fileDates.ts';
 import { personShortNameOf } from './fileNameParts.ts';
 
-/** The cells the file lists share (table and compact list, boards RB DS-14 / DS-15). */
+/** The cells the file lists share (table and compact list, boards DS-14 / DS-15). */
 
 /** "Today, 09:12", "Yesterday, 21:52", else date and time (`dateOnly`: the day, its time as the tooltip). */
 export const FileDateText = ({ value, dateOnly = false, className }: { value: string | null | undefined; dateOnly?: boolean; className?: string }) => {

@@ -118,7 +118,7 @@ export interface FileMenuAtPointProps {
 }
 
 /**
- * The look of the file menus (board RB DS-18): popover radius 18, rows 34 px with radius 12, 13.5 / 500, icons 15 px.
+ * The look of the file menus (board DS-18): popover radius 18, rows 34 px with radius 12, 13.5 / 500, icons 15 px.
  * On the content, so every entry of the menus below takes it.
  */
 export const FILE_MENU_CONTENT_CLASS = cn(
@@ -237,7 +237,7 @@ export interface FileMenuActions {
   onDownloadPdf?: (file: FileView) => void;
   onRename?: (file: FileView) => void;
   onMove?: (files: readonly FileView[]) => void;
-  /** "Copy to …" (board RB DS-18): the adapter's `copyEntries`; absent = not offered. */
+  /** "Copy to …" (board DS-18): the adapter's `copyEntries`; absent = not offered. */
   onCopyTo?: (files: readonly FileView[]) => void;
   onLink?: (files: readonly FileView[]) => void;
   exportTargets?: readonly FileExportTarget[];
@@ -423,7 +423,7 @@ export const FileMenuItems = ({ files, actions, inTrash, canWrite, writesAllowed
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" disabled={writeOff} onSelect={() => actions.onTrash?.(files)}>
             <Trash2 />
-            {/* one line, cut at the end (board RB DS-19) */}
+            {/* one line, cut at the end (board DS-19) */}
             <span className="min-w-0 truncate">
               {single
                 ? hasTrash

@@ -26,7 +26,7 @@ export interface FileAreaHeaderProps {
 }
 
 /**
- * The head of an open file area (boards RB DS-10 / DS-12): no bar and no card, it stands on the page ground. Row 1:
+ * The head of an open file area (boards DS-10 / DS-12): no bar and no card, it stands on the page ground. Row 1:
  * the type tile (48 px), the eyebrow over the title (`--font-display`, 28 / 34) and its chips, the main actions right.
  * Row 2: one facts line (13 px, muted, dots between, bold values) and the area's small actions. Row 3: the path as pill
  * crumbs and the usage right. Every part is optional but the title.

@@ -90,7 +90,7 @@ const SCOPE_OPTIONS: readonly SegmentedControlOption<FileSearchScope>[] = [
   { value: 'everywhere', label: m('Everywhere', { context: 'file-search-scope' }), context: 'file-search-scope' },
 ];
 
-/** The popover look of the toolbar's menus (board RB DS-16): 18 px corners, the third elevation, flat controls inside. */
+/** The popover look of the toolbar's menus (board DS-16): 18 px corners, the third elevation, flat controls inside. */
 const MENU_CLASS = 'rounded-[18px] p-1.5';
 
 /** The type menu: a pill ("Kind: All" / ink "Kind: PDF, Word") that opens a checklist of the kinds. */
@@ -224,7 +224,7 @@ const FileFilterMenu = ({
 };
 
 /**
- * The toolbar of a file list on the page ground (board RB DS-10 / DS-16): one search field "Search in “…” …" with the
+ * The toolbar of a file list on the page ground (board DS-10 / DS-16): one search field "Search in “…” …" with the
  * switch Here / Everywhere inside, the type menu (several kinds), the Filter pill with its popover; right the column
  * button (table and compact list) and the view switch (glass track, the active view in ink).
  */

@@ -19,7 +19,7 @@ export interface QuotaPillProps {
   parts?: readonly FileAreaUsagePart[] | null;
   /**
    * `pill` (default): a glass pill with a drive icon. `meter`: plain text on the ground, the used size bold, then a
-   * 120 × 6 bar (the area head, board RB DS-10).
+   * 120 × 6 bar (the area head, board DS-10).
    */
   variant?: 'pill' | 'meter';
   className?: string;

@@ -35,7 +35,7 @@ export interface FileAreaSettingsDialogProps {
   onSaveTitle?: (title: string) => Promise<unknown>;
   /**
    * The title belongs to something else (a World, a campaign, a person, a provider's folder): the field is locked and
-   * this says where it comes from and links there (`The name comes from the World “GoGo VELO” …  Open the World`).
+   * this says where it comes from and links there (`The name comes from the World “North Harbour” …  Open the World`).
    */
   titleLock?: ReactNode;
   /** Under the editable field: what the title is used for. */
@@ -176,7 +176,7 @@ const SettingsForm = ({
 };
 
 /**
- * The settings of a file area (board RB DS-21): its tile, "Area settings" over its name, the title field and a few
+ * The settings of a file area (board DS-21): its tile, "Area settings" over its name, the title field and a few
  * facts. A title that belongs to something else (`titleLock`) is shown locked with where it comes from and a link
  * there; then there is nothing to save and the dialog only closes. Enter saves.
  */

@@ -1,4 +1,4 @@
-// The dates of the file lists as the Finder writes them (board RB DS-15): "Today, 09:12", "Yesterday, 21:52", else the
+// The dates of the file lists as the Finder writes them (board DS-15): "Today, 09:12", "Yesterday, 21:52", else the
 // date with its time ("30.11.2026, 22:15"); the Created column the day only. Pure: no React.
 import { parseDddDateTime } from '@mgamadeus/ddd-web/contract';
 

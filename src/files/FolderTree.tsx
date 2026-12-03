@@ -90,7 +90,7 @@ export interface FolderTreeProps {
   maxFolderDepth?: number;
   className?: string;
   /**
-   * Draws the areas as a navigator card (board RB DS-11): a filter field, "Overview", sections (a heading with a count,
+   * Draws the areas as a navigator card (board DS-11): a filter field, "Overview", sections (a heading with a count,
    * the first rows and "N more"), groups (collapsed above a count; a World with its mark) and connections (the
    * account with its logo and state dot) with their areas, each with its icon; the open area as the active pill. No
    * folders: they are walked in the folder bar and the list. Without it, several areas are plain roots.

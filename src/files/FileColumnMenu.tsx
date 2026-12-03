@@ -24,7 +24,7 @@ export interface FileColumnMenuProps {
   onChange: (columns: readonly FileListColumn[] | null) => void;
 }
 
-/** The menu's surface (board RB DS-15: popover 236 px, radius 18). */
+/** The menu's surface (board DS-15: popover 236 px, radius 18). */
 const MENU_CLASS = 'w-[236px] rounded-[18px] p-1.5';
 /** A row of the menu: 34 px, radius 12. */
 const ROW_CLASS = 'h-[34px] rounded-xl py-0 text-[13.5px] font-medium';

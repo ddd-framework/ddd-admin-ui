@@ -33,7 +33,7 @@ export interface FileSelectionBarProps {
 }
 
 /**
- * The floating bar of a selection (board RB DS-19): bottom centre over the list, on the popover surface with the
+ * The floating bar of a selection (board DS-19): bottom centre over the list, on the popover surface with the
  * strongest shadow; the yellow counter, "selected", the actions as ghost buttons, × clears. Drawn in the portal
  * container, so no transformed ancestor moves it.
  */

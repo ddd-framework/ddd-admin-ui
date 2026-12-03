@@ -5,8 +5,8 @@ import { fileNamePartsOf, personShortNameOf } from './fileNameParts.ts';
 
 describe('fileNamePartsOf', () => {
   it('keeps the extension and the characters before it in the tail', () => {
-    assert.deepEqual(fileNamePartsOf('gogo-velo-performance-2026-vs-2025.pptx'), { head: 'gogo-velo-performance-2026', tail: '-vs-2025.pptx' });
-    assert.deepEqual(fileNamePartsOf('gogo-velo-performance-2026-vs-2025.pdf'), { head: 'gogo-velo-performance-2026', tail: '-vs-2025.pdf' });
+    assert.deepEqual(fileNamePartsOf('acme-studio-performance-2026-vs-2025.pptx'), { head: 'acme-studio-performance-2026', tail: '-vs-2025.pptx' });
+    assert.deepEqual(fileNamePartsOf('acme-studio-performance-2026-vs-2025.pdf'), { head: 'acme-studio-performance-2026', tail: '-vs-2025.pdf' });
   });
   it('leaves a short name whole', () => {
     assert.deepEqual(fileNamePartsOf('build.py'), { head: 'build.py', tail: '' });
@@ -31,8 +31,8 @@ describe('fileNamePartsOf', () => {
 
 describe('personShortNameOf', () => {
   it('keeps the first name', () => {
-    assert.equal(personShortNameOf('Katharina Gerdan-Dörenhoff'), 'Katharina');
-    assert.equal(personShortNameOf('  Rudi '), 'Rudi');
+    assert.equal(personShortNameOf('Katharina Muster-Schmidt'), 'Katharina');
+    assert.equal(personShortNameOf('  Anna '), 'Anna');
     assert.equal(personShortNameOf(null), '');
   });
 });

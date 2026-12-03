@@ -33,7 +33,7 @@ export interface FileBreadcrumbsProps {
   /** Crumbs before the area (plain text): where the area belongs (`alex@example.com › Marketing`). */
   leadingCrumbs?: readonly string[];
   /**
-   * `default`: the breadcrumb line of the folder bar. `pills` (the area head, board RB DS-10): 30 px pill crumbs, the
+   * `default`: the breadcrumb line of the folder bar. `pills` (the area head, board DS-10): 30 px pill crumbs, the
    * open folder as a glass pill, a copy button at the end (`onCopyPath`).
    */
   variant?: 'default' | 'pills';

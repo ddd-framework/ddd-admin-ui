@@ -63,7 +63,7 @@ export interface FileCompactListProps {
   dragItemFor?: (file: FileView) => FileDragItem;
   dropTargetOf?: (folderId: FileItemId | null, label: string) => FileDropTarget | null;
   folderDraggable?: boolean;
-  /** The columns shown, in order (`name` first); default Name, Changed, Size, Kind (board RB DS-14). */
+  /** The columns shown, in order (`name` first); default Name, Changed, Size, Kind (board DS-14). */
   columns?: readonly FileListColumn[];
   /** The list's sort (the arrow on the sorted column). */
   sort?: FileListSort | null;
@@ -95,7 +95,7 @@ const selectRow = (event: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>, 
   }
 };
 
-/** The tracks of the columns (board RB DS-15 widths); the name takes the rest, the "⋯" 32 px. */
+/** The tracks of the columns (board DS-15 widths); the name takes the rest, the "⋯" 32 px. */
 const COLUMN_TRACK: Readonly<Record<FileListColumn, string>> = {
   name: 'minmax(220px, 1fr)',
   size: '84px',
@@ -116,7 +116,7 @@ const gridStyleOf = (columns: readonly FileListColumn[]): CSSProperties => ({
 
 /**
  * A row: 30 px, 8 px inset, the hover tint; selected rows lie on the file selection surface, and consecutive selected
- * rows form one surface (board RB DS-20): only the run's first row is rounded on top, its last at the bottom.
+ * rows form one surface (board DS-20): only the run's first row is rounded on top, its last at the bottom.
  */
 const ROW_CLASS = cn(
   'grid h-[30px] cursor-default items-center gap-x-4 rounded-[10px] px-2 text-[13px] outline-none select-none',
@@ -124,7 +124,7 @@ const ROW_CLASS = cn(
   'aria-selected:bg-file-selection aria-selected:hover:bg-file-selection-strong',
   'aria-selected:[[aria-selected=true]+&]:rounded-t-none aria-selected:[&:has(+[aria-selected=true])]:rounded-b-none'
 );
-/** Indent per level (board RB DS-14). */
+/** Indent per level (board DS-14). */
 const INDENT_PX = 18;
 /** Twisty (14) + gap (6): where a file's icon starts under a folder's. */
 const TWISTY_SPACE_PX = 20;
@@ -159,7 +159,7 @@ interface RowContext extends Omit<FileCompactListProps, 'entries' | 'isLoading' 
   childrenOf: ReadonlyMap<string | null, FolderView[]>;
 }
 
-/** "⋯": only on hover, focus or a selected row (board RB DS-14); always on a touch screen. */
+/** "⋯": only on hover, focus or a selected row (board DS-14); always on a touch screen. */
 const MenuButton = ({ label, onOpen }: { label: string; onOpen: (button: HTMLElement) => void }) => (
   <Button
     type="button"
@@ -430,7 +430,7 @@ const HeaderCell = ({ column, context }: { column: FileListColumn; context: RowC
 };
 
 /**
- * The compact list (the Finder's list view, board RB DS-14): one 30 px row per entry with a 16 px kind icon before the
+ * The compact list (the Finder's list view, board DS-14): one 30 px row per entry with a 16 px kind icon before the
  * name, the columns the person chose (default Name, Changed, Size, Kind), folders open in place with their disclosure
  * triangle (Right / Left on the keyboard) and by a double click. A click selects (⌘ / Ctrl adds, Shift a range, ⌘ /
  * Ctrl+A all, Esc none), a double click or Enter opens; "⋯" (on hover and on selected rows) opens the same menu as a
