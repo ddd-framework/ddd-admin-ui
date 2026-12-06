@@ -157,3 +157,22 @@ the Trash row without an open area; `FileAreaRefView.trashExcluded` (a connected
 Action `trashVersion` (feature `trashVersion`); `FileVersionView.canTrash` and `trashRefusal`
 (`FileVersionTrashRefusal`: `current`, `latest`, `noRight`, `locked`). The versions card offers "Delete version" where
 `canTrash` is true and explains the refusal otherwise.
+
+## Files from the device: paste and folders (`fileIntake.ts`, Unreleased)
+
+One reader for every place that takes files (the file manager, a host's chat input or own screen), pure, no React:
+
+| Export | Purpose |
+|---|---|
+| `readTransferredFiles(transfer, options?)` | the files of a drop or a paste as `FileIntake` (`files: IntakeFile[]` with `folderPath`, `unreadableNames`, `truncated`); a dropped folder with all its subfolders (`webkitGetAsEntry`). Call it inside the event handler: it reads the items before its first wait |
+| `readPickedFiles(fileList, options?)` | the files of a file input; with `webkitdirectory` each file's folders come from `webkitRelativePath` |
+| `isPasteOfFiles(clipboardData)` | a paste of files, not text: a copy out of an office program or a web page (text with a picture of it) stays text |
+| `transferCarriesFiles(transfer)` | a drag or paste carries files from outside the page |
+| `intakeFolderPaths`, `intakeFilesByFolder`, `intakeFolderKey`, `intakeFolderDepth`, `intakeTopFolderNames` | the folder plan: folders parents first, the files per folder (`''` = loose files) |
+| `FILE_INTAKE_MAX_FILES` (1000), `FILE_INTAKE_IGNORED_NAMES` | the limit of one intake; system files a folder carries (`.DS_Store`, `Thumbs.db`, `desktop.ini`, `.localized`, `._*`) |
+
+What a browser allows: a drop hands over folders; a paste hands over files but a copied folder only as a name
+(reported in `unreadableNames`, never uploaded as an empty file). `FileManager` uses all of it: paste while the focus is
+not in a text field or a dialog, folders by drop and by "Upload folder", created through `createFolder` (an existing
+folder of that name in the same place takes the files), refused in a link tab, in a filtered list and beyond
+`maxFolderDepth`.

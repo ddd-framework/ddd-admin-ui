@@ -14,6 +14,7 @@ import {
   FilePen,
   FolderInput,
   FolderPlus,
+  FolderUp,
   FolderTree as FolderTreeIcon,
   Link2,
   ListTree,
@@ -191,6 +192,17 @@ import { UploadTray } from './UploadTray.tsx';
 import { FileTrashOverview } from './FileTrashOverview.tsx';
 import { type FileTrashAreaFilter, type FileTrashOverviewState, initialTrashAreaFilterOf } from './fileTrash.ts';
 import { useFileUploadQueue } from './useFileUploadQueue.ts';
+import {
+  type FileIntake,
+  intakeFilesByFolder,
+  intakeFolderDepth,
+  intakeFolderKey,
+  intakeFolderPaths,
+  intakeTopFolderNames,
+  isPasteOfFiles,
+  readPickedFiles,
+  readTransferredFiles,
+} from './fileIntake.ts';
 
 /** The URL keys of the manager: where it stands, the view and the filters. */
 const LIST_KEYS = [
@@ -1785,6 +1797,74 @@ const FileManagerBody = ({
     uploads.add(picked, { areaKey, folderId: into.id, label: into.name, links: [] });
   };
 
+  // ─── Folders and pasted files: one intake (`fileIntake.ts`) for a drop, a paste and "Upload folder" ───────────────
+  // A handed-over folder becomes the same folder here (an existing folder of that name in the same place takes the
+  // files), with all its subfolders; then each folder's files go into the upload queue. Loose files go where a plain
+  // upload goes. A folder needs folders here: not in a link tab, not while a filter shows a flat list.
+  const canUploadFolders = canUploadHere && !context && folderActions?.onCreate !== undefined && !filterActive;
+  const uploadFolderInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (uploadFolderInputRef.current) uploadFolderInputRef.current.webkitdirectory = true;
+  });
+  const addIntake = async (intake: FileIntake, target: typeof uploadTarget) => {
+    for (const name of intake.unreadableNames) {
+      notify.error(t('“%name%” could not be read. A folder cannot be pasted: drag it in or use “Upload folder”.', { replacements: { name } }));
+    }
+    if (intake.truncated) notify.info(t('Only the first %count% files are uploaded.', { replacements: { count: String(intake.files.length) } }));
+    if (!canUploadHere) return;
+    const filesByFolder = intakeFilesByFolder(intake.files);
+    const looseFiles = filesByFolder.get('') ?? [];
+    if (looseFiles.length > 0) uploads.add(looseFiles, target);
+    const folderPaths = intakeFolderPaths(intake.files);
+    if (folderPaths.length === 0) return;
+    if (!canUploadFolders) {
+      notify.error(t('Folders cannot be uploaded here: upload their files.'));
+      return;
+    }
+    if (folderDepth(folders, target.folderId) + intakeFolderDepth(intake.files) > maxFolderDepth) {
+      notify.error(t('The folders go deeper than %max% levels here: upload a part of them.', { replacements: { max: String(maxFolderDepth) } }));
+      return;
+    }
+    const folderIdByKey = new Map<string, FileItemId | null>([['', target.folderId]]);
+    for (const folderPath of folderPaths) {
+      const parentFolderId = folderIdByKey.get(intakeFolderKey(folderPath.slice(0, -1)));
+      if (parentFolderId === undefined) continue;
+      const name = folderPath[folderPath.length - 1] as string;
+      const existing = folders.find(folder => sameFileId(folder.parentId, parentFolderId) && folder.name === name);
+      try {
+        folderIdByKey.set(intakeFolderKey(folderPath), existing?.id ?? (await actions.createFolder({ areaKey, parentFolderId, name })).id);
+      } catch (error) {
+        notify.error(normalizeDddError(error, t('The folder “%name%” could not be created.', { replacements: { name } })).message);
+      }
+    }
+    for (const [folderKey, folderFiles] of filesByFolder) {
+      const folderId = folderIdByKey.get(folderKey);
+      if (folderKey === '' || folderId === undefined) continue;
+      uploads.add(folderFiles, { areaKey, folderId, label: folderKey.split('/').at(-1) ?? folderKey, links: [] });
+    }
+    for (const name of intakeTopFolderNames(intake.files)) {
+      if (folderIdByKey.has(name)) notify.success(t('Folder “%name%” is being uploaded', { replacements: { name } }));
+    }
+  };
+  // a paste of files while the manager has the focus (or nothing has it): no text field, no dialog over the manager
+  const fileListRegionRef = useRef<HTMLDivElement>(null);
+  const takePastedFilesRef = useRef<(event: ClipboardEvent) => void>(() => undefined);
+  takePastedFilesRef.current = (event: ClipboardEvent) => {
+    if (event.defaultPrevented || !canUploadHere || !isPasteOfFiles(event.clipboardData) || !event.clipboardData) return;
+    const active = document.activeElement;
+    const region = fileListRegionRef.current;
+    if (!region || !region.isConnected) return;
+    if (active instanceof HTMLElement && (active.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName))) return;
+    if ((active?.closest('[role="dialog"]') ?? null) !== (region.closest('[role="dialog"]') ?? null)) return;
+    event.preventDefault();
+    void readTransferredFiles(event.clipboardData).then(intake => addIntake(intake, uploadTarget));
+  };
+  useEffect(() => {
+    const takePastedFiles = (event: ClipboardEvent) => takePastedFilesRef.current(event);
+    document.addEventListener('paste', takePastedFiles);
+    return () => document.removeEventListener('paste', takePastedFiles);
+  }, []);
+
   const [draggingFiles, setDraggingFiles] = useState(false);
   const dragDepth = useRef(0);
   // Desktop files carry `Files`; a move of the manager carries its own type and never starts an upload.
@@ -1813,7 +1893,7 @@ const FileManagerBody = ({
           event.preventDefault();
           dragDepth.current = 0;
           setDraggingFiles(false);
-          addFiles(Array.from(event.dataTransfer.files));
+          void readTransferredFiles(event.dataTransfer).then(intake => addIntake(intake, uploadTarget));
         },
       }
     : {};
@@ -2907,6 +2987,7 @@ const FileManagerBody = ({
         </div>
       ) : (
       <div
+        ref={fileListRegionRef}
         data-file-list-region=""
         className={cn('relative flex min-w-0 flex-1 flex-col', (areaHeaderSlot !== null || folderBarInMain || headMode) && 'gap-3', pageFill && 'md:min-h-0', compact && 'min-h-0')}
         {...uploadDropHandlers}
@@ -3037,7 +3118,11 @@ const FileManagerBody = ({
           >
             <div className="flex flex-col items-center gap-2 text-center">
               <CloudUpload className="size-10 text-primary-emphasis" />
-              <p className="text-[15px] font-semibold">{t('Drop files to upload them to %target%', { replacements: { target: uploadTarget.label } })}</p>
+              <p className="text-[15px] font-semibold">
+                {canUploadFolders
+                  ? t('Drop files or folders to upload them to %target%', { replacements: { target: uploadTarget.label } })
+                  : t('Drop files to upload them to %target%', { replacements: { target: uploadTarget.label } })}
+              </p>
               {typeof areaData?.maxFileSizeBytes === 'number' && (
                 <p className="text-xs text-muted-foreground">{t('Up to %size% per file', { replacements: { size: formatBytes(areaData.maxFileSizeBytes) } })}</p>
               )}
@@ -3091,6 +3176,23 @@ const FileManagerBody = ({
       }}
     />
   );
+  // "Upload folder": the device's folder dialog (`webkitdirectory`, set on the element); the structure comes along
+  const uploadFolderInput = (
+    <input
+      ref={uploadFolderInputRef}
+      type="file"
+      multiple
+      className="hidden"
+      tabIndex={-1}
+      aria-hidden
+      data-testid="file-manager-upload-folder-input"
+      onChange={event => {
+        const intake = readPickedFiles(event.target.files ?? []);
+        event.target.value = '';
+        void addIntake(intake, uploadTarget);
+      }}
+    />
+  );
   const pageActions = (
     <div className="flex flex-wrap items-center gap-2">
       {headerActions}
@@ -3135,6 +3237,12 @@ const FileManagerBody = ({
                 onOpen={setOpenImportSourceKey}
               />
             )}
+            {canUploadFolders && (
+              <Button type="button" variant="outline" onClick={() => uploadFolderInputRef.current?.click()} disabled={!canUploadHere}>
+                <FolderUp />
+                {t('Upload folder')}
+              </Button>
+            )}
             <Button type="button" onClick={() => uploadInputRef.current?.click()} disabled={!canUploadHere}>
               <Upload />
               {t('Upload files')}
@@ -3143,6 +3251,7 @@ const FileManagerBody = ({
         )
       )}
       {uploadInput}
+      {uploadFolderInput}
     </div>
   );
 

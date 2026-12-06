@@ -3,6 +3,19 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **Added: files from the device by paste, dropped and picked folders** (`./files`). `FileManager` takes files pasted
+  with ⌘ / Ctrl+V (focus not in a text field or a dialog; a copy out of an office program or a web page stays text),
+  reads a dropped folder with all its subfolders and has an "Upload folder" action (`webkitdirectory`): it creates the
+  same folders in the open folder through the adapter's `createFolder` (an existing folder of that name in the same
+  place takes the files), then queues each folder's files. A pasted folder (the browser hands over its name only) gets
+  a note; folders are refused in a link tab, in a filtered list and beyond `maxFolderDepth`. New pure helpers for every
+  host that takes files (`fileIntake.ts`, exported from `./files`): `readTransferredFiles`, `readPickedFiles`,
+  `isPasteOfFiles`, `transferCarriesFiles`, `intakeFolderPaths`, `intakeFilesByFolder`, `intakeFolderDepth`,
+  `intakeFolderKey`, `intakeTopFolderNames`, `FILE_INTAKE_MAX_FILES` (1000), `FILE_INTAKE_IGNORED_NAMES`. Eight new
+  texts (hints in `i18n/hints.json`). Nothing changes for an adapter: folders use `createFolder`, uploads `upload`.
+
 ## 0.14.1
 
 - **Fixed:** a mounted `FileManager` that gets an adapter of another kind (other hooks) no longer breaks React's hook

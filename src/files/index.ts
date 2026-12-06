@@ -412,3 +412,17 @@ export type { FileSelectionClick, FileSelectionRunPosition, FileSelectionRuns, F
 export { FileSelectionBar } from './FileSelectionBar.tsx';
 export type { FileSelectionBarAction, FileSelectionBarProps } from './FileSelectionBar.tsx';
 export type { FileListPreferencesState } from './useFileListPreferences.ts';
+export {
+  FILE_INTAKE_IGNORED_NAMES,
+  FILE_INTAKE_MAX_FILES,
+  intakeFilesByFolder,
+  intakeFolderDepth,
+  intakeFolderKey,
+  intakeFolderPaths,
+  intakeTopFolderNames,
+  isPasteOfFiles,
+  readPickedFiles,
+  readTransferredFiles,
+  transferCarriesFiles,
+} from './fileIntake.ts';
+export type { FileIntake, FileIntakeOptions, FileIntakeTransfer, IntakeFile } from './fileIntake.ts';

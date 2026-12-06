@@ -1045,6 +1045,15 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
 | `workingCopy` | — | a badge on files with `hasWorkingCopyChanges` |
 | `malwareScan: { enabled: false }` | — | no scan badges (an area without a malware check) |
 
+- **Files from the device: drop, paste, folders.** Files dropped on the list, pasted with ⌘ / Ctrl+V (while the focus
+  is not in a text field or a dialog) and picked with "Upload files" go into the open folder. A dropped folder and a
+  folder picked with "Upload folder" come along with all their subfolders: the manager creates the same folders
+  (`createFolder`; an existing folder of that name in the same place takes the files) and queues each folder's files.
+  A browser hands over no folder content on a paste: a pasted folder gets a note to drag it in instead. Folders need
+  folders here (not in a link tab, not in a filtered list) and stay within `maxFolderDepth`. One reader for every place
+  that takes files (`fileIntake.ts`, pure, no React): `readTransferredFiles` (a drop or a paste, folders recursively),
+  `readPickedFiles` (`webkitdirectory`), `isPasteOfFiles` (a copy out of an office program stays text), the folder
+  plan helpers `intakeFolderPaths` / `intakeFilesByFolder`.
 - **Finder-like lists:** three views (`grid`, `table`, `compact`), sortable columns chosen per view, selection with
   ⌘ / Ctrl and Shift, context menus with shortcuts, a floating selection bar, an area head (`areaHead` →
   `FileAreaHeader`) and the toolbar's type, date and uploader filters. Optional adapter actions `downloadEntries` (ZIP),
