@@ -12,8 +12,10 @@ is in 0.x.
   and never reached `i18n-keys.json`: `{count, plural, one {# subfolder} other {# subfolders}}` (folder delete dialog),
   `{count, plural, one {# link} other {# links}}` (move into another area) and `an unknown size` (schema diff screen).
   The generator now reads the options with balanced braces (nested calls are keys of their own, only each call's
-  top-level `context:` counts), and `--check` (with check-package rule 12) fails on a text call it cannot read. Hosts
-  re-run their text export after the update to pick up the new keys.
+  top-level `context:` counts), and `--check` (with check-package rule 12) fails on a text call it cannot read (a
+  template literal with a placeholder). That gate is a package build step: the shipped files pass it, so a host's
+  `ddd-admin-ui-i18n-manifest --check` on the installed package is unaffected. Host step: re-run the text export after
+  the update to pick up the six new keys (these three and the three below) and translate them.
 - **Folder delete dialog: no false "0 files"** (`./files`). The dialog summed `FolderView.fileCount` over the folder's
   subtree and read a missing count as 0, so a backend without `fileCount` (or a tree loaded before the count) showed
   "0 files", or "The empty folder is removed." for a folder with files. A missing count is now unknown: the dialog

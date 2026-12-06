@@ -1327,6 +1327,10 @@ package's generator reads the options object with balanced braces: a call inside
 (`t('%files% and %folders%', { replacements: { folders: t('{count, plural, one {# subfolder} other {# subfolders}}', {
 count }) } })`) is a key of its own, and only the top-level `context:` of each call counts. Its `--check` fails on a
 text call it cannot read (a first argument that is no plain string literal, e.g. a template literal with a placeholder).
+It does not see a first argument that does not start with a quote (`t(flag ? 'Yes' : 'No')`: neither text is a key, and
+`--check` does not flag it), and it does not skip comments or regular expressions: a call in a comment becomes a key,
+and a quote or brace in a comment or a regular expression inside the options object loses that call's `context:`.
+Write one call per text with the literal first and keep comments out of the options object.
 
 The package ships its texts (all entries except `./showcase`) as [`i18n-keys.json`](./i18n-keys.json) (`./i18n-keys.json`): every key with its text,
 context, translator hint and the files that use it, sorted by key. A host's text export merges this manifest instead of

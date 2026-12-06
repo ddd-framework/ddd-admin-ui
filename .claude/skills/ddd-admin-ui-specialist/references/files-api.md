@@ -196,4 +196,5 @@ itself not counted); the manager asks it before the dialog opens, and on a failu
 `FOLDER_CONTENT_COUNT_TIMEOUT_MS` (4 s) counts from the tree instead. The tree count (`folderDeleteContentFromTree`,
 internal `folderDelete.ts`) reads `FolderView.fileCount`, else `entryCount` less the folders directly inside; a folder
 of the subtree with neither makes the file count unknown, and the dialog then names no number ("The files in this
-folder … move to the trash"). A missing count is never read as 0.
+folder … move to the trash"). A missing count is never read as 0. An answer after the timeout is dropped (the
+adapter's request is not cancelled), and the count is asked anew on every delete, so nothing is cached between deletes.
