@@ -109,6 +109,7 @@ import { FilePathBar } from './FilePathBar.tsx';
 import { filePathText, findFolderByPath, folderIdOfParam, folderParamOf, folderPathText, parseLocationInput, pathSegments, siblingFolders } from './filePaths.ts';
 import { FileLinkChips } from './FileLinkChips.tsx';
 import { FILE_MANAGER_OVERLAY_SELECTOR, pasteReachesFileManager } from './fileManagerOverlays.ts';
+import { type FileUploadAction, fileUploadActionsOf } from './fileUploadActions.ts';
 import {
   defaultFileSortDirectionOf,
   type FileListSort,
@@ -1802,11 +1803,43 @@ const FileManagerBody = ({
   // A handed-over folder becomes the same folder here (an existing folder of that name in the same place takes the
   // files), with all its subfolders; then each folder's files go into the upload queue. Loose files go where a plain
   // upload goes. A folder needs folders here: not in a link tab, not while a filter shows a flat list.
-  const canUploadFolders = canUploadHere && !context && folderActions?.onCreate !== undefined && !filterActive;
+  const canCreateFoldersHere = !context && folderActions?.onCreate !== undefined && !filterActive;
+  const canUploadFolders = canUploadHere && canCreateFoldersHere;
   const uploadFolderInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (uploadFolderInputRef.current) uploadFolderInputRef.current.webkitdirectory = true;
   });
+  // the upload actions of every layout (page actions, area head, empty folder) from one list (`fileUploadActions.ts`)
+  const uploadActions = fileUploadActionsOf({
+    canUploadHere,
+    canCreateFoldersHere,
+    atMaxFolderDepth: folderDepth(folders, currentFolderId) >= maxFolderDepth,
+  });
+  /** One upload action as a button: `page` = the page actions, `head` = the area head and its empty folder. */
+  const renderUploadAction = (action: FileUploadAction, look: 'page' | 'head') =>
+    action.key === 'uploadFolder' ? (
+      <Button
+        key={action.key}
+        type="button"
+        variant={look === 'head' ? 'secondary' : 'outline'}
+        onClick={() => uploadFolderInputRef.current?.click()}
+        disabled={action.disabled}
+      >
+        <FolderUp />
+        {t('Upload folder')}
+      </Button>
+    ) : (
+      <Button
+        key={action.key}
+        type="button"
+        variant={look === 'head' ? 'cta' : undefined}
+        onClick={() => uploadInputRef.current?.click()}
+        disabled={action.disabled}
+      >
+        <Upload />
+        {t('Upload files')}
+      </Button>
+    );
   const addIntake = async (intake: FileIntake, target: typeof uploadTarget) => {
     for (const name of intake.unreadableNames) {
       notify.error(t('“%name%” could not be read. A folder cannot be pasted: drag it in or use “Upload folder”.', { replacements: { name } }));
@@ -2515,13 +2548,7 @@ const FileManagerBody = ({
                 </Button>,
                 writeBlockReason
               )}
-              {withReason(
-                <Button type="button" variant="cta" onClick={() => uploadInputRef.current?.click()} disabled={!canUploadHere}>
-                  <Upload />
-                  {t('Upload files')}
-                </Button>,
-                writeBlockReason
-              )}
+              {uploadActions.map(action => withReason(renderUploadAction(action, 'head'), writeBlockReason, action.key))}
             </>
           )}
     </>
@@ -2863,10 +2890,7 @@ const FileManagerBody = ({
         }
         actions={
           <>
-            <Button type="button" variant="cta" onClick={() => uploadInputRef.current?.click()}>
-              <Upload />
-              {t('Upload files')}
-            </Button>
+            {[...uploadActions].reverse().map(action => renderUploadAction(action, 'head'))}
             {folderActions?.onCreate && folderDepth(folders, currentFolderId) < maxFolderDepth && (
               <Button type="button" variant="secondary" onClick={() => folderActions.onCreate?.(currentFolderId)}>
                 <FolderPlus />
@@ -3214,6 +3238,13 @@ const FileManagerBody = ({
       }}
     />
   );
+  /** The hidden pickers of the upload actions: every layout renders them once. */
+  const uploadInputs = (
+    <>
+      {uploadInput}
+      {uploadFolderInput}
+    </>
+  );
   const pageActions = (
     <div className="flex flex-wrap items-center gap-2">
       {headerActions}
@@ -3258,21 +3289,11 @@ const FileManagerBody = ({
                 onOpen={setOpenImportSourceKey}
               />
             )}
-            {canUploadFolders && (
-              <Button type="button" variant="outline" onClick={() => uploadFolderInputRef.current?.click()} disabled={!canUploadHere}>
-                <FolderUp />
-                {t('Upload folder')}
-              </Button>
-            )}
-            <Button type="button" onClick={() => uploadInputRef.current?.click()} disabled={!canUploadHere}>
-              <Upload />
-              {t('Upload files')}
-            </Button>
+            {uploadActions.map(action => renderUploadAction(action, 'page'))}
           </>
         )
       )}
-      {uploadInput}
-      {uploadFolderInput}
+      {uploadInputs}
     </div>
   );
 
@@ -3743,7 +3764,7 @@ const FileManagerBody = ({
           <div data-slot="file-manager" className="flex flex-col gap-3">
             {areaPickerBelowMd}
             {body}
-            {uploadInput}
+            {uploadInputs}
           </div>
         ) : (
           <div
@@ -3755,7 +3776,7 @@ const FileManagerBody = ({
             <div className={cn('flex flex-col gap-3', pageFill && 'md:min-h-0 md:flex-1', PAGE_INSET_CLASS)}>
               {areaPickerBelowMd}
               {body}
-              {uploadInput}
+              {uploadInputs}
             </div>
           </div>
         )}

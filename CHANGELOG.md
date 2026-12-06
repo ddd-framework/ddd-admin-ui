@@ -3,6 +3,17 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **Fixed: "Upload folder" in the area head** (`./files`). With `areaHead` the manager's head had "New folder" and
+  "Upload files" but no "Upload folder" and no folder picker; it now has both, in the page and the embedded variant.
+  Every layout draws its upload actions from one list (`fileUploadActions.ts`, internal): the page actions, the area
+  head and the area head's empty folder ("Upload folder" beside "Upload files"). The rules are the same everywhere:
+  "Upload folder" is not offered in a link tab or a filtered list; it is shown but off without an upload here (as
+  "Upload files", with the head's reason) and in a folder at the deepest level `maxFolderDepth` allows, where every
+  picked folder would be refused. Paste and folder drop already reached the head mode (one list region). No new texts,
+  nothing changes for an adapter.
+
 ## 0.15.0
 
 - **Added: files from the device by paste, dropped and picked folders** (`./files`). `FileManager` takes files pasted

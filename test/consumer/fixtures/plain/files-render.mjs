@@ -45,6 +45,31 @@ const grid = render(h(FileManager, { adapter: full, areas, variant: 'embedded', 
 checks.push(['files: file and folder cards carry their row key', (grid.match(/data-row-key="/g) ?? []).length >= 2]);
 checks.push(['files: the folder bar sticks below the host top bar', screen.includes('sticky top-[var(--nav-h)]')]);
 
+// "Upload folder" in both layouts: the page actions and the area head (`areaHead`) draw it from one list, each with
+// its folder picker; a reader without write access gets it off, like "Upload files".
+const buttonWith = (html, text) =>
+  [...html.matchAll(new RegExp(`<button\\b[^>]*>(?:(?!<\\/button>)[\\s\\S])*?${text}(?:(?!<\\/button>)[\\s\\S])*?<\\/button>`, 'g'))].map(match => match[0]);
+const folderPicker = html => (html.match(/<input\b[^>]*data-testid="file-manager-upload-folder-input"[^>]*>/g) ?? []).length;
+const areaHead = () => ({ title: 'Marketing head' });
+const head = render(h(FileManager, { adapter: full, areas, variant: 'page', areaHead }));
+const headEmbedded = render(h(FileManager, { adapter: full, areas, variant: 'embedded', areaHead }));
+const headReadOnly = render(h(FileManager, { adapter: full, areas, variant: 'page', areaHead }), { allowed: false, reason: 'Read-only workspace' });
+checks.push(['files: the page actions offer "Upload folder" with its picker', buttonWith(screen, 'Upload folder').length === 1 && folderPicker(screen) === 1]);
+checks.push(['files: the area head renders', head.includes('Marketing head') && headEmbedded.includes('Marketing head')]);
+checks.push([
+  'files: the area head offers "Upload folder" with its picker',
+  [head, headEmbedded].every(html => buttonWith(html, 'Upload folder').length === 1 && !/ disabled=""/.test(buttonWith(html, 'Upload folder')[0]) && folderPicker(html) === 1),
+]);
+checks.push([
+  'files: the area head and the page actions offer the same upload actions in the same order',
+  [head, screen].every(html => {
+    const folderAt = html.indexOf(buttonWith(html, 'Upload folder')[0] ?? '\u0000');
+    const filesAt = html.indexOf(buttonWith(html, 'Upload files')[0] ?? '\u0000');
+    return folderAt >= 0 && filesAt > folderAt;
+  }),
+]);
+checks.push(['files: write access disables "Upload folder" in the area head', buttonWith(headReadOnly, 'Upload folder').length === 1 && / disabled=""/.test(buttonWith(headReadOnly, 'Upload folder')[0])]);
+
 // A vector file (SVG): the picture of the server's sanitised copy is an <img> and nothing else; without that copy the
 // file has no preview and the release gate is not asked at all.
 const pictureUrl = 'https://files.example/content/sanitised-copy-token';

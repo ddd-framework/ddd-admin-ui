@@ -1047,7 +1047,8 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
 
 - **Files from the device: drop, paste, folders.** Files dropped on the list, pasted with ⌘ / Ctrl+V (while the focus
   is not in a text field, a dialog, an alert dialog or a menu) and picked with "Upload files" go into the open folder. A dropped folder and a
-  folder picked with "Upload folder" come along with all their subfolders: the manager creates the same folders
+  folder picked with "Upload folder" (in the page actions, the area head and the head's empty folder alike: one list
+  of upload actions for every layout) come along with all their subfolders: the manager creates the same folders
   (`createFolder`; an existing folder of that name in the same place takes the files) and queues each folder's files.
   A browser hands over no folder content on a paste: a pasted folder gets a note to drag it in instead (every file
   without a type is probed by reading its first byte; its size tells nothing). Folders need folders here (not in a
