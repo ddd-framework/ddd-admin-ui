@@ -3,7 +3,7 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
-## Unreleased
+## 0.15.0
 
 - **Added: files from the device by paste, dropped and picked folders** (`./files`). `FileManager` takes files pasted
   with ⌘ / Ctrl+V (focus not in a text field or a dialog; a copy out of an office program or a web page stays text),
