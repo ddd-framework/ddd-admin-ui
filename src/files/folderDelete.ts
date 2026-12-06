@@ -10,6 +10,22 @@ export interface FolderDeleteContent {
   folderCount: number;
 }
 
+/**
+ * Runs one folder delete (count, confirm, delete) at a time: a second delete while one runs is ignored, so a double
+ * click never counts twice or opens a second confirm. `gate` is a ref the caller keeps (`useRef(false)`). Returns
+ * whether `task` ran.
+ */
+export const runFolderDeleteExclusively = async (gate: { current: boolean }, task: () => Promise<void>): Promise<boolean> => {
+  if (gate.current) return false;
+  gate.current = true;
+  try {
+    await task();
+    return true;
+  } finally {
+    gate.current = false;
+  }
+};
+
 /** How long the dialog waits for the adapter's `countFolderContents` before it counts from the folder tree. */
 export const FOLDER_CONTENT_COUNT_TIMEOUT_MS = 4000;
 
@@ -92,5 +108,7 @@ export const folderDeleteDescription = (content: FolderDeleteContent, hasTrash: 
     ? t('Its %files% and those of %folders% move to the trash; the folders are removed.', {
         replacements: { files: filesPhraseOf(fileCount, t), folders: subfoldersPhraseOf(folderCount, t) },
       })
-    : t('Its %files% move to the trash; the folder is removed.', { replacements: { files: filesPhraseOf(fileCount, t) } });
+    : t('{count, plural, one {Its # file moves to the trash; the folder is removed.} other {Its # files move to the trash; the folder is removed.}}', {
+        count: fileCount,
+      });
 };

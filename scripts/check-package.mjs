@@ -523,7 +523,16 @@ export function checkPackage(packageDirectory, options = {}) {
       if (!existsSync(generator)) failures.push('no generator (scripts/build-i18n-manifest.mjs) to compare against');
       else {
         const run = spawnSync(process.execPath, [generator, '--check', '--built', '--dir', packageDir], { encoding: 'utf8' });
-        if (run.status !== 0) failures.push(`stale: ${`${run.stdout}${run.stderr}`.trim().split('\n')[0]}`);
+        if (run.status !== 0) {
+          const output = `${run.stdout}${run.stderr}`.trim().split('\n')[0];
+          // the generator names each problem: a stale manifest, a key without a hint, a text call it cannot read
+          const kinds = [
+            /missing|not sorted|stale/.test(output) ? 'stale' : null,
+            /no hint:/.test(output) ? 'no hint' : null,
+            /text call not read/.test(output) ? 'unread text call' : null,
+          ].filter(Boolean);
+          failures.push(`${kinds.length > 0 ? kinds.join(', ') : 'i18n check failed'}: ${output}`);
+        }
       }
       record(12, 'i18n-keys.json equals a fresh generator run and is sorted', failures);
     }

@@ -198,3 +198,5 @@ internal `folderDelete.ts`) reads `FolderView.fileCount`, else `entryCount` less
 of the subtree with neither makes the file count unknown, and the dialog then names no number ("The files in this
 folder … move to the trash"). A missing count is never read as 0. An answer after the timeout is dropped (the
 adapter's request is not cancelled), and the count is asked anew on every delete, so nothing is cached between deletes.
+One folder delete runs at a time: a second delete while one counts, confirms or deletes is ignored, and a manager
+unmounted during the count opens no confirm.

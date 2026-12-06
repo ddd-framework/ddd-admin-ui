@@ -8,12 +8,22 @@
 //            the source is read and the manifest is i18n-keys.json; without one (an installed package, an extracted
 //            tarball) the built JS of dist is read and the manifest is dist/i18n-keys.json
 //   --built  read the built JS of dist even when a `src/` folder exists (check-package, rule 12)
-//   --check  exit 1 when the manifest on disk is missing, stale or unsorted, or a key has no hint
+//   --check  exit 1 when the manifest on disk is missing, stale or unsorted, a key has no hint, or a text call cannot
+//            be read (see below)
 //
 // Scan rules (the same as the host export): string literals passed to `t()`, `translateText()` and `m()` with an
 // optional `{ context }`, and `<Translate context>…</Translate>` elements; a file containing the marker
 // `@translations-ignore-file` is skipped; tests are skipped; the `showcase` entry (a development page with
 // developer-facing English) is skipped. Key = text, or `${text}__${context}` with a context.
+//
+// The reader skips `//` and `/* */` comments (a call or a `<Translate>` in a comment is no key, a quote or brace in a
+// comment does not end an options object) and regular expression literals (told from a division by the token before
+// the `/`, on one line). The options object is read with balanced braces, so a call nested in the replacements of
+// another call is a key of its own and only each call's top-level `context:` counts. `--check` names every call it
+// cannot read: a first argument that starts like a text but is no plain literal (a template literal with a
+// placeholder), a first argument that holds a text without being one (`t(flag ? 'Yes' : 'No')`), and an options
+// object that does not close (a broken quote): such a text would be missing from the manifest or keyed without its
+// context.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,10 +48,12 @@ const metaPath = join(packageDir, 'package.json');
 const LITERAL = String.raw`'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|\x60(?:[^\x60\\$]|\\.)*\x60`;
 /** The start of a call with a literal first argument; the options are read separately (they may hold nested calls). */
 const CALL = new RegExp(String.raw`\b(?:t|translateText|m)\(\s*(${LITERAL})`, 'g');
-/** Every call whose first argument starts like a literal: each must have been read by CALL (the --check gate). */
-const CALL_START = /\b(?:t|translateText|m)\(\s*['"\x60]/g;
+/** Every text call: each must have been read by CALL, or its first argument must hold no text (the --check gate). */
+const CALL_ANY = /\b(?:t|translateText|m)\(/g;
 const CONTEXT = new RegExp(String.raw`^context\s*:\s*(${LITERAL})`);
 const LITERAL_AT = new RegExp(`^(?:${LITERAL})`);
+/** A literal that is no text (`t(label ?? '')`): an empty one. */
+const EMPTY_LITERAL = /^(?:''|""|\x60\x60)$/;
 const ELEMENT = /<Translate\b([^>]*)>([^<{}]+)<\/Translate>/g;
 const ELEMENT_CONTEXT = /context=(?:"([^"]*)"|'([^']*)'|\{\s*['"]([^'"]*)['"]\s*\})/;
 const IGNORE_MARKER = '@translations-ignore-file';
@@ -85,58 +97,257 @@ const sourceFiles = () => {
     .filter(file => !inIgnoredEntry(file.name));
 };
 
+/** Words after which a `/` starts a regular expression, not a division. */
+const REGEXP_AFTER_WORDS = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await']);
+/** Characters after which a `/` starts a regular expression (`}` and `<` are left out: a block end, a JSX closing tag). */
+const REGEXP_AFTER_CHARS = new Set([...'(,=:[!&|?;{+-*%~^']);
+
+/**
+ * The source with its comments and regular expression literals blanked (spaces; line breaks kept, so offsets and line
+ * numbers stay). String and template literals stay as they are; the code inside `${…}` is read like any code. A quote
+ * that does not close on its line (an apostrophe in JSX text) is read as a character, and a `/` is a regular expression
+ * only when the token before it allows one and it closes on its line: either way the damage stays on that line.
+ */
+const maskCommentsAndRegExps = source => {
+  const out = [...source];
+  const blank = (from, to) => {
+    for (let index = from; index < to; index++) if (out[index] !== '\n') out[index] = ' ';
+  };
+  /** `expression` marks the brace that closes a template's `${`. */
+  const braces = [];
+  let inTemplate = false;
+  let previous = '';
+  let previousWord = '';
+  let index = 0;
+  const skipTemplateText = () => {
+    while (index < source.length) {
+      const char = source[index];
+      if (char === '\\') index += 2;
+      else if (char === '\x60') {
+        index++;
+        inTemplate = false;
+        previous = '\x60';
+        previousWord = '';
+        return;
+      } else if (char === '$' && source[index + 1] === '{') {
+        index += 2;
+        braces.push('expression');
+        inTemplate = false;
+        previous = '{';
+        previousWord = '';
+        return;
+      } else index++;
+    }
+  };
+  while (index < source.length) {
+    if (inTemplate) {
+      skipTemplateText();
+      continue;
+    }
+    const char = source[index];
+    const next = source[index + 1];
+    if (char === '/' && next === '/' && source[index - 1] !== ':') {
+      const end = source.indexOf('\n', index);
+      const stop = end === -1 ? source.length : end;
+      blank(index, stop);
+      index = stop;
+      continue;
+    }
+    if (char === '/' && next === '*') {
+      const end = source.indexOf('*/', index + 2);
+      const stop = end === -1 ? source.length : end + 2;
+      blank(index, stop);
+      index = stop;
+      continue;
+    }
+    if (char === "'" || char === '"') {
+      const literal = LITERAL_AT.exec(source.slice(index));
+      index += literal ? literal[0].length : 1;
+      previous = literal ? char : 'a';
+      previousWord = '';
+      continue;
+    }
+    if (char === '\x60') {
+      index++;
+      inTemplate = true;
+      continue;
+    }
+    if (char === '/') {
+      const arrowBefore = previous === '>' && /=>\s*$/.test(source.slice(Math.max(0, index - 20), index));
+      if (previous === '' || REGEXP_AFTER_CHARS.has(previous) || REGEXP_AFTER_WORDS.has(previousWord) || arrowBefore) {
+        let end = index + 1;
+        let inClass = false;
+        let closed = false;
+        while (end < source.length && source[end] !== '\n') {
+          const inner = source[end];
+          if (inner === '\\') end += 2;
+          else if (inner === '[') (inClass = true), end++;
+          else if (inner === ']') (inClass = false), end++;
+          else if (inner === '/' && !inClass) {
+            closed = true;
+            break;
+          } else end++;
+        }
+        if (closed) {
+          end++;
+          while (end < source.length && /[a-z]/.test(source[end])) end++;
+          blank(index, end);
+          index = end;
+          previous = ')';
+          previousWord = '';
+          continue;
+        }
+      }
+    }
+    if (char === '{') braces.push('block');
+    else if (char === '}' && braces.pop() === 'expression') {
+      index++;
+      inTemplate = true;
+      continue;
+    }
+    if (/[A-Za-z0-9_$]/.test(char)) {
+      const word = /^[A-Za-z0-9_$]+/.exec(source.slice(index, index + 64))[0];
+      index += word.length;
+      previous = 'a';
+      previousWord = word;
+      continue;
+    }
+    if (!/\s/.test(char)) {
+      previous = char;
+      previousWord = '';
+    }
+    index++;
+  }
+  return out.join('');
+};
+
+/**
+ * The length of the string or template literal at `index` (a template with its `${…}` placeholders, nested literals
+ * included), or -1 when it does not close (a quote breaks at the line end).
+ */
+const literalLengthAt = (source, index) => {
+  if (source[index] !== '\x60') return LITERAL_AT.exec(source.slice(index, index + 4096))?.[0].length ?? -1;
+  let cursor = index + 1;
+  while (cursor < source.length) {
+    const char = source[cursor];
+    if (char === '\\') cursor += 2;
+    else if (char === '\x60') return cursor + 1 - index;
+    else if (char === '$' && source[cursor + 1] === '{') {
+      let depth = 0;
+      cursor += 2;
+      while (cursor < source.length && !(source[cursor] === '}' && depth === 0)) {
+        const inner = source[cursor];
+        if (inner === "'" || inner === '"' || inner === '\x60') {
+          const length = literalLengthAt(source, cursor);
+          if (length === -1) return -1;
+          cursor += length;
+          continue;
+        }
+        if (inner === '{') depth++;
+        else if (inner === '}') depth--;
+        cursor++;
+      }
+      cursor++;
+    } else cursor++;
+  }
+  return -1;
+};
+
 /**
  * The options object right after a call's first argument (`, { … }`), braces balanced and string literals skipped, so
  * a nested call in the replacements (`t('%files% in %folders%', { replacements: { folders: t('…', { count }) } })`)
- * neither ends the object early nor hides the inner call. Returns the `context:` literal of the object's top level.
+ * neither ends the object early nor hides the inner call. Reads the masked source (no comments, no regular expressions).
+ * Returns the `context:` literal of the object's top level, and `readable: false` when the object cannot be read to
+ * its end (a quote that does not close): the call is then named by `--check` instead of being keyed without a context.
  */
 const readContext = (source, from) => {
   const head = /^\s*,\s*\{/.exec(source.slice(from));
-  if (!head) return undefined;
+  if (!head) return { context: undefined, readable: true };
   let depth = 1;
   let index = from + head[0].length;
   let topLevelStart = true;
+  let context;
   while (index < source.length && depth > 0) {
     const char = source[index];
     if (char === "'" || char === '"' || char === '\x60') {
-      const literal = LITERAL_AT.exec(source.slice(index));
-      if (!literal) return undefined;
-      index += literal[0].length;
+      const length = literalLengthAt(source, index);
+      if (length === -1) return { context: undefined, readable: false };
+      index += length;
       topLevelStart = false;
       continue;
     }
-    if (depth === 1 && topLevelStart && /[A-Za-z_]/.test(char)) {
-      const context = CONTEXT.exec(source.slice(index));
-      if (context) return unquote(context[1]);
+    if (context === undefined && depth === 1 && topLevelStart && /[A-Za-z_]/.test(char)) {
+      const match = CONTEXT.exec(source.slice(index));
+      if (match) context = unquote(match[1]);
     }
     if (char === '{' || char === '(' || char === '[') depth++;
     else if (char === '}' || char === ')' || char === ']') depth--;
     topLevelStart = char === ',' || char === '{' ? true : /\s/.test(char) ? topLevelStart : false;
     index++;
   }
-  return undefined;
+  return { context, readable: depth === 0 };
+};
+
+/**
+ * Whether a call's first argument (from just after the `(` to its top-level `,` or `)`) holds a text at its top level
+ * without being a plain literal: `t(flag ? 'Yes' : 'No')` does, `t(item.label)`, `t(label ?? '')` and
+ * `t(LABELS['key'])` do not (a key in brackets or a call's argument is no text of this call).
+ */
+const firstArgumentHoldsText = (source, from) => {
+  let depth = 0;
+  let index = from;
+  while (index < source.length) {
+    const char = source[index];
+    if (char === "'" || char === '"' || char === '\x60') {
+      const length = literalLengthAt(source, index);
+      if (depth === 0 && !(length !== -1 && EMPTY_LITERAL.test(source.slice(index, index + length)))) return true;
+      index += length === -1 ? 1 : length;
+      continue;
+    }
+    if (char === '(' || char === '[' || char === '{') depth++;
+    else if (char === ')' || char === ']' || char === '}') {
+      if (depth === 0) return false;
+      depth--;
+    } else if (char === ',' && depth === 0) return false;
+    index++;
+  }
+  return false;
 };
 
 const lineOf = (source, index) => source.slice(0, index).split('\n').length;
 
 const scan = ({ path, name }) => {
-  const source = readFileSync(path, 'utf8');
-  if (source.includes(IGNORE_MARKER)) return { usages: [], unread: [] };
+  const original = readFileSync(path, 'utf8');
+  if (original.includes(IGNORE_MARKER)) return { usages: [], unread: [] };
+  const source = maskCommentsAndRegExps(original);
   const usages = [];
+  const unread = [];
   const readStarts = new Set();
   for (const match of source.matchAll(CALL)) {
     readStarts.add(match.index);
-    const context = readContext(source, match.index + match[0].length);
+    const { context, readable } = readContext(source, match.index + match[0].length);
+    if (!readable) {
+      unread.push(`${name}:${lineOf(source, match.index)} (options object not read to its end)`);
+      continue;
+    }
     usages.push({ text: unquote(match[1]), context, file: name });
   }
-  for (const match of source.matchAll(ELEMENT)) {
+  // JSX text may hold `//` (a URL): the element is read from the original, skipped only when it starts in a comment
+  for (const match of original.matchAll(ELEMENT)) {
+    if (source[match.index] !== '<') continue;
     const context = ELEMENT_CONTEXT.exec(match[1]);
     const text = match[2].replace(/\s+/g, ' ').trim();
     if (text) usages.push({ text, context: context ? (context[1] ?? context[2] ?? context[3]) : undefined, file: name });
   }
-  // a call that starts like a text but was not read (a template literal with a placeholder, a broken quote) would be
-  // missing from the manifest and stay untranslated in every host
-  const unread = [...source.matchAll(CALL_START)].filter(match => !readStarts.has(match.index)).map(match => `${name}:${lineOf(source, match.index)}`);
+  // a call whose first argument starts like a text but was not read (a template literal with a placeholder, a broken
+  // quote), or holds a text without being one (a condition), would be missing from the manifest and stay untranslated
+  for (const match of source.matchAll(CALL_ANY)) {
+    if (readStarts.has(match.index)) continue;
+    const argumentStart = match.index + match[0].length;
+    const first = /^\s*(.)/.exec(source.slice(argumentStart))?.[1];
+    if (first === "'" || first === '"' || first === '\x60') unread.push(`${name}:${lineOf(source, match.index)} (no plain string literal as first argument)`);
+    else if (firstArgumentHoldsText(source, argumentStart)) unread.push(`${name}:${lineOf(source, match.index)} (a text inside a computed first argument)`);
+  }
   return { usages, unread };
 };
 
@@ -179,7 +390,7 @@ if (check) {
     if (current !== serialise(manifest)) problems.push('stale: differs from a fresh run');
   }
   for (const key of missingHints) problems.push(`no hint: ${JSON.stringify(key)}`);
-  for (const call of unreadCalls) problems.push(`text call not read (no plain string literal as first argument): ${call}`);
+  for (const call of unreadCalls) problems.push(`text call not read: ${call}`);
   if (problems.length > 0) {
     console.log(`build-i18n-manifest: ${problems.join('; ')} (${summary})`);
     process.exit(1);

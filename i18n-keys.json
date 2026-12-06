@@ -5440,14 +5440,6 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). %files% is a phrase like \"3 files\"; %folders% is a phrase like \"2 folders\"."
     },
     {
-      "key": "Its %files% move to the trash; the folder is removed.",
-      "text": "Its %files% move to the trash; the folder is removed.",
-      "files": [
-        "files/folderDelete.ts"
-      ],
-      "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). %files% is a phrase like \"3 files\"."
-    },
-    {
       "key": "Its current message runs longer than the busy limit__worker-process-state",
       "text": "Its current message runs longer than the busy limit",
       "context": "worker-process-state",
@@ -9556,14 +9548,6 @@
         "files/FileViewer.tsx"
       ],
       "hint": "File viewer, dialog after a save conflict: button that saves the user's edited text as a new file next to the original, so nothing is overwritten."
-    },
-    {
-      "key": "Save changes",
-      "text": "Save changes",
-      "files": [
-        "i18n/Translate.tsx"
-      ],
-      "hint": "Sample text of the primary button specimen in the UI showcase; imperative, a typical save action. Maintenance UI showcase screen, Buttons section."
     },
     {
       "key": "Save links",
@@ -15355,6 +15339,14 @@
         "translations/ConfigImportCards.tsx"
       ],
       "hint": "Import of configured rows (maintenance action) of a kind the host names, e.g. countries: default result after the import: how many rows were created or updated."
+    },
+    {
+      "key": "{count, plural, one {Its # file moves to the trash; the folder is removed.} other {Its # files move to the trash; the folder is removed.}}",
+      "text": "{count, plural, one {Its # file moves to the trash; the folder is removed.} other {Its # files move to the trash; the folder is removed.}}",
+      "files": [
+        "files/folderDelete.ts"
+      ],
+      "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash), folder delete dialog: what deleting a folder without subfolders does; # is the number of files in it (ICU plural)."
     },
     {
       "key": "{count, plural, one {Links saved} other {Links saved for # files}}",

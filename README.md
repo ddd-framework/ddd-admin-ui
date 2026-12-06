@@ -1325,12 +1325,13 @@ the context reaches the renderer separately, e.g. as `StatusDefinition.context` 
 context held in a variable, or only on the map, is invisible to an extractor, so each label carries its literal. The
 package's generator reads the options object with balanced braces: a call inside the replacements of another call
 (`t('%files% and %folders%', { replacements: { folders: t('{count, plural, one {# subfolder} other {# subfolders}}', {
-count }) } })`) is a key of its own, and only the top-level `context:` of each call counts. Its `--check` fails on a
-text call it cannot read (a first argument that is no plain string literal, e.g. a template literal with a placeholder).
-It does not see a first argument that does not start with a quote (`t(flag ? 'Yes' : 'No')`: neither text is a key, and
-`--check` does not flag it), and it does not skip comments or regular expressions: a call in a comment becomes a key,
-and a quote or brace in a comment or a regular expression inside the options object loses that call's `context:`.
-Write one call per text with the literal first and keep comments out of the options object.
+count }) } })`) is a key of its own, and only the top-level `context:` of each call counts. It skips comments (a call
+or a `<Translate>` in a comment is no key; a quote or brace in a comment inside an options object keeps the `context:`)
+and regular expression literals (told from a division by the token before the `/`, on one line). Its `--check` fails
+on every text call it cannot read: a first argument that starts like a text but is no plain literal (a template literal
+with a placeholder), a first argument that holds a text without being one (`t(flag ? 'Yes' : 'No')`; a forwarded label
+such as `t(item.label)` or `t(label ?? '')` is fine), and an options object that does not close (a broken quote).
+Write one call per text with the literal first (`flag ? t('Yes') : t('No')`).
 
 The package ships its texts (all entries except `./showcase`) as [`i18n-keys.json`](./i18n-keys.json) (`./i18n-keys.json`): every key with its text,
 context, translator hint and the files that use it, sorted by key. A host's text export merges this manifest instead of

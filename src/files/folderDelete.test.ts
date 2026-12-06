@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { TranslateFn } from '../i18n/store.ts';
 import type { FolderView } from './fileView.ts';
-import { folderDeleteContentFromTree, folderDeleteDescription, resolveFolderDeleteContent } from './folderDelete.ts';
+import { folderDeleteContentFromTree, folderDeleteDescription, resolveFolderDeleteContent, runFolderDeleteExclusively } from './folderDelete.ts';
 
 // renders the English text with its replacements and a plain ICU plural, enough to read the sentence
 const renderEnglish: TranslateFn = (text, options) => {
@@ -73,7 +73,8 @@ describe('folderDeleteDescription', () => {
   });
 
   it('names the known numbers', () => {
-    assert.equal(folderDeleteDescription({ fileCount: 1, folderCount: 0 }, true, renderEnglish), 'Its 1 file move to the trash; the folder is removed.');
+    assert.equal(folderDeleteDescription({ fileCount: 1, folderCount: 0 }, true, renderEnglish), 'Its 1 file moves to the trash; the folder is removed.');
+    assert.equal(folderDeleteDescription({ fileCount: 2, folderCount: 0 }, true, renderEnglish), 'Its 2 files move to the trash; the folder is removed.');
     assert.equal(
       folderDeleteDescription({ fileCount: 4, folderCount: 1 }, true, renderEnglish),
       'Its 4 files and those of 1 subfolder move to the trash; the folders are removed.'
@@ -90,5 +91,36 @@ describe('folderDeleteDescription', () => {
       folderDeleteDescription({ fileCount: null, folderCount: 0 }, false, renderEnglish),
       'The folder and everything in it are deleted. This cannot be undone.'
     );
+  });
+});
+
+describe('runFolderDeleteExclusively', () => {
+  it('ignores a second delete while one runs (no second count, no second confirm) and frees the gate afterwards', async () => {
+    const gate = { current: false };
+    let release: () => void = () => undefined;
+    let runs = 0;
+    const first = runFolderDeleteExclusively(gate, async () => {
+      runs++;
+      await new Promise<void>(resolve => {
+        release = resolve;
+      });
+    });
+    assert.equal(await runFolderDeleteExclusively(gate, async () => void runs++), false);
+    release();
+    assert.equal(await first, true);
+    assert.equal(runs, 1);
+    assert.equal(gate.current, false);
+    assert.equal(await runFolderDeleteExclusively(gate, async () => void runs++), true);
+    assert.equal(runs, 2);
+  });
+
+  it('frees the gate when the delete throws', async () => {
+    const gate = { current: false };
+    await assert.rejects(
+      runFolderDeleteExclusively(gate, async () => {
+        throw new Error('offline');
+      })
+    );
+    assert.equal(gate.current, false);
   });
 });

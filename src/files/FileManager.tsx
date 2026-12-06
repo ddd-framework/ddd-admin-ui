@@ -79,7 +79,7 @@ import {
   keyboardMenuAnchorOf,
 } from './FileContextMenu.tsx';
 import { fileKindLabelOf } from './fileKinds.ts';
-import { folderDeleteContentFromTree, folderDeleteDescription, resolveFolderDeleteContent } from './folderDelete.ts';
+import { folderDeleteContentFromTree, folderDeleteDescription, resolveFolderDeleteContent, runFolderDeleteExclusively } from './folderDelete.ts';
 import { FileOriginMark } from './FileOriginMark.tsx';
 import { FileBreadcrumbs } from './FileBreadcrumbs.tsx';
 import { FileAreaHeader } from './FileAreaHeader.tsx';
@@ -1366,46 +1366,57 @@ const FileManagerBody = ({
   );
 
   // ─── Folders ───────────────────────────────────────────────────────────────────────────────────────────────────
+  // one folder delete at a time (a second click while counting or confirming is ignored); no confirm after an unmount
+  const folderDeleteRunningRef = useRef(false);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const deleteFolder = useCallback(
-    async (folder: FolderView) => {
-      if (!editable) return;
-      const subtree = folderSubtreeIds(folders, folder.id);
-      // the numbers come from the adapter when it counts, else from the tree; an unknown count names no number
-      const countFolderContents = actions.countFolderContents;
-      let content = folderDeleteContentFromTree(folders, folder.id);
-      if (countFolderContents && features.trash) {
+    (folder: FolderView) =>
+      runFolderDeleteExclusively(folderDeleteRunningRef, async () => {
+        if (!editable) return;
+        const subtree = folderSubtreeIds(folders, folder.id);
+        // the numbers come from the adapter when it counts, else from the tree; an unknown count names no number
+        const countFolderContents = actions.countFolderContents;
+        let content = folderDeleteContentFromTree(folders, folder.id);
+        if (countFolderContents && features.trash) {
+          setBusy(true);
+          try {
+            content = await resolveFolderDeleteContent(content, () => countFolderContents(folder.id));
+          } finally {
+            if (mountedRef.current) setBusy(false);
+          }
+        }
+        if (!mountedRef.current) return;
+        const contentLine = folderDeleteDescription(content, features.trash, t);
+        const confirmed = await confirm({
+          title: t('Delete the folder “%name%”?', { replacements: { name: folder.name } }),
+          description: contentLine,
+          confirmLabel: t('Delete folder'),
+          confirmVariant: 'destructive',
+        });
+        if (!confirmed) return;
         setBusy(true);
         try {
-          content = await resolveFolderDeleteContent(content, () => countFolderContents(folder.id));
+          const result = await actions.deleteFolder(folder.id);
+          notify.success(
+            result.trashedFiles > 0 && features.trash
+              ? t('{count, plural, one {Folder deleted — # file moved to the trash} other {Folder deleted — # files moved to the trash}}', {
+                  count: result.trashedFiles,
+                })
+              : t('Folder deleted')
+          );
+          if (currentFolderId !== null && subtree.has(String(currentFolderId))) navigate({ kind: 'folder', folderId: folder.parentId });
+        } catch (error) {
+          notify.error(normalizeDddError(error, t('The folder could not be deleted')).message);
         } finally {
           setBusy(false);
         }
-      }
-      const contentLine = folderDeleteDescription(content, features.trash, t);
-      const confirmed = await confirm({
-        title: t('Delete the folder “%name%”?', { replacements: { name: folder.name } }),
-        description: contentLine,
-        confirmLabel: t('Delete folder'),
-        confirmVariant: 'destructive',
-      });
-      if (!confirmed) return;
-      setBusy(true);
-      try {
-        const result = await actions.deleteFolder(folder.id);
-        notify.success(
-          result.trashedFiles > 0 && features.trash
-            ? t('{count, plural, one {Folder deleted — # file moved to the trash} other {Folder deleted — # files moved to the trash}}', {
-                count: result.trashedFiles,
-              })
-            : t('Folder deleted')
-        );
-        if (currentFolderId !== null && subtree.has(String(currentFolderId))) navigate({ kind: 'folder', folderId: folder.parentId });
-      } catch (error) {
-        notify.error(normalizeDddError(error, t('The folder could not be deleted')).message);
-      } finally {
-        setBusy(false);
-      }
-    },
+      }),
     [editable, folders, features.trash, confirm, actions, currentFolderId, navigate, t]
   );
 
@@ -2378,7 +2389,7 @@ const FileManagerBody = ({
             {orderOptions.length > 1 && (
               <FilterSelect
                 label={t('Sort by', { context: 'file-order' })}
-                allLabel={t(ORDER_LABELS[features.orders[0] ?? 'name'] ?? ORDER_LABELS.name ?? 'Name', { context: 'file-order' })}
+                allLabel={t(ORDER_LABELS[features.orders[0] ?? 'name'] ?? ORDER_LABELS.name ?? m('Name', { context: 'file-order' }), { context: 'file-order' })}
                 options={orderOptions.slice(1)}
                 value={values.order}
                 onChange={value => setValue('order', value)}
@@ -2747,7 +2758,7 @@ const FileManagerBody = ({
         {displayMode === 'grid' && orderOptions.length > 1 && (
           <FilterSelect
             label={t('Sort by', { context: 'file-order' })}
-            allLabel={t(ORDER_LABELS[features.orders[0] ?? 'name'] ?? ORDER_LABELS.name ?? 'Name', { context: 'file-order' })}
+            allLabel={t(ORDER_LABELS[features.orders[0] ?? 'name'] ?? ORDER_LABELS.name ?? m('Name', { context: 'file-order' }), { context: 'file-order' })}
             options={orderOptions.slice(1)}
             value={values.order}
             onChange={value => setValue('order', value)}

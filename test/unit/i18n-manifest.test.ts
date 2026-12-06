@@ -102,7 +102,89 @@ describe('build-i18n-manifest', () => {
     assert.equal(generate(root).status, 0);
     const { status, output } = generate(root, '--check');
     assert.equal(status, 1);
-    assert.match(output, /text call not read \(no plain string literal as first argument\): a\/A\.ts:2/);
+    assert.match(output, /text call not read: a\/A\.ts:2 \(no plain string literal as first argument\)/);
+  });
+
+  // An apostrophe or a brace in a comment inside an options object must not swallow the context; a call or an element in
+  // a comment is no key.
+  it('skips comments: a quote in a comment keeps the context, a call or <Translate> in a comment is no key', () => {
+    const root = createPackage({
+      'src/a/A.tsx': [
+        "t('Name', { // the user's name",
+        "  context: 'menu' });",
+        "m('Size', { /* a { brace and a \"quote */ context: 'file' });",
+        "// t('Only in a line comment')",
+        "/** `t('Only in a doc comment')` and <Translate>Only in a block comment</Translate> */",
+        "const url = 'https://example.com/a'; m('After a URL');",
+        '',
+      ].join('\n'),
+      'i18n/hints.json': '{ "Name__menu": "A name.", "Size__file": "A size.", "After a URL": "Text." }',
+    });
+    const { status, output } = generate(root);
+    assert.equal(status, 0, output);
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'i18n-keys.json'), 'utf8'));
+    assert.deepEqual(manifest.keys.map((entry: { key: string }) => entry.key), ['After a URL', 'Name__menu', 'Size__file']);
+    assert.equal(generate(root, '--check').status, 0);
+  });
+
+  it('skips regular expression literals: a quote or brace in one keeps the context, a call in one is no key', () => {
+    const root = createPackage({
+      'src/a/A.ts': [
+        "t('Pattern', { pattern: /['{]/g, context: 'search' });",
+        "const isCall = (line: string) => /\\bt\\('x'\\)/.test(line);",
+        "const ratio = total / 2; m('Half', { context: 'ratio' }); const other = count / 4;",
+        "const check = (value: string) => /^'/.test(value) ? m('Quoted') : value;",
+        '',
+      ].join('\n'),
+      'i18n/hints.json': '{ "Pattern__search": "P.", "Half__ratio": "H.", "Quoted": "Q." }',
+    });
+    const { status, output } = generate(root);
+    assert.equal(status, 0, output);
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'i18n-keys.json'), 'utf8'));
+    assert.deepEqual(manifest.keys.map((entry: { key: string }) => entry.key), ['Half__ratio', 'Pattern__search', 'Quoted']);
+    assert.equal(generate(root, '--check').status, 0);
+  });
+
+  it('reads a template literal with placeholders inside an options object', () => {
+    const root = createPackage({
+      'src/a/A.ts': "t('%name% of %date%', { context: 'entry', replacements: { date: `v${version ?? ''}` } });\nt('%a% to %b%', { replacements: { b: `${x} · ${y}` }, context: 'move' });\n",
+      'i18n/hints.json': '{ "%name% of %date%__entry": "E.", "%a% to %b%__move": "M." }',
+    });
+    const { status, output } = generate(root);
+    assert.equal(status, 0, output);
+    assert.equal(generate(root, '--check').status, 0);
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'i18n-keys.json'), 'utf8'));
+    assert.deepEqual(manifest.keys.map((entry: { key: string }) => entry.key), ['%a% to %b%__move', '%name% of %date%__entry']);
+  });
+
+  it('--check fails on a call whose options object does not close (a broken quote) instead of keying it without its context', () => {
+    const root = createPackage({ 'src/a/A.ts': "m('Apple');\nt('Pear', { context: 'fruit\n});\n", 'i18n/hints.json': '{ "Apple": "A fruit." }' });
+    generate(root);
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'i18n-keys.json'), 'utf8'));
+    assert.deepEqual(manifest.keys.map((entry: { key: string }) => entry.key), ['Apple']);
+    const { status, output } = generate(root, '--check');
+    assert.equal(status, 1);
+    assert.match(output, /text call not read: a\/A\.ts:2 \(options object not read to its end\)/);
+  });
+
+  it('--check fails on a text inside a computed first argument, not on a forwarded label', () => {
+    const root = createPackage({
+      'src/a/A.ts': [
+        "m('Apple');",
+        "t(flag ? 'Yes' : 'No');",
+        't(item.label, { context: item.context });',
+        "t(entity ?? '');",
+        "t(LABELS[key ?? 'name'].label);",
+        "t(LABELS.name ?? m('Name'));",
+        '',
+      ].join('\n'),
+      'i18n/hints.json': '{ "Apple": "A fruit.", "Name": "N." }',
+    });
+    generate(root);
+    const { status, output } = generate(root, '--check');
+    assert.equal(status, 1);
+    assert.match(output, /text call not read: a\/A\.ts:2 \(a text inside a computed first argument\)/);
+    assert.doesNotMatch(output, /a\/A\.ts:[3-6]/);
   });
 
   it('skips the showcase entry (developer-facing English), in the source and in the built JS', () => {

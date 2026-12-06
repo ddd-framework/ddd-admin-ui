@@ -335,6 +335,15 @@ describe('check-package', () => {
     assert.match(assertFails(root, 12), /no hint: "New text"/);
   });
 
+  it('rule 12: a text call the generator cannot read is reported as such, not as stale', () => {
+    const root = fixture();
+    writeFile(root, 'dist/i18n/store.js', `${readFile(root, 'dist/i18n/store.js')}export const other = (flag) => t(flag ? 'Yes' : 'No');\n`);
+    regenerateManifest(root);
+    const failures = assertFails(root, 12);
+    assert.match(failures, /unread text call: .*text call not read: i18n\/store\.ts:\d+ \(a text inside a computed first argument\)/);
+    assert.doesNotMatch(failures, /stale/);
+  });
+
   it('rule 13: CSS reading a property tokens.json does not list fails', () => {
     const root = fixture();
     writeFile(root, 'dist/components.css', `${readFile(root, 'dist/components.css')}.x { padding: var(--app-gap); }\n`);

@@ -371,9 +371,9 @@ Work in the package repository (`src/<entry>/`).
 3. Colours only through role utilities (`bg-card`, `text-muted-foreground`); a new role, property or layer goes into
    `tokens.json` (regenerate the `utilities` lists with `scripts/tokens-utilities.mjs --write`).
 4. Texts through `t()` / `m()`; add the hint to `i18n/hints.json` and regenerate `i18n-keys.json` with
-   `pnpm i18n:manifest`. The first argument is a plain string literal (`--check` fails on a template placeholder; a condition
-   `t(flag ? 'a' : 'b')` is not seen at all); a call nested in another call's replacements is read; no comment inside
-   an options object (a quote or brace there loses the `context:`). README › texts.
+   `pnpm i18n:manifest`. The first argument is a plain string literal (`--check` fails on a template placeholder and on
+   a condition `t(flag ? 'a' : 'b')`: write `flag ? t('a') : t('b')`); a call nested in another call's replacements is
+   read; comments and regular expressions are skipped. README › texts.
 5. Check:
 
    ```sh
