@@ -3,6 +3,26 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Fixed
+
+- **Folder delete dialog: the number of subfolders stays English** (`./files`). The text manifest generator read a
+  call's options object only up to its first `}`, so a `t()` inside the replacements of another `t()` was swallowed
+  and never reached `i18n-keys.json`: `{count, plural, one {# subfolder} other {# subfolders}}` (folder delete dialog),
+  `{count, plural, one {# link} other {# links}}` (move into another area) and `an unknown size` (schema diff screen).
+  The generator now reads the options with balanced braces (nested calls are keys of their own, only each call's
+  top-level `context:` counts), and `--check` (with check-package rule 12) fails on a text call it cannot read. Hosts
+  re-run their text export after the update to pick up the new keys.
+- **Folder delete dialog: no false "0 files"** (`./files`). The dialog summed `FolderView.fileCount` over the folder's
+  subtree and read a missing count as 0, so a backend without `fileCount` (or a tree loaded before the count) showed
+  "0 files", or "The empty folder is removed." for a folder with files. A missing count is now unknown: the dialog
+  reads `entryCount` less the folders inside where `fileCount` is absent, and names no number while any folder of the
+  subtree has no count ("The files in this folder … move to the trash"). New optional adapter action
+  `countFolderContents(folderId)` → `FolderContentCount { fileCount, folderCount }` (whole subtree): when present the
+  dialog asks it first (falling back to the tree on a failure or after 4 s). Optional; an adapter needs no change.
+  New texts (folder delete dialog): three sentences for an unknown file count and for subfolders without files.
+
 ## 0.15.1
 
 - **Fixed: "Upload folder" in the area head** (`./files`). With `areaHead` the manager's head had "New folder" and

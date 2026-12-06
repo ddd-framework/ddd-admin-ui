@@ -5435,7 +5435,7 @@
       "key": "Its %files% and those of %folders% move to the trash; the folders are removed.",
       "text": "Its %files% and those of %folders% move to the trash; the folders are removed.",
       "files": [
-        "files/FileManager.tsx"
+        "files/folderDelete.ts"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). %files% is a phrase like \"3 files\"; %folders% is a phrase like \"2 folders\"."
     },
@@ -5443,7 +5443,7 @@
       "key": "Its %files% move to the trash; the folder is removed.",
       "text": "Its %files% move to the trash; the folder is removed.",
       "files": [
-        "files/FileManager.tsx"
+        "files/folderDelete.ts"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). %files% is a phrase like \"3 files\"."
     },
@@ -10978,7 +10978,7 @@
       "key": "The empty folder is removed.",
       "text": "The empty folder is removed.",
       "files": [
-        "files/FileManager.tsx"
+        "files/folderDelete.ts"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
     },
@@ -11100,6 +11100,22 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
     },
     {
+      "key": "The files in this folder and its %folders% move to the trash; the folders are removed.",
+      "text": "The files in this folder and its %folders% move to the trash; the folders are removed.",
+      "files": [
+        "files/folderDelete.ts"
+      ],
+      "hint": "File manager, confirmation dialog when a folder is deleted (its files go to the trash, the folders are removed). Said while the number of files is not known. %folders% is a phrase like \"2 subfolders\"."
+    },
+    {
+      "key": "The files in this folder move to the trash; the folder is removed.",
+      "text": "The files in this folder move to the trash; the folder is removed.",
+      "files": [
+        "files/folderDelete.ts"
+      ],
+      "hint": "File manager, confirmation dialog when a folder is deleted (its files go to the trash, the folders are removed). Said while the number of files is not known."
+    },
+    {
       "key": "The files leave this area; whoever can only see this area loses access. Folders move with everything in them.",
       "text": "The files leave this area; whoever can only see this area loses access. Folders move with everything in them.",
       "files": [
@@ -11111,9 +11127,17 @@
       "key": "The folder and everything in it are deleted. This cannot be undone.",
       "text": "The folder and everything in it are deleted. This cannot be undone.",
       "files": [
-        "files/FileManager.tsx"
+        "files/folderDelete.ts"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
+    },
+    {
+      "key": "The folder and its %folders% are removed; they hold no files.",
+      "text": "The folder and its %folders% are removed; they hold no files.",
+      "files": [
+        "files/folderDelete.ts"
+      ],
+      "hint": "File manager, confirmation dialog when a folder is deleted (its files go to the trash, the folders are removed). %folders% is a phrase like \"2 subfolders\"."
     },
     {
       "key": "The folder could not be deleted",
@@ -13751,6 +13775,14 @@
       "hint": "File manager (file list as grid, table or compact list): stand-in name in the notice of skipped entries when the server names none. German: „ein Eintrag“."
     },
     {
+      "key": "an unknown size",
+      "text": "an unknown size",
+      "files": [
+        "database/SchemaDiffCard.tsx"
+      ],
+      "hint": "Schema diff screen, warning before a diff that copies a large table: stands for the table size (e.g. \"120 MB\") when it is not known. Lower case, it sits inside a sentence."
+    },
+    {
       "key": "as a new version__upload-status",
       "text": "as a new version",
       "context": "upload-status",
@@ -14870,7 +14902,8 @@
         "files/FileContextMenu.tsx",
         "files/FileManager.tsx",
         "files/FolderCard.tsx",
-        "files/MoveAcrossAreasDialog.tsx"
+        "files/MoveAcrossAreasDialog.tsx",
+        "files/folderDelete.ts"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). ICU plural; # is the number."
     },
@@ -14886,9 +14919,11 @@
       "key": "{count, plural, one {# folder} other {# folders}}",
       "text": "{count, plural, one {# folder} other {# folders}}",
       "files": [
+        "files/FileContextMenu.tsx",
+        "files/FileManager.tsx",
         "files/MoveAcrossAreasDialog.tsx"
       ],
-      "hint": "File manager, confirmation dialog of a move into another file area. ICU plural; # is the number."
+      "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash): a number of folders. ICU plural; # is the number."
     },
     {
       "key": "{count, plural, one {# hit} other {# hits}}__file-search",
@@ -14932,6 +14967,14 @@
         "files/MoveAcrossAreasDialog.tsx"
       ],
       "hint": "File manager, confirmation dialog of a move into another file area. ICU plural; # is the number."
+    },
+    {
+      "key": "{count, plural, one {# link} other {# links}}",
+      "text": "{count, plural, one {# link} other {# links}}",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, message after a move into another file area: how many links of the moved files were removed. ICU plural; # is the number."
     },
     {
       "key": "{count, plural, one {# message finished in this window.} other {# messages finished in this window.}}",
@@ -15062,6 +15105,14 @@
         "database/SchemaDiffScreen.tsx"
       ],
       "hint": "Schema diff admin screen (database changes between the code's entities and the live database): confirmation text before applying a destructive table change."
+    },
+    {
+      "key": "{count, plural, one {# subfolder} other {# subfolders}}",
+      "text": "{count, plural, one {# subfolder} other {# subfolders}}",
+      "files": [
+        "files/folderDelete.ts"
+      ],
+      "hint": "File manager, confirmation dialog when a folder is deleted: how many folders inside it go with it. ICU plural; # is the number."
     },
     {
       "key": "{count, plural, one {# table} other {# tables}}",

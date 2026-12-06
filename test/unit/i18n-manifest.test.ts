@@ -78,6 +78,33 @@ describe('build-i18n-manifest', () => {
     ]);
   });
 
+  // An outer call's options (`{ replacements: { … } }`) may hold another call: its text is a key of its own, and a
+  // context inside the inner call is not the outer call's.
+  it('reads a call nested in the replacements of another call, with each context at its own level', () => {
+    const root = createPackage({
+      'src/a/A.tsx':
+        "t('Its %files% in %folders%', {\n  replacements: {\n    files: t('{count, plural, one {# file} other {# files}}', { count }),\n    folders: t('{count, plural, one {# subfolder} other {# subfolders}}', { count: 2, context: 'tree' }),\n  },\n  context: 'delete',\n});\n",
+      'i18n/hints.json':
+        '{ "Its %files% in %folders%__delete": "Sentence.", "{count, plural, one {# file} other {# files}}": "Plural.", "{count, plural, one {# subfolder} other {# subfolders}}__tree": "Plural." }',
+    });
+    const { status, output } = generate(root);
+    assert.equal(status, 0, output);
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'i18n-keys.json'), 'utf8'));
+    assert.deepEqual(
+      manifest.keys.map((entry: { key: string }) => entry.key),
+      ['Its %files% in %folders%__delete', '{count, plural, one {# file} other {# files}}', '{count, plural, one {# subfolder} other {# subfolders}}__tree']
+    );
+    assert.equal(generate(root, '--check').status, 0);
+  });
+
+  it('--check fails on a text call it cannot read (a template literal with a placeholder)', () => {
+    const root = createPackage({ 'src/a/A.ts': "m('Apple');\nt(`Hello ${name}`);\n", 'i18n/hints.json': '{ "Apple": "A fruit." }' });
+    assert.equal(generate(root).status, 0);
+    const { status, output } = generate(root, '--check');
+    assert.equal(status, 1);
+    assert.match(output, /text call not read \(no plain string literal as first argument\): a\/A\.ts:2/);
+  });
+
   it('skips the showcase entry (developer-facing English), in the source and in the built JS', () => {
     const root = createPackage({
       'src/a/A.ts': "m('Apple')",

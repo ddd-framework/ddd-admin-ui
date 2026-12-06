@@ -187,3 +187,13 @@ an empty folder is not. A folder that cannot be created is named by its path in 
 when it has some, the server's reason beneath); its files and subfolders are left out.
 
 The chat entry of `@mgamadeus/ddd-agents` (`./chat`) loads no optional peer and carries its own copy of the paste rules (`pasted-files.ts`): a change of `isPasteOfFiles`, of the ignored names or of the folder probe lands in both packages.
+
+## Folder delete dialog counts (0.15.2)
+
+The dialog names what a folder delete takes along. Optional adapter action `countFolderContents(folderId)` answers a
+`FolderContentCount { fileCount, folderCount }` for the whole subtree (files not trashed; folders below, the folder
+itself not counted); the manager asks it before the dialog opens, and on a failure or after
+`FOLDER_CONTENT_COUNT_TIMEOUT_MS` (4 s) counts from the tree instead. The tree count (`folderDeleteContentFromTree`,
+internal `folderDelete.ts`) reads `FolderView.fileCount`, else `entryCount` less the folders directly inside; a folder
+of the subtree with neither makes the file count unknown, and the dialog then names no number ("The files in this
+folder … move to the trash"). A missing count is never read as 0.

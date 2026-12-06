@@ -231,7 +231,8 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
 - **File manager trash over every area.** `capabilities.trash.useTrashOverview(query)` (a hook, called once per render like
   `useTrash`: keep its identity) with `restoreTrashEntries` makes the Trash one list over all areas
   (`FileTrashOverview`); `trashVersion` + `FileVersionView.canTrash` add "Delete version"; `checkUploadNames` makes the
-  upload ask on a taken name. Details: references/files-api.md.
+  upload ask on a taken name; `countFolderContents` (`FolderContentCount`) gives the folder delete dialog its numbers
+  (else the tree's counts; an unknown count names no number). Details: references/files-api.md.
 - **File manager adapter identity.** `FileManager` calls the adapter's read hooks (and the capabilities' `useTrash`,
   `useLinkTargets`, `useMoveTargetAreas`, the `areaSearch` hook `useAreaSearch`) once per render: the adapter, its
   `capabilities` (`imports` and `exports` too) and `areaSearch` keep their identity (module scope or `useMemo`);

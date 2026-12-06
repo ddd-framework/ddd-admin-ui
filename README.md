@@ -1035,6 +1035,7 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
 | `trash` (`useTrash`) | `restoreFiles`; optional `purgeFiles`, `emptyTrash` | the Trash node, restore, final delete, empty (typed confirmation) |
 | `trash.useTrashOverview` | `restoreTrashEntries`; optional `purgeTrashEntries`, `emptyTrash` | one Trash over every area (`FileTrashOverview`): original location, deleted on / by, area filter preset to the open area, restore to the original place (or the root, said in the message), final delete and empty per area where the area allows it; pages (`hasMore` / `loadMore`); with an overview the navigator's Trash row also without an open area and in areas marked `trashExcluded` (filter "All areas") |
 | `versions` | optional `uploadVersion`, `restoreVersion`, `deleteOlderVersions`, `trashVersion` | the versions in the drawer, Replace, Restore an older version, Delete older; with `trashVersion` "Delete version" on a version that says `canTrash` (to the trash) |
+| (folder delete) | optional `countFolderContents` | the delete dialog names the folder's files and subfolders from the adapter's count (`FolderContentCount`, the whole subtree); without it, on a failure or after 4 s from the tree (`FolderView.fileCount`, else `entryCount` less the folders inside); a subtree with a folder without a count names no number ("The files in this folder … move to the trash"), never "0 files" |
 | (upload) | optional `checkUploadNames` | the name question before the bytes: New version (where `canAddVersion`) / Keep both / Skip, "apply to all" |
 | `activity` (optional `useAccessEvents`) | — | the file's events in the drawer (`formatEventType` names the host's types); with `useAccessEvents` a Changes / Accesses switch (viewed, downloaded, by whom, staff or partner, the address when given) |
 | `location` (`resolveLocation`) | — | the path bar resolves what the tree cannot: `drive/<id>`, a path into another area, a file's path (opens its folder and details) |
@@ -1321,7 +1322,11 @@ the context reaches the renderer separately, e.g. as `StatusDefinition.context` 
 `defineStatusMap(map, { context })`). Extractors read the call statically: the first argument of `t(…)`,
 `translateText(…)` or `m(…)` as a string literal, an optional second argument `{ … }` without nested braces whose
 `context:` is a string literal, and `<Translate context="…">text</Translate>`; the key is `<text>__<context>`. A
-context held in a variable, or only on the map, is invisible to an extractor, so each label carries its literal.
+context held in a variable, or only on the map, is invisible to an extractor, so each label carries its literal. The
+package's generator reads the options object with balanced braces: a call inside the replacements of another call
+(`t('%files% and %folders%', { replacements: { folders: t('{count, plural, one {# subfolder} other {# subfolders}}', {
+count }) } })`) is a key of its own, and only the top-level `context:` of each call counts. Its `--check` fails on a
+text call it cannot read (a first argument that is no plain string literal, e.g. a template literal with a placeholder).
 
 The package ships its texts (all entries except `./showcase`) as [`i18n-keys.json`](./i18n-keys.json) (`./i18n-keys.json`): every key with its text,
 context, translator hint and the files that use it, sorted by key. A host's text export merges this manifest instead of

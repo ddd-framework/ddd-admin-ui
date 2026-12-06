@@ -69,6 +69,7 @@ export type {
   FileUploadResolution,
   FileVersionsCapability,
   FileWorkingCopyCapability,
+  FolderContentCount,
   FolderCreateInput,
   FolderDeleteResult,
   FolderPatch,

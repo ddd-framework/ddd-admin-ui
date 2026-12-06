@@ -79,6 +79,7 @@ import {
   keyboardMenuAnchorOf,
 } from './FileContextMenu.tsx';
 import { fileKindLabelOf } from './fileKinds.ts';
+import { folderDeleteContentFromTree, folderDeleteDescription, resolveFolderDeleteContent } from './folderDelete.ts';
 import { FileOriginMark } from './FileOriginMark.tsx';
 import { FileBreadcrumbs } from './FileBreadcrumbs.tsx';
 import { FileAreaHeader } from './FileAreaHeader.tsx';
@@ -1369,19 +1370,18 @@ const FileManagerBody = ({
     async (folder: FolderView) => {
       if (!editable) return;
       const subtree = folderSubtreeIds(folders, folder.id);
-      const knownFiles = folders.filter(candidate => subtree.has(String(candidate.id))).reduce((sum, candidate) => sum + (candidate.fileCount ?? 0), 0);
-      const contentLine = features.trash
-        ? subtree.size > 1
-          ? t('Its %files% and those of %folders% move to the trash; the folders are removed.', {
-              replacements: {
-                files: filesLabel(knownFiles, t),
-                folders: t('{count, plural, one {# subfolder} other {# subfolders}}', { count: subtree.size - 1 }),
-              },
-            })
-          : knownFiles > 0
-            ? t('Its %files% move to the trash; the folder is removed.', { replacements: { files: filesLabel(knownFiles, t) } })
-            : t('The empty folder is removed.')
-        : t('The folder and everything in it are deleted. This cannot be undone.');
+      // the numbers come from the adapter when it counts, else from the tree; an unknown count names no number
+      const countFolderContents = actions.countFolderContents;
+      let content = folderDeleteContentFromTree(folders, folder.id);
+      if (countFolderContents && features.trash) {
+        setBusy(true);
+        try {
+          content = await resolveFolderDeleteContent(content, () => countFolderContents(folder.id));
+        } finally {
+          setBusy(false);
+        }
+      }
+      const contentLine = folderDeleteDescription(content, features.trash, t);
       const confirmed = await confirm({
         title: t('Delete the folder “%name%”?', { replacements: { name: folder.name } }),
         description: contentLine,

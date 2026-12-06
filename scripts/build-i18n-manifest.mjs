@@ -36,8 +36,12 @@ const hintsPath = join(base, 'i18n', 'hints.json');
 const metaPath = join(packageDir, 'package.json');
 
 const LITERAL = String.raw`'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|\x60(?:[^\x60\\$]|\\.)*\x60`;
-const CALL = new RegExp(String.raw`\b(?:t|translateText|m)\(\s*(${LITERAL})\s*(,\s*\{[^}]*\})?`, 'g');
-const CONTEXT = new RegExp(String.raw`context\s*:\s*(${LITERAL})`);
+/** The start of a call with a literal first argument; the options are read separately (they may hold nested calls). */
+const CALL = new RegExp(String.raw`\b(?:t|translateText|m)\(\s*(${LITERAL})`, 'g');
+/** Every call whose first argument starts like a literal: each must have been read by CALL (the --check gate). */
+const CALL_START = /\b(?:t|translateText|m)\(\s*['"\x60]/g;
+const CONTEXT = new RegExp(String.raw`^context\s*:\s*(${LITERAL})`);
+const LITERAL_AT = new RegExp(`^(?:${LITERAL})`);
 const ELEMENT = /<Translate\b([^>]*)>([^<{}]+)<\/Translate>/g;
 const ELEMENT_CONTEXT = /context=(?:"([^"]*)"|'([^']*)'|\{\s*['"]([^'"]*)['"]\s*\})/;
 const IGNORE_MARKER = '@translations-ignore-file';
@@ -81,27 +85,68 @@ const sourceFiles = () => {
     .filter(file => !inIgnoredEntry(file.name));
 };
 
+/**
+ * The options object right after a call's first argument (`, { … }`), braces balanced and string literals skipped, so
+ * a nested call in the replacements (`t('%files% in %folders%', { replacements: { folders: t('…', { count }) } })`)
+ * neither ends the object early nor hides the inner call. Returns the `context:` literal of the object's top level.
+ */
+const readContext = (source, from) => {
+  const head = /^\s*,\s*\{/.exec(source.slice(from));
+  if (!head) return undefined;
+  let depth = 1;
+  let index = from + head[0].length;
+  let topLevelStart = true;
+  while (index < source.length && depth > 0) {
+    const char = source[index];
+    if (char === "'" || char === '"' || char === '\x60') {
+      const literal = LITERAL_AT.exec(source.slice(index));
+      if (!literal) return undefined;
+      index += literal[0].length;
+      topLevelStart = false;
+      continue;
+    }
+    if (depth === 1 && topLevelStart && /[A-Za-z_]/.test(char)) {
+      const context = CONTEXT.exec(source.slice(index));
+      if (context) return unquote(context[1]);
+    }
+    if (char === '{' || char === '(' || char === '[') depth++;
+    else if (char === '}' || char === ')' || char === ']') depth--;
+    topLevelStart = char === ',' || char === '{' ? true : /\s/.test(char) ? topLevelStart : false;
+    index++;
+  }
+  return undefined;
+};
+
+const lineOf = (source, index) => source.slice(0, index).split('\n').length;
+
 const scan = ({ path, name }) => {
   const source = readFileSync(path, 'utf8');
-  if (source.includes(IGNORE_MARKER)) return [];
+  if (source.includes(IGNORE_MARKER)) return { usages: [], unread: [] };
   const usages = [];
+  const readStarts = new Set();
   for (const match of source.matchAll(CALL)) {
-    const context = match[2] ? CONTEXT.exec(match[2]) : null;
-    usages.push({ text: unquote(match[1]), context: context ? unquote(context[1]) : undefined, file: name });
+    readStarts.add(match.index);
+    const context = readContext(source, match.index + match[0].length);
+    usages.push({ text: unquote(match[1]), context, file: name });
   }
   for (const match of source.matchAll(ELEMENT)) {
     const context = ELEMENT_CONTEXT.exec(match[1]);
     const text = match[2].replace(/\s+/g, ' ').trim();
     if (text) usages.push({ text, context: context ? (context[1] ?? context[2] ?? context[3]) : undefined, file: name });
   }
-  return usages;
+  // a call that starts like a text but was not read (a template literal with a placeholder, a broken quote) would be
+  // missing from the manifest and stay untranslated in every host
+  const unread = [...source.matchAll(CALL_START)].filter(match => !readStarts.has(match.index)).map(match => `${name}:${lineOf(source, match.index)}`);
+  return { usages, unread };
 };
 
 const build = () => {
   const hints = existsSync(hintsPath) ? JSON.parse(readFileSync(hintsPath, 'utf8')) : {};
   const meta = JSON.parse(readFileSync(metaPath, 'utf8'));
   const byKey = new Map();
-  for (const usage of sourceFiles().flatMap(scan)) {
+  const scanned = sourceFiles().map(scan);
+  const unreadCalls = scanned.flatMap(result => result.unread);
+  for (const usage of scanned.flatMap(result => result.usages)) {
     const key = usage.context ? `${usage.text}__${usage.context}` : usage.text;
     const entry = byKey.get(key) ?? { key, text: usage.text, ...(usage.context ? { context: usage.context } : {}), files: new Set() };
     entry.files.add(usage.file);
@@ -116,11 +161,12 @@ const build = () => {
     manifest: { package: meta.name, version: meta.version, generatedBy: 'scripts/build-i18n-manifest.mjs', keys },
     missingHints,
     unusedHints,
+    unreadCalls,
   };
 };
 
 const serialise = manifest => `${JSON.stringify(manifest, null, 2)}\n`;
-const { manifest, missingHints, unusedHints } = build();
+const { manifest, missingHints, unusedHints, unreadCalls } = build();
 const summary = `${manifest.keys.length} keys, ${missingHints.length} without a hint, ${unusedHints.length} hints without a usage`;
 
 if (check) {
@@ -133,6 +179,7 @@ if (check) {
     if (current !== serialise(manifest)) problems.push('stale: differs from a fresh run');
   }
   for (const key of missingHints) problems.push(`no hint: ${JSON.stringify(key)}`);
+  for (const call of unreadCalls) problems.push(`text call not read (no plain string literal as first argument): ${call}`);
   if (problems.length > 0) {
     console.log(`build-i18n-manifest: ${problems.join('; ')} (${summary})`);
     process.exit(1);

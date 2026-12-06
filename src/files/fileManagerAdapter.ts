@@ -569,6 +569,14 @@ export interface FileMoveResult {
   removedLinks?: number;
 }
 
+/** What a folder holds with everything below it (the answer of `countFolderContents`). */
+export interface FolderContentCount {
+  /** Files (not trashed) in the folder and in every folder below it. */
+  fileCount: number;
+  /** Folders below it, the folder itself not counted. */
+  folderCount: number;
+}
+
 export interface FolderDeleteResult {
   trashedFiles: number;
   deletedFolders: number;
@@ -647,6 +655,12 @@ export interface FileManagerActions {
   createFolder: (input: FolderCreateInput) => Promise<FolderView>;
   patchFolder: (folderId: FileItemId, patch: FolderPatch) => Promise<unknown>;
   deleteFolder: (folderId: FileItemId) => Promise<FolderDeleteResult>;
+  /**
+   * What a folder holds with everything below it, asked before the delete dialog opens so it names the true numbers.
+   * Absent, failed or slower than a few seconds: the dialog counts from the folder tree (`FolderView.fileCount`, else
+   * `entryCount`), and where a folder of the subtree has no count it names no number ("the files in this folder").
+   */
+  countFolderContents?: (folderId: FileItemId) => Promise<FolderContentCount>;
   // trash; each may answer a `FileEntriesResult` (the manager names skipped entries with their reason)
   restoreFiles?: (fileIds: readonly FileItemId[]) => Promise<unknown>;
   purgeFiles?: (fileIds: readonly FileItemId[]) => Promise<unknown>;
