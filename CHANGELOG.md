@@ -3,7 +3,7 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
-## Unreleased
+## 0.15.1
 
 - **Fixed: "Upload folder" in the area head** (`./files`). With `areaHead` the manager's head had "New folder" and
   "Upload files" but no "Upload folder" and no folder picker; it now has both, in the page and the embedded variant.
