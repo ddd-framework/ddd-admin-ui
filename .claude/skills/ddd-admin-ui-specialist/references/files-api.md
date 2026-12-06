@@ -166,6 +166,7 @@ One reader for every place that takes files (the file manager, a host's chat inp
 |---|---|
 | `readTransferredFiles(transfer, options?)` | the files of a drop or a paste as `FileIntake` (`files: IntakeFile[]` with `folderPath`, `unreadableNames`, `truncated`); a dropped folder with all its subfolders (`webkitGetAsEntry`). Call it inside the event handler: it reads the items before its first wait |
 | `readPickedFiles(fileList, options?)` | the files of a file input; with `webkitdirectory` each file's folders come from `webkitRelativePath` |
+| `FileIntakeTransfer`, `FileIntakeOptions` | the part of a `DataTransfer` the reader takes (`types`, `items`, `files`: a drop's `dataTransfer`, a paste's `clipboardData`, or a test double); `maxFiles` (default `FILE_INTAKE_MAX_FILES`) |
 | `isPasteOfFiles(clipboardData)` | a paste of files, not text: a copy out of an office program or a web page (text with a picture of it) stays text |
 | `transferCarriesFiles(transfer)` | a drag or paste carries files from outside the page |
 | `intakeFolderPaths`, `intakeFilesByFolder`, `intakeFolderKey`, `intakeFolderDepth`, `intakeTopFolderNames` | the folder plan: folders parents first, the files per folder (`''` = loose files) |
@@ -176,3 +177,5 @@ What a browser allows: a drop hands over folders; a paste hands over files but a
 not in a text field or a dialog, folders by drop and by "Upload folder", created through `createFolder` (an existing
 folder of that name in the same place takes the files), refused in a link tab, in a filtered list and beyond
 `maxFolderDepth`.
+
+The chat entry of `@mgamadeus/ddd-agents` (`./chat`) loads no optional peer and carries its own copy of the paste rules (`pasted-files.ts`): a change of `isPasteOfFiles` or of the ignored names lands in both packages.
