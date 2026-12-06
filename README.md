@@ -1053,7 +1053,11 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
   folders here (not in a link tab, not in a filtered list) and stay within `maxFolderDepth`. One reader for every place
   that takes files (`fileIntake.ts`, pure, no React): `readTransferredFiles` (a drop or a paste, folders recursively),
   `readPickedFiles` (`webkitdirectory`), `isPasteOfFiles` (a copy out of an office program stays text), the folder
-  plan helpers `intakeFolderPaths` / `intakeFilesByFolder`.
+  plan helpers `intakeFolderPaths` / `intakeFilesByFolder`. One intake takes at most `FILE_INTAKE_MAX_FILES` (1000)
+  files (a note says how many go up) and leaves out the system files a folder carries (`.DS_Store`, `Thumbs.db`,
+  `desktop.ini`, `.localized`, `._*`). A host with its own paste target (a chat input in a text field) calls
+  `isPasteOfFiles` and `readTransferredFiles` itself: the manager takes no paste while the focus is in a text field.
+  Folders are created for the files they hold: an empty folder (or one with system files only) is not created.
 - **Finder-like lists:** three views (`grid`, `table`, `compact`), sortable columns chosen per view, selection with
   ⌘ / Ctrl and Shift, context menus with shortcuts, a floating selection bar, an area head (`areaHead` →
   `FileAreaHeader`) and the toolbar's type, date and uploader filters. Optional adapter actions `downloadEntries` (ZIP),

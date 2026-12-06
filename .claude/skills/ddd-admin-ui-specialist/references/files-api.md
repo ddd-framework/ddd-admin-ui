@@ -158,7 +158,7 @@ Action `trashVersion` (feature `trashVersion`); `FileVersionView.canTrash` and `
 (`FileVersionTrashRefusal`: `current`, `latest`, `noRight`, `locked`). The versions card offers "Delete version" where
 `canTrash` is true and explains the refusal otherwise.
 
-## Files from the device: paste and folders (`fileIntake.ts`, Unreleased)
+## Files from the device: paste and folders (`fileIntake.ts`, 0.15.0)
 
 One reader for every place that takes files (the file manager, a host's chat input or own screen), pure, no React:
 
@@ -176,6 +176,7 @@ What a browser allows: a drop hands over folders; a paste hands over files but a
 (reported in `unreadableNames`, never uploaded as an empty file). `FileManager` uses all of it: paste while the focus is
 not in a text field or a dialog, folders by drop and by "Upload folder", created through `createFolder` (an existing
 folder of that name in the same place takes the files), refused in a link tab, in a filtered list and beyond
-`maxFolderDepth`.
+`maxFolderDepth` (files handed over loose still go into the open folder). Only folders that hold files are created:
+an empty folder is not. A folder that cannot be created is named in a note; its files and subfolders are left out.
 
 The chat entry of `@mgamadeus/ddd-agents` (`./chat`) loads no optional peer and carries its own copy of the paste rules (`pasted-files.ts`): a change of `isPasteOfFiles` or of the ignored names lands in both packages.
