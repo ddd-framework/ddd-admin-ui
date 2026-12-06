@@ -108,6 +108,7 @@ import { useFileTransfers } from './FileTransfersProvider.tsx';
 import { FilePathBar } from './FilePathBar.tsx';
 import { filePathText, findFolderByPath, folderIdOfParam, folderParamOf, folderPathText, parseLocationInput, pathSegments, siblingFolders } from './filePaths.ts';
 import { FileLinkChips } from './FileLinkChips.tsx';
+import { FILE_MANAGER_OVERLAY_SELECTOR, pasteReachesFileManager } from './fileManagerOverlays.ts';
 import {
   defaultFileSortDirectionOf,
   type FileListSort,
@@ -952,7 +953,7 @@ const FileManagerBody = ({
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'l') return;
       const active = document.activeElement;
-      if (active instanceof Element && active.closest('[role="dialog"], [role="alertdialog"]')) return;
+      if (active instanceof Element && active.closest(FILE_MANAGER_OVERLAY_SELECTOR)) return;
       event.preventDefault();
       setEditingPath(true);
     };
@@ -1480,8 +1481,8 @@ const FileManagerBody = ({
   listKeysRef.current = (event: KeyboardEvent) => {
     // A key sent to the document itself (no element target) counts like one on the body.
     const target = event.target instanceof Element ? event.target : null;
-    if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="menu"]')) return;
-    if (document.querySelector('[role="dialog"], [role="menu"]')) return;
+    if (target?.closest(`input, textarea, select, [contenteditable="true"], ${FILE_MANAGER_OVERLAY_SELECTOR}`)) return;
+    if (document.querySelector(FILE_MANAGER_OVERLAY_SELECTOR)) return;
     const inList = target === null || target === document.body || Boolean(target.closest('[data-file-list-region]'));
     if (!inList || inTrash || !area) return;
     const apple = isApplePlatform();
@@ -1814,27 +1815,47 @@ const FileManagerBody = ({
     if (!canUploadHere) return;
     const filesByFolder = intakeFilesByFolder(intake.files);
     const looseFiles = filesByFolder.get('') ?? [];
-    if (looseFiles.length > 0) uploads.add(looseFiles, target);
     const folderPaths = intakeFolderPaths(intake.files);
+    // the folders are refused before anything is queued: one message says what goes up and what does not
+    const tooDeep = folderPaths.length > 0 && folderDepth(folders, target.folderId) + intakeFolderDepth(intake.files) > maxFolderDepth;
+    if (folderPaths.length > 0 && (!canUploadFolders || tooDeep)) {
+      const max = String(maxFolderDepth);
+      if (looseFiles.length > 0) {
+        uploads.add(looseFiles, target);
+        notify.error(
+          !canUploadFolders
+            ? t('The files are being uploaded, the folders are not: folders cannot be uploaded here.')
+            : t('The files are being uploaded, the folders are not: they go deeper than %max% levels here.', { replacements: { max } })
+        );
+      } else {
+        notify.error(
+          !canUploadFolders
+            ? t('Folders cannot be uploaded here: upload their files.')
+            : t('The folders go deeper than %max% levels here: upload a part of them.', { replacements: { max } })
+        );
+      }
+      return;
+    }
+    if (looseFiles.length > 0) uploads.add(looseFiles, target);
     if (folderPaths.length === 0) return;
-    if (!canUploadFolders) {
-      notify.error(t('Folders cannot be uploaded here: upload their files.'));
-      return;
-    }
-    if (folderDepth(folders, target.folderId) + intakeFolderDepth(intake.files) > maxFolderDepth) {
-      notify.error(t('The folders go deeper than %max% levels here: upload a part of them.', { replacements: { max: String(maxFolderDepth) } }));
-      return;
-    }
     const folderIdByKey = new Map<string, FileItemId | null>([['', target.folderId]]);
     for (const folderPath of folderPaths) {
       const parentFolderId = folderIdByKey.get(intakeFolderKey(folderPath.slice(0, -1)));
+      // a folder whose parent could not be created is left out with it: the parent's message says so
       if (parentFolderId === undefined) continue;
       const name = folderPath[folderPath.length - 1] as string;
       const existing = folders.find(folder => sameFileId(folder.parentId, parentFolderId) && folder.name === name);
       try {
         folderIdByKey.set(intakeFolderKey(folderPath), existing?.id ?? (await actions.createFolder({ areaKey, parentFolderId, name })).id);
       } catch (error) {
-        notify.error(normalizeDddError(error, t('The folder “%name%” could not be created.', { replacements: { name } })).message);
+        const path = intakeFolderKey(folderPath);
+        const hasSubfolders = folderPaths.some(other => other.length > folderPath.length && intakeFolderKey(other).startsWith(`${path}/`));
+        const message = hasSubfolders
+          ? t('The folder “%name%” could not be created: it and its subfolders are left out.', { replacements: { name: path } })
+          : t('The folder “%name%” could not be created.', { replacements: { name: path } });
+        // the message names what is left out; the server's reason goes beneath it
+        const reason = normalizeDddError(error, message).message;
+        notify.error(message, reason !== message ? { description: reason } : undefined);
       }
     }
     for (const [folderKey, folderFiles] of filesByFolder) {
@@ -1855,7 +1876,7 @@ const FileManagerBody = ({
     const region = fileListRegionRef.current;
     if (!region || !region.isConnected) return;
     if (active instanceof HTMLElement && (active.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName))) return;
-    if ((active?.closest('[role="dialog"]') ?? null) !== (region.closest('[role="dialog"]') ?? null)) return;
+    if (!pasteReachesFileManager(active, region)) return;
     event.preventDefault();
     void readTransferredFiles(event.clipboardData).then(intake => addIntake(intake, uploadTarget));
   };

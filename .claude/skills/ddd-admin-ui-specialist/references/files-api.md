@@ -173,10 +173,15 @@ One reader for every place that takes files (the file manager, a host's chat inp
 | `FILE_INTAKE_MAX_FILES` (1000), `FILE_INTAKE_IGNORED_NAMES` | the limit of one intake; system files a folder carries (`.DS_Store`, `Thumbs.db`, `desktop.ini`, `.localized`, `._*`) |
 
 What a browser allows: a drop hands over folders; a paste hands over files but a copied folder only as a name
-(reported in `unreadableNames`, never uploaded as an empty file). `FileManager` uses all of it: paste while the focus is
-not in a text field or a dialog, folders by drop and by "Upload folder", created through `createFolder` (an existing
-folder of that name in the same place takes the files), refused in a link tab, in a filtered list and beyond
-`maxFolderDepth` (files handed over loose still go into the open folder). Only folders that hold files are created:
-an empty folder is not. A folder that cannot be created is named in a note; its files and subfolders are left out.
+(reported in `unreadableNames`, never uploaded as an empty file). The reader probes every file without a type by
+reading its first byte (`file.slice(0, 1).arrayBuffer()`): a read that fails marks a folder. The size is no sign (APFS
+folders report any size). `truncated` is set only by a file after the limit, never by a system file. `FileManager` uses
+all of it: paste while the focus is not in a text field, a dialog, an alert dialog or a menu over the manager (one
+selector for its keys and its paste, `fileManagerOverlays.ts`), folders by drop and by "Upload folder", created
+through `createFolder` (an existing folder of that name in the same place takes the files), refused in a link tab, in
+a filtered list and beyond `maxFolderDepth`. The refusal is decided before anything is queued: the files handed over
+loose still go into the open folder and one note says the folders did not. Only folders that hold files are created:
+an empty folder is not. A folder that cannot be created is named by its path in a note (with "it and its subfolders"
+when it has some, the server's reason beneath); its files and subfolders are left out.
 
-The chat entry of `@mgamadeus/ddd-agents` (`./chat`) loads no optional peer and carries its own copy of the paste rules (`pasted-files.ts`): a change of `isPasteOfFiles` or of the ignored names lands in both packages.
+The chat entry of `@mgamadeus/ddd-agents` (`./chat`) loads no optional peer and carries its own copy of the paste rules (`pasted-files.ts`): a change of `isPasteOfFiles`, of the ignored names or of the folder probe lands in both packages.

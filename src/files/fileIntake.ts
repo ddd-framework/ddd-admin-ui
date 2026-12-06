@@ -88,11 +88,12 @@ const childEntriesOf = async (directory: FileSystemDirectoryEntry): Promise<File
 };
 
 /**
- * A file without a type, of a size a folder has (0 or a block size), may be a folder the browser handed over without
- * its content (a pasted folder): reading its first byte fails then.
+ * A file without a type may be a folder the browser handed over without its content (a pasted folder): reading its
+ * first byte fails then. Its size tells nothing (a folder reports what the file system says, on APFS any number), so
+ * every file without a type is probed; a file with a type is a file.
  */
 const isReadable = async (file: File): Promise<boolean> => {
-  if (file.type !== '' || (file.size !== 0 && file.size % 4096 !== 0)) return true;
+  if (file.type !== '') return true;
   try {
     await file.slice(0, 1).arrayBuffer();
     return true;
@@ -112,6 +113,7 @@ class FileIntakeCollector {
     this.maxFiles = maxFiles;
   }
 
+  /** A file after the limit cuts the intake; a system file never counts, before or after the limit. */
   add(file: File, folderPath: readonly string[]): void {
     if (isIgnoredName(file.name)) return;
     if (this.files.length >= this.maxFiles) {
@@ -122,6 +124,7 @@ class FileIntakeCollector {
   }
 
   async addEntry(entry: FileSystemEntry, folderPath: readonly string[]): Promise<void> {
+    if (!entry.isDirectory && isIgnoredName(entry.name)) return;
     if (this.files.length >= this.maxFiles) {
       this.truncated = true;
       return;
@@ -132,7 +135,6 @@ class FileIntakeCollector {
       for (const child of children) await this.addEntry(child, [...folderPath, entry.name]);
       return;
     }
-    if (isIgnoredName(entry.name)) return;
     try {
       this.add(await fileOfEntry(entry as FileSystemFileEntry), folderPath);
     } catch {
@@ -141,6 +143,7 @@ class FileIntakeCollector {
   }
 
   async addPlainFile(file: File): Promise<void> {
+    if (isIgnoredName(file.name)) return;
     if (await isReadable(file)) this.add(file, []);
     else this.unreadableNames.push(file.name);
   }

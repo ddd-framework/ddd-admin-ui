@@ -10,10 +10,15 @@ is in 0.x.
   reads a dropped folder with all its subfolders and has an "Upload folder" action (`webkitdirectory`): it creates the
   same folders in the open folder through the adapter's `createFolder` (an existing folder of that name in the same
   place takes the files), then queues each folder's files. A pasted folder (the browser hands over its name only) gets
-  a note; folders are refused in a link tab, in a filtered list and beyond `maxFolderDepth`. New pure helpers for every
+  a note: every file without a type is probed by reading its first byte, a failed read marks a folder (a folder's size
+  says nothing on APFS). Folders are refused in a link tab, in a filtered list and beyond `maxFolderDepth`; the refusal
+  is decided before anything is queued, the files handed over loose still go up and one note says the folders did not.
+  A folder that cannot be created is named by its path, "it and its subfolders" when it has some. The paste stays out
+  while the focus is in a dialog, an alert dialog or a menu over the manager (one selector with the manager's keys). A
+  system file after the limit does not mark the intake as cut. New pure helpers for every
   host that takes files (`fileIntake.ts`, exported from `./files`): `readTransferredFiles`, `readPickedFiles`,
   `isPasteOfFiles`, `transferCarriesFiles`, `intakeFolderPaths`, `intakeFilesByFolder`, `intakeFolderDepth`,
-  `intakeFolderKey`, `intakeTopFolderNames`, `FILE_INTAKE_MAX_FILES` (1000), `FILE_INTAKE_IGNORED_NAMES`. Eight new
+  `intakeFolderKey`, `intakeTopFolderNames`, `FILE_INTAKE_MAX_FILES` (1000), `FILE_INTAKE_IGNORED_NAMES`. Eleven new
   texts (hints in `i18n/hints.json`). Nothing changes for an adapter: folders use `createFolder`, uploads `upload`.
 
 ## 0.14.1

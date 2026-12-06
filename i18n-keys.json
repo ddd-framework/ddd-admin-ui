@@ -11058,6 +11058,22 @@
       "hint": "Error message shown when a picked file cannot be decoded as an image by the browser while preparing an upload in the media picker."
     },
     {
+      "key": "The files are being uploaded, the folders are not: folders cannot be uploaded here.",
+      "text": "The files are being uploaded, the folders are not: folders cannot be uploaded here.",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, error toast when files and folders were dropped, pasted or picked together where no folders can be created (a link tab, a filtered list, no right to create folders): the single files go into the upload tray, the folders are left out. German: „Die Dateien werden hochgeladen, die Ordner nicht: Ordner können hier nicht hochgeladen werden.“"
+    },
+    {
+      "key": "The files are being uploaded, the folders are not: they go deeper than %max% levels here.",
+      "text": "The files are being uploaded, the folders are not: they go deeper than %max% levels here.",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, error toast when files and folders were dropped, pasted or picked together and the folders would nest deeper than the area allows: the single files go into the upload tray, the folders are left out; %max% is the allowed number of folder levels. German: „Die Dateien werden hochgeladen, die Ordner nicht: sie gehen hier tiefer als %max% Ebenen.“"
+    },
+    {
       "key": "The files are removed right away and cannot be restored.",
       "text": "The files are removed right away and cannot be restored.",
       "files": [
@@ -11137,7 +11153,15 @@
       "files": [
         "files/FileManager.tsx"
       ],
-      "hint": "File manager, error toast during a folder upload: one folder of the uploaded structure could not be created; %name% is its name. German: „Der Ordner „%name%“ konnte nicht angelegt werden.“"
+      "hint": "File manager, error toast during a folder upload: one folder of the uploaded structure could not be created, its files are left out; %name% is its path within the upload (Photos/2024). The server's reason may follow as a second line. German: „Der Ordner „%name%“ konnte nicht angelegt werden.“"
+    },
+    {
+      "key": "The folder “%name%” could not be created: it and its subfolders are left out.",
+      "text": "The folder “%name%” could not be created: it and its subfolders are left out.",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File manager, error toast during a folder upload: one folder of the uploaded structure could not be created, so neither it nor any folder inside it is uploaded; %name% is its path within the upload (Photos/2024). The server's reason may follow as a second line. German: „Der Ordner „%name%“ konnte nicht angelegt werden: er und seine Unterordner werden ausgelassen.“"
     },
     {
       "key": "The folders go deeper than %max% levels here: upload a part of them.",

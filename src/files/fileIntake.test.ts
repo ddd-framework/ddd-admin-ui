@@ -92,6 +92,20 @@ describe('fileIntake', () => {
     assert.deepEqual(intake.files.map(({ file }) => file.name), ['a.txt']);
   });
 
+  it('probes every file without a type, whatever its size: a folder of any size is reported, a real file stays', async () => {
+    const unreadable = (name: string, size: number) => {
+      const file = new File([], name);
+      Object.defineProperty(file, 'size', { value: size });
+      Object.defineProperty(file, 'slice', { value: () => ({ arrayBuffer: () => Promise.reject(new Error('NotReadableError')) }) });
+      return file;
+    };
+    const intake = await readTransferredFiles(
+      transfer([item(unreadable('Photos', 160)), item(unreadable('Scans', 4096)), item(new File(['some bytes'], 'Makefile')), item(new File(['x'.repeat(4096)], 'blob'))])
+    );
+    assert.deepEqual(intake.unreadableNames, ['Photos', 'Scans']);
+    assert.deepEqual(intake.files.map(({ file }) => file.name), ['Makefile', 'blob']);
+  });
+
   it('keeps an empty file that can be read', async () => {
     const intake = await readTransferredFiles(transfer([item(new File([], 'empty'))]));
     assert.deepEqual(intake.files.map(({ file }) => file.name), ['empty']);
@@ -102,6 +116,15 @@ describe('fileIntake', () => {
     const intake = await readTransferredFiles(transfer([item(null, tree)]), { maxFiles: 2 });
     assert.equal(intake.files.length, 2);
     assert.equal(intake.truncated, true);
+  });
+
+  it('is not cut by a system file after the limit', async () => {
+    const tree = directoryEntry('Few', [fileEntry(text('1')), fileEntry(text('2')), fileEntry(text('.DS_Store')), fileEntry(text('._2'))]);
+    const intake = await readTransferredFiles(transfer([item(null, tree), item(new File(['x'], 'Thumbs.db'))]), { maxFiles: 2 });
+    assert.equal(intake.files.length, 2);
+    assert.equal(intake.truncated, false);
+    const picked = readPickedFiles([text('1'), text('2'), text('desktop.ini')], { maxFiles: 2 });
+    assert.equal(picked.truncated, false);
   });
 
   it('falls back to the files list when the transfer has no items', async () => {
