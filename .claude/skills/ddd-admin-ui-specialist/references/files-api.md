@@ -178,7 +178,8 @@ reading its first byte (`file.slice(0, 1).arrayBuffer()`): a read that fails mar
 folders report any size). `truncated` is set only by a file after the limit, never by a system file. `FileManager` uses
 all of it: paste while the focus is not in a text field, a dialog, an alert dialog or a menu over the manager (one
 selector for its keys and its paste, `fileManagerOverlays.ts`), folders by drop and by "Upload folder" (one list of
-upload actions, `fileUploadActions.ts`, drawn by the page actions, the area head and its empty folder), created
+upload actions, `fileUploadActions.ts`, drawn by the page actions, the area head and its empty folder: not offered
+in a link tab or a filtered list, greyed out while uploads are off and in a folder at `maxFolderDepth`), created
 through `createFolder` (an existing folder of that name in the same place takes the files), refused in a link tab, in
 a filtered list and beyond `maxFolderDepth`. The refusal is decided before anything is queued: the files handed over
 loose still go into the open folder and one note says the folders did not. Only folders that hold files are created:

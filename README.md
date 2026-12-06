@@ -1052,7 +1052,8 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
   (`createFolder`; an existing folder of that name in the same place takes the files) and queues each folder's files.
   A browser hands over no folder content on a paste: a pasted folder gets a note to drag it in instead (every file
   without a type is probed by reading its first byte; its size tells nothing). Folders need folders here (not in a
-  link tab, not in a filtered list) and stay within `maxFolderDepth`; refused folders are decided before anything is
+  link tab, not in a filtered list: "Upload folder" is not offered there) and stay within `maxFolderDepth` ("Upload
+  folder" is greyed out in a folder at that depth, and like "Upload files" while uploads are off); refused folders are decided before anything is
   queued, the files handed over with them still go up and one note says the folders did not. A folder that cannot be
   created is named by its path, with "and its subfolders" when it has some. One reader for every place
   that takes files (`fileIntake.ts`, pure, no React): `readTransferredFiles` (a drop or a paste, folders recursively),

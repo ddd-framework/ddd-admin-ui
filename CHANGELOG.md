@@ -10,9 +10,11 @@ is in 0.x.
   Every layout draws its upload actions from one list (`fileUploadActions.ts`, internal): the page actions, the area
   head and the area head's empty folder ("Upload folder" beside "Upload files"). The rules are the same everywhere:
   "Upload folder" is not offered in a link tab or a filtered list; it is shown but off without an upload here (as
-  "Upload files", with the head's reason) and in a folder at the deepest level `maxFolderDepth` allows, where every
-  picked folder would be refused. Paste and folder drop already reached the head mode (one list region). No new texts,
-  nothing changes for an adapter.
+  "Upload files"; in the area head with the head's reason) and in a folder at the deepest level `maxFolderDepth`
+  allows, where every picked folder would be refused. Visible change without `areaHead` (the page actions): "Upload
+  folder" used to be hidden while uploads are off (writes switched off, area off) and is now greyed out beside "Upload
+  files"; at `maxFolderDepth` it used to open the picker and refuse the folder afterwards, it is now greyed out. Paste
+  and folder drop already reached the head mode (one list region). No new texts, nothing changes for an adapter.
 
 ## 0.15.0
 
