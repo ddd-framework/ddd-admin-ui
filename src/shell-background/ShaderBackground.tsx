@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 
+import { readOptionalCssColor } from './cssColor.ts';
 import {
   displacementTextureSizeOf,
   type Rgb,
@@ -49,17 +50,32 @@ const toRgb = (value: string): Rgb | null => {
   return [red, green, blue];
 };
 
+/** Blobs 3 and 4: `null` for an unset, unparsable or fully transparent value (that blob is not drawn). */
+const toOptionalRgb = (value: string): Rgb | null => {
+  if (value.trim() === '') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 1;
+  return readOptionalCssColor(value, canvas.getContext('2d', { willReadFrequently: true }));
+};
+
 /** The palette from the custom properties as `element` sees them (so `.dark` on any ancestor applies). */
 const readPalette = (element: HTMLElement): ShaderPalette => {
   const style = window.getComputedStyle(element);
-  const readOptional = (names: readonly string[]): Rgb | null => {
+  const read = (names: readonly string[]): Rgb => {
     for (const name of names) {
       const rgb = toRgb(style.getPropertyValue(name));
       if (rgb) return rgb;
     }
+    return FALLBACK;
+  };
+  const readOptional = (names: readonly string[]): Rgb | null => {
+    for (const name of names) {
+      const rgb = toOptionalRgb(style.getPropertyValue(name));
+      if (rgb) return rgb;
+    }
     return null;
   };
-  const read = (names: readonly string[]): Rgb => readOptional(names) ?? FALLBACK;
   return shaderPaletteOf(
     read(SHADER_BACKGROUND_PROPERTIES.base),
     read(SHADER_BACKGROUND_PROPERTIES.blob1),

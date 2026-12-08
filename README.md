@@ -1265,15 +1265,16 @@ const useEntityLabel: UseEntityLabel<'item'> = ({ id }) => { const query = useIt
   column). The rail shows groups as flyout menus.
 - **Document title**: `documentTitle={{ appName }}` keeps `document.title` on the page (`Details · Blue widget · Admin`);
   `resolveDocumentTitle(pathname, navigation, { appName })` gives the same text on the server.
-- **Background**: `background={<ShaderBackground />}` from `./shell-background` (lazy WebGL, nothing with reduced
-  motion or without WebGL). The page background then sits on `<html>`. Colours: `--shell-background-base` and the blobs
+- **Background**: `background={<ShaderBackground />}` from `./shell-background` (lazy WebGL, nothing with reduced motion
+  or without WebGL). The page background then sits on `<html>`. Colours: `--shell-background-base` and the blobs
   `--shell-background-blob-1` / `-2` (always drawn; fallbacks `--background`, `--brand-light`, `--accent`), plus
-  `--shell-background-blob-3` / `-4` (no fallback, each blob is drawn only while its variable holds a colour, so a host
-  that sets neither sees exactly the two-blob cloud). `blob3Opacity` (default 0.5) and `blob4Opacity` (default 0.4) tune
-  them like `blob1Opacity` / `blob2Opacity`; `tint` leaves blobs 3 and 4 as they are. A host's own no-WebGL or
-  reduced-motion picture paints from the same four variables (alias the theme colours there, e.g.
-  `--shell-background-blob-3: var(--your-theme-colour)`), so the cloud and the picture share the colours.
-  `shaderPaletteOf(base, blob1, blob2, blob3?, blob4?)` builds a `ShaderPalette` (blobs 3 and 4 only when set).
+  `--shell-background-blob-3` / `-4` (no fallback, each blob is drawn only while its variable holds a colour: a value
+  that is no colour, `none` or `transparent` draws none; so a host that sets neither sees exactly the two-blob cloud).
+  `blob3Opacity` (default 0.5) and `blob4Opacity` (default 0.4) tune them like `blob1Opacity` / `blob2Opacity`; `tint`
+  leaves blobs 3 and 4 as they are. A host's own no-WebGL or reduced-motion picture paints from the same four variables
+  (alias the theme colours there, e.g. `--shell-background-blob-3: var(--your-theme-colour)`), so the cloud and the
+  picture share the colours. `shaderPaletteOf(base, blob1, blob2, blob3?, blob4?)` builds a `ShaderPalette` (blobs 3 and
+  4 only when set).
 - **RTL**: logical sides throughout; with Radix's `Direction.Provider dir="rtl"` the menus and the mobile sheet open
   from the right.
 - **Host looks** (all optional): `navRowClassName` / `navRailRowClassName`, `childIconsInList={false}`,
