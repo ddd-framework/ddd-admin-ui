@@ -8,14 +8,15 @@ is in 0.x.
 ### Added
 
 - **`ShaderBackground`: a third and a fourth blob** (`./shell-background`). Two new optional colour variables,
-  `--shell-background-blob-3` and `--shell-background-blob-4` (no fallback role), and the props `blob3Opacity`
-  (default 0.5) and `blob4Opacity` (default 0.4), the same as `blob1Opacity` / `blob2Opacity` (also on `ShaderLook`).
-  Each extra blob has its own orbit and warp and is drawn only while its variable holds a colour; a host that sets
-  neither sees exactly the cloud of 0.15.2 (the shader skips both blocks, the uniforms of blobs 1 and 2 are unchanged,
-  checked pixel by pixel). `tint` keeps blobs 3 and 4. A host's own no-WebGL picture can read the same four variables,
-  so both show the same colours. `ShaderPalette.blobs` takes an optional third and fourth colour (`null`: not drawn);
-  new export `shaderPaletteOf(base, blob1, blob2, blob3?, blob4?)`. `tokens.json` lists the two variables. Nothing to
-  change for a host.
+  `--shell-background-blob-3` and `--shell-background-blob-4` (no fallback role), and the props `blob3Opacity` (default
+  0.5) and `blob4Opacity` (default 0.4), the same as `blob1Opacity` / `blob2Opacity` (also on `ShaderLook`). Each extra
+  blob has its own orbit and warp and is drawn only while its variable holds a colour (a value that is no colour, `none`
+  or `transparent` draws no blob; blobs 1 and 2 read their variables as before); a host that sets neither sees exactly
+  the cloud of 0.15.2 (the shader skips both blocks, the uniforms of blobs 1 and 2 are unchanged, checked against the
+  shader source and the uniform values of 0.15.2). `tint` keeps blobs 3 and 4. A host's own no-WebGL picture can read
+  the same four variables, so both show the same colours. `ShaderPalette.blobs` takes an optional third and fourth
+  colour (`null`: not drawn); new export `shaderPaletteOf(base, blob1, blob2, blob3?, blob4?)`. `tokens.json` lists the
+  two variables. Nothing to change for a host.
 
 ## 0.15.2
 
