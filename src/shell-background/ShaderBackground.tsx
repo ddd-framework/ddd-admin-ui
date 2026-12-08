@@ -2,17 +2,30 @@
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 
-import { displacementTextureSizeOf, type Rgb, type ShaderLook, type ShaderPalette, type ShaderTint, tintShaderPalette } from './shader.ts';
+import {
+  displacementTextureSizeOf,
+  type Rgb,
+  type ShaderLook,
+  type ShaderPalette,
+  type ShaderTint,
+  shaderPaletteOf,
+  tintShaderPalette,
+} from './shader.ts';
 
 const ShaderCanvas = lazy(() => import('./ShaderCanvas.tsx').then(module => ({ default: module.ShaderCanvas })));
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
-/** The custom properties the palette is read from, each with the colour role it falls back to. */
+/**
+ * The custom properties the palette is read from, each with the colour role it falls back to. Blobs 3 and 4 have no
+ * fallback: unset, they are not drawn.
+ */
 export const SHADER_BACKGROUND_PROPERTIES = {
   base: ['--shell-background-base', '--background'],
   blob1: ['--shell-background-blob-1', '--brand-light'],
   blob2: ['--shell-background-blob-2', '--accent'],
+  blob3: ['--shell-background-blob-3'],
+  blob4: ['--shell-background-blob-4'],
 } as const;
 
 const FALLBACK: Rgb = [255, 255, 255];
@@ -39,14 +52,21 @@ const toRgb = (value: string): Rgb | null => {
 /** The palette from the custom properties as `element` sees them (so `.dark` on any ancestor applies). */
 const readPalette = (element: HTMLElement): ShaderPalette => {
   const style = window.getComputedStyle(element);
-  const read = (names: readonly string[]) => {
+  const readOptional = (names: readonly string[]): Rgb | null => {
     for (const name of names) {
       const rgb = toRgb(style.getPropertyValue(name));
       if (rgb) return rgb;
     }
-    return FALLBACK;
+    return null;
   };
-  return { base: read(SHADER_BACKGROUND_PROPERTIES.base), blobs: [read(SHADER_BACKGROUND_PROPERTIES.blob1), read(SHADER_BACKGROUND_PROPERTIES.blob2)] };
+  const read = (names: readonly string[]): Rgb => readOptional(names) ?? FALLBACK;
+  return shaderPaletteOf(
+    read(SHADER_BACKGROUND_PROPERTIES.base),
+    read(SHADER_BACKGROUND_PROPERTIES.blob1),
+    read(SHADER_BACKGROUND_PROPERTIES.blob2),
+    readOptional(SHADER_BACKGROUND_PROPERTIES.blob3),
+    readOptional(SHADER_BACKGROUND_PROPERTIES.blob4)
+  );
 };
 
 const supportsWebGl = (): boolean => {
@@ -74,6 +94,10 @@ export interface ShaderBackgroundProps {
   blob1Opacity?: number;
   /** Opacity of the second blob, 0–1 (default 0.6). */
   blob2Opacity?: number;
+  /** Opacity of the third blob, 0–1 (default 0.5); drawn only while `--shell-background-blob-3` is set. */
+  blob3Opacity?: number;
+  /** Opacity of the fourth blob, 0–1 (default 0.4); drawn only while `--shell-background-blob-4` is set. */
+  blob4Opacity?: number;
   /**
    * Centre the displacement field on its own mean (default `false`): it warps the blobs without shifting them as a whole
    * (a coarse field, few `displacementCells`, otherwise moves them by up to 0.41 of the viewport).
@@ -109,12 +133,14 @@ export interface ShaderBackgroundProps {
 
 /**
  * An animated background behind the whole page (pass it as `AppShell.background`): soft colour blobs drifting over the
- * base colour, read from `--shell-background-base`, `--shell-background-blob-1` and `--shell-background-blob-2` (falling
- * back to `--background`, `--brand-light`, `--accent`), re-read when `.dark` changes on `<html>` or `<body>`. A separate
- * entry: a host that does not import it pays nothing. The WebGL part loads lazily after hydration; without WebGL or
- * with `prefers-reduced-motion` nothing is drawn and the page background shows. The server renders an empty, fixed,
- * `aria-hidden` layer (`data-shell-background`), so hydration matches. The page background must sit on `<html>` (or
- * the body must be transparent), or it covers the layer.
+ * base colour, read from `--shell-background-base`, `--shell-background-blob-1` and `--shell-background-blob-2`
+ * (falling back to `--background`, `--brand-light`, `--accent`), plus a third and a fourth blob from
+ * `--shell-background-blob-3` and `--shell-background-blob-4` when set (no fallback: unset, only two blobs are drawn),
+ * re-read when `.dark` changes on `<html>` or `<body>`. A separate entry: a host that does not import it pays nothing.
+ * The WebGL part loads lazily after hydration; without WebGL or with `prefers-reduced-motion` nothing is drawn and the
+ * page background shows. The server renders an empty, fixed, `aria-hidden` layer (`data-shell-background`), so
+ * hydration matches. The page background must sit on `<html>` (or the body must be transparent), or it covers the
+ * layer.
  */
 export const ShaderBackground = ({
   tint,
@@ -124,6 +150,8 @@ export const ShaderBackground = ({
   displacementCells,
   blob1Opacity,
   blob2Opacity,
+  blob3Opacity,
+  blob4Opacity,
   displacementZeroMean,
   displacementImage,
   paused = false,
@@ -146,10 +174,12 @@ export const ShaderBackground = ({
     displacementCells === undefined &&
     blob1Opacity === undefined &&
     blob2Opacity === undefined &&
+    blob3Opacity === undefined &&
+    blob4Opacity === undefined &&
     displacementZeroMean === undefined &&
     displacementImage === undefined
       ? undefined
-      : { displacementScale, displacementCells, blob1Opacity, blob2Opacity, displacementZeroMean, displacementImage };
+      : { displacementScale, displacementCells, blob1Opacity, blob2Opacity, blob3Opacity, blob4Opacity, displacementZeroMean, displacementImage };
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [state, setState] = useState<{ palette: ShaderPalette; dark: boolean } | null>(null);
   const [reducedMotion, setReducedMotion] = useState(true);

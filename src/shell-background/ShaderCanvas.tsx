@@ -295,7 +295,7 @@ export const ShaderCanvas = ({
   }, [paused]);
 
   // a palette change on a held frame redraws it in the new colours
-  const lookSignature = `${look?.displacementScale}/${look?.blob1Opacity}/${look?.blob2Opacity}/${look?.displacementZeroMean}`;
+  const lookSignature = `${look?.displacementScale}/${look?.blob1Opacity}/${look?.blob2Opacity}/${look?.blob3Opacity}/${look?.blob4Opacity}/${look?.displacementZeroMean}`;
   useEffect(() => {
     void palette;
     void dark;

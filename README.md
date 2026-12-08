@@ -141,7 +141,8 @@ It reads the host's `node_modules` (npm and pnpm layouts) and the folders above 
    9999px, `--segmented-control-duration` 200ms) and the two of `AppShell` (`--sidebar-w` 16rem, `--sidebar-rail-w`
    5rem) with zero specificity in the lowest cascade layer, so any host value wins. `ShaderBackground` reads
    `--shell-background-base`, `--shell-background-blob-1` and `--shell-background-blob-2` (optional; fallbacks
-   `--background`, `--brand-light`, `--accent`). Check a built
+   `--background`, `--brand-light`, `--accent`), and `--shell-background-blob-3` and `--shell-background-blob-4`
+   (optional, no fallback: each draws a further blob only while it is set). Check a built
    stylesheet against the contract:
 
    ```sh
@@ -1265,7 +1266,14 @@ const useEntityLabel: UseEntityLabel<'item'> = ({ id }) => { const query = useIt
 - **Document title**: `documentTitle={{ appName }}` keeps `document.title` on the page (`Details · Blue widget · Admin`);
   `resolveDocumentTitle(pathname, navigation, { appName })` gives the same text on the server.
 - **Background**: `background={<ShaderBackground />}` from `./shell-background` (lazy WebGL, nothing with reduced
-  motion or without WebGL). The page background then sits on `<html>`.
+  motion or without WebGL). The page background then sits on `<html>`. Colours: `--shell-background-base` and the blobs
+  `--shell-background-blob-1` / `-2` (always drawn; fallbacks `--background`, `--brand-light`, `--accent`), plus
+  `--shell-background-blob-3` / `-4` (no fallback, each blob is drawn only while its variable holds a colour, so a host
+  that sets neither sees exactly the two-blob cloud). `blob3Opacity` (default 0.5) and `blob4Opacity` (default 0.4) tune
+  them like `blob1Opacity` / `blob2Opacity`; `tint` leaves blobs 3 and 4 as they are. A host's own no-WebGL or
+  reduced-motion picture paints from the same four variables (alias the theme colours there, e.g.
+  `--shell-background-blob-3: var(--your-theme-colour)`), so the cloud and the picture share the colours.
+  `shaderPaletteOf(base, blob1, blob2, blob3?, blob4?)` builds a `ShaderPalette` (blobs 3 and 4 only when set).
 - **RTL**: logical sides throughout; with Radix's `Direction.Provider dir="rtl"` the menus and the mobile sheet open
   from the right.
 - **Host looks** (all optional): `navRowClassName` / `navRailRowClassName`, `childIconsInList={false}`,
@@ -1274,7 +1282,8 @@ const useEntityLabel: UseEntityLabel<'item'> = ({ id }) => { const query = useIt
   `<html>`) for fixed elements outside the frame. `AccountMenu` takes `avatar` (an own node; `AccountAvatar icon`),
   `avatarClassName` and `beforeEntries`; `LanguageMenu` `triggerAriaLabel`, `LanguageMenuSub` `triggerLabel`;
   `documentTitle` `formatTitle` and `reassert` (written again after a router changes the title); `ShaderBackground`
-  `displacementScale`, `displacementCells`, `blob1Opacity`, `blob2Opacity`.
+  `displacementScale`, `displacementCells`, `blob1Opacity`, `blob2Opacity` (and `blob3Opacity`, `blob4Opacity` for
+  the optional third and fourth blob).
 - **More crumbs** (0.3.3): `leadingCrumbs` (scope crumbs before the tree; they never name the page in the title),
   `queryCrumbs` on a leaf or route (a tab from the query string; pass `search`: a router's pathname has no query),
   `canAccessCrumb` (rights per crumb, segments included), `crumbOnly` (a page in the trail but not in the menus; use it

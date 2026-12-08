@@ -188,7 +188,9 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
   shell knows the path only after hydration (no current entry, no crumbs in the server HTML). `canAccess` hides
   sidebar items only — crumbs of a hidden page stay as text. `useEntityLabel` and `canAccess` must be stable (a
   module-level hook, a memoised predicate). The collapsed rail applies right after hydration, never on the server.
-  `ShaderBackground` needs the page background on `<html>` (a body background covers it).
+  `ShaderBackground` needs the page background on `<html>` (a body background covers it); it draws two blobs
+  (`--shell-background-blob-1` / `-2`) and a third and a fourth only while `--shell-background-blob-3` / `-4` are set
+  (`blob3Opacity`, `blob4Opacity`); a host's no-WebGL picture reads the same variables.
 - **⌘S / Ctrl+S** (`FormActions`, `FormDialog`) listens on `document`: in a dialog or drawer it answers anywhere inside
   the innermost one holding the focus; on a page with focus in the form, on its actions (also portalled) or nowhere.
   It prevents the default whenever it is in scope (also with a disabled primary, then nothing submits); an event

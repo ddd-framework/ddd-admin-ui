@@ -896,5 +896,6 @@ breadcrumbs, the mobile menu or the tab title: they all resolve the same tree.
 - **Account menu**: `avatar` (an own node, e.g. `AccountAvatar icon={…}`), `avatarClassName` (the fill),
   `beforeEntries`. **Language menu**: `triggerAriaLabel` (a name that also says the writing style), `triggerLabel` on
   `LanguageMenuSub`. **Title**: `formatTitle` for page-specific wording, `reassert` against a router writing the title
-  after a navigation. **Background**: `displacementScale`, `displacementCells`, `blob1Opacity`, `blob2Opacity`.
+  after a navigation. **Background**: `displacementScale`, `displacementCells`, `blob1Opacity`, `blob2Opacity`; a third and a
+  fourth blob from `--shell-background-blob-3` / `-4` (drawn only when set) with `blob3Opacity`, `blob4Opacity`.
 
