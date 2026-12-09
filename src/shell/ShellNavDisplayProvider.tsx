@@ -11,7 +11,7 @@ export interface ShellNavDisplayProviderProps extends Partial<ShellNavDisplay> {
 /**
  * The row display of `AppShell` without the frame: `ShellSidebar`, `ShellNavList`, `ShellNavRail` and `ShellMobileMenu`
  * used on their own read it (row classes, child icons, badge and list classes, loading rows, controlled open groups,
- * the rail flyout, row and active classes, the rail's flyout items and tooltip delay, link props).
+ * the rail flyout, row and active classes, the rail's flyout items, headings and tooltips, the group caret, link props).
  */
 export const ShellNavDisplayProvider = ({
   children,
@@ -34,6 +34,11 @@ export const ShellNavDisplayProvider = ({
   railFlyoutItemClassName,
   railFlyoutActiveItemClassName,
   railTooltipDelayMs,
+  railTooltipClassName,
+  railFlyoutHeadingClassName,
+  railFlyoutHeadingSeparator,
+  railFlyoutHeadingSeparatorClassName,
+  groupCaretClassName,
   linkProps,
 }: ShellNavDisplayProviderProps) => {
   const value = useMemo<ShellNavDisplay>(
@@ -57,6 +62,11 @@ export const ShellNavDisplayProvider = ({
       railFlyoutItemClassName,
       railFlyoutActiveItemClassName,
       railTooltipDelayMs,
+      railTooltipClassName,
+      railFlyoutHeadingClassName,
+      railFlyoutHeadingSeparator,
+      railFlyoutHeadingSeparatorClassName,
+      groupCaretClassName,
       linkProps,
     }),
     [
@@ -79,6 +89,11 @@ export const ShellNavDisplayProvider = ({
       railFlyoutItemClassName,
       railFlyoutActiveItemClassName,
       railTooltipDelayMs,
+      railTooltipClassName,
+      railFlyoutHeadingClassName,
+      railFlyoutHeadingSeparator,
+      railFlyoutHeadingSeparatorClassName,
+      groupCaretClassName,
       linkProps,
     ]
   );

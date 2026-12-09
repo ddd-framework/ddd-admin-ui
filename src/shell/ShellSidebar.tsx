@@ -11,6 +11,16 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '../primitives/tooltip.t
 import { NAV_ICON_CLASS, NAV_ROW_CLASS } from './navClasses.ts';
 import { ShellNavList } from './ShellNavList.tsx';
 import { ShellNavRail } from './ShellNavRail.tsx';
+import { type ShellShortcut, type ShellShortcutCombination, shellShortcutAriaKeys, shellShortcutKeyCaps } from './shellShortcut.ts';
+import { useApplePlatform } from './useShellShortcut.ts';
+
+/** The texts of the sidebar's collapse row (its label, `aria-label` and tooltip); absent: "Collapse sidebar" / "Expand sidebar". */
+export interface SidebarToggleLabels {
+  /** While the column is expanded (the row collapses it). */
+  collapse?: string;
+  /** While the rail shows (the row expands it). */
+  expand?: string;
+}
 
 export interface ShellSidebarProps {
   /** The tree the viewer may see (filtered by the rights predicate). */
@@ -20,8 +30,12 @@ export interface ShellSidebarProps {
   /** The icon rail instead of the full column. */
   collapsed: boolean;
   onToggleCollapsed: () => void;
-  /** The shortcut shown on the toggle (`null`: none). */
-  shortcut?: string | null;
+  /** The shortcut shown on the toggle as key caps (`'['`, or `{ key: 'b', mod: true }`: ⌘ B / Ctrl B); `null`: none. */
+  shortcut?: ShellShortcut | null;
+  /** Extra classes of the collapse row's button (after the package's row classes). */
+  toggleClassName?: string;
+  /** The collapse row's texts instead of "Collapse sidebar" / "Expand sidebar". */
+  toggleLabels?: SidebarToggleLabels;
   /** The id of the `<aside>` (the toggle's `aria-controls`). */
   id?: string;
   /** The navigation landmark's name (default "Main"). */
@@ -41,9 +55,56 @@ export interface ShellSidebarProps {
 
 const SIDEBAR_NAV_CLASS = 'min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 pt-2 pb-4';
 
-const CollapseToggle =({ collapsed, onToggle, controls, shortcut }: { collapsed: boolean; onToggle: () => void; controls?: string; shortcut: string | null }) => {
+const KEY_CAP_CLASS = 'rounded bg-tint-strong px-1.5 font-sans text-[11px] leading-5 text-muted-foreground';
+const TOOLTIP_KEY_CAP_CLASS = 'rounded bg-background/20 px-1 font-sans text-[11px]';
+
+/** A combination's key caps, one `<kbd>` per key in a row (a single key keeps its one `<kbd>`). */
+const ShortcutKeyCaps = ({
+  shortcut,
+  apple,
+  className,
+  keyClassName,
+}: {
+  shortcut: ShellShortcutCombination;
+  apple: boolean;
+  className: string;
+  keyClassName: string;
+}) => {
   const { t } = useTranslate();
-  const label = collapsed ? t('Expand sidebar') : t('Collapse sidebar');
+  const caps = shellShortcutKeyCaps(shortcut, apple, {
+    ctrl: t('Ctrl', { context: 'keyboard' }),
+    shift: t('Shift', { context: 'keyboard' }),
+    alt: t('Alt', { context: 'keyboard' }),
+  });
+  return (
+    <span aria-hidden data-shell-shortcut="" className={cn(className, 'inline-flex items-center gap-0.5')}>
+      {caps.map((cap, index) => (
+        <kbd key={index} className={keyClassName}>
+          {cap}
+        </kbd>
+      ))}
+    </span>
+  );
+};
+
+const CollapseToggle = ({
+  collapsed,
+  onToggle,
+  controls,
+  shortcut,
+  className,
+  labels,
+}: {
+  collapsed: boolean;
+  onToggle: () => void;
+  controls?: string;
+  shortcut: ShellShortcut | null;
+  className?: string;
+  labels?: SidebarToggleLabels;
+}) => {
+  const { t } = useTranslate();
+  const apple = useApplePlatform();
+  const label = collapsed ? (labels?.expand ?? t('Expand sidebar')) : (labels?.collapse ?? t('Collapse sidebar'));
   const Icon = collapsed ? PanelLeftOpen : PanelLeftClose;
   const side = Direction.useDirection() === 'rtl' ? 'left' : 'right';
   return (
@@ -55,10 +116,10 @@ const CollapseToggle =({ collapsed, onToggle, controls, shortcut }: { collapsed:
           aria-label={label}
           aria-expanded={!collapsed}
           aria-controls={controls}
-          aria-keyshortcuts={shortcut ?? undefined}
+          aria-keyshortcuts={shortcut ? shellShortcutAriaKeys(shortcut, apple) : undefined}
           data-shell-collapse-toggle=""
           data-agent-skip=""
-          className={cn(NAV_ROW_CLASS, 'text-muted-foreground hover:text-foreground', collapsed && 'mx-auto w-11 justify-center px-0')}
+          className={cn(NAV_ROW_CLASS, 'text-muted-foreground hover:text-foreground', collapsed && 'mx-auto w-11 justify-center px-0', className)}
         >
           <Icon aria-hidden className={cn(NAV_ICON_CLASS, 'rtl:-scale-x-100')} />
           {!collapsed && (
@@ -66,18 +127,24 @@ const CollapseToggle =({ collapsed, onToggle, controls, shortcut }: { collapsed:
               <span aria-hidden className="min-w-0 truncate">
                 {label}
               </span>
-              {shortcut && (
-                <kbd aria-hidden className="ms-auto rounded bg-tint-strong px-1.5 font-sans text-[11px] leading-5 text-muted-foreground">
+              {shortcut && (typeof shortcut === 'string' ? (
+                <kbd aria-hidden className={cn('ms-auto', KEY_CAP_CLASS)}>
                   {shortcut}
                 </kbd>
-              )}
+              ) : (
+                <ShortcutKeyCaps shortcut={shortcut} apple={apple} className="ms-auto" keyClassName={KEY_CAP_CLASS} />
+              ))}
             </>
           )}
         </button>
       </TooltipTrigger>
       <TooltipContent side={side} sideOffset={8}>
         {label}
-        {shortcut && <kbd className="ms-1.5 rounded bg-background/20 px-1 font-sans text-[11px]">{shortcut}</kbd>}
+        {shortcut && (typeof shortcut === 'string' ? (
+          <kbd className={cn('ms-1.5', TOOLTIP_KEY_CAP_CLASS)}>{shortcut}</kbd>
+        ) : (
+          <ShortcutKeyCaps shortcut={shortcut} apple={apple} className="ms-1.5" keyClassName={TOOLTIP_KEY_CAP_CLASS} />
+        ))}
       </TooltipContent>
     </Tooltip>
   );
@@ -103,6 +170,8 @@ export const ShellSidebar = ({
   footer,
   className,
   navClassName,
+  toggleClassName,
+  toggleLabels,
   ...rest
 }: ShellSidebarProps) => {
   const { t } = useTranslate();
@@ -130,7 +199,14 @@ export const ShellSidebar = ({
       </nav>
       {footer && <div className="shrink-0 px-3 pb-1">{footer}</div>}
       <div className="shrink-0 px-3 py-2">
-        <CollapseToggle collapsed={collapsed} onToggle={onToggleCollapsed} controls={id} shortcut={shortcut} />
+        <CollapseToggle
+          collapsed={collapsed}
+          onToggle={onToggleCollapsed}
+          controls={id}
+          shortcut={shortcut}
+          className={toggleClassName}
+          labels={toggleLabels}
+        />
       </div>
     </aside>
   );

@@ -1249,6 +1249,15 @@
       "hint": "Tooltip of a language tab: other stored variants of this language (e.g. the informal text) that this tab does not edit and that are saved unchanged."
     },
     {
+      "key": "Alt__keyboard",
+      "text": "Alt",
+      "context": "keyboard",
+      "files": [
+        "shell/ShellSidebar.tsx"
+      ],
+      "hint": "Name of the Alt key on a small key cap next to the sidebar's collapse button (part of a keyboard shortcut, shown outside Apple systems). Use the label printed on keyboards in this language."
+    },
+    {
       "key": "Alter table__schema-diff-change",
       "text": "Alter table",
       "context": "schema-diff-change",
@@ -2886,6 +2895,15 @@
         "media/ImageCropDialog.tsx"
       ],
       "hint": "Title of the dialog that crops a picked image."
+    },
+    {
+      "key": "Ctrl__keyboard",
+      "text": "Ctrl",
+      "context": "keyboard",
+      "files": [
+        "shell/ShellSidebar.tsx"
+      ],
+      "hint": "Name of the Control key on a small key cap next to the sidebar's collapse button (a keyboard shortcut such as Ctrl + B, shown outside Apple systems). Use the label printed on keyboards in this language (German: Strg)."
     },
     {
       "key": "Ctrl__keyboard-key",
@@ -10055,6 +10073,15 @@
         "files/fileKinds.ts"
       ],
       "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A shell script (.sh). German: „Shell-Skript“."
+    },
+    {
+      "key": "Shift__keyboard",
+      "text": "Shift",
+      "context": "keyboard",
+      "files": [
+        "shell/ShellSidebar.tsx"
+      ],
+      "hint": "Name of the Shift key on a small key cap next to the sidebar's collapse button (part of a keyboard shortcut, shown outside Apple systems). Use the label printed on keyboards in this language (German: Umschalt)."
     },
     {
       "key": "Show all (%count%)",

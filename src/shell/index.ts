@@ -17,7 +17,14 @@ export type { ShellNavDisplayProviderProps } from './ShellNavDisplayProvider.tsx
 export { ShellDocumentTitle } from './ShellDocumentTitle.tsx';
 export type { ShellDocumentTitleProps } from './ShellDocumentTitle.tsx';
 export { ShellMenuButton, ShellMobileMenu } from './ShellMobileMenu.tsx';
-export type { ShellMenuButtonProps, ShellMobileMenuProps } from './ShellMobileMenu.tsx';
+export type {
+  ShellMenuButtonProps,
+  ShellMenuButtonRenderProps,
+  ShellMenuTriggerProps,
+  ShellMobileMenuButton,
+  ShellMobileMenuProps,
+  ShellMobileMenuSide,
+} from './ShellMobileMenu.tsx';
 export { ShellNavLink } from './ShellNavLink.tsx';
 export type { ShellNavLinkProps } from './ShellNavLink.tsx';
 export { ShellNavList } from './ShellNavList.tsx';
@@ -25,10 +32,25 @@ export type { ShellNavListProps } from './ShellNavList.tsx';
 export { ShellNavRail } from './ShellNavRail.tsx';
 export type { ShellNavRailProps } from './ShellNavRail.tsx';
 export { ShellSidebar } from './ShellSidebar.tsx';
-export type { ShellSidebarProps } from './ShellSidebar.tsx';
+export type { ShellSidebarProps, SidebarToggleLabels } from './ShellSidebar.tsx';
 export { ShellTopBar } from './ShellTopBar.tsx';
 export type { ShellTopBarProps } from './ShellTopBar.tsx';
 export { SIDEBAR_COLLAPSED_STORAGE_KEY, SIDEBAR_COLLAPSED_STORAGE_VALUES, useSidebarCollapsed } from './useSidebarCollapsed.ts';
 export type { SidebarCollapsedStorageValues, UseSidebarCollapsedOptions } from './useSidebarCollapsed.ts';
-export { SHELL_DESKTOP_QUERY, SHELL_SHORTCUT_IGNORED_SELECTOR, SIDEBAR_SHORTCUT_KEY, useShellShortcut } from './useShellShortcut.ts';
-export type { ShellShortcutOptions } from './useShellShortcut.ts';
+export {
+  createShellShortcutHandler,
+  SHELL_DESKTOP_QUERY,
+  SHELL_SHORTCUT_IGNORED_SELECTOR,
+  SIDEBAR_SHORTCUT_KEY,
+  useApplePlatform,
+  useShellShortcut,
+} from './useShellShortcut.ts';
+export type { ShellShortcutHandlerOptions, ShellShortcutOptions } from './useShellShortcut.ts';
+export {
+  detectApplePlatform,
+  isApplePlatformName,
+  matchesShellShortcut,
+  shellShortcutAriaKeys,
+  shellShortcutKeyCaps,
+} from './shellShortcut.ts';
+export type { ShellShortcut, ShellShortcutCombination, ShellShortcutKeyEvent, ShellShortcutModifierLabels } from './shellShortcut.ts';

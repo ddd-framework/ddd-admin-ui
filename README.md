@@ -1262,7 +1262,17 @@ const useEntityLabel: UseEntityLabel<'item'> = ({ id }) => { const query = useIt
   `withStickyParams`); no router import in the blocks. `AppShell.pathname` overrides.
 - **Collapse**: the foot row and `[` toggle the icon rail (not while typing or in a dialog or menu, not below `lg`),
   remembered in localStorage per `collapsedStorageKey`, applied right after hydration (the server renders the full
-  column). The rail shows groups as flyout menus.
+  column). The rail shows groups as flyout menus. `collapseShortcut` takes another single key (`']'`) or a
+  combination with the platform's command key: `{ key: 'b', mod: true }` is ⌘B on Apple systems and Ctrl+B elsewhere
+  (`shift`, `alt` optional; a letter matches in either case and by its physical key, so ⌥ or another layout still
+  hits it). The collapse row shows it as key caps (⌘ B / Ctrl B; the server HTML and the first paint show Ctrl, Apple
+  systems switch to ⌘ right after hydration; Ctrl, Shift and Alt are text keys `Ctrl__keyboard`, `Shift__keyboard`,
+  `Alt__keyboard`) and in `aria-keyshortcuts` (`Meta+B` / `Control+B`). Like the single key it never fires while
+  typing (inputs, textareas, selects, editable regions) or in an open dialog or menu. `useShellShortcut` takes the
+  same values; `createShellShortcutHandler` is its listener without React, `matchesShellShortcut`,
+  `shellShortcutKeyCaps`, `shellShortcutAriaKeys`, `isApplePlatformName`, `detectApplePlatform` and
+  `useApplePlatform` the pieces (types `ShellShortcut`, `ShellShortcutCombination`, `ShellShortcutKeyEvent`,
+  `ShellShortcutModifierLabels`, `ShellShortcutHandlerOptions`).
 - **Document title**: `documentTitle={{ appName }}` keeps `document.title` on the page (`Details · Blue widget · Admin`);
   `resolveDocumentTitle(pathname, navigation, { appName })` gives the same text on the server.
 - **Background**: `background={<ShaderBackground />}` from `./shell-background` (lazy WebGL, nothing with reduced motion
@@ -1320,6 +1330,44 @@ const useEntityLabel: UseEntityLabel<'item'> = ({ id }) => { const query = useIt
   power of two from 16 to 2048, default 256), `displacementImagePlaceholder` (`noise` as before, `none`, or a CSS colour
   until the image has loaded), `observeAttributes` (default `class`, `style`, `data-theme` on `<html>` and `<body>`) and
   `data-*` on the layer.
+- **Side menu override points** (all optional; without them the menu renders as before):
+
+  | `AppShell` prop | On `ShellNavDisplayProvider` / the part | What it styles |
+  |---|---|---|
+  | `collapseShortcut` | `ShellSidebar` `shortcut` | `'['` (default), another single key, or `{ key, mod?, shift?, alt? }` shown as key caps |
+  | `sidebarToggleClassName` | `ShellSidebar` `toggleClassName` | the collapse row's button (after the row classes) |
+  | `sidebarToggleLabels` | `ShellSidebar` `toggleLabels` | `{ collapse, expand }` (`SidebarToggleLabels`): label, accessible name and tooltip of the collapse row; absent: "Collapse sidebar" / "Expand sidebar" |
+  | `railTooltipClassName` | `railTooltipClassName` | a rail icon's tooltip |
+  | `railFlyoutHeadingClassName` | `railFlyoutHeadingClassName` | every group heading in a rail flyout (the group's own and nested ones, as text or as link with `railGroupPageRow={false}`; after `railFlyoutItemClassName` on a link) |
+  | `railFlyoutHeadingSeparator` | `railFlyoutHeadingSeparator` | the rule under a flyout's heading: `true` (default), `false` none; the rules between nested groups stay |
+  | `railFlyoutHeadingSeparatorClassName` | `railFlyoutHeadingSeparatorClassName` | that rule's classes |
+  | `navGroupCaretClassName` | `groupCaretClassName` | a group's caret (the chevron) in the list; `navGroupToggleClassName` styles its button |
+- **Phone menu as a bottom sheet, the host's own trigger** (all optional; without them the drawer and the top bar's
+  menu button stay as before). `mobileMenuSide="bottom"` (`ShellMobileMenuSide`; default `'start'`, the drawer from the
+  inline-start edge) opens the navigation as a bottom sheet over the scrim: full width, at most 85 % of the screen
+  high, rounded top, a drag handle (the sheet follows a drag down and closes past a third of its height, at most
+  96 px; a short drag springs back), padded by the safe-area insets (`env(safe-area-inset-*)`: give the page
+  `viewport-fit=cover`). Escape, a tap on the scrim, the close button and a followed link close it; the focus stays
+  inside while it is open and returns to the trigger. `mobileMenuHandleClassName` styles the handle's bar; the other
+  `mobileMenu*` props style the sheet as they style the drawer (`side`, `handleClassName` on `ShellMobileMenu`).
+  `mobileMenuButton` replaces the top bar's menu button with the host's own trigger, rendered at the frame's root
+  (outside the top bar, whose blur would hold a fixed child) so it can sit in a fixed bottom bar: a button element (it
+  toggles the menu and gets `aria-haspopup`, `aria-expanded`, `aria-controls`, `data-shell-menu-button` and the ref the
+  focus returns to), or a function of `{ open, toggle, triggerProps }` (`ShellMenuButtonRenderProps`; spread
+  `triggerProps`, `ShellMenuTriggerProps`, on the button, or the focus returns to where it was before the menu opened).
+  Type of the prop: `ShellMobileMenuButton`. `returnFocusRef` on `ShellMobileMenu` does the same for a menu used alone.
+
+  ```tsx
+  <AppShell
+    mobileMenuSide="bottom"
+    mobileMenuButton={({ open, toggle, triggerProps }) => (
+      <nav className="fixed inset-x-0 bottom-0 z-(--layer-chrome) border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <button type="button" onClick={toggle} {...triggerProps}>{open ? 'Close menu' : 'Menu'}</button>
+      </nav>
+    )}
+    …
+  />
+  ```
 
 ## Texts
 
@@ -1391,7 +1439,7 @@ Source files import each other with explicit `.ts` / `.tsx` extensions and never
 tests (`test/consumer/run.sh <tarball> <npm|pnpm> <workDir>`) install the packed tarball into a project without the
 optional peers and into a Next 16 app, and check imports, strict type checks, the production build and CSS, hydration,
 form labels across entries, nested overlays, form dialogs, the save shortcut, header slots, confirmations and the
-shell (collapse, shortcut, mobile menu, breadcrumbs, title, RTL) in headless Chrome.
+shell (collapse, shortcut, mobile menu as drawer and bottom sheet, breadcrumbs, title, RTL) in headless Chrome.
 
 ## License
 

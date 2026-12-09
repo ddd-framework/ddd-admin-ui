@@ -9,7 +9,7 @@ import { Direction } from 'radix-ui';
 import { type ReactNode, useEffect, useState } from 'react';
 import type { NavigationItem } from '@mgamadeus/ddd-admin-ui/logic';
 import { LinkComponentProvider, type PageLinkComponent } from '@mgamadeus/ddd-admin-ui/primitives';
-import { AccountMenu, AppShell, LanguageMenu, type UseEntityLabel } from '@mgamadeus/ddd-admin-ui/shell';
+import { AccountMenu, AppShell, type AppShellProps, LanguageMenu, type UseEntityLabel } from '@mgamadeus/ddd-admin-ui/shell';
 
 type Entity = 'item';
 
@@ -47,7 +47,7 @@ const navigationOf = (base: string): NavigationItem<Entity>[] => [
     ],
   },
 ];
-const NAVIGATION = { ltr: navigationOf('/shell'), rtl: navigationOf('/shell-rtl') };
+const NAVIGATION = { ltr: navigationOf('/shell'), rtl: navigationOf('/shell-rtl'), bottom: navigationOf('/shell-bottom') };
 
 const canAccess = (item: { key: string }) => item.key !== 'secret';
 
@@ -72,17 +72,30 @@ const LANGUAGES = [
   { code: 'de', nativeName: 'Deutsch', englishName: 'German' },
 ];
 
-export const ShellFixture = ({ dir = 'ltr', children }: { dir?: 'ltr' | 'rtl'; children: ReactNode }) => {
+// `bottom`: the phone menu as a bottom sheet opened from the host's own bottom bar, the collapse shortcut ⌘B / Ctrl+B
+const BOTTOM_VARIANT = {
+  mobileMenuSide: 'bottom',
+  collapseShortcut: { key: 'b', mod: true },
+  mobileMenuButton: ({ open, toggle, triggerProps }) => (
+    <nav aria-label="Bottom bar" className="fixed inset-x-0 bottom-0 z-(--layer-chrome) flex justify-center border-t bg-card p-2 lg:hidden">
+      <button type="button" id="bottom-menu-button" onClick={toggle} {...triggerProps}>
+        {open ? 'Close menu' : 'Menu'}
+      </button>
+    </nav>
+  ),
+} satisfies Partial<AppShellProps>;
+
+export const ShellFixture = ({ dir = 'ltr', variant, children }: { dir?: 'ltr' | 'rtl'; variant?: 'bottom'; children: ReactNode }) => {
   const [language, setLanguage] = useState('en');
   return (
     <Direction.Provider dir={dir}>
       <div dir={dir}>
         <LinkComponentProvider linkComponent={NextLink}>
           <AppShell
-            navigation={NAVIGATION[dir]}
+            navigation={NAVIGATION[variant ?? dir]}
             canAccess={canAccess}
             useEntityLabel={useFixtureEntityLabel}
-            collapsedStorageKey={`fixture.sidebar.${dir}`}
+            collapsedStorageKey={`fixture.sidebar.${variant ?? dir}`}
             documentTitle={{ appName: 'Fixture' }}
             brand={<span id="brand">Fixture</span>}
             topBarEnd={
@@ -92,6 +105,7 @@ export const ShellFixture = ({ dir = 'ltr', children }: { dir?: 'ltr' | 'rtl'; c
               </>
             }
             mobileMenuFooter={<p id="menu-footer">Signed in as Alex Example</p>}
+            {...(variant === 'bottom' ? BOTTOM_VARIANT : {})}
           >
             <div className="p-6">{children}</div>
           </AppShell>

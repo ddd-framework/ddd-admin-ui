@@ -23,6 +23,7 @@ import {
 } from '../primitives/dropdown-menu.tsx';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../primitives/tooltip.tsx';
 import { NAV_ICON_CLASS, NAV_RAIL_ROW_CLASS, NAV_ROW_ACTIVE_CLASS, NAV_ROW_CLASS } from './navClasses.ts';
+import { railFlyoutHeadingClassOf, railFlyoutHeadingLinkClassOf, railFlyoutHeadingSeparatorOf, railTooltipClassOf } from './navDisplayClasses.ts';
 import { MarkedNavIcon, NavItemMarks, useNavMarkText } from './NavItemMarks.tsx';
 import { ShellNavLink } from './ShellNavLink.tsx';
 import { NavSkeletonRows } from './NavSkeletonRows.tsx';
@@ -49,7 +50,7 @@ const RailLeaf = ({ item, active, side }: { item: NavigationLeaf<string>; active
           <MarkedNavIcon icon={item.icon} item={item} />
         </ShellNavLink>
       </TooltipTrigger>
-      <TooltipContent side={side} sideOffset={8}>
+      <TooltipContent side={side} sideOffset={8} className={railTooltipClassOf(display)}>
         {label}
         {marks.map(text => (
           <span key={text} className="block opacity-70">
@@ -70,12 +71,7 @@ const FlyoutHeadingLink = ({ group, active }: { group: NavigationGroup<string>; 
   return (
     <DropdownMenuItem
       asChild
-      className={cn(
-        'text-xs font-medium text-muted-foreground',
-        current && 'bg-tint-strong font-semibold text-foreground',
-        display.railFlyoutItemClassName,
-        current && display.railFlyoutActiveItemClassName
-      )}
+      className={railFlyoutHeadingLinkClassOf(display, current)}
     >
       <ShellNavLink item={{ key: group.key, href: group.href as string, linkProps: group.linkProps }} aria-current={current ? 'page' : undefined}>
         <span className="truncate">{t(group.label)}</span>
@@ -102,7 +98,7 @@ const FlyoutEntries = ({ items, active }: { items: readonly NavigationItem<strin
       return (
         <Fragment key={item.key}>
           <DropdownMenuSeparator />
-          <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">{t(item.label)}</DropdownMenuLabel>
+          <DropdownMenuLabel className={railFlyoutHeadingClassOf(display)}>{t(item.label)}</DropdownMenuLabel>
           {item.href !== undefined && (
             <DropdownMenuItem
               asChild
@@ -161,6 +157,7 @@ const RailGroup = ({ group, active, side }: { group: NavigationGroup<string>; ac
   const triggerRef = useRef<HTMLButtonElement>(null);
   const Icon = group.icon;
   const holdsActive = isNavigationGroupActive(group, active);
+  const headingSeparator = railFlyoutHeadingSeparatorOf(display);
 
   const clearHoverTimer = () => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
@@ -229,7 +226,7 @@ const RailGroup = ({ group, active, side }: { group: NavigationGroup<string>; ac
           <FlyoutHeadingLink group={group} active={active} />
         ) : (
           <>
-            <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">{t(group.label)}</DropdownMenuLabel>
+            <DropdownMenuLabel className={railFlyoutHeadingClassOf(display)}>{t(group.label)}</DropdownMenuLabel>
             {group.href !== undefined && (
               <DropdownMenuItem
                 asChild
@@ -247,7 +244,7 @@ const RailGroup = ({ group, active, side }: { group: NavigationGroup<string>; ac
             )}
           </>
         )}
-        <DropdownMenuSeparator />
+        {headingSeparator && <DropdownMenuSeparator className={headingSeparator.className} />}
         <FlyoutEntries items={group.children} active={active} />
       </DropdownMenuContent>
     </DropdownMenu>

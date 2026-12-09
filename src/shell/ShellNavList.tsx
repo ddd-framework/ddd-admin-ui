@@ -17,6 +17,7 @@ import { cn } from '../primitives/cn.ts';
 import { NAV_ACTIVE_MARK_CLASS, NAV_GROUP_ACTIVE_CLASS, NAV_ICON_CLASS, NAV_ROW_ACTIVE_CLASS, NAV_ROW_CLASS } from './navClasses.ts';
 import { NavItemMarks } from './NavItemMarks.tsx';
 import { NavSkeletonRows } from './NavSkeletonRows.tsx';
+import { navGroupCaretClassOf } from './navDisplayClasses.ts';
 import { ShellNavLink } from './ShellNavLink.tsx';
 import { ShellNavDisplayContext } from './shellContext.ts';
 
@@ -95,7 +96,7 @@ const NavGroupRow = ({
   const caret = (
     <ChevronDown
       aria-hidden
-      className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none', open && 'rotate-180')}
+      className={navGroupCaretClassOf(display, open)}
     />
   );
   const icon = Icon ? <Icon aria-hidden data-nav-group-icon="" className={cn(NAV_ICON_CLASS, depth > 0 && 'size-4')} /> : null;

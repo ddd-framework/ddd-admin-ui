@@ -29,10 +29,12 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
 | a picker over a server search, with clear / create | `Combobox` `onSearch` + `useLatestSearch`, `clearable`, `onRequestCreate` | list, logic |
 | copy a value next to it | `CopyButton` | list |
 | one router link for every block, sticky search parameters | `AdminUiProvider.linkComponent` + `withStickyParams` | provider, logic |
-| the application frame: sidebar (groups, badges, locks), icon rail with `[`, mobile menu, top bar slots | `AppShell` with one `NavigationItem[]` tree, `canAccess`, `AdminUiProvider usePathname={useNextPathname}` | shell, logic, next |
+| the application frame: sidebar (groups, badges, locks), icon rail with `[` (or ⌘B / Ctrl+B), mobile menu, top bar slots | `AppShell` with one `NavigationItem[]` tree, `canAccess`, `AdminUiProvider usePathname={useNextPathname}` | shell, logic, next |
 | breadcrumbs and the tab title from the same tree | leaf `crumbs` (`'create'`, `':itemId'` + `entity`), `useEntityLabel`, `documentTitle={{ appName }}`; `resolveDocumentTitle` on the server | shell, logic |
 | breadcrumbs with scope, query-string tabs, rights per crumb, pages only in the trail | `leadingCrumbs`, `queryCrumbs` + `search`, `canAccessCrumb`, `crumbOnly`, `crumbLink` / `crumbHidden` | shell, logic |
 | shell parts without `AppShell`, controlled open groups, loading navigation | `ShellNavDisplayProvider`, `navOpenGroupKeys`, `navigationLoading` | shell |
+| restyle the side menu: collapse row (⌘B / Ctrl+B shortcut as key caps, classes, texts), rail tooltips, flyout headings and their rule, group caret | `collapseShortcut={{ key: 'b', mod: true }}`, `sidebarToggleClassName`, `sidebarToggleLabels` (`SidebarToggleLabels`), `railTooltipClassName`, `railFlyoutHeadingClassName`, `railFlyoutHeadingSeparator` (`false`: no rule) + `railFlyoutHeadingSeparatorClassName`, `navGroupCaretClassName` (`groupCaretClassName` on `ShellNavDisplayProvider`); README › Shell and navigation › Side menu override points | shell |
+| the phone menu as a bottom sheet (drag handle, scrim, safe-area insets), the host's own trigger (a bottom bar) | `mobileMenuSide="bottom"` (`ShellMobileMenuSide`), `mobileMenuHandleClassName`, `mobileMenuButton` (a node, or `({ open, toggle, triggerProps }) => …`: `ShellMobileMenuButton`, `ShellMenuButtonRenderProps`, `ShellMenuTriggerProps`); README › Shell and navigation › Phone menu as a bottom sheet | shell |
 | account and language menus fed by the host | `AccountMenu` (entries, `LanguageMenuSub` inside; `triggerVariant="avatar"`, `header`), `LanguageMenu` (`renderOption`) | shell |
 | an animated background | `background={<ShaderBackground />}` (separate, lazy) | shell-background |
 | a `type="date"` / `datetime-local` value | `toDateInputValue` / `fromDateTimeInputValue` … with `'local'` or `'utc'` | logic |
@@ -188,6 +190,12 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
   shell knows the path only after hydration (no current entry, no crumbs in the server HTML). `canAccess` hides
   sidebar items only — crumbs of a hidden page stay as text. `useEntityLabel` and `canAccess` must be stable (a
   module-level hook, a memoised predicate). The collapsed rail applies right after hydration, never on the server.
+  A `collapseShortcut` combination (`{ key: 'b', mod: true }`: `mod` is ⌘ on Apple systems, Ctrl elsewhere) renders
+  Ctrl on the server and switches to ⌘ after hydration (`useApplePlatform`); like the single key it never fires while
+  typing or in an open dialog or menu (`createShellShortcutHandler`, `matchesShellShortcut` for a host's own keys).
+  `mobileMenuButton` renders at the frame's root, never inside the top bar (its backdrop blur would trap a fixed bottom
+  bar); a function form must spread `triggerProps` on its button, or the focus does not return to it after the menu
+  closes (Safari does not focus a clicked button).
   `ShaderBackground` needs the page background on `<html>` (a body background covers it); it draws two blobs
   (`--shell-background-blob-1` / `-2`) and a third and a fourth only while `--shell-background-blob-3` / `-4` are set
   (`blob3Opacity`, `blob4Opacity`); a host's no-WebGL picture reads the same variables.

@@ -1,6 +1,7 @@
 // The shell in a headless browser against `next start`: one navigation feeds the sidebar, the breadcrumbs and the
 // document title; the active entry, the rights predicate, the collapse (button, `[`, stored and restored after
-// hydration), the icon rail's flyout, the mobile menu, the folding breadcrumbs and RTL — without a hydration warning.
+// hydration), the icon rail's flyout, the mobile menu (drawer, and the bottom sheet from a host trigger), the ⌘B / Ctrl+B
+// shortcut, the folding breadcrumbs and RTL — without a hydration warning.
 // Browser: CHROME_PATH, else the installed Google Chrome (playwright channel "chrome"); no download.
 import { chromium } from 'playwright-core';
 
@@ -127,6 +128,14 @@ try {
     await sheet.waitFor({ timeout: 2_000 });
     report('the menu button opens the navigation dialog with the Main landmark and the footer', (await page.locator('[data-shell-menu-button]').getAttribute('aria-expanded')) === 'true' && (await sheet.getByRole('navigation', { name: 'Main' }).count()) === 1 && (await sheet.locator('#menu-footer').count()) === 1);
     report('the current entry is marked in the menu', (await sheet.locator('[aria-current="page"]').textContent())?.startsWith('Items'));
+    await settle(page, 600);
+    const startBox = await sheet.boundingBox();
+    report("mobileMenuSide 'start' (default): a drawer from the left edge, full height, no drag handle", startBox !== null && Math.round(startBox.x) === 0 && Math.round(startBox.height) === 800 && (await sheet.locator('[data-shell-mobile-menu-handle]').count()) === 0, JSON.stringify(startBox));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[data-shell-mobile-menu]'), null, { timeout: 2_000 }).catch(() => {});
+    report("'start': Escape closes the drawer and the focus returns to the menu button", (await page.getByRole('dialog').count()) === 0 && (await page.evaluate(() => document.activeElement?.hasAttribute('data-shell-menu-button'))) === true);
+    await button.click();
+    await sheet.waitFor({ timeout: 2_000 });
     await sheet.getByRole('link', { name: 'People' }).click();
     await page.waitForURL('**/shell/people');
     await page.waitForFunction(() => !document.querySelector('[data-shell-mobile-menu]'), null, { timeout: 2_000 }).catch(() => {});
@@ -139,6 +148,93 @@ try {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     report('phone: no sideways page scroll', !overflow);
     report('phone: no console error or hydration warning', problems.length === 0, problems.join(' | '));
+    await context.close();
+  }
+
+  // phone, bottom sheet: the host's own trigger in a bottom bar opens the menu as a bottom sheet; Escape, the scrim and
+  // a drag down close it; the focus stays inside and returns to the host's trigger; the top bar has no menu button
+  {
+    const { page, problems, context } = await openPage('/shell-bottom/items', { width: 390, height: 800 });
+    const trigger = page.locator('#bottom-menu-button');
+    const gone = () => page.waitForFunction(() => !document.querySelector('[data-shell-mobile-menu]'), null, { timeout: 2_000 }).catch(() => {});
+    const focusOnTrigger = () => page.evaluate(() => document.activeElement?.id === 'bottom-menu-button');
+    report('bottom: the top bar has no menu button, the host trigger carries the menu attributes', (await page.locator('header [data-shell-menu-button]').count()) === 0 && (await trigger.getAttribute('aria-haspopup')) === 'dialog' && (await trigger.getAttribute('aria-expanded')) === 'false');
+    await trigger.click();
+    const sheet = page.getByRole('dialog', { name: 'Navigation' });
+    await sheet.waitFor({ timeout: 2_000 });
+    await settle(page, 700);
+    const box = await sheet.boundingBox();
+    report('bottom: the trigger opens a sheet at the bottom edge, full width, at most 85 % high, with a drag handle', box !== null && Math.round(box.y + box.height) === 800 && Math.round(box.width) === 390 && box.height <= 800 * 0.85 + 1 && (await sheet.locator('[data-shell-mobile-menu-handle]').count()) === 1, JSON.stringify(box));
+    report('bottom: the trigger reports the open menu', (await trigger.getAttribute('aria-expanded')) === 'true' && (await trigger.getAttribute('aria-controls')) === (await sheet.getAttribute('id')));
+    // focus trap: Tab and Shift+Tab cycle inside the sheet
+    let inside = true;
+    for (let step = 0; step < 25; step++) {
+      await page.keyboard.press(step < 15 ? 'Tab' : 'Shift+Tab');
+      if (!(await page.evaluate(() => Boolean(document.activeElement?.closest('[data-shell-mobile-menu]'))))) inside = false;
+    }
+    report('bottom: the focus stays inside the sheet (Tab, Shift+Tab)', inside);
+    await page.keyboard.press('Escape');
+    await gone();
+    report('bottom: Escape closes it and the focus returns to the host trigger', (await page.getByRole('dialog').count()) === 0 && (await focusOnTrigger()) && (await trigger.getAttribute('aria-expanded')) === 'false');
+    // the scrim
+    await trigger.click();
+    await sheet.waitFor({ timeout: 2_000 });
+    await settle(page, 700);
+    const sheetTop = (await sheet.boundingBox())?.y ?? 0;
+    await page.mouse.click(195, Math.max(5, sheetTop / 2));
+    await gone();
+    report('bottom: a tap on the scrim closes it and the focus returns to the host trigger', (await page.getByRole('dialog').count()) === 0 && (await focusOnTrigger()));
+    // the drag handle: a short drag springs back, a long one closes
+    await trigger.click();
+    await sheet.waitFor({ timeout: 2_000 });
+    await settle(page, 700);
+    const handle = await sheet.locator('[data-shell-mobile-menu-handle]').boundingBox();
+    const drag = async (distance) => {
+      await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2 + distance, { steps: 6 });
+      await page.mouse.up();
+      await settle(page, 400);
+    };
+    await drag(20);
+    report('bottom: a short drag on the handle keeps it open', (await page.getByRole('dialog').count()) === 1);
+    await drag(200);
+    await gone();
+    report('bottom: a drag down on the handle closes it', (await page.getByRole('dialog').count()) === 0);
+    // a link closes it, as in the drawer
+    await trigger.click();
+    await sheet.waitFor({ timeout: 2_000 });
+    await sheet.getByRole('link', { name: 'People' }).click();
+    await page.waitForURL('**/shell-bottom/people');
+    await gone();
+    report('bottom: a followed link navigates and closes it', (await page.getByRole('dialog').count()) === 0);
+    report('bottom: no console error or hydration warning', problems.length === 0, problems.join(' | '));
+    await context.close();
+  }
+
+  // desktop, combination shortcut: ⌘B on Apple systems, Ctrl+B elsewhere, shown as key caps; not while typing
+  {
+    const { page, problems, context } = await openPage('/shell-bottom/items');
+    const apple = await page.evaluate(() => /mac|iphone|ipad|ipod/i.test(navigator.userAgentData?.platform || navigator.platform || ''));
+    const toggle = page.locator('[data-shell-collapse-toggle]');
+    const caps = await toggle.locator('[data-shell-shortcut] kbd').allTextContents();
+    report('the collapse row shows the combination as key caps for this platform', caps.join(' ') === (apple ? '⌘ B' : 'Ctrl B') && (await toggle.getAttribute('aria-keyshortcuts')) === (apple ? 'Meta+B' : 'Control+B'), caps.join(' '));
+    await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+    await page.keyboard.press('ControlOrMeta+b');
+    await settle(page);
+    report('ControlOrMeta+B collapses the sidebar', (await collapsedState(page)) === true);
+    await page.keyboard.press('[');
+    await settle(page);
+    report('the single key no longer toggles when a combination is set', (await collapsedState(page)) === true);
+    await page.focus('#page-input');
+    await page.keyboard.press('ControlOrMeta+b');
+    await settle(page);
+    report('ControlOrMeta+B in a text field does not toggle', (await collapsedState(page)) === true);
+    await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+    await page.keyboard.press('ControlOrMeta+b');
+    await settle(page);
+    report('ControlOrMeta+B expands it again', (await collapsedState(page)) === false);
+    report('combination shortcut: no console error or hydration warning', problems.length === 0, problems.join(' | '));
     await context.close();
   }
 

@@ -7,6 +7,7 @@
 #         lazily loaded ./notify-sonner section, and bundles for the browser (esbuild) without reaching an optional peer
 #         links rendered by blocks go through AdminUiProvider.linkComponent and keep sticky parameters (withStickyParams)
 #         the shell renders on the server from one navigation (sidebar, breadcrumbs, title) and never reaches ./shell-background
+#         the side menu's collapse row (shortcut key caps, classes, texts) and group caret (shell-side-menu-render.mjs)
 #         the optional props of 0.3.2 render on the server (options-render.mjs)
 #         the optional props of 0.3.3 render on the server (options-033-render.mjs)
 #         the optional props of 0.3.4 render on the server (options-034-render.mjs)
@@ -164,6 +165,8 @@ echo "── the shell on the server: one navigation for sidebar, breadcrumbs an
 node shell-render.mjs
 echo "── the shell options of 0.3.3 on the server: display context, menus, top bar, breadcrumbs, background props"
 node shell-options-render.mjs
+echo "── the side menu's override points on the server: collapse shortcut as key caps, collapse row classes and texts, group caret"
+node shell-side-menu-render.mjs
 echo "── the optional props of 0.3.2 on the server: language tabs, table, bulk bar, filter buttons, shell, segmented control"
 node options-render.mjs
 echo "── the optional props of 0.3.3 on the server: table surface, leading columns, edges, bulk labels, translatable counter"

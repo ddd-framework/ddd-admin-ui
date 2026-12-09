@@ -101,6 +101,16 @@ export interface ShellNavDisplay {
   railFlyoutActiveItemClassName?: string;
   /** Delay in ms before a rail icon's tooltip opens (default: the provider's `tooltipDelayMs`). */
   railTooltipDelayMs?: number;
+  /** Extra classes of a rail icon's tooltip (after the package's tooltip classes). */
+  railTooltipClassName?: string;
+  /** Extra classes of every group heading in a rail flyout (the group's own heading and nested groups' headings, as text or link). */
+  railFlyoutHeadingClassName?: string;
+  /** The rule under a flyout's heading (`true`, default); `false`: none. */
+  railFlyoutHeadingSeparator?: boolean;
+  /** Extra classes of the rule under a flyout's heading. */
+  railFlyoutHeadingSeparatorClassName?: string;
+  /** Extra classes of a group's caret in the list (the chevron; it turns while the group is open). */
+  groupCaretClassName?: string;
   /**
    * Extra props of every in-app link the shell draws through `ShellNavLink` (rows, rail, flyouts, mobile menu,
    * breadcrumbs, account entries): an object, or a function of the link's `{ key, href }` (a stable function). Passed to

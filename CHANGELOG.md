@@ -3,6 +3,47 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Added
+
+- **Side menu override points** (`./shell`). All optional; a host that sets none renders exactly as before (the server
+  HTML of the shell is unchanged).
+  - `collapseShortcut` also takes a combination with the platform's command key: `{ key: 'b', mod: true }` is ⌘B on
+    Apple systems and Ctrl+B elsewhere (`shift`, `alt` optional; a letter matches in either case and by its physical
+    key). The collapse row shows it as key caps (⌘ B / Ctrl B; Ctrl in the server HTML, ⌘ on Apple systems right after
+    hydration) and in `aria-keyshortcuts` (`Meta+B` / `Control+B`). The single-key form (`'['`, the default) works and
+    renders as before; neither form fires while typing (inputs, textareas, selects, editable regions) or in an open
+    dialog or menu. `useShellShortcut` and `ShellSidebar shortcut` take the same values.
+  - `sidebarToggleClassName` (the collapse row's button) and `sidebarToggleLabels` (`{ collapse, expand }`, type
+    `SidebarToggleLabels`; default the text keys `Collapse sidebar` / `Expand sidebar`); `toggleClassName` /
+    `toggleLabels` on `ShellSidebar`.
+  - `railTooltipClassName` (a rail icon's tooltip).
+  - `railFlyoutHeadingClassName` (every group heading in a rail flyout, as text or as link) and
+    `railFlyoutHeadingSeparator` (`false`: no rule under the heading) with `railFlyoutHeadingSeparatorClassName`.
+  - `navGroupCaretClassName` (a group's caret in the list; `groupCaretClassName` on `ShellNavDisplayProvider`).
+  - New exports: `createShellShortcutHandler`, `matchesShellShortcut`, `shellShortcutKeyCaps`, `shellShortcutAriaKeys`,
+    `isApplePlatformName`, `detectApplePlatform`, `useApplePlatform`; types `ShellShortcut`, `ShellShortcutCombination`,
+    `ShellShortcutKeyEvent`, `ShellShortcutModifierLabels`, `ShellShortcutHandlerOptions`, `SidebarToggleLabels`.
+  - **Phone menu as a bottom sheet**: `mobileMenuSide: 'start' | 'bottom'` (default
+    `'start'`, the drawer as before). `'bottom'` opens the navigation as a bottom sheet over the scrim with a drag handle
+    (a drag down closes it), at most 85 % high, padded by the safe-area insets; Escape, the scrim, the close button and
+    a followed link close it, the focus stays inside and returns to the trigger. `mobileMenuHandleClassName` styles
+    the handle (`side`, `handleClassName`, `returnFocusRef` on `ShellMobileMenu`).
+  - `mobileMenuButton`: the host's own trigger of the phone menu instead of the top bar's button, rendered at the
+    frame's root (e.g. in a fixed bottom bar): a button element, or a function of `{ open, toggle, triggerProps }`.
+    Without it the top bar's menu button stays. Types `ShellMobileMenuSide`, `ShellMobileMenuButton`,
+    `ShellMenuButtonRenderProps`, `ShellMenuTriggerProps`.
+  - Three new text keys for the key caps outside Apple systems: `Ctrl__keyboard`, `Shift__keyboard`, `Alt__keyboard`.
+    Host step: only for a combination shortcut, re-run the text export and translate them (German keyboards say Strg).
+
+### Fixed
+
+- **Phone menu: the focus returns to the menu button after closing** (`./shell`). The drawer's documentation promised
+  it, but the focus fell back to the page body (Radix's modal content focuses its own trigger, which the shell does not
+  use). `AppShell` now hands its menu button (or the host's `mobileMenuButton`) to the menu as `returnFocusRef`;
+  `ShellMenuButton` takes a `ref`. A `ShellMobileMenu` used alone passes `returnFocusRef` for the same.
+
 ## 0.15.3
 
 ### Added

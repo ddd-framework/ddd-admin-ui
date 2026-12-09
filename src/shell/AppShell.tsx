@@ -1,6 +1,7 @@
 'use client';
 
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { Slot } from 'radix-ui';
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { useTranslate } from '../i18n/useTranslate.ts';
 import {
@@ -24,10 +25,17 @@ import {
   type UseEntityLabel,
 } from './shellContext.ts';
 import { ShellDocumentTitle, type ShellDocumentTitleProps } from './ShellDocumentTitle.tsx';
-import { ShellMenuButton, ShellMobileMenu } from './ShellMobileMenu.tsx';
-import { ShellSidebar } from './ShellSidebar.tsx';
+import {
+  ShellMenuButton,
+  type ShellMenuTriggerProps,
+  ShellMobileMenu,
+  type ShellMobileMenuButton,
+  type ShellMobileMenuSide,
+} from './ShellMobileMenu.tsx';
+import { ShellSidebar, type SidebarToggleLabels } from './ShellSidebar.tsx';
 import { ShellTopBar } from './ShellTopBar.tsx';
 import { SIDEBAR_COLLAPSED_STORAGE_KEY, type SidebarCollapsedStorageValues, useSidebarCollapsed } from './useSidebarCollapsed.ts';
+import type { ShellShortcut } from './shellShortcut.ts';
 import { type ShellShortcutOptions, SIDEBAR_SHORTCUT_KEY, useShellShortcut } from './useShellShortcut.ts';
 
 export interface ShellNavigationProviderProps<TEntity extends string = string> {
@@ -108,8 +116,16 @@ export interface AppShellProps<TEntity extends string = string> {
 
   /** localStorage key of the collapsed sidebar (one per area). */
   collapsedStorageKey?: string;
-  /** The key toggling the sidebar (default `[`); `null`: no shortcut. */
-  collapseShortcut?: string | null;
+  /**
+   * The shortcut toggling the sidebar: a single key without Ctrl / ⌘ / Alt (default `'['`) or a combination with the
+   * platform's command key (`{ key: 'b', mod: true }`: ⌘B on Apple systems, Ctrl+B elsewhere; `shift`, `alt` optional),
+   * shown as key caps on the collapse row; `null`: no shortcut. Never fires while typing or in an open dialog or menu.
+   */
+  collapseShortcut?: ShellShortcut | null;
+  /** Extra classes of the sidebar's collapse row (its button, after the package's row classes). */
+  sidebarToggleClassName?: string;
+  /** The collapse row's texts (`{ collapse, expand }`); absent: "Collapse sidebar" / "Expand sidebar". */
+  sidebarToggleLabels?: SidebarToggleLabels;
   /** The navigation landmarks' name (default "Main"). */
   navigationLabel?: string;
   className?: string;
@@ -204,6 +220,16 @@ export interface AppShellProps<TEntity extends string = string> {
   railFlyoutActiveItemClassName?: string;
   /** Delay in ms before a rail icon's tooltip opens (default: the provider's `tooltipDelayMs`). */
   railTooltipDelayMs?: number;
+  /** Extra classes of a rail icon's tooltip. */
+  railTooltipClassName?: string;
+  /** Extra classes of every group heading in a rail flyout (the group's own and nested ones, as text or link). */
+  railFlyoutHeadingClassName?: string;
+  /** The rule under a rail flyout's heading (`true`, default); `false`: none. */
+  railFlyoutHeadingSeparator?: boolean;
+  /** Extra classes of the rule under a rail flyout's heading. */
+  railFlyoutHeadingSeparatorClassName?: string;
+  /** Extra classes of a group's caret (the chevron) in the list. */
+  navGroupCaretClassName?: string;
   /**
    * Extra props of every in-app link of the shell (rows, rail, flyouts, mobile menu, breadcrumbs, account entries),
    * passed to the host's link component: `{ prefetch: false }`, or a function of `{ key, href }` (stable). An item's own
@@ -220,6 +246,21 @@ export interface AppShellProps<TEntity extends string = string> {
   mobileMenuFooterClassName?: string;
   /** A description of the mobile menu for assistive technology (its `aria-describedby`). */
   mobileMenuDescription?: ReactNode;
+  /**
+   * How the menu opens below `lg`: `start` (default) a drawer from the inline-start edge; `bottom` a bottom sheet over a
+   * scrim with a drag handle (a drag down, Escape, the scrim and the close button close it), clear of the safe-area
+   * insets, the focus kept inside and returned to the trigger.
+   */
+  mobileMenuSide?: ShellMobileMenuSide;
+  /** Extra classes of the bottom sheet's drag handle. */
+  mobileMenuHandleClassName?: string;
+  /**
+   * The host's own trigger of the phone menu instead of the top bar's menu button, rendered at the frame's root (not
+   * inside the top bar) so the host can place it, e.g. in a fixed bottom bar: a button element (it toggles the menu
+   * and gets its attributes) or a function of `{ open, toggle, triggerProps }` (spread `triggerProps` on the button).
+   * Absent: the top bar's menu button.
+   */
+  mobileMenuButton?: ShellMobileMenuButton;
   children: ReactNode;
 }
 
@@ -295,12 +336,22 @@ export const AppShell = <TEntity extends string = string>({
   railFlyoutItemClassName,
   railFlyoutActiveItemClassName,
   railTooltipDelayMs,
+  railTooltipClassName,
+  railFlyoutHeadingClassName,
+  railFlyoutHeadingSeparator,
+  railFlyoutHeadingSeparatorClassName,
+  navGroupCaretClassName,
+  sidebarToggleClassName,
+  sidebarToggleLabels,
   navLinkProps,
   mobileMenuOverlayClassName,
   mobileMenuCloseButton,
   mobileMenuNavClassName,
   mobileMenuFooterClassName,
   mobileMenuDescription,
+  mobileMenuSide = 'start',
+  mobileMenuHandleClassName,
+  mobileMenuButton,
   children,
   ...rootAttributes
 }: AppShellProps<TEntity>) => {
@@ -311,6 +362,11 @@ export const AppShell = <TEntity extends string = string>({
   const toggleCollapsed = useCallback(() => setCollapsed(), [setCollapsed]);
   useShellShortcut(collapseShortcut, toggleCollapsed, collapseShortcutOptions);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const toggleMobileMenu = useCallback(() => setMobileOpen(open => !open), []);
+  const mobileTriggerRef = useRef<HTMLElement | null>(null);
+  const setMobileTrigger = useCallback((element: HTMLElement | null) => {
+    mobileTriggerRef.current = element;
+  }, []);
   // the collapsed state for elements outside the frame (after hydration, like the frame's own attribute)
   useEffect(() => {
     onCollapsedChange?.(collapsed);
@@ -342,6 +398,11 @@ export const AppShell = <TEntity extends string = string>({
       railFlyoutItemClassName,
       railFlyoutActiveItemClassName,
       railTooltipDelayMs,
+      railTooltipClassName,
+      railFlyoutHeadingClassName,
+      railFlyoutHeadingSeparator,
+      railFlyoutHeadingSeparatorClassName,
+      groupCaretClassName: navGroupCaretClassName,
       linkProps: navLinkProps,
     }),
     [
@@ -364,6 +425,11 @@ export const AppShell = <TEntity extends string = string>({
       railFlyoutItemClassName,
       railFlyoutActiveItemClassName,
       railTooltipDelayMs,
+      railTooltipClassName,
+      railFlyoutHeadingClassName,
+      railFlyoutHeadingSeparator,
+      railFlyoutHeadingSeparatorClassName,
+      navGroupCaretClassName,
       navLinkProps,
     ]
   );
@@ -404,7 +470,17 @@ export const AppShell = <TEntity extends string = string>({
         {background}
         <ShellTopBar
           banner={banner}
-          menuButton={<ShellMenuButton open={mobileOpen} onOpenChange={setMobileOpen} controls={mobileMenuId} className={menuButtonClassName} />}
+          menuButton={
+            mobileMenuButton === undefined ? (
+              <ShellMenuButton
+                ref={setMobileTrigger}
+                open={mobileOpen}
+                onOpenChange={setMobileOpen}
+                controls={mobileMenuId}
+                className={menuButtonClassName}
+              />
+            ) : null
+          }
           brand={brand}
           start={topBarStart}
           breadcrumbs={breadcrumbs === true ? <ShellBreadcrumbs foldWidths={breadcrumbFoldWidths} /> : breadcrumbs === false ? null : breadcrumbs}
@@ -427,6 +503,8 @@ export const AppShell = <TEntity extends string = string>({
           footer={sidebarFooter}
           navClassName={sidebarNavClassName}
           className={sidebarClassName}
+          toggleClassName={sidebarToggleClassName}
+          toggleLabels={sidebarToggleLabels}
           {...sidebarAttributes}
         />
         <ShellMobileMenu
@@ -446,7 +524,26 @@ export const AppShell = <TEntity extends string = string>({
           navClassName={mobileMenuNavClassName}
           footerClassName={mobileMenuFooterClassName}
           description={mobileMenuDescription}
+          side={mobileMenuSide}
+          handleClassName={mobileMenuHandleClassName}
+          returnFocusRef={mobileTriggerRef}
         />
+        {mobileMenuButton !== undefined &&
+          (() => {
+            const triggerProps: ShellMenuTriggerProps = {
+              ref: setMobileTrigger,
+              'aria-haspopup': 'dialog',
+              'aria-expanded': mobileOpen,
+              'aria-controls': mobileOpen ? mobileMenuId : undefined,
+              'data-shell-menu-button': '',
+            };
+            if (typeof mobileMenuButton === 'function') return mobileMenuButton({ open: mobileOpen, toggle: toggleMobileMenu, triggerProps });
+            return (
+              <Slot.Root {...triggerProps} onClick={toggleMobileMenu}>
+                {mobileMenuButton}
+              </Slot.Root>
+            );
+          })()}
         <div data-shell-content="">
           {contentElement === 'div' ? (
             <div {...contentAttributes} id={mainId} tabIndex={-1} className={cn('w-full outline-none', contentClassName)} style={contentStyle}>

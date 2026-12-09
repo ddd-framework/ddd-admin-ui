@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+
+import { detectApplePlatform, matchesShellShortcut, type ShellShortcut } from './shellShortcut.ts';
 
 /** The key that collapses / expands the desktop sidebar (⌘B is bold in text editors). */
 export const SIDEBAR_SHORTCUT_KEY = '[';
@@ -13,6 +15,7 @@ export const SHELL_SHORTCUT_IGNORED_SELECTOR =
   'input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="textbox"], [role="combobox"], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]';
 
 const isIgnoredTarget = (target: EventTarget | null, extraSelector?: string): boolean =>
+  typeof Element !== 'undefined' &&
   target instanceof Element &&
   ((target instanceof HTMLElement && target.isContentEditable) ||
     target.closest(extraSelector ? `${SHELL_SHORTCUT_IGNORED_SELECTOR}, ${extraSelector}` : SHELL_SHORTCUT_IGNORED_SELECTOR) !== null);
@@ -24,33 +27,65 @@ export interface ShellShortcutOptions {
   ignoreSelector?: string;
 }
 
+/** The options of `createShellShortcutHandler`: those of the hook, and the platform (default: read per key press). */
+export interface ShellShortcutHandlerOptions extends ShellShortcutOptions {
+  /** `true`: `mod` is ⌘; `false`: Ctrl; absent: read from the browser on each key press. */
+  apple?: boolean;
+}
+
 /**
- * A single-key shortcut on `document` for the desktop shell: calls `onPress` for `key` without a modifier, ignored while
- * typing (inputs, textareas, selects, editable regions), inside an open dialog or menu, on auto-repeat, when another
- * handler already took the event, and below the desktop breakpoint (the sidebar is not shown there). `null` turns it
- * off. Prevents the default when it acts. `options`: another media query (`media`, `null`: every width) and more ignored
- * places (`ignoreSelector`).
+ * The `keydown` listener of `useShellShortcut`, without React: calls `onPress` when the event is `shortcut`, not on
+ * auto-repeat, not when another handler already took it, not while typing (inputs, textareas, selects, editable
+ * regions) or inside an open dialog or menu, and only under `media` (default `SHELL_DESKTOP_QUERY`; `null`: every
+ * width). Prevents the default when it acts.
  */
-export const useShellShortcut = (key: string | null, onPress: () => void, options: ShellShortcutOptions = {}): void => {
+export const createShellShortcutHandler = (
+  shortcut: ShellShortcut,
+  onPress: () => void,
+  options: ShellShortcutHandlerOptions = {}
+): ((event: KeyboardEvent) => void) => {
   const media = options.media === undefined ? SHELL_DESKTOP_QUERY : options.media;
-  const { ignoreSelector } = options;
+  const { ignoreSelector, apple } = options;
+  return (event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.repeat) return;
+    if (!matchesShellShortcut(event, shortcut, apple ?? detectApplePlatform())) return;
+    if (isIgnoredTarget(event.target, ignoreSelector)) return;
+    if (media !== null && !window.matchMedia(media).matches) return;
+    event.preventDefault();
+    onPress();
+  };
+};
+
+/**
+ * A shortcut on `document` for the desktop shell: a single key without a modifier (`'['`) or a combination with the
+ * platform's command key (`{ key: 'b', mod: true }`: ⌘B on Apple systems, Ctrl+B elsewhere; `shift`, `alt` optional).
+ * Calls `onPress`, ignored while typing (inputs, textareas, selects, editable regions), inside an open dialog or menu,
+ * on auto-repeat, when another handler already took the event, and below the desktop breakpoint (the sidebar is not
+ * shown there). `null` turns it off. Prevents the default when it acts. `options`: another media query (`media`, `null`:
+ * every width) and more ignored places (`ignoreSelector`).
+ */
+export const useShellShortcut = (shortcut: ShellShortcut | null, onPress: () => void, options: ShellShortcutOptions = {}): void => {
+  const { media, ignoreSelector } = options;
   // the latest callback without re-subscribing on every render
   const onPressRef = useRef(onPress);
   useEffect(() => {
     onPressRef.current = onPress;
   }, [onPress]);
+  // a combination written inline is a new object on every render: subscribe by its content
+  const shortcutKey = shortcut === null ? null : JSON.stringify(shortcut);
 
   useEffect(() => {
-    if (key === null) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== key || event.defaultPrevented || event.repeat) return;
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (isIgnoredTarget(event.target, ignoreSelector)) return;
-      if (media !== null && !window.matchMedia(media).matches) return;
-      event.preventDefault();
-      onPressRef.current();
-    };
+    if (shortcutKey === null) return;
+    const handleKeyDown = createShellShortcutHandler(JSON.parse(shortcutKey) as ShellShortcut, () => onPressRef.current(), { media, ignoreSelector });
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [key, media, ignoreSelector]);
+  }, [shortcutKey, media, ignoreSelector]);
 };
+
+const subscribeToNothing = () => () => {};
+
+/**
+ * Whether the browser runs on an Apple system, for showing ⌘ instead of Ctrl: `false` on the server and while hydrating
+ * (the server HTML shows Ctrl), the browser's answer right after.
+ */
+export const useApplePlatform = (): boolean => useSyncExternalStore(subscribeToNothing, detectApplePlatform, () => false);
