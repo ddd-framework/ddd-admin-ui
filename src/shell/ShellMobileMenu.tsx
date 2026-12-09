@@ -112,6 +112,9 @@ export interface ShellMobileMenuProps {
   returnFocusRef?: RefObject<HTMLElement | null>;
 }
 
+// the slide in and out stays off with reduced motion (the scrim still fades); per state, as specific as the slide
+const MENU_MOTION_CLASS = 'motion-reduce:data-[state=open]:animate-none motion-reduce:data-[state=closed]:animate-none';
+
 const BOTTOM_SHEET_CLASS =
   'max-h-[85svh] gap-0 rounded-t-2xl bg-card p-0 pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] lg:hidden';
 
@@ -204,7 +207,9 @@ export const ShellMobileMenu = ({
         // navigation chrome: a navigation closes it, so the navigation guard does not count it as an open overlay
         overlayKind={null}
         data-shell-mobile-menu-side={bottom ? 'bottom' : undefined}
-        className={cn(bottom ? BOTTOM_SHEET_CLASS : 'w-72 gap-0 bg-card p-0 lg:hidden', className)}
+        // a modal dialog for assistive technology too (Radix hides the rest of the page, but sets no aria-modal)
+        aria-modal
+        className={cn(bottom ? BOTTOM_SHEET_CLASS : 'w-72 gap-0 bg-card p-0 lg:hidden', MENU_MOTION_CLASS, className)}
         overlayClassName={overlayClassName}
         showCloseButton={closeButton === undefined}
         {...(returnFocusRef

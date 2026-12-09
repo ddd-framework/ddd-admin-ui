@@ -43,13 +43,16 @@ export const detectApplePlatform = (): boolean => {
 
 const isSingleLetterOrDigit = (key: string): boolean => /^[a-z0-9]$/i.test(key);
 
-// the physical key of a letter or digit: ⌥ changes `event.key` on Apple systems (⌥B is ∫), a non-Latin layout too
+// the physical key of a letter or digit: ⌥ changes `event.key` on Apple systems (⌥B is ∫), a non-Latin layout too.
+// Read only when the layout produced no Latin letter or digit: on Dvorak the physical B key types X, and Ctrl+X there
+// must stay Cut, not the shortcut.
 const codeOf = (key: string): string | null =>
   /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : /^[0-9]$/.test(key) ? `Digit${key}` : null;
 
 /**
  * Whether a key event is the shortcut. A single key (a string): `event.key` exactly, without Ctrl, ⌘ or Alt (Shift is not
- * read). A combination: the key (a letter in either case, or its physical key) and exactly the asked
+ * read). A combination: the key (a letter in either case, or its physical key when the layout typed no Latin letter or
+ * digit, as with ⌥ on Apple systems or a Cyrillic layout) and exactly the asked
  * modifiers — `mod` is ⌘ without Ctrl on Apple systems and Ctrl without ⌘ elsewhere.
  */
 export const matchesShellShortcut = (event: ShellShortcutKeyEvent, shortcut: ShellShortcut, apple: boolean): boolean => {
@@ -58,7 +61,7 @@ export const matchesShellShortcut = (event: ShellShortcutKeyEvent, shortcut: She
   const sameKey =
     event.key === key ||
     (isSingleLetterOrDigit(key) && event.key.toLowerCase() === key.toLowerCase()) ||
-    (codeOf(key) !== null && event.code === codeOf(key));
+    (codeOf(key) !== null && !isSingleLetterOrDigit(event.key) && event.code === codeOf(key));
   if (!sameKey) return false;
   const modPressed = apple ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
   const noCommandKey = !event.metaKey && !event.ctrlKey;

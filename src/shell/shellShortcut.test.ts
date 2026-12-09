@@ -43,6 +43,15 @@ describe('matchesShellShortcut: a combination with mod', () => {
     assert.equal(matchesShellShortcut(press('b', { ctrlKey: true, altKey: true }), MOD_B, false), false);
   });
 
+  it('does not take another letter on the same physical key (Dvorak: KeyB types x, Ctrl+X stays Cut)', () => {
+    assert.equal(matchesShellShortcut({ ...press('x', { ctrlKey: true }), code: 'KeyB' }, MOD_B, false), false);
+    assert.equal(matchesShellShortcut({ ...press('b', { ctrlKey: true }), code: 'KeyN' }, MOD_B, false), true);
+  });
+
+  it('matches the physical key on a non-Latin layout', () => {
+    assert.equal(matchesShellShortcut({ ...press('b', { ctrlKey: true }), key: 'и' }, MOD_B, false), true);
+  });
+
   it('matches the physical key when ⌥ changes the character', () => {
     // ⌥⌘B on a Mac reports `∫`
     assert.equal(matchesShellShortcut({ ...press('b', { metaKey: true, altKey: true }), key: '∫' }, { key: 'b', mod: true, alt: true }, true), true);

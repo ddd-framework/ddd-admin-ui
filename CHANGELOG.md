@@ -7,11 +7,12 @@ is in 0.x.
 
 ### Added
 
-- **Side menu override points** (`./shell`). All optional; a host that sets none renders exactly as before (the server
-  HTML of the shell is unchanged).
+- **Side menu override points** (`./shell`). All optional; a host that sets none renders as before (the server HTML of
+  the shell is the same apart from the generated `useId` values, which a byte-for-byte HTML snapshot of a host sees).
   - `collapseShortcut` also takes a combination with the platform's command key: `{ key: 'b', mod: true }` is ⌘B on
-    Apple systems and Ctrl+B elsewhere (`shift`, `alt` optional; a letter matches in either case and by its physical
-    key). The collapse row shows it as key caps (⌘ B / Ctrl B; Ctrl in the server HTML, ⌘ on Apple systems right after
+    Apple systems and Ctrl+B elsewhere (`shift`, `alt` optional; a letter matches in either case, and by its physical
+    key when the layout types no Latin letter or digit: ⌥ on Apple systems, a Cyrillic layout; Ctrl+X on Dvorak stays
+    Cut). The collapse row shows it as key caps (⌘ B / Ctrl B; Ctrl in the server HTML, ⌘ on Apple systems right after
     hydration) and in `aria-keyshortcuts` (`Meta+B` / `Control+B`). The single-key form (`'['`, the default) works and
     renders as before; neither form fires while typing (inputs, textareas, selects, editable regions) or in an open
     dialog or menu. `useShellShortcut` and `ShellSidebar shortcut` take the same values.
@@ -39,6 +40,9 @@ is in 0.x.
 
 ### Fixed
 
+- **Phone menu: no slide with reduced motion, and `aria-modal`** (`./shell`). The drawer and the bottom sheet no longer
+  slide in or out under `prefers-reduced-motion: reduce` (the scrim still fades); the menu's dialog carries
+  `aria-modal="true"`.
 - **Phone menu: the focus returns to the menu button after closing** (`./shell`). The drawer's documentation promised
   it, but the focus fell back to the page body (Radix's modal content focuses its own trigger, which the shell does not
   use). `AppShell` now hands its menu button (or the host's `mobileMenuButton`) to the menu as `returnFocusRef`;

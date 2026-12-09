@@ -1264,8 +1264,8 @@ const useEntityLabel: UseEntityLabel<'item'> = ({ id }) => { const query = useIt
   remembered in localStorage per `collapsedStorageKey`, applied right after hydration (the server renders the full
   column). The rail shows groups as flyout menus. `collapseShortcut` takes another single key (`']'`) or a
   combination with the platform's command key: `{ key: 'b', mod: true }` is ⌘B on Apple systems and Ctrl+B elsewhere
-  (`shift`, `alt` optional; a letter matches in either case and by its physical key, so ⌥ or another layout still
-  hits it). The collapse row shows it as key caps (⌘ B / Ctrl B; the server HTML and the first paint show Ctrl, Apple
+  (`shift`, `alt` optional; a letter matches in either case, and by its physical key when the layout types no Latin
+  letter or digit, so ⌥ or a Cyrillic layout still hits it while Ctrl+X on Dvorak stays Cut). The collapse row shows it as key caps (⌘ B / Ctrl B; the server HTML and the first paint show Ctrl, Apple
   systems switch to ⌘ right after hydration; Ctrl, Shift and Alt are text keys `Ctrl__keyboard`, `Shift__keyboard`,
   `Alt__keyboard`) and in `aria-keyshortcuts` (`Meta+B` / `Control+B`). Like the single key it never fires while
   typing (inputs, textareas, selects, editable regions) or in an open dialog or menu. `useShellShortcut` takes the

@@ -212,6 +212,24 @@ try {
     await context.close();
   }
 
+  // phone, bottom sheet: a modal dialog named by its title; with reduced motion it does not slide
+  {
+    const { page, problems, context } = await openPage('/shell-bottom/items', { width: 390, height: 800 });
+    await page.locator('#bottom-menu-button').click();
+    const sheet = page.getByRole('dialog', { name: 'Navigation' });
+    await sheet.waitFor({ timeout: 2_000 });
+    report('bottom: the sheet is a modal dialog labelled by its title', (await sheet.getAttribute('aria-modal')) === 'true' && (await sheet.getAttribute('aria-labelledby')) !== null);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[data-shell-mobile-menu]'), null, { timeout: 2_000 }).catch(() => {});
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('#bottom-menu-button').click();
+    await sheet.waitFor({ timeout: 2_000 });
+    const animation = await sheet.evaluate((element) => getComputedStyle(element).animationName);
+    report('bottom: no slide with reduced motion', animation === 'none', animation);
+    report('bottom (modal, reduced motion): no console error or hydration warning', problems.length === 0, problems.join(' | '));
+    await context.close();
+  }
+
   // desktop, combination shortcut: ⌘B on Apple systems, Ctrl+B elsewhere, shown as key caps; not while typing
   {
     const { page, problems, context } = await openPage('/shell-bottom/items');
