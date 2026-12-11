@@ -18,6 +18,11 @@ describe('the upload tray follows the scan state of the uploaded file', () => {
     assert.equal(uploadedFileScanStateOf(fileOf(1, { scanStatus: 'FAILED' })), 'failed');
   });
 
+  it('never calls a file released whose state it does not know', () => {
+    assert.equal(uploadedFileScanStateOf(fileOf(1, { scanStatus: 'QUARANTINED' as FileView['scanStatus'] })), 'checking');
+    assert.equal(uploadedFileScanStateOf(fileOf(1, { scanStatus: undefined as unknown as FileView['scanStatus'] })), 'checking');
+  });
+
   it('judges an upload that became a new version by that version', () => {
     assert.equal(uploadedFileScanStateOf(fileOf(1, { scanStatus: 'CLEAN', hasPendingVersion: true })), 'checking');
     assert.equal(uploadedFileScanStateOf(fileOf(1, { scanStatus: 'CLEAN', newestVersionStatus: 'PENDING' })), 'checking');

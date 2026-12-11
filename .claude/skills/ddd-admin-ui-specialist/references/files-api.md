@@ -143,7 +143,7 @@ being checked, released, blocked (malware or a type the area refuses), check fai
 upload's answer. `FileManager` passes it from `useUploadedFileViews(uploads.items, files.items)`: the open list's rows,
 refreshed by the adapter's own polling (no polling of the tray); a file of another folder keeps its last view. Pure
 parts: `uploadedFileScanStateOf(file)` (`UploadedFileScanState`: an upload that became a new version is judged by that
-version) and `mergeUploadedFileViews(previous, uploadedFileIds, listedFiles)` (`UploadedFileViews`, empty
+version; only `CLEAN` and `SKIPPED` read as released, a state the package does not know as being checked) and `mergeUploadedFileViews(previous, uploadedFileIds, listedFiles)` (`UploadedFileViews`, empty
 `NO_UPLOADED_FILE_VIEWS`). A host that mounts `UploadTray` on its own passes `currentFileOf` from its list.
 
 ## Trash over every area (0.14.0)

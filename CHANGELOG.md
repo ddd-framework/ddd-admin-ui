@@ -13,7 +13,8 @@ is in 0.x.
   `blocked`, `check failed`, context `upload-status`; the icon turns red for blocked and failed). New: `UploadTray`
   prop `currentFileOf`, `useUploadedFileViews`, `uploadedFileScanStateOf`, `mergeUploadedFileViews`. No host step
   (a host that mounts `UploadTray` on its own passes `currentFileOf` to get the same; re-run the text export for the new
-  texts).
+  texts). A scan state the package does not know reads as being checked, never as released (added by the knowledge
+  pass).
 
 ## 0.16.0
 

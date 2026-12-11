@@ -13,6 +13,7 @@ export const NO_UPLOADED_FILE_VIEWS: UploadedFileViews = new Map();
 /**
  * The scan state of an uploaded file. An upload that became a new version is judged by that version
  * (`newestVersionStatus` / `hasPendingVersion`): the file's current version stays released while the new one is checked.
+ * Only `CLEAN` and `SKIPPED` read as released; a state the package does not know reads as still being checked.
  */
 export const uploadedFileScanStateOf = (
   file: Pick<FileView, 'scanStatus' | 'hasPendingVersion' | 'newestVersionStatus'>
@@ -33,8 +34,12 @@ export const uploadedFileScanStateOf = (
       return 'blocked';
     case 'FAILED':
       return 'failed';
-    default:
+    case 'CLEAN':
+    case 'SKIPPED':
       return 'released';
+    default:
+      // a state this version does not know is never called released
+      return 'checking';
   }
 };
 
