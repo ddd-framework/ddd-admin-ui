@@ -343,6 +343,9 @@ export {
 } from './uploadConflicts.ts';
 export type { UploadConflict, UploadConflictDecisions } from './uploadConflicts.ts';
 export { UPLOAD_CONCURRENCY, useFileUploadQueue } from './useFileUploadQueue.ts';
+export { mergeUploadedFileViews, NO_UPLOADED_FILE_VIEWS, uploadedFileScanStateOf } from './uploadedFileStates.ts';
+export type { UploadedFileScanState, UploadedFileViews } from './uploadedFileStates.ts';
+export { useUploadedFileViews } from './useUploadedFileViews.ts';
 export type { FileUploadQueue, UploadItem, UploadItemStatus, UploadTarget, UseFileUploadQueueOptions } from './useFileUploadQueue.ts';
 export { isUploadAborted, UploadError, uploadErrorMessage, uploadWithProgress } from './uploadWithProgress.ts';
 export type { UploadFailure, UploadProgressCallbacks, UploadRequest, UploadTransport } from './uploadWithProgress.ts';

@@ -3,6 +3,18 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Fixed
+
+- **The upload tray follows the scan state of the uploaded file** (`./files`). A finished upload's line said "being
+  checked" for good, also after the file's row showed it released. It now reads the file as the list shows it (the
+  adapter's list polling, no polling of its own) and says released, blocked or check failed (new texts `released`,
+  `blocked`, `check failed`, context `upload-status`; the icon turns red for blocked and failed). New: `UploadTray`
+  prop `currentFileOf`, `useUploadedFileViews`, `uploadedFileScanStateOf`, `mergeUploadedFileViews`. No host step
+  (a host that mounts `UploadTray` on its own passes `currentFileOf` to get the same; re-run the text export for the new
+  texts).
+
 ## 0.16.0
 
 ### Added

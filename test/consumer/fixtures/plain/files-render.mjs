@@ -1,10 +1,10 @@
 // The ./files manager (server render) on the sample payloads of ./showcase through the static adapter: folders before
 // files, the table's columns follow the capabilities (links only with `links`, the trash node only with `trash`), the
 // scan badge of a file being checked, the working-copy badge, the quota pill, and WriteAccessProvider disables the
-// upload with its reason.
+// upload with its reason; the upload tray's done line follows the scan state of the uploaded file's row.
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createStaticFileManagerAdapter, FileManager, FilePreview, ImagePreview } from '@mgamadeus/ddd-admin-ui/files';
+import { createStaticFileManagerAdapter, FileManager, FilePreview, ImagePreview, UploadTray } from '@mgamadeus/ddd-admin-ui/files';
 import { WriteAccessProvider } from '@mgamadeus/ddd-admin-ui/logic';
 import { AdminUiProvider } from '@mgamadeus/ddd-admin-ui/provider';
 import { showcaseFilesData } from '@mgamadeus/ddd-admin-ui/showcase';
@@ -97,6 +97,27 @@ checks.push(['files: a vector picture has the zoom buttons', vectorPicture.inclu
 checks.push(['files: a vector file without a sanitised copy has no preview', vectorWithoutCopy.includes('SVG graphic files have no preview here') && !/<img\b/.test(vectorWithoutCopy)]);
 checks.push(['files: the server render of a vector file shows nothing of the file', !/<(img|object|iframe|embed)\b/i.test(vectorWithCopy) && !vectorWithCopy.includes(pictureUrl)]);
 checks.push(['files: no preview asks the release gate before the browser runs', gateCalls.length === 0]);
+
+// the upload tray: an upload answered in the scanning state, then its row released or blocked
+const uploadedFile = { id: 41, name: 'Offer.pdf', isFolder: false, scanStatus: 'PENDING' };
+const uploadQueue = {
+  items: [{ id: 'u1', file: { name: 'Offer.pdf', size: 1024 }, family: 'pdf', target: { areaKey: 'marketing', folderId: null, label: 'Marketing', links: [] }, status: 'done', loaded: 1024, error: null, result: uploadedFile, resolution: null }],
+  activeCount: 0,
+  add: () => {},
+  cancel: () => {},
+  retry: () => {},
+  dismiss: () => {},
+  clearFinished: () => {},
+};
+const trayWith = rowFile => render(h(UploadTray, { queue: uploadQueue, currentFileOf: fileId => (String(fileId) === '41' ? rowFile : undefined) }));
+const trayScanning = render(h(UploadTray, { queue: uploadQueue }));
+const trayReleased = trayWith({ ...uploadedFile, scanStatus: 'CLEAN' });
+const trayBlocked = trayWith({ ...uploadedFile, scanStatus: 'BLOCKED' });
+const trayFailed = trayWith({ ...uploadedFile, scanStatus: 'FAILED' });
+checks.push(['files: the tray says "being checked" for an upload in its scan', trayScanning.includes('being checked')]);
+checks.push(['files: the tray says "released" once the row is released', trayReleased.includes('released') && !trayReleased.includes('being checked')]);
+checks.push(['files: the tray says "blocked" once the row is blocked', trayBlocked.includes('blocked') && !trayBlocked.includes('being checked')]);
+checks.push(['files: the tray says "check failed" once the check failed', trayFailed.includes('check failed') && !trayFailed.includes('being checked')]);
 
 let failed = false;
 for (const [label, passed] of checks) {

@@ -8,14 +8,23 @@ import { useTranslate } from '../i18n/useTranslate.ts';
 import { Button } from '../primitives/button.tsx';
 import { cn } from '../primitives/cn.ts';
 import { FileFamilyIcon } from './FileFamilyIcon.tsx';
-import { formatBytes } from './fileView.ts';
+import { type FileItemId, type FileView, formatBytes } from './fileView.ts';
+import { type UploadedFileScanState, uploadedFileScanStateOf } from './uploadedFileStates.ts';
 import { UPLOAD_TRAY_CLASS, uploadTrayStatusLineClassOf } from './uploadTrayLayout.ts';
 import type { FileUploadQueue, UploadItem } from './useFileUploadQueue.ts';
 
 export interface UploadTrayProps {
   queue: FileUploadQueue;
-  /** Uploads are checked for malware after the upload (the done line says "being checked"). Default `true`. */
+  /**
+   * Uploads are checked for malware after the upload: the done line names the check's state (being checked, released,
+   * blocked, check failed). Default `true`.
+   */
   scansUploads?: boolean;
+  /**
+   * The uploaded file as the list shows it now (the same data as its row and scan badge); the done line follows its
+   * scan state. Without it, or for a file the list has not shown, the line reads the upload's answer.
+   */
+  currentFileOf?: (fileId: FileItemId) => FileView | undefined;
   className?: string;
 }
 
@@ -30,7 +39,27 @@ const resolutionLabel = (item: UploadItem, t: TranslateFn): string =>
       ? t('as “%name%”', { context: 'upload-status', replacements: { name: item.resolution.name } })
       : '';
 
-const StatusLine = ({ item, scansUploads }: { item: UploadItem; scansUploads: boolean }) => {
+/** The scan state of a finished upload: its file as the list shows it, else the upload's answer (null: not done). */
+const scanStateOf = (item: UploadItem, currentFileOf?: (fileId: FileItemId) => FileView | undefined): UploadedFileScanState | null => {
+  if (item.status !== 'done' || !item.result) return null;
+  return uploadedFileScanStateOf(currentFileOf?.(item.result.id) ?? item.result);
+};
+
+const ScanStateText = ({ scanState }: { scanState: UploadedFileScanState | null }) => {
+  const { t } = useTranslate();
+  switch (scanState) {
+    case 'released':
+      return <span className="text-success">{t('released', { context: 'upload-status' })}</span>;
+    case 'blocked':
+      return <span className="text-destructive">{t('blocked', { context: 'upload-status' })}</span>;
+    case 'failed':
+      return <span className="text-destructive">{t('check failed', { context: 'upload-status' })}</span>;
+    default:
+      return <span className="text-warning">{t('being checked', { context: 'upload-status' })}</span>;
+  }
+};
+
+const StatusLine = ({ item, scansUploads, scanState }: { item: UploadItem; scansUploads: boolean; scanState: UploadedFileScanState | null }) => {
   const { t } = useTranslate();
   switch (item.status) {
     case 'checking':
@@ -56,8 +85,7 @@ const StatusLine = ({ item, scansUploads }: { item: UploadItem; scansUploads: bo
       return scansUploads ? (
         <span className="text-muted-foreground">
           {item.resolution && <>{resolutionLabel(item, t)} · </>}
-          {t('Uploaded to %target% ·', { replacements: { target: item.target.label } })}{' '}
-          <span className="text-warning">{t('being checked', { context: 'upload-status' })}</span>
+          {t('Uploaded to %target% ·', { replacements: { target: item.target.label } })} <ScanStateText scanState={scanState} />
         </span>
       ) : (
         <span className="text-muted-foreground">
@@ -73,7 +101,8 @@ const StatusLine = ({ item, scansUploads }: { item: UploadItem; scansUploads: bo
   }
 };
 
-const StatusIcon = ({ item }: { item: UploadItem }) => {
+const StatusIcon = ({ item, scanState }: { item: UploadItem; scanState: UploadedFileScanState | null }) => {
+  if (scanState === 'blocked' || scanState === 'failed') return <CircleAlert aria-hidden className="size-4 text-destructive" />;
   switch (item.status) {
     case 'uploading':
     case 'checking':
@@ -91,8 +120,19 @@ const StatusIcon = ({ item }: { item: UploadItem }) => {
   }
 };
 
-const TrayRow = ({ item, queue, scansUploads }: { item: UploadItem; queue: FileUploadQueue; scansUploads: boolean }) => {
+const TrayRow = ({
+  item,
+  queue,
+  scansUploads,
+  currentFileOf,
+}: {
+  item: UploadItem;
+  queue: FileUploadQueue;
+  scansUploads: boolean;
+  currentFileOf?: (fileId: FileItemId) => FileView | undefined;
+}) => {
   const { t } = useTranslate();
+  const scanState = scansUploads ? scanStateOf(item, currentFileOf) : null;
   const running = item.status === 'checking' || item.status === 'queued' || item.status === 'uploading';
   return (
     <li className="flex items-start gap-3 px-4 py-2.5">
@@ -102,10 +142,10 @@ const TrayRow = ({ item, queue, scansUploads }: { item: UploadItem; queue: FileU
           <p className="min-w-0 flex-1 truncate text-[13px] font-semibold" title={item.file.name}>
             {item.file.name}
           </p>
-          <StatusIcon item={item} />
+          <StatusIcon item={item} scanState={scanState} />
         </div>
         <p className={uploadTrayStatusLineClassOf(item.status)}>
-          <StatusLine item={item} scansUploads={scansUploads} />
+          <StatusLine item={item} scansUploads={scansUploads} scanState={scanState} />
         </p>
         {item.status === 'uploading' && (
           <div
@@ -149,10 +189,10 @@ const TrayRow = ({ item, queue, scansUploads }: { item: UploadItem; queue: FileU
 
 /**
  * The upload tray: a glass panel at the bottom right with one row per file — name, progress, cancel,
- * the error. Collapsible; closing it is possible once nothing runs. The summary line is `aria-live`, so screen readers
+ * the error, and for a finished upload the state of its malware check as the file's row shows it (`currentFileOf`). Collapsible; closing it is possible once nothing runs. The summary line is `aria-live`, so screen readers
  * hear progress without the per-file noise.
  */
-export const UploadTray = ({ queue, scansUploads = true, className }: UploadTrayProps) => {
+export const UploadTray = ({ queue, scansUploads = true, currentFileOf, className }: UploadTrayProps) => {
   const { t } = useTranslate();
   const [collapsed, setCollapsed] = useState(false);
   const { items, activeCount } = queue;
@@ -211,7 +251,7 @@ export const UploadTray = ({ queue, scansUploads = true, className }: UploadTray
       {!collapsed && (
         <ul className="min-h-0 flex-1 divide-y overflow-y-auto">
           {items.map(item => (
-            <TrayRow key={item.id} item={item} queue={queue} scansUploads={scansUploads} />
+            <TrayRow key={item.id} item={item} queue={queue} scansUploads={scansUploads} currentFileOf={currentFileOf} />
           ))}
         </ul>
       )}

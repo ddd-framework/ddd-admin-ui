@@ -135,6 +135,17 @@ asks one `UploadConflict` at a time; the choice is a `FileUploadConflictChoice` 
 The upload tray and the selection bar sit above floating bottom chrome: the host sets the token
 `--floating-foot-inset` (`uploadTrayLayout.ts`); table rows are square (`TABLE_ROW_CLASS`, `TABLE_RUN_CLASS`).
 
+## Scan state in the upload tray
+
+With `scansUploads` (the manager passes `features.malwareScan`), a finished upload's line names the check's state:
+being checked, released, blocked (malware or a type the area refuses), check failed. `UploadTray` reads it from
+`currentFileOf(fileId)`, the uploaded file as the list shows it (the same data as its row and scan badge), else from the
+upload's answer. `FileManager` passes it from `useUploadedFileViews(uploads.items, files.items)`: the open list's rows,
+refreshed by the adapter's own polling (no polling of the tray); a file of another folder keeps its last view. Pure
+parts: `uploadedFileScanStateOf(file)` (`UploadedFileScanState`: an upload that became a new version is judged by that
+version) and `mergeUploadedFileViews(previous, uploadedFileIds, listedFiles)` (`UploadedFileViews`, empty
+`NO_UPLOADED_FILE_VIEWS`). A host that mounts `UploadTray` on its own passes `currentFileOf` from its list.
+
 ## Trash over every area (0.14.0)
 
 Capability `trash.useTrashOverview(query: FileTrashOverviewQuery)` returns a `FileTrashOverviewState` (areas as

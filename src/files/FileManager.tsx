@@ -195,6 +195,7 @@ import { UploadTray } from './UploadTray.tsx';
 import { FileTrashOverview } from './FileTrashOverview.tsx';
 import { type FileTrashAreaFilter, type FileTrashOverviewState, initialTrashAreaFilterOf } from './fileTrash.ts';
 import { useFileUploadQueue } from './useFileUploadQueue.ts';
+import { useUploadedFileViews } from './useUploadedFileViews.ts';
 import {
   type FileIntake,
   intakeFilesByFolder,
@@ -1768,6 +1769,9 @@ const FileManagerBody = ({
         { id: `upload-${String(file.id)}` }
       ),
   });
+  // the tray's done lines follow the scan state of the uploaded files' rows (the list's data, polled by the adapter)
+  const uploadedFileViews = useUploadedFileViews(uploads.items, files.items);
+  const currentUploadedFileOf = useCallback((fileId: FileItemId) => uploadedFileViews.get(String(fileId)), [uploadedFileViews]);
   const uploadInputRef = useRef<HTMLInputElement>(null);
   const uploadTarget = useMemo(
     () => ({
@@ -3671,7 +3675,7 @@ const FileManagerBody = ({
           {tree}
         </SheetContent>
       </Sheet>
-      <UploadTray queue={uploads} scansUploads={features.malwareScan} />
+      <UploadTray queue={uploads} scansUploads={features.malwareScan} currentFileOf={currentUploadedFileOf} />
       <UploadConflictDialog
         conflicts={conflictQuestion?.conflicts ?? null}
         onAnswered={decisions => {

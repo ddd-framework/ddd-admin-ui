@@ -13861,6 +13861,15 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): hint under the in-work count."
     },
     {
+      "key": "blocked__upload-status",
+      "text": "blocked",
+      "context": "upload-status",
+      "files": [
+        "files/UploadTray.tsx"
+      ],
+      "hint": "File manager, upload tray (floating panel listing the running uploads). After \"Uploaded to %target% ·\": the check refused the file (malware or a type the area does not allow); nobody can open it. Context: upload status."
+    },
+    {
       "key": "breadcrumb__navigation",
       "text": "breadcrumb",
       "context": "navigation",
@@ -13885,6 +13894,15 @@
         "database/SchemaDiffCard.tsx"
       ],
       "hint": "Schema diff admin screen (database changes between the code's entities and the live database): after a changed column or index: which attributes change (technical names, comma-separated)."
+    },
+    {
+      "key": "check failed__upload-status",
+      "text": "check failed",
+      "context": "upload-status",
+      "files": [
+        "files/UploadTray.tsx"
+      ],
+      "hint": "File manager, upload tray (floating panel listing the running uploads). After \"Uploaded to %target% ·\": the malware check could not finish; the file stays locked. Context: upload status."
     },
     {
       "key": "collation %from% → %to%",
@@ -14424,6 +14442,15 @@
         "workers/transport.tsx"
       ],
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): process id of a worker process; %pid% is a number."
+    },
+    {
+      "key": "released__upload-status",
+      "text": "released",
+      "context": "upload-status",
+      "files": [
+        "files/UploadTray.tsx"
+      ],
+      "hint": "File manager, upload tray (floating panel listing the running uploads). After \"Uploaded to %target% ·\": the malware check released the file, it can be opened. Context: upload status."
     },
     {
       "key": "reset in full",
