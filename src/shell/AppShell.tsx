@@ -489,7 +489,7 @@ export const AppShell = <TEntity extends string = string>({
   const sidebarRef = useRef<HTMLElement | null>(null);
   useContentInsetPublisher(sidebarRef);
   const pillSlotRef = useRef<HTMLDivElement | null>(null);
-  useShellBottomBarContract({ enabled: bottomBar, shown: bottomBar && isPhone, pillRef: pillSlotRef });
+  useShellBottomBarContract({ enabled: bottomBar, shown: bottomBar && isPhone, pillRef: pillSlotRef, overlayOpen: mobileOpen && !desktopWidth });
   const mobileMenuSide: ShellMobileMenuSide = tabletOverlay ? 'start' : (mobileMenuSideOption ?? (bottomBar ? 'bottom' : 'start'));
   // the collapsed state for elements outside the frame (after hydration, like the frame's own attribute)
   useEffect(() => {

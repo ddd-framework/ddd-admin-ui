@@ -127,8 +127,15 @@ const ADAPTIVE_VARIANT = {
   ],
 } satisfies Partial<AppShellProps>;
 
-/** A stand-in for an agent's composer band: the bottom bar contract from the other side. */
-const ComposerBand = () => (
+/** A stand-in for an agent's composer band: the bottom bar contract from the other side (it publishes its room). */
+const ComposerBand = () => {
+  useEffect(() => {
+    document.body.style.setProperty('--ddd-composer-band-height', '72px');
+    return () => {
+      document.body.style.removeProperty('--ddd-composer-band-height');
+    };
+  }, []);
+  return (
   <div
     id="composer-band"
     style={{
@@ -150,7 +157,8 @@ const ComposerBand = () => (
       onBlur={() => setBottomBarComposerFocused(false)}
     />
   </div>
-);
+  );
+};
 
 export const ShellFixture = ({ dir = 'ltr', variant, children }: { dir?: 'ltr' | 'rtl'; variant?: 'bottom' | 'adaptive'; children: ReactNode }) => {
   const [language, setLanguage] = useState('en');

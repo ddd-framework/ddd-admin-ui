@@ -87,7 +87,7 @@ checks.push(
 );
 
 checks.push(
-  ['the contract names', BOTTOM_BAR_ATTRIBUTE === 'data-ddd-bottom-bar' && BOTTOM_BAR_STATES.composer === 'composer' && BOTTOM_BAR_CSS_VARIABLES.menuWidth === '--ddd-bottom-bar-menu-width' && BOTTOM_BAR_HIDING_BODY_CLASS === 'agent-modal-open'],
+  ['the contract names', BOTTOM_BAR_ATTRIBUTE === 'data-ddd-bottom-bar' && BOTTOM_BAR_STATES.composer === 'composer' && BOTTOM_BAR_CSS_VARIABLES.menuWidth === '--ddd-bottom-bar-menu-width' && BOTTOM_BAR_CSS_VARIABLES.composerBandHeight === '--ddd-composer-band-height' && BOTTOM_BAR_HIDING_BODY_CLASS === 'agent-modal-open'],
   ['setBottomBarComposerFocused is safe on the server', (() => { setBottomBarComposerFocused(true); setBottomBarComposerFocused(false); return true; })()],
 );
 

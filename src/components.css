@@ -628,6 +628,14 @@
   }
 }
 
+/* The bottom bar contract: a composer band publishes the room it takes at the window's bottom
+   (`--ddd-composer-band-height` on <body>); the content frame keeps it free in every layout (0px without a band). */
+@layer components {
+  [data-shell-content] {
+    padding-bottom: var(--ddd-composer-band-height, 0px);
+  }
+}
+
 /* AppShell navLayout="adaptive": the rail's width from 768 px (tablets show the rail always), the column's from 1025 px
    unless collapsed; phones reserve nothing. After the standard rules: the same specificity or more wins. */
 @layer components {
@@ -695,9 +703,9 @@
   body.agent-modal-open [data-shell-bottom-bar] {
     visibility: hidden;
   }
-  /* the page's end stays above the bar */
+  /* the page's end stays above the bar (and above a composer band, whichever needs more room) */
   body[data-ddd-bottom-bar] [data-shell-content] {
-    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px) + var(--ddd-bottom-bar-lift, 0px));
+    padding-bottom: max(calc(72px + env(safe-area-inset-bottom, 0px) + var(--ddd-bottom-bar-lift, 0px)), var(--ddd-composer-band-height, 0px));
   }
   @media (width >= 768px) {
     [data-shell-bottom-bar] {

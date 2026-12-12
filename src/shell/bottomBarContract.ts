@@ -10,7 +10,7 @@ export const BOTTOM_BAR_ATTRIBUTE = 'data-ddd-bottom-bar';
 /**
  * The values of `BOTTOM_BAR_ATTRIBUTE`: `rest` the bar with the menu pill; `composer` a composer has the focus (the pill
  * leaves, the composer takes the row above the keyboard); `other` another text field has the on-screen keyboard (the
- * bar and the composer band hide).
+ * bar and the composer band hide; also while a shell overlay, the menu sheet, is open).
  */
 export const BOTTOM_BAR_STATES = { rest: 'rest', composer: 'composer', other: 'other' } as const;
 
@@ -21,13 +21,15 @@ export type BottomBarState = (typeof BOTTOM_BAR_STATES)[keyof typeof BOTTOM_BAR_
  * The custom properties on `<body>`: `menuWidth` the menu pill's width (`0px` while it is hidden), `contentInsetLeft`
  * the sidebar's or rail's current width on desktop and tablet (`0px` on a phone; the inline-start side), `keyboardInset`
  * the on-screen keyboard's height (`0px` without one), `lift` set by the host to raise the bar over its own bottom
- * chrome (read with a `0px` fallback, never written by the shell).
+ * chrome (read with a `0px` fallback, never written by the shell), `composerBandHeight` written by a composer: the room
+ * its band takes at the window's bottom, kept free at the end of the shell's content (read with a `0px` fallback).
  */
 export const BOTTOM_BAR_CSS_VARIABLES = {
   menuWidth: '--ddd-bottom-bar-menu-width',
   contentInsetLeft: '--ddd-content-inset-left',
   keyboardInset: '--ddd-keyboard-inset',
   lift: '--ddd-bottom-bar-lift',
+  composerBandHeight: '--ddd-composer-band-height',
 } as const;
 
 /** A `<body>` class that hides the bottom bar and the composer band like `other` (an agent's modal window is open). */
@@ -58,9 +60,20 @@ export const setBottomBarComposerFocused = (focused: boolean): void => {
   document.dispatchEvent(new CustomEvent(BOTTOM_BAR_COMPOSER_FOCUS_EVENT, { detail: { focused } }));
 };
 
-/** The bar's state: a focused composer wins, then an open keyboard (another field), else `rest`. */
-export const bottomBarStateOf = ({ composerFocused: focused, keyboardOpen }: { composerFocused: boolean; keyboardOpen: boolean }): BottomBarState =>
-  focused ? BOTTOM_BAR_STATES.composer : keyboardOpen ? BOTTOM_BAR_STATES.other : BOTTOM_BAR_STATES.rest;
+/**
+ * The bar's state: an open shell overlay (the menu sheet) is `other`, then a focused composer wins, then an open keyboard
+ * (another field) is `other`, else `rest`.
+ */
+export const bottomBarStateOf = ({
+  composerFocused: focused,
+  keyboardOpen,
+  overlayOpen = false,
+}: {
+  composerFocused: boolean;
+  keyboardOpen: boolean;
+  overlayOpen?: boolean;
+}): BottomBarState =>
+  overlayOpen ? BOTTOM_BAR_STATES.other : focused ? BOTTOM_BAR_STATES.composer : keyboardOpen ? BOTTOM_BAR_STATES.other : BOTTOM_BAR_STATES.rest;
 
 /** How far the on-screen keyboard covers the layout viewport's bottom (whole pixels, never below 0). */
 export const keyboardInsetOf = (innerHeight: number, visualViewportHeight: number, visualViewportOffsetTop: number): number =>

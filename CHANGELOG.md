@@ -34,8 +34,9 @@ is in 0.x.
   `shellMenuSheetStartLevel`; `levels` / `hostLevels` on `ShellMobileMenu`).
 - **The bottom bar contract**, public and exported from `./shell` (README › Bottom bar contract): `body[data-ddd-bottom-bar]`
   `rest` | `composer` | `other` (`BOTTOM_BAR_ATTRIBUTE`, `BOTTOM_BAR_STATES`, `BottomBarState`), the properties
-  `--ddd-bottom-bar-menu-width`, `--ddd-content-inset-left`, `--ddd-keyboard-inset`, `--ddd-bottom-bar-lift`
-  (`BOTTOM_BAR_CSS_VARIABLES`), the hiding class `agent-modal-open` (`BOTTOM_BAR_HIDING_BODY_CLASS`), and
+  `--ddd-bottom-bar-menu-width`, `--ddd-content-inset-left`, `--ddd-keyboard-inset`, `--ddd-bottom-bar-lift`,
+  `--ddd-composer-band-height` (`BOTTOM_BAR_CSS_VARIABLES`; written by the composer, kept free at the end of the
+  content frame in every layout), `other` also while the menu sheet is open, the hiding class `agent-modal-open` (`BOTTOM_BAR_HIDING_BODY_CLASS`), and
   `setBottomBarComposerFocused` (with `isBottomBarComposerFocused`, `BOTTOM_BAR_COMPOSER_FOCUS_EVENT`) for a composer
   band such as the one of `@mgamadeus/ddd-agents`.
 - New texts: `Menu` (context `menu-button`), `Back` (context `menu-sheet`), `Overview` (context `menu-sheet`) and

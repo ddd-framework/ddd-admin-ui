@@ -78,18 +78,21 @@ export interface ShellBottomBarContractOptions {
   shown: boolean;
   /** The menu pill's slot (its width is published while shown, `0px` otherwise). */
   pillRef: RefObject<HTMLElement | null>;
+  /** A shell overlay is open (the menu sheet): the state is `other`, the bar and a composer band step aside. */
+  overlayOpen?: boolean;
 }
 
 /**
  * The shell's side of the bottom bar contract (`bottomBarContract.ts`): while `enabled` it publishes the on-screen
  * keyboard's height and the pill's width on `<body>`; while also `shown` it writes `data-ddd-bottom-bar` (`rest`,
- * `composer` while a composer reports its focus, `other` while another field has the keyboard). Everything is removed
+ * `composer` while a composer reports its focus, `other` while another field has the keyboard or a shell overlay is
+ * open). Everything is removed
  * when the bar goes. Returns the state.
  */
-export const useShellBottomBarContract = ({ enabled, shown, pillRef }: ShellBottomBarContractOptions): BottomBarState | null => {
+export const useShellBottomBarContract = ({ enabled, shown, pillRef, overlayOpen = false }: ShellBottomBarContractOptions): BottomBarState | null => {
   const composerFocused = useComposerFocused(enabled);
   const keyboardOpen = useKeyboardInset(enabled);
-  const state = enabled && shown ? bottomBarStateOf({ composerFocused, keyboardOpen }) : null;
+  const state = enabled && shown ? bottomBarStateOf({ composerFocused, keyboardOpen, overlayOpen }) : null;
 
   useEffect(() => {
     const body = document.body;

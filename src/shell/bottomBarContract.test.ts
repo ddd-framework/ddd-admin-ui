@@ -26,6 +26,7 @@ describe('the bottom bar contract', () => {
         contentInsetLeft: '--ddd-content-inset-left',
         keyboardInset: '--ddd-keyboard-inset',
         lift: '--ddd-bottom-bar-lift',
+        composerBandHeight: '--ddd-composer-band-height',
       }
     );
     assert.equal(BOTTOM_BAR_HIDING_BODY_CLASS, 'agent-modal-open');
@@ -36,6 +37,12 @@ describe('the bottom bar contract', () => {
     assert.equal(bottomBarStateOf({ composerFocused: true, keyboardOpen: false }), 'composer');
     assert.equal(bottomBarStateOf({ composerFocused: false, keyboardOpen: true }), 'other');
     assert.equal(bottomBarStateOf({ composerFocused: false, keyboardOpen: false }), 'rest');
+  });
+
+  it('an open shell overlay (the menu sheet) is other, over a focused composer too; closed again: rest', () => {
+    assert.equal(bottomBarStateOf({ composerFocused: false, keyboardOpen: false, overlayOpen: true }), 'other');
+    assert.equal(bottomBarStateOf({ composerFocused: true, keyboardOpen: false, overlayOpen: true }), 'other');
+    assert.equal(bottomBarStateOf({ composerFocused: false, keyboardOpen: false, overlayOpen: false }), 'rest');
   });
 
   it('the keyboard inset: what the visual viewport leaves uncovered, never below 0', () => {

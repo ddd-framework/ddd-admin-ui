@@ -58,6 +58,8 @@ try {
     let contract = await bodyContract(page);
     report('1440: the column (256 px), its width as --ddd-content-inset-left, no bottom bar attribute', (await width()) === 256 && contract.inset === '256px' && contract.state === null, JSON.stringify(contract));
     report('1440: no menu button, no visible bottom bar', !(await page.locator('header [data-shell-menu-button]').isVisible().catch(() => false)) && !(await page.locator('[data-shell-bottom-bar]').isVisible()));
+    const contentPadding = await page.locator('[data-shell-content]').evaluate((element) => getComputedStyle(element).paddingBottom);
+    report('1440: the content frame keeps the composer band’s room free (--ddd-composer-band-height)', contentPadding === '72px', contentPadding);
     report('1440: the look is on the root and on <body>', (await page.locator('[data-shell][data-shell-look="design-language"]').count()) === 1 && (await page.evaluate(() => document.body.getAttribute('data-shell-look'))) === 'design-language');
     await shoot(page, '1440');
     await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
@@ -136,6 +138,8 @@ try {
     const pill = page.locator('[data-shell-menu-pill]');
     let contract = await bodyContract(page);
     const pillWidth = Math.round((await pill.boundingBox())?.width ?? 0);
+    const phonePadding = await page.locator('[data-shell-content]').evaluate((element) => getComputedStyle(element).paddingBottom);
+    report('390: the content keeps the larger of the bar’s and the band’s room (no double padding)', phonePadding === '72px', phonePadding);
     report('390: no sidebar, the inset 0px, the bar rests', !(await page.locator('aside[data-shell-sidebar]').isVisible()) && contract.inset === '0px' && contract.state === 'rest' && contract.keyboard === '0px', JSON.stringify(contract));
     report('390: the pill’s width is published', pillWidth > 48 && contract.menuWidth === `${pillWidth}px`, `${pillWidth} / ${contract.menuWidth}`);
     const pillBox = await pill.boundingBox();
@@ -151,6 +155,7 @@ try {
     await sheet.waitFor({ timeout: 2_000 });
     await settle(page, 600);
     report('390: the sheet starts on the level of the current page’s group', (await sheet.locator('[data-menu-sheet-levels]').getAttribute('data-level')) === 'group' && (await sheet.getByRole('heading', { name: 'Catalog' }).count()) === 1);
+    report('390: while the menu sheet is open the state is other (bar and band step aside)', (await bodyContract(page)).state === 'other');
     await shoot(page, '390-sheet');
     await sheet.getByRole('button', { name: 'Back' }).click();
     await settle(page);
@@ -160,6 +165,8 @@ try {
     report('390: the host level shows its content under its head', (await sheet.locator('#project-list').count()) === 1 && (await sheet.getByRole('heading', { name: 'Projects' }).count()) === 1);
     await sheet.getByRole('button', { name: 'South office' }).click();
     await page.waitForFunction(() => !document.querySelector('[data-shell-mobile-menu]'), null, { timeout: 2_000 }).catch(() => {});
+    await settle(page);
+    report('390: the sheet closed: the bar rests again', (await bodyContract(page)).state === 'rest');
     report('390: a host level’s choice closes the sheet, the focus returns to the pill', (await page.getByRole('dialog').count()) === 0 && (await page.evaluate(() => document.activeElement?.hasAttribute('data-shell-menu-pill'))) === true);
     // the composer's focus
     await page.locator('#composer-input').focus();

@@ -1450,12 +1450,14 @@ contract, exported from `./shell`:
 | `BOTTOM_BAR_CSS_VARIABLES.contentInsetLeft` | `--ddd-content-inset-left`: the sidebar's or rail's current width on desktop and tablet (follows its animation), `0px` on a phone; the inline-start side | the shell, always |
 | `BOTTOM_BAR_CSS_VARIABLES.keyboardInset` | `--ddd-keyboard-inset`: the on-screen keyboard's height (visualViewport), `0px` without one | the shell, with `bottomBar` |
 | `BOTTOM_BAR_CSS_VARIABLES.lift` | `--ddd-bottom-bar-lift`: raises the bar and its pill over the host's own bottom chrome; read with a `0px` fallback | the host |
+| `BOTTOM_BAR_CSS_VARIABLES.composerBandHeight` | `--ddd-composer-band-height`: the room a composer band takes at the window's bottom; the shell's content frame keeps it free in every layout (`padding-bottom`, `0px` fallback); on a phone with the bar the larger of the bar's room and the band's, never both | the composer |
 | `BOTTOM_BAR_HIDING_BODY_CLASS` | `agent-modal-open` on `<body>`: hides the bar and the composer band like `other` | the agent's modal window |
 
 - **States**: `rest` the bar with its pill; `composer` a composer has the focus: the pill leaves (its width turns
   `0px`) and the bar moves onto the keyboard (`bottom: var(--ddd-keyboard-inset)`), the composer takes the row; `other`
-  another text field has the on-screen keyboard (the visual viewport is over 120 px shorter): the bar and the composer
-  band hide. A focused composer wins over the keyboard.
+  another text field has the on-screen keyboard (the visual viewport is over 120 px shorter), or a shell overlay (the
+  menu sheet) is open: the bar and the composer band hide, and `rest` returns when it closes. An open overlay wins over
+  a focused composer, a focused composer over the keyboard.
 - **The composer's side**: call `setBottomBarComposerFocused(true)` when its input takes the focus and
   `setBottomBarComposerFocused(false)` when the focus leaves it. While a bar is shown the attribute turns `composer` at
   once; the shell keeps it from there (it listens to the `BOTTOM_BAR_COMPOSER_FOCUS_EVENT` event on `document`, so two
