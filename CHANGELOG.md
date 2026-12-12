@@ -3,6 +3,52 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Added
+
+- **The adaptive menu shell** (`./shell`). All optional; a host that sets none renders as before (the server HTML of
+  the shell gains only the row marks `data-nav-row`, `data-nav-depth`, `data-nav-group-toggle` and
+  `data-nav-child-list`, and `--ddd-content-inset-left` is published on `<body>`).
+  - `navLayout="adaptive"` (`ShellNavLayout`): desktop from 1025 px (the column or the rail, remembered), tablet from
+    768 to 1024 px (the rail always; its control and the shortcut open the whole menu as a panel over the page, the
+    focus returns to the rail's control), phone up to 767 px (no sidebar); no menu button from 768 px. Breakpoints
+    `SHELL_PHONE_QUERY`, `SHELL_TABLET_QUERY`, `SHELL_TABLET_UP_QUERY`, `SHELL_ADAPTIVE_DESKTOP_QUERY`,
+    `useShellMediaQuery`; `ShellSidebar` `layout`, `rail`, `toggleControls`, `ref`.
+  - `collapseShortcut` takes a list (`ShellShortcuts`, `shellShortcutList`): each works, the first is shown,
+    `aria-keyshortcuts` names all. The adaptive layout defaults to `ADAPTIVE_SHELL_SHORTCUTS` (`[` and ⌘B / Ctrl+B).
+  - `defaultSidebarCollapsed`: the state while the browser has stored no choice (`useSidebarCollapsed`
+    `defaultCollapsed`).
+  - `navDepth`: the menus draw that many levels (`limitNavigationDepth`, `menuActiveOf`, `ShellMenuActive`); a deeper
+    page keeps its drawn entry current with `aria-current="true"`; exactly one visible row is filled (a group closed by
+    hand holding the current page).
+  - `navArrowKeys` (default on with the adaptive layout): ↓ ↑ Home End, → opens or enters a group, ← closes or leaves it
+    (`moveShellNavFocus`, `shellNavKeyAction`; `arrowKeys` / `oneFilledRow` on `ShellNavDisplayProvider`).
+  - `look="design-language"` (`ShellLook`): the design language's role defaults on the shell's root and `<body>`
+    (cards, rows, active row, counters, guide line, page ground `--page-ground`).
+- **The phone's bottom bar and menu sheet** (`./shell`): `bottomBar` draws a fixed, click-through bar below 768 px with
+  a "Menu" pill at the bottom right (`ShellBottomBar`, `ShellMenuPill`; count slot `bottomBarMenuCount` /
+  `bottomBarMenuCountLabel`, `bottomBarMenuLabel`, `bottomBarClassName`, `menuPillClassName`); the menu opens as a
+  bottom sheet. `mobileMenuLevels` shows it one level at a time with the host's own levels (`mobileMenuHostLevels`,
+  `ShellMenuSheetLevels`, `ShellMenuSheetHostLevel`, `ShellMenuSheetLevelControls`, `ShellMenuSheetLevel`,
+  `shellMenuSheetStartLevel`; `levels` / `hostLevels` on `ShellMobileMenu`).
+- **The bottom bar contract**, public and exported from `./shell` (README › Bottom bar contract): `body[data-ddd-bottom-bar]`
+  `rest` | `composer` | `other` (`BOTTOM_BAR_ATTRIBUTE`, `BOTTOM_BAR_STATES`, `BottomBarState`), the properties
+  `--ddd-bottom-bar-menu-width`, `--ddd-content-inset-left`, `--ddd-keyboard-inset`, `--ddd-bottom-bar-lift`
+  (`BOTTOM_BAR_CSS_VARIABLES`), the hiding class `agent-modal-open` (`BOTTOM_BAR_HIDING_BODY_CLASS`), and
+  `setBottomBarComposerFocused` (with `isBottomBarComposerFocused`, `BOTTOM_BAR_COMPOSER_FOCUS_EVENT`) for a composer
+  band such as the one of `@mgamadeus/ddd-agents`.
+- New texts: `Menu` (context `menu-button`), `Back` (context `menu-sheet`), `Overview` (context `menu-sheet`) and
+  `{count, plural, one {# item waiting} other {# items waiting}}`. Host steps: re-run the text export (until translated
+  they show in English).
+- `tokens.json`: the optional properties `--page-ground`, `--ddd-bottom-bar-lift`, `--ddd-keyboard-inset`,
+  `--ddd-bottom-bar-menu-width`, `--ddd-content-inset-left` and the data attributes the new CSS reads.
+
+### Changed
+
+- `ShellNavLink` takes `aria-current="true"` as well (a sub-page of the entry); `PageLinkProps` is unchanged, the value
+  reaches the host's link as a plain prop.
+
 ## 0.16.1
 
 ### Fixed

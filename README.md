@@ -37,7 +37,7 @@ pnpm add @mgamadeus/ddd-web radix-ui react react-dom lucide-react react-hook-for
 | `./agent-ui` | the adapters of `Agent.UI` (`@mgamadeus/ddd-agents/ui` 0.3.x) for screens built from the package: `useAdminUiAgentScreen` (screen targets from the shell's navigation tree, the navigator with the navigation guard, the DOM reader's and highlighter's options, the UI state source, the options of the screen actor for `actOnScreen`), the pure `buildScreenTargets`, `matchScreenTarget`, `buildScreenTargetHref`, `buildScreenFiltersHref`, `describeScreenFilters`, `buildAgentUIState`, `describeNavigationBlocker`, the declaration helpers `agentPressProps` / `agentActionProps`; the contract types (structural copy) | logic, i18n, primitives; never imports the agents package |
 | `./media` | `MediaItemField`, `FormMediaItemField`, `MediaItemPickerDialog`, `MediaPreview`, `ImageCropDialog` (crop surface: file and aspect options in; cropped blob, skip or cancel out) | logic, i18n, primitives, list, form |
 | `./glass` | `GlassPill`, `QuickFilterPills`, `CollapsibleCard`, `GlassGroup`, `ActionRow` | logic, i18n, primitives |
-| `./shell` | the application frame `AppShell` (top bar with slots, sidebar with groups, badges and locks, the icon rail and its `[` shortcut, the mobile menu, the content frame), `ShellBreadcrumbs`, `ShellDocumentTitle`, `AccountMenu`, `LanguageMenu`, their parts and hooks (`useSidebarCollapsed`, `useShellShortcut`) | logic, i18n, primitives |
+| `./shell` | the application frame `AppShell` (top bar with slots, sidebar with groups, badges and locks, the icon rail and its `[` shortcut, the mobile menu, the adaptive layout for desktop / tablet / phone, the phone's bottom bar with its menu pill and the bottom bar contract, the content frame), `ShellBreadcrumbs`, `ShellDocumentTitle`, `AccountMenu`, `LanguageMenu`, their parts and hooks (`useSidebarCollapsed`, `useShellShortcut`, `useShellMediaQuery`) | logic, i18n, primitives |
 | `./shell-background` | `ShaderBackground`: the animated WebGL background (loaded lazily; a host that does not import the entry pays nothing) | — |
 | `./provider` | `AdminUiProvider` (also the dialog behind `useConfirm`), `useAdminUi`, `defaultStorageKey` | logic, i18n, primitives; types only from media and translations |
 | `./next` | Next.js adapters: `useNextUrlStateAdapter`, `useNextDrawerUrlAdapter`, `useNextPathname`, `useListViewParam`, the one URL writer (`queueSearchParamsWrite`) | logic, provider; the only entry importing `next/*` |
@@ -1367,6 +1367,111 @@ const useEntityLabel: UseEntityLabel<'item'> = ({ id }) => { const query = useIt
     )}
     …
   />
+  ```
+- **Adaptive layout** (all optional; without them the shell renders as before). `navLayout="adaptive"`
+  (`ShellNavLayout`; default `'standard'`) lays the navigation out by width: a desktop from 1025 px (the column or the
+  rail, remembered), a tablet from 768 to 1024 px (the rail always; its collapse row and the shortcut open the whole
+  menu as a panel over the page from the start edge: a dialog, Escape, the scrim and a route change close it, the focus
+  returns to the rail's control; the stored choice is untouched), a phone up to 767 px (no sidebar: the top bar's menu
+  button, or the bottom bar's pill with `bottomBar`). No menu button from 768 px. The breakpoints are exported as
+  `SHELL_PHONE_QUERY`, `SHELL_TABLET_QUERY`, `SHELL_TABLET_UP_QUERY` and `SHELL_ADAPTIVE_DESKTOP_QUERY`;
+  `useShellMediaQuery(query)` follows one (`false` on the server and while hydrating). The server HTML is the desktop's:
+  a tablet switches to the rail right after hydration. In this layout `collapseShortcut` defaults to
+  `ADAPTIVE_SHELL_SHORTCUTS` (`['[', { key: 'b', mod: true }]`: `[` and ⌘B / Ctrl+B both toggle, the first is shown;
+  any `collapseShortcut` takes such a list, `ShellShortcuts`, `shellShortcutList`) and works from 768 px; `ShellSidebar`
+  takes `layout`, `rail` and `toggleControls` for the same parts alone.
+- **Collapse default**: `defaultSidebarCollapsed` is the state while this browser has stored no choice (default `false`;
+  also the server render's state); only the person's own toggle is stored (`useSidebarCollapsed(key, {
+  defaultCollapsed })`).
+- **Two-level menu**: `navDepth={2}` draws two levels of the tree in the sidebar, the rail's flyouts and the mobile menu
+  (`limitNavigationDepth`): a group on the last drawn level becomes one entry (its own page, else its first page; its
+  counts add up) that stays current with `aria-current="true"` while the route is a page below it
+  (`menuActiveOf`, `ShellMenuActive`); breadcrumbs and title keep every level. With `navDepth` exactly one visible row is
+  filled and carries `aria-current`: a group closed by hand that holds the current page becomes that row
+  (`aria-current="true"`), the entry inside it carries none.
+- **Arrow keys**: `navArrowKeys` (default on with `navLayout="adaptive"`, off otherwise) moves through the side menu's
+  visible rows: ↓ ↑, Home / End, → opens a closed group or enters an open one, ← closes an open group or goes up to the
+  entry's group. Rows carry `data-nav-row` (`leaf` / `group`) and `data-nav-depth`; `moveShellNavFocus` and the pure
+  `shellNavKeyAction` (`ShellNavKeyRow`, `ShellNavKeyAction`) are the pieces; `arrowKeys` and `oneFilledRow` on
+  `ShellNavDisplayProvider`.
+- **Design-language look**: `look="design-language"` (`ShellLook`; default `'standard'`) sets the role defaults of the
+  design language on the shell's root and on `<body>` (`data-shell-look`, so menus and the mobile menu in portals get
+  them): cards and list cards 24 px (`--surface-radius`, `--list-card-radius`), rows 12 px (`--nav-row-radius`), the
+  active row on the brand surface (`--nav-active*` from `--surface-brand` / `--surface-brand-foreground`), counters on
+  the highlight (`--counter*` from `--surface-highlight` / `--surface-highlight-foreground`; each passed on in the
+  host's own colour encoding, without a fallback: while the host leaves a surface unset, the role's look before applies,
+  so set both of a pair), a guide line beside an open
+  group's entries, its caret on a tint, the group on the way to the current page bold (with `navDepth`), and the page
+  ground `--page-ground` (default the background) when the shell draws no `background`. A host changes one value by
+  declaring it on `[data-shell-look]`.
+- **Phone bottom bar and menu sheet**: `bottomBar` draws the phone's bottom bar below 768 px (`ShellBottomBar`): fixed,
+  click-through, a fade of the page colour, and a "Menu" pill bottom right (`ShellMenuPill`: 48 px, the menu icon and
+  the text key `Menu` (context `menu-button`), the icon alone below 360 px with its accessible name kept, a count slot,
+  `aria-haspopup="dialog"`) at `right: 12px; bottom: calc(12px + env(safe-area-inset-bottom) +
+  var(--ddd-bottom-bar-lift, 0px))`. It opens the menu as a bottom sheet (unless `mobileMenuSide` says otherwise); the top
+  bar's menu button leaves phones. `bottomBarMenuCount` (unread replies, waiting work), `bottomBarMenuCountLabel` (what
+  it counts, read after the name; default "N items waiting"), `bottomBarMenuLabel`, `bottomBarClassName`,
+  `menuPillClassName` (the pill's colours; default the foreground as fill); a host `mobileMenuButton` takes the pill's
+  place in the bar. The page's end keeps clear of the bar. `mobileMenuLevels` shows the menu one level at a time
+  (`ShellMenuSheetLevels`, also alone): the first level lists `mobileMenuHostLevels` (`ShellMenuSheetHostLevel`: `key`,
+  `label`, `title`, `icon`, `description` such as the current project, `render({ close, back })`, type
+  `ShellMenuSheetLevelControls`) and the top entries; a group opens its entries under a head with a back button; opened
+  on a page inside a group, it starts there (`shellMenuSheetStartLevel`, `ShellMenuSheetLevel`). `levels` and
+  `hostLevels` on `ShellMobileMenu`. The parts' props: `ShellBottomBarProps` (`pillRef`: the slot whose width is
+  published), `ShellMenuPillProps` (`open`, `onToggle`, `triggerProps`, `label`, `icon`, `count`, `countLabel`),
+  `ShellMenuSheetLevelsProps` (`items`, `active`, `pathname`, `hostLevels`, `onClose`).
+
+  ```tsx
+  <AppShell
+    navigation={NAVIGATION}
+    navLayout="adaptive"
+    look="design-language"
+    navDepth={2}
+    defaultSidebarCollapsed={false}
+    bottomBar
+    bottomBarMenuCount={unreadReplies}
+    bottomBarMenuCountLabel={t('{count, plural, one {# unread reply} other {# unread replies}}', { count: unreadReplies })}
+    mobileMenuLevels
+    mobileMenuHostLevels={[{ key: 'projects', label: m('Projects'), description: project.name, render: ({ close }) => <ProjectList onPick={close} /> }]}
+    …
+  />
+  ```
+
+### Bottom bar contract
+
+The phone's bottom bar and whatever else sits at the window's bottom (the agent's composer band of
+`@mgamadeus/ddd-agents`, a host's own bar) agree through `<body>`, not through one component. The names are a public
+contract, exported from `./shell`:
+
+| Name | Value | Written by |
+|---|---|---|
+| `BOTTOM_BAR_ATTRIBUTE` | `data-ddd-bottom-bar` on `<body>`: `rest` \| `composer` \| `other` (`BOTTOM_BAR_STATES`, type `BottomBarState`); absent = no bottom bar shown (wider screens, no `bottomBar`) | the shell (`rest`, `other`); `setBottomBarComposerFocused(true)` sets `composer` |
+| `BOTTOM_BAR_CSS_VARIABLES.menuWidth` | `--ddd-bottom-bar-menu-width`: the menu pill's width (ResizeObserver), `0px` while it is hidden (`composer`, `other`, wider screens) | the shell, with `bottomBar` |
+| `BOTTOM_BAR_CSS_VARIABLES.contentInsetLeft` | `--ddd-content-inset-left`: the sidebar's or rail's current width on desktop and tablet (follows its animation), `0px` on a phone; the inline-start side | the shell, always |
+| `BOTTOM_BAR_CSS_VARIABLES.keyboardInset` | `--ddd-keyboard-inset`: the on-screen keyboard's height (visualViewport), `0px` without one | the shell, with `bottomBar` |
+| `BOTTOM_BAR_CSS_VARIABLES.lift` | `--ddd-bottom-bar-lift`: raises the bar and its pill over the host's own bottom chrome; read with a `0px` fallback | the host |
+| `BOTTOM_BAR_HIDING_BODY_CLASS` | `agent-modal-open` on `<body>`: hides the bar and the composer band like `other` | the agent's modal window |
+
+- **States**: `rest` the bar with its pill; `composer` a composer has the focus: the pill leaves (its width turns
+  `0px`) and the bar moves onto the keyboard (`bottom: var(--ddd-keyboard-inset)`), the composer takes the row; `other`
+  another text field has the on-screen keyboard (the visual viewport is over 120 px shorter): the bar and the composer
+  band hide. A focused composer wins over the keyboard.
+- **The composer's side**: call `setBottomBarComposerFocused(true)` when its input takes the focus and
+  `setBottomBarComposerFocused(false)` when the focus leaves it. While a bar is shown the attribute turns `composer` at
+  once; the shell keeps it from there (it listens to the `BOTTOM_BAR_COMPOSER_FOCUS_EVENT` event on `document`, so two
+  copies of the package still agree) and writes `rest` / `other` again after `false`. Safe on the server and without a
+  shell (`isBottomBarComposerFocused()` reads the last report).
+- **Layering and geometry**: the bar sits at `z-index: var(--layer-chrome)`; a composer band sits one above
+  (`calc(var(--layer-chrome) + 1)`), click-through beside its input so the pill keeps its taps. On a phone the band
+  ends before the pill: `padding-right: calc(20px + var(--ddd-bottom-bar-menu-width))`, at `bottom: calc(12px +
+  env(safe-area-inset-bottom) + var(--ddd-bottom-bar-lift, 0px))` on the pill's line; on desktop and tablet it starts
+  after `--ddd-content-inset-left`.
+
+  ```css
+  .composer-band { position: fixed; z-index: calc(var(--layer-chrome) + 1); left: var(--ddd-content-inset-left, 0px); right: 0; }
+  body[data-ddd-bottom-bar] .composer-band { padding-right: calc(20px + var(--ddd-bottom-bar-menu-width, 0px)); }
+  body[data-ddd-bottom-bar='composer'] .composer-band { bottom: var(--ddd-keyboard-inset, 0px); padding-right: 12px; }
+  body[data-ddd-bottom-bar='other'] .composer-band, body.agent-modal-open .composer-band { visibility: hidden; }
   ```
 
 ## Texts
