@@ -59,7 +59,8 @@
 #         (browser) the ./issues, ./database and ./crons screens on RTK Query (app/operations): filters, the drawer, a
 #         typed-phrase confirmation, the 403 and 409 states, 390 px with a throttled CPU, no hydration warning
 #         (browser) the shell: one navigation for sidebar, breadcrumbs and title, active entry, rights predicate,
-#         collapse (button, `[`, stored and restored after hydration), rail flyout, mobile menu, folding breadcrumbs, RTL
+#         collapse (button, `[`, stored and restored after hydration), rail flyout, mobile menu, folding breadcrumbs, RTL;
+#         the adaptive shell at 1440 / 900 / 390 (rail overlay, bottom bar and menu pill, sheet levels, body contract)
 #         (browser) delta saves (0.3.12): a background write while a form is open survives its save; rebase
 #     T7  (browser) a select inside a dialog inside a sheet, and inside a host overlay at z-index 10000 with
 #         --layer-popover: 10001, is clickable (with a negative control at the default layer)
@@ -233,6 +234,8 @@ else
   node browser-operations.mjs "http://127.0.0.1:$PORT"
   echo "── shell: sidebar, rail, shortcut, mobile menu, breadcrumbs, title, RTL (headless browser)"
   node browser-shell.mjs "http://127.0.0.1:$PORT"
+  echo "── adaptive shell: breakpoints 1440 / 900 / 390, rail overlay, bottom bar, menu sheet levels, body contract (headless browser)"
+  node browser-shell-adaptive.mjs "http://127.0.0.1:$PORT"
   echo "── the options of 0.3.2: range selection, page-sticky header, dialog isolation and result (headless browser)"
   node browser-options.mjs "http://127.0.0.1:$PORT"
   echo "── the options of 0.3.3: overlay edge, Shift in the select cell, hover without an action, dialog presses and Enter, language texts (headless browser)"
