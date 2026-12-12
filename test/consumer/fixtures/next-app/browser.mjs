@@ -548,7 +548,23 @@ try {
     });
     page.on('pageerror', (error) => consoleProblems.push(`pageerror: ${error.message}`));
     await page.goto(`${baseUrl}/showcase`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[data-showcase-theme="dark"] [data-showcase-loaded="notify-sonner"]', { timeout: 10_000 }).catch(() => {});
+    // the lazy section may suspend once more right after it appears (a sync store update re-shows its fallback): wait
+    // until both panes show it for 600 ms in a row, not for its first appearance
+    await page
+      .waitForFunction(
+        () => {
+          const state = (window.__notifySonnerStable ??= { since: 0 });
+          if (document.querySelectorAll('[data-showcase-loaded="notify-sonner"]').length !== 2) {
+            state.since = 0;
+            return false;
+          }
+          state.since ||= performance.now();
+          return performance.now() - state.since >= 600;
+        },
+        null,
+        { timeout: 15_000, polling: 50 },
+      )
+      .catch(() => {});
     const state = await page.evaluate(() => ({
       panes: [...document.querySelectorAll('[data-showcase-theme]')].map((pane) => pane.getAttribute('data-showcase-theme')).join(','),
       darkBackground: getComputedStyle(document.querySelector('[data-showcase-theme="dark"]')).backgroundColor,
