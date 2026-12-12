@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
-import { useContext, useEffect, useId, useRef, useState } from 'react';
+import { type KeyboardEvent, useContext, useEffect, useId, useRef, useState } from 'react';
 
 import { useTranslate } from '../i18n/useTranslate.ts';
 import {
@@ -15,6 +15,8 @@ import {
 } from '../logic/pure/navigation.ts';
 import { cn } from '../primitives/cn.ts';
 import { NAV_ACTIVE_MARK_CLASS, NAV_GROUP_ACTIVE_CLASS, NAV_ICON_CLASS, NAV_ROW_ACTIVE_CLASS, NAV_ROW_CLASS } from './navClasses.ts';
+import { moveShellNavFocus } from './navArrowKeys.ts';
+import type { ShellMenuActive } from './navDepth.ts';
 import { NavItemMarks } from './NavItemMarks.tsx';
 import { NavSkeletonRows } from './NavSkeletonRows.tsx';
 import { navGroupCaretClassOf } from './navDisplayClasses.ts';
@@ -35,17 +37,38 @@ export interface ShellNavListProps {
 const activeGroupKeyOf = (items: readonly NavigationItem<string>[], active: ActiveNavigation<string> | null): string | null =>
   items.find(item => isNavigationGroup(item) && isNavigationGroupActive(item, active))?.key ?? null;
 
-const NavLeafRow = ({ item, pathname, active, onNavigate, child }: { item: NavigationLeaf<string>; pathname: string | null; active: ActiveNavigation<string> | null; onNavigate?: () => void; child: boolean }) => {
+const NavLeafRow = ({
+  item,
+  pathname,
+  active,
+  onNavigate,
+  child,
+  depth,
+  hidden,
+}: {
+  item: NavigationLeaf<string>;
+  pathname: string | null;
+  active: ActiveNavigation<string> | null;
+  onNavigate?: () => void;
+  child: boolean;
+  depth: number;
+  /** Inside a closed group (the one-filled-row rule leaves such a row unmarked). */
+  hidden: boolean;
+}) => {
   const { t } = useTranslate();
   const display = useContext(ShellNavDisplayContext);
-  // the one active entry (the longest match), not every prefix of the path
-  const current = active?.item.key === item.key && isNavigationLeafActive(item, pathname);
+  // the one active entry (the longest match), not every prefix of the path; under the menu's drawn levels also the
+  // entry whose sub-page the route is
+  const beneath = (active as ShellMenuActive<string> | null)?.beneath === true;
+  const current = active?.item.key === item.key && (beneath || isNavigationLeafActive(item, pathname)) && !(display.oneFilledRow && hidden);
   const Icon = child && !display.childIconsInList ? undefined : item.icon;
   return (
     <ShellNavLink
       item={item}
       onClick={onNavigate}
-      aria-current={current ? 'page' : undefined}
+      aria-current={current ? (beneath ? 'true' : 'page') : undefined}
+      data-nav-row="leaf"
+      data-nav-depth={String(depth)}
       className={cn(
         NAV_ROW_CLASS,
         display.rowClassName,
@@ -77,6 +100,7 @@ const NavGroupRow = ({
   pathname,
   onNavigate,
   depth,
+  hidden,
 }: {
   group: NavigationGroup<string>;
   open: boolean;
@@ -85,13 +109,19 @@ const NavGroupRow = ({
   pathname: string | null;
   onNavigate?: () => void;
   depth: number;
+  /** Inside a closed group. */
+  hidden: boolean;
 }) => {
   const { t } = useTranslate();
   const display = useContext(ShellNavDisplayContext);
   const listId = useId();
   const Icon = group.icon;
   const holdsActive = isNavigationGroupActive(group, active);
-  const isCurrent = active?.item.key === group.key;
+  // the one-filled-row rule: a closed group holding the current entry is the filled row (its entry is not visible)
+  const filledClosed = display.oneFilledRow === true && holdsActive && !open && !hidden && active?.item.key !== group.key;
+  const isCurrent = (active?.item.key === group.key || filledClosed) && !(display.oneFilledRow && hidden);
+  const currentValue = isCurrent ? (active?.item.key === group.key && !(active as ShellMenuActive<string> | null)?.beneath ? 'page' : 'true') : undefined;
+  const onPath = holdsActive && open && !isCurrent;
   const label = t(group.label);
   const caret = (
     <ChevronDown
@@ -106,7 +136,7 @@ const NavGroupRow = ({
   const activeGroupClass = holdsActive && !isCurrent ? display.activeGroupClassName : undefined;
 
   return (
-    <li data-nav-group={group.key}>
+    <li data-nav-group={group.key} data-nav-on-path={onPath && display.oneFilledRow ? '' : undefined}>
       {group.href !== undefined ? (
         // a group with its own page: the label is a link, the caret its own button
         <div
@@ -122,7 +152,9 @@ const NavGroupRow = ({
           <ShellNavLink
             item={{ key: group.key, href: group.href, linkProps: group.linkProps }}
             onClick={onNavigate}
-            aria-current={isCurrent ? 'page' : undefined}
+            aria-current={currentValue}
+            data-nav-row="group"
+            data-nav-depth={String(depth)}
             className={cn(
               NAV_ROW_CLASS,
               display.rowClassName,
@@ -142,6 +174,7 @@ const NavGroupRow = ({
             aria-controls={listId}
             aria-label={open ? t('Collapse %label%', { replacements: { label } }) : t('Expand %label%', { replacements: { label } })}
             onClick={onToggle}
+            data-nav-group-toggle=""
             className={cn(
               'ms-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full outline-none hover:bg-tint focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
               rowHover && 'hover:bg-transparent',
@@ -156,14 +189,20 @@ const NavGroupRow = ({
           type="button"
           aria-expanded={open}
           aria-controls={listId}
+          aria-current={currentValue}
           onClick={onToggle}
+          data-nav-row="group"
+          data-nav-depth={String(depth)}
+          data-nav-group-toggle=""
           className={cn(
             NAV_ROW_CLASS,
             display.rowClassName,
-            holdsActive && NAV_GROUP_ACTIVE_CLASS,
+            holdsActive && !isCurrent && NAV_GROUP_ACTIVE_CLASS,
+            isCurrent && NAV_ROW_ACTIVE_CLASS,
             hostRowClass,
             display.groupToggleClassName,
-            holdsActive && display.activeGroupClassName
+            holdsActive && !isCurrent && display.activeGroupClassName,
+            isCurrent && display.activeRowClassName
           )}
         >
           {icon}
@@ -187,6 +226,7 @@ const NavGroupRow = ({
             onNavigate={onNavigate}
             depth={depth + 1}
             inert={!open}
+            hidden={hidden || !open}
             className={display.childListClassName ? cn('ms-5 pt-1', display.childListClassName) : 'ms-5 pt-1'}
           />
         </div>
@@ -203,8 +243,17 @@ const ShellNavTree = ({
   depth,
   id,
   inert,
+  hidden = false,
   className,
-}: ShellNavListProps & { depth: number; id?: string; inert?: boolean; className?: string }) => {
+  onKeyDown,
+}: ShellNavListProps & {
+  depth: number;
+  id?: string;
+  inert?: boolean;
+  hidden?: boolean;
+  className?: string;
+  onKeyDown?: (event: KeyboardEvent<HTMLUListElement>) => void;
+}) => {
   // one open group per level; the group of the current route opens on every route change
   const display = useContext(ShellNavDisplayContext);
   const activeGroupKey = activeGroupKeyOf(items, active);
@@ -235,7 +284,7 @@ const ShellNavTree = ({
   useEffect(() => setOpenKey(activeGroupKey), [activeGroupKey, controlled]);
 
   return (
-    <ul id={id} inert={inert} className={cn('space-y-1', className)}>
+    <ul id={id} inert={inert} className={cn('space-y-1', className)} data-nav-child-list={depth > 0 ? '' : undefined} onKeyDown={onKeyDown}>
       {items.map(item =>
         isNavigationGroup(item) ? (
           <NavGroupRow
@@ -247,10 +296,11 @@ const ShellNavTree = ({
             pathname={pathname}
             onNavigate={onNavigate}
             depth={depth}
+            hidden={hidden}
           />
         ) : (
           <li key={item.key}>
-            <NavLeafRow item={item} pathname={pathname} active={active} onNavigate={onNavigate} child={depth > 0} />
+            <NavLeafRow item={item} pathname={pathname} active={active} onNavigate={onNavigate} child={depth > 0} depth={depth} hidden={hidden} />
           </li>
         )
       )}
@@ -262,10 +312,25 @@ const ShellNavTree = ({
  * The navigation as a list: entries as rows (icon, label, waiting count, lock, external mark), groups as an accordion
  * (one open per level, the group of the current page opens on every route change; a group with its own page links its
  * label and toggles with the caret). The current entry carries `aria-current="page"`. Lists are `<ul>`, groups are
- * disclosure buttons (`aria-expanded`, `aria-controls`); a closed group's entries are `inert`.
+ * disclosure buttons (`aria-expanded`, `aria-controls`); a closed group's entries are `inert`. With the display's
+ * `arrowKeys` the arrow keys move through the visible rows (↓ ↑ Home End; → opens a group or enters it, ← closes it or
+ * goes up to its group); with `oneFilledRow` exactly one visible row is filled and carries `aria-current`.
  */
 export const ShellNavList = (props: ShellNavListProps) => {
   const display = useContext(ShellNavDisplayContext);
   if (display.loading) return <NavSkeletonRows count={display.loading === true ? undefined : display.loading} className={display.listClassName} />;
-  return <ShellNavTree {...props} depth={0} className={display.listClassName} />;
+  return (
+    <ShellNavTree
+      {...props}
+      depth={0}
+      className={display.listClassName}
+      onKeyDown={
+        display.arrowKeys
+          ? event => {
+              if (moveShellNavFocus(event.currentTarget, event.key, event.target, event)) event.preventDefault();
+            }
+          : undefined
+      }
+    />
+  );
 };

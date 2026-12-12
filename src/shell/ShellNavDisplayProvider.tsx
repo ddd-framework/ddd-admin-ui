@@ -40,6 +40,8 @@ export const ShellNavDisplayProvider = ({
   railFlyoutHeadingSeparatorClassName,
   groupCaretClassName,
   linkProps,
+  arrowKeys,
+  oneFilledRow,
 }: ShellNavDisplayProviderProps) => {
   const value = useMemo<ShellNavDisplay>(
     () => ({
@@ -68,6 +70,8 @@ export const ShellNavDisplayProvider = ({
       railFlyoutHeadingSeparatorClassName,
       groupCaretClassName,
       linkProps,
+      arrowKeys,
+      oneFilledRow,
     }),
     [
       childIconsInList,
@@ -95,6 +99,8 @@ export const ShellNavDisplayProvider = ({
       railFlyoutHeadingSeparatorClassName,
       groupCaretClassName,
       linkProps,
+      arrowKeys,
+      oneFilledRow,
     ]
   );
   return <ShellNavDisplayContext.Provider value={value}>{children}</ShellNavDisplayContext.Provider>;

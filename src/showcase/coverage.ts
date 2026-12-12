@@ -213,8 +213,9 @@ export const SHOWCASE_COVERAGE: Readonly<Record<string, ShowcaseEntryCoverage>> 
     },
   },
   shell: {
-    shown: ['AccountMenu', 'AppShell', 'LanguageMenu', 'LanguageMenuSub', 'ShellBreadcrumbs'],
+    shown: ['AccountMenu', 'AppShell', 'LanguageMenu', 'LanguageMenuSub', 'ShellBreadcrumbs', 'ShellMenuPill', 'ShellMenuSheetLevels'],
     notShown: {
+      ShellBottomBar: 'drawn by AppShell bottomBar (phones only: below 768 px; the frame sample shows the desktop width)',
       AccountAvatar: DRAWN_BY('AccountMenu'),
       AccountSummary: DRAWN_BY('AccountMenu'),
       LanguageMenuItems: DRAWN_BY('LanguageMenu'),

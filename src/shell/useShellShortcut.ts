@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 
-import { detectApplePlatform, matchesShellShortcut, type ShellShortcut } from './shellShortcut.ts';
+import { detectApplePlatform, matchesShellShortcut, type ShellShortcut, type ShellShortcuts, shellShortcutList } from './shellShortcut.ts';
 
 /** The key that collapses / expands the desktop sidebar (⌘B is bold in text editors). */
 export const SIDEBAR_SHORTCUT_KEY = '[';
@@ -64,7 +64,7 @@ export const createShellShortcutHandler = (
  * shown there). `null` turns it off. Prevents the default when it acts. `options`: another media query (`media`, `null`:
  * every width) and more ignored places (`ignoreSelector`).
  */
-export const useShellShortcut = (shortcut: ShellShortcut | null, onPress: () => void, options: ShellShortcutOptions = {}): void => {
+export const useShellShortcut = (shortcut: ShellShortcuts | null, onPress: () => void, options: ShellShortcutOptions = {}): void => {
   const { media, ignoreSelector } = options;
   // the latest callback without re-subscribing on every render
   const onPressRef = useRef(onPress);
@@ -72,13 +72,17 @@ export const useShellShortcut = (shortcut: ShellShortcut | null, onPress: () => 
     onPressRef.current = onPress;
   }, [onPress]);
   // a combination written inline is a new object on every render: subscribe by its content
-  const shortcutKey = shortcut === null ? null : JSON.stringify(shortcut);
+  const shortcutKey = shortcut === null ? null : JSON.stringify(shellShortcutList(shortcut));
 
   useEffect(() => {
     if (shortcutKey === null) return;
-    const handleKeyDown = createShellShortcutHandler(JSON.parse(shortcutKey) as ShellShortcut, () => onPressRef.current(), { media, ignoreSelector });
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    const handlers = (JSON.parse(shortcutKey) as ShellShortcut[]).map(one =>
+      createShellShortcutHandler(one, () => onPressRef.current(), { media, ignoreSelector })
+    );
+    for (const handleKeyDown of handlers) document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      for (const handleKeyDown of handlers) document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [shortcutKey, media, ignoreSelector]);
 };
 

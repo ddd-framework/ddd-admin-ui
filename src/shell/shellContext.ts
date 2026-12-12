@@ -117,6 +117,16 @@ export interface ShellNavDisplay {
    * the host's link component (`{ prefetch: false }`); an item's own `linkProps` win. Never on `external` links.
    */
   linkProps?: ShellNavLinkPropsOption;
+  /**
+   * The arrow keys move through the list's visible rows: ↓ ↑ the next / previous, Home / End the first / last; → opens
+   * a closed group or enters an open one, ← closes an open group or goes up to the entry's group.
+   */
+  arrowKeys?: boolean;
+  /**
+   * Exactly one row is filled and carries `aria-current`: the deepest visible row on the way to the current page (a
+   * closed group holding it, `aria-current="true"`); an entry inside a closed group carries none.
+   */
+  oneFilledRow?: boolean;
 }
 
 /** `ShellNavDisplay.linkProps` / `AppShell.navLinkProps`: the same props for every link, or per link. */

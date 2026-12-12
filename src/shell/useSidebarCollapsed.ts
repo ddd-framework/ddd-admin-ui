@@ -24,12 +24,20 @@ export const SIDEBAR_COLLAPSED_STORAGE_VALUES: SidebarCollapsedStorageValues = {
 export interface UseSidebarCollapsedOptions {
   /** The strings stored for the two states (e.g. `{ collapsed: 'true', expanded: 'false' }` of an older frame). */
   values?: SidebarCollapsedStorageValues;
+  /**
+   * The state while nothing is stored in this browser (default `false`: the full column). Also the state of the server
+   * render and of hydration; a stored choice applies right after. Choosing writes; the default is never written.
+   */
+  defaultCollapsed?: boolean;
 }
 
-/** The stored collapsed string means rail; anything else stored means expanded; nothing stored = this visit's value, else expanded. */
-const readCollapsed = (key: string, values: SidebarCollapsedStorageValues = SIDEBAR_COLLAPSED_STORAGE_VALUES): boolean => {
+/**
+ * The stored collapsed string means rail; anything else stored means expanded; nothing stored = this visit's value,
+ * else `fallback` (the host's default, `false`).
+ */
+const readCollapsed = (key: string, values: SidebarCollapsedStorageValues = SIDEBAR_COLLAPSED_STORAGE_VALUES, fallback = false): boolean => {
   const stored = readStored('local', key);
-  return stored === null ? (memory.get(key) ?? false) : stored === values.collapsed;
+  return stored === null ? (memory.get(key) ?? fallback) : stored === values.collapsed;
 };
 
 const subscribeTo = (key: string, onChange: () => void) => {
@@ -47,14 +55,12 @@ const subscribeTo = (key: string, onChange: () => void) => {
   };
 };
 
-const expandedOnServer = () => false;
-
 /**
  * Whether the desktop sidebar is the icon rail, remembered in localStorage under `storageKey` (guarded: with blocked
- * storage it still toggles, for this visit). Hydration-safe: `false` (expanded) in the server render and while
- * hydrating, the stored value right after; a client-only mount reads it at once. Every sidebar with the same key, in
- * this tab and in others, follows a change. Returns `[collapsed, setCollapsed]`; `setCollapsed()` toggles. `values`: the
- * stored strings (default `'1'` / `'0'`).
+ * storage it still toggles, for this visit). Hydration-safe: `defaultCollapsed` (default `false`, expanded) in the server
+ * render and while hydrating, the stored value right after; a client-only mount reads it at once. Every sidebar with the
+ * same key, in this tab and in others, follows a change. Returns `[collapsed, setCollapsed]`; `setCollapsed()` toggles.
+ * `values`: the stored strings (default `'1'` / `'0'`); `defaultCollapsed`: the state while nothing is stored.
  */
 export const useSidebarCollapsed = (
   storageKey: string = SIDEBAR_COLLAPSED_STORAGE_KEY,
@@ -62,20 +68,21 @@ export const useSidebarCollapsed = (
 ): [collapsed: boolean, setCollapsed: (next?: boolean) => void] => {
   const collapsedValue = options.values?.collapsed ?? SIDEBAR_COLLAPSED_STORAGE_VALUES.collapsed;
   const expandedValue = options.values?.expanded ?? SIDEBAR_COLLAPSED_STORAGE_VALUES.expanded;
+  const defaultCollapsed = options.defaultCollapsed ?? false;
   const subscribe = useCallback((onChange: () => void) => subscribeTo(storageKey, onChange), [storageKey]);
   const collapsed = useSyncExternalStore(
     subscribe,
-    () => readCollapsed(storageKey, { collapsed: collapsedValue, expanded: expandedValue }),
-    expandedOnServer
+    () => readCollapsed(storageKey, { collapsed: collapsedValue, expanded: expandedValue }, defaultCollapsed),
+    () => defaultCollapsed
   );
   const setCollapsed = useCallback(
     (next?: boolean) => {
-      const value = next ?? !readCollapsed(storageKey, { collapsed: collapsedValue, expanded: expandedValue });
+      const value = next ?? !readCollapsed(storageKey, { collapsed: collapsedValue, expanded: expandedValue }, defaultCollapsed);
       memory.set(storageKey, value);
       writeStored('local', storageKey, value ? collapsedValue : expandedValue);
       for (const listener of listeners.get(storageKey) ?? []) listener();
     },
-    [storageKey, collapsedValue, expandedValue]
+    [storageKey, collapsedValue, expandedValue, defaultCollapsed]
   );
   return [collapsed, setCollapsed];
 };

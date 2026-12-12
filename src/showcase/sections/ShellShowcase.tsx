@@ -3,10 +3,19 @@
 import { Boxes, FileText, Home, LogOut, Settings, Shapes, UserRound, Users } from 'lucide-react';
 import { createContext, type ReactNode, useContext, useState } from 'react';
 
-import type { NavigationItem } from '../../logic/index.ts';
+import { findActiveNavigation, type NavigationItem } from '../../logic/index.ts';
 import { LinkComponentProvider, type PageLinkComponent } from '../../primitives/index.ts';
 import { ShaderBackground } from '../../shell-background/index.ts';
-import { AccountMenu, AppShell, LanguageMenu, LanguageMenuSub, ShellBreadcrumbs, type UseEntityLabel } from '../../shell/index.ts';
+import {
+  AccountMenu,
+  AppShell,
+  LanguageMenu,
+  LanguageMenuSub,
+  ShellBreadcrumbs,
+  ShellMenuPill,
+  ShellMenuSheetLevels,
+  type UseEntityLabel,
+} from '../../shell/index.ts';
 import { Sample, Samples } from './PrimitivesShowcase.tsx';
 
 type Entity = 'item';
@@ -126,6 +135,71 @@ export const ShellShowcase = () => {
                 </div>
               </AppShell>
             </DemoFrame>
+          </LinkComponentProvider>
+        </DemoNavigateContext.Provider>
+      </Sample>
+      <Sample title="AppShell navLayout=&quot;adaptive&quot; look=&quot;design-language&quot; navDepth={2} bottomBar (desktop width; the rail on tablets, the bottom bar on phones)">
+        <DemoNavigateContext.Provider value={setPathname}>
+          <LinkComponentProvider linkComponent={DemoLink}>
+            <DemoFrame label="Adaptive frame sample">
+              <AppShell
+                navigation={NAVIGATION}
+                canAccess={canAccess}
+                useEntityLabel={useDemoEntityLabel}
+                pathname={pathname}
+                collapsedStorageKey="ddd-admin-ui.showcase.adaptive-sidebar"
+                collapseShortcut={null}
+                navLayout="adaptive"
+                look="design-language"
+                navDepth={2}
+                bottomBar
+                bottomBarMenuCount={2}
+                mobileMenuLevels
+                className="min-h-full"
+                brand={<span className="px-1 text-sm font-bold">Admin</span>}
+              >
+                <div className="space-y-3 p-6">
+                  <div className="surface p-4 text-sm">A card on the page ground; the rows, the counters and the cards take the design language's roles.</div>
+                </div>
+              </AppShell>
+            </DemoFrame>
+          </LinkComponentProvider>
+        </DemoNavigateContext.Provider>
+      </Sample>
+      <Sample title="ShellMenuPill (the phone's menu button: count, icon alone below 360 px) and ShellMenuSheetLevels (the menu one level at a time, a host level)">
+        <DemoNavigateContext.Provider value={setPathname}>
+          <LinkComponentProvider linkComponent={DemoLink}>
+            <div className="flex items-center gap-4 rounded-xl border p-4">
+              <ShellMenuPill open={false} onToggle={() => {}} />
+              <ShellMenuPill open={false} onToggle={() => {}} count={3} countLabel="3 unread replies" />
+            </div>
+            <div className="w-full max-w-sm rounded-2xl border bg-card p-2">
+              <ShellMenuSheetLevels
+                items={NAVIGATION.filter(canAccess)}
+                active={findActiveNavigation(NAVIGATION, pathname)}
+                pathname={pathname}
+                onClose={() => {}}
+                hostLevels={[
+                  {
+                    key: 'workspaces',
+                    label: 'Workspaces',
+                    description: 'North office',
+                    icon: Boxes,
+                    render: ({ close }) => (
+                      <ul className="space-y-1 p-1">
+                        {['North office', 'South office'].map(name => (
+                          <li key={name}>
+                            <button type="button" onClick={close} className="w-full rounded-lg px-3 py-2 text-start text-sm hover:bg-tint">
+                              {name}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ),
+                  },
+                ]}
+              />
+            </div>
           </LinkComponentProvider>
         </DemoNavigateContext.Provider>
       </Sample>

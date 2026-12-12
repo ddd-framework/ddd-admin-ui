@@ -178,3 +178,13 @@ describe('createShellShortcutHandler', () => {
     assert.equal(run(MOD_B, { ...keyEvent('b', body, { ctrlKey: true }), defaultPrevented: true }, false), 0);
   });
 });
+
+describe('shellShortcutList', () => {
+  it('one shortcut, several, none', async () => {
+    const { shellShortcutList } = await import('./shellShortcut.ts');
+    assert.deepEqual(shellShortcutList('['), ['[']);
+    assert.deepEqual(shellShortcutList({ key: 'b', mod: true }), [{ key: 'b', mod: true }]);
+    assert.deepEqual(shellShortcutList(['[', { key: 'b', mod: true }]), ['[', { key: 'b', mod: true }]);
+    assert.deepEqual(shellShortcutList(null), []);
+  });
+});

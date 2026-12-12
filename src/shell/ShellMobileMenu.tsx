@@ -9,6 +9,7 @@ import type { ActiveNavigation, NavigationItem } from '../logic/pure/navigation.
 import { cn } from '../primitives/cn.ts';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '../primitives/sheet.tsx';
 import { bottomSheetDragOffset, shouldCloseBottomSheetAfterDrag } from './bottomSheetDrag.ts';
+import { type ShellMenuSheetHostLevel, ShellMenuSheetLevels } from './ShellMenuSheetLevels.tsx';
 import { ShellNavList } from './ShellNavList.tsx';
 
 /** Where the phone menu opens: `start` a drawer from the inline-start edge (default), `bottom` a bottom sheet. */
@@ -110,6 +111,13 @@ export interface ShellMobileMenuProps {
    * Absent: Radix's default, which focuses nothing without a Radix trigger.
    */
   returnFocusRef?: RefObject<HTMLElement | null>;
+  /**
+   * One level at a time: the first level lists `hostLevels` and the top entries, a group as a row that opens its entries
+   * under a head with a back button (opened on a page inside a group, it starts there). Default `false`: the whole list.
+   */
+  levels?: boolean;
+  /** The host's own levels on the first level (a project list), with `levels`. */
+  hostLevels?: readonly ShellMenuSheetHostLevel[];
 }
 
 // the slide in and out stays off with reduced motion (the scrim still fades); per state, as specific as the slide
@@ -184,6 +192,8 @@ export const ShellMobileMenu = ({
   side: menuSide = 'start',
   handleClassName,
   returnFocusRef,
+  levels = false,
+  hostLevels,
 }: ShellMobileMenuProps) => {
   const { t } = useTranslate();
   const startSide = Direction.useDirection() === 'rtl' ? 'right' : 'left';
@@ -231,7 +241,11 @@ export const ShellMobileMenu = ({
           aria-label={label ?? t('Main', { context: 'navigation' })}
           className={navClassName ? cn('min-h-0 flex-1 overflow-y-auto px-2 py-4', navClassName) : 'min-h-0 flex-1 overflow-y-auto px-2 py-4'}
         >
-          <ShellNavList items={items} active={active} pathname={pathname} onNavigate={() => onOpenChange(false)} />
+          {levels ? (
+            <ShellMenuSheetLevels items={items} active={active} pathname={pathname} hostLevels={hostLevels} onClose={() => onOpenChange(false)} />
+          ) : (
+            <ShellNavList items={items} active={active} pathname={pathname} onNavigate={() => onOpenChange(false)} />
+          )}
         </nav>
         {footer && <div className={footerClassName ? cn('shrink-0 space-y-2 border-t p-3', footerClassName) : 'shrink-0 space-y-2 border-t p-3'}>{footer}</div>}
         {closeButton !== undefined && closeButton !== false && <SheetClose asChild>{closeButton}</SheetClose>}

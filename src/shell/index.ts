@@ -1,10 +1,41 @@
 // The shell entry: the application frame (top bar, sidebar with groups, the icon rail and its shortcut, the mobile
-// menu, the content frame), the breadcrumbs and the document title from the one navigation tree, and the data-fed
-// account and language menus. The navigation model and its resolver are pure and live in ./logic.
+// menu, the phone's bottom bar with its menu pill and its body contract, the content frame), the breadcrumbs and the
+// document title from the one navigation tree, and the data-fed account and language menus. The navigation model and
+// its resolver are pure and live in ./logic.
 export { AccountAvatar, AccountMenu, AccountSummary } from './AccountMenu.tsx';
 export type { AccountMenuEntry, AccountMenuProps } from './AccountMenu.tsx';
-export { AppShell, ShellNavigationProvider } from './AppShell.tsx';
-export type { AppShellProps, ShellNavigationProviderProps } from './AppShell.tsx';
+export { ADAPTIVE_SHELL_SHORTCUTS, AppShell, ShellNavigationProvider } from './AppShell.tsx';
+export type { AppShellProps, ShellLook, ShellNavigationProviderProps, ShellNavLayout } from './AppShell.tsx';
+export {
+  BOTTOM_BAR_ATTRIBUTE,
+  BOTTOM_BAR_COMPOSER_FOCUS_EVENT,
+  BOTTOM_BAR_CSS_VARIABLES,
+  BOTTOM_BAR_HIDING_BODY_CLASS,
+  BOTTOM_BAR_STATES,
+  isBottomBarComposerFocused,
+  setBottomBarComposerFocused,
+} from './bottomBarContract.ts';
+export type { BottomBarState } from './bottomBarContract.ts';
+export { moveShellNavFocus, shellNavKeyAction } from './navArrowKeys.ts';
+export type { ShellNavKeyAction, ShellNavKeyRow } from './navArrowKeys.ts';
+export { limitNavigationDepth, menuActiveOf } from './navDepth.ts';
+export type { ShellMenuActive } from './navDepth.ts';
+export { ShellBottomBar, ShellMenuPill } from './ShellBottomBar.tsx';
+export type { ShellBottomBarProps, ShellMenuPillProps } from './ShellBottomBar.tsx';
+export {
+  SHELL_ADAPTIVE_DESKTOP_QUERY,
+  SHELL_PHONE_QUERY,
+  SHELL_TABLET_QUERY,
+  SHELL_TABLET_UP_QUERY,
+  useShellMediaQuery,
+} from './shellBreakpoints.ts';
+export { ShellMenuSheetLevels, shellMenuSheetStartLevel } from './ShellMenuSheetLevels.tsx';
+export type {
+  ShellMenuSheetHostLevel,
+  ShellMenuSheetLevel,
+  ShellMenuSheetLevelControls,
+  ShellMenuSheetLevelsProps,
+} from './ShellMenuSheetLevels.tsx';
 export { LanguageMenu, LanguageMenuItems, LanguageMenuSub } from './LanguageMenu.tsx';
 export type { LanguageMenuProps, LanguageOption } from './LanguageMenu.tsx';
 export { MarkedNavIcon, NavItemMarks } from './NavItemMarks.tsx';
@@ -52,5 +83,12 @@ export {
   matchesShellShortcut,
   shellShortcutAriaKeys,
   shellShortcutKeyCaps,
+  shellShortcutList,
 } from './shellShortcut.ts';
-export type { ShellShortcut, ShellShortcutCombination, ShellShortcutKeyEvent, ShellShortcutModifierLabels } from './shellShortcut.ts';
+export type {
+  ShellShortcut,
+  ShellShortcutCombination,
+  ShellShortcutKeyEvent,
+  ShellShortcutModifierLabels,
+  ShellShortcuts,
+} from './shellShortcut.ts';

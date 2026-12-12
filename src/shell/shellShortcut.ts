@@ -14,6 +14,13 @@ export interface ShellShortcutCombination {
 /** A single key without Ctrl / ⌘ / Alt (`'['`, the default) or a combination (`{ key: 'b', mod: true }`). */
 export type ShellShortcut = string | ShellShortcutCombination;
 
+/** One shortcut, or several that all do the same (`['[', { key: 'b', mod: true }]`; the first is the one shown). */
+export type ShellShortcuts = ShellShortcut | readonly ShellShortcut[];
+
+/** The shortcuts of a `ShellShortcuts` value as a list (an empty list for `null`). */
+export const shellShortcutList = (shortcuts: ShellShortcuts | null | undefined): readonly ShellShortcut[] =>
+  shortcuts === null || shortcuts === undefined ? [] : typeof shortcuts === 'string' || !Array.isArray(shortcuts) ? [shortcuts as ShellShortcut] : shortcuts;
+
 /** The texts of the modifier key caps outside Apple systems (translated by the caller). */
 export interface ShellShortcutModifierLabels {
   ctrl: string;

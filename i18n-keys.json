@@ -1728,6 +1728,15 @@
       "hint": "File manager, button in a list state of a connected drive (folder gone or no access): open the root of the place; %name% is the place's name. German: „Zurück zu „%name%““."
     },
     {
+      "key": "Back__menu-sheet",
+      "text": "Back",
+      "context": "menu-sheet",
+      "files": [
+        "shell/ShellMenuSheetLevels.tsx"
+      ],
+      "hint": "Phone menu sheet: accessible name of the round arrow button in the head of a sub-level (a group's pages, a project list): returns to the menu's first level."
+    },
+    {
       "key": "Backlog__worker-transport-state",
       "text": "Backlog",
       "context": "worker-transport-state",
@@ -6315,6 +6324,15 @@
       "hint": "Workers admin, page of one transport (one queue of background jobs): column header: the highest memory use of a process."
     },
     {
+      "key": "Menu__menu-button",
+      "text": "Menu",
+      "context": "menu-button",
+      "files": [
+        "shell/ShellBottomBar.tsx"
+      ],
+      "hint": "Text of the dark pill button at the bottom right of the screen on phones that opens the menu. One short word; below 360 px only the icon shows."
+    },
+    {
       "key": "Message",
       "text": "Message",
       "files": [
@@ -8219,6 +8237,15 @@
         "files/FolderTree.tsx"
       ],
       "hint": "First row of the file manager's navigator: the page that lists all places (own spaces and connected drives). German: „Übersicht“."
+    },
+    {
+      "key": "Overview__menu-sheet",
+      "text": "Overview",
+      "context": "menu-sheet",
+      "files": [
+        "shell/ShellMenuSheetLevels.tsx"
+      ],
+      "hint": "Phone menu sheet, level of one menu group: the row that opens the group's own overview page (above the group's other pages)."
     },
     {
       "key": "PDF",
@@ -14981,6 +15008,14 @@
         "workers/window.ts"
       ],
       "hint": "Workers admin chart: option of the time window switch: a number of hours."
+    },
+    {
+      "key": "{count, plural, one {# item waiting} other {# items waiting}}",
+      "text": "{count, plural, one {# item waiting} other {# items waiting}}",
+      "files": [
+        "shell/ShellBottomBar.tsx"
+      ],
+      "hint": "Read by screen readers after the name of the phone's Menu button when a count sits on it: how many items wait in the menu (e.g. unread replies). # is the number."
     },
     {
       "key": "{count, plural, one {# key is missing.} other {# keys are missing.}}",

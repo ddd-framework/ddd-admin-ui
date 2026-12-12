@@ -628,6 +628,125 @@
   }
 }
 
+/* AppShell navLayout="adaptive": the rail's width from 768 px (tablets show the rail always), the column's from 1025 px
+   unless collapsed; phones reserve nothing. After the standard rules: the same specificity or more wins. */
+@layer components {
+  @media (width >= 768px) {
+    [data-shell-layout='adaptive'] [data-shell-content] {
+      margin-inline-start: var(--sidebar-rail-w);
+      transition: margin-inline-start 300ms ease-out;
+    }
+  }
+  @media (width >= 1025px) {
+    [data-shell-layout='adaptive']:not([data-shell-collapsed]) [data-shell-content] {
+      margin-inline-start: var(--sidebar-w);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-shell-layout='adaptive'] [data-shell-content] {
+      transition: none;
+    }
+  }
+}
+
+/* AppShell bottomBar: the phone's bottom bar (below 768 px). Fixed and click-through except its pill, one layer under a
+   composer band (which sits at calc(var(--layer-chrome) + 1)), a fade of the page colour behind the controls. It reads
+   the body contract: `data-ddd-bottom-bar="composer"` hides the pill and puts the bar on the keyboard
+   (`--ddd-keyboard-inset`), `other` and `.agent-modal-open` hide it; `--ddd-bottom-bar-lift` raises it (host). */
+@layer components {
+  [data-shell-bottom-bar] {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: var(--layer-chrome);
+    height: calc(96px + env(safe-area-inset-bottom, 0px) + var(--ddd-bottom-bar-lift, 0px));
+    pointer-events: none;
+    transition: bottom 0.5s ease-in-out;
+  }
+  [data-shell-bottom-bar]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--page-ground, --theme(--color-background)) 98%, transparent) 0%,
+      color-mix(in oklab, var(--page-ground, --theme(--color-background)) 96%, transparent) 66%,
+      transparent 100%
+    );
+  }
+  [data-shell-bottom-bar-pill] {
+    position: absolute;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--ddd-bottom-bar-lift, 0px));
+    pointer-events: auto;
+    transition: bottom 0.5s ease-in-out;
+  }
+  body[data-ddd-bottom-bar='composer'] [data-shell-bottom-bar] {
+    bottom: var(--ddd-keyboard-inset, 0px);
+    height: 68px;
+  }
+  body[data-ddd-bottom-bar='composer'] [data-shell-bottom-bar]::before {
+    background: color-mix(in oklab, var(--page-ground, --theme(--color-background)) 97%, transparent);
+  }
+  body[data-ddd-bottom-bar='composer'] [data-shell-bottom-bar-pill] {
+    display: none;
+  }
+  body[data-ddd-bottom-bar='other'] [data-shell-bottom-bar],
+  body.agent-modal-open [data-shell-bottom-bar] {
+    visibility: hidden;
+  }
+  /* the page's end stays above the bar */
+  body[data-ddd-bottom-bar] [data-shell-content] {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px) + var(--ddd-bottom-bar-lift, 0px));
+  }
+  @media (width >= 768px) {
+    [data-shell-bottom-bar] {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-shell-bottom-bar],
+    [data-shell-bottom-bar-pill] {
+      transition: none;
+    }
+  }
+}
+
+/* AppShell look="design-language": the role defaults of the design language on the shell's root and on <body> (so its
+   portals get them too; a host changes one by declaring it on `[data-shell-look]`). Cards and list cards 24 px, rows 12 px, the
+   active row on the brand surface, counters on the highlight (each only while the host sets that surface), the open group's sub-list beside a guide line, its caret
+   in a disc, the group on the way to the current page bold; the page ground `--page-ground` when the shell draws no
+   background of its own. */
+@layer components {
+  [data-shell-look='design-language'] {
+    --surface-radius: 1.5rem;
+    --list-card-radius: 1.5rem;
+    --nav-row-radius: 0.75rem;
+    /* passed on without a fallback, in the host's own colour encoding: an unset source leaves the role unset, so its
+       binding's fallback (the look before) applies */
+    --nav-active: var(--surface-brand);
+    --nav-active-foreground: var(--surface-brand-foreground);
+    --nav-active-icon: var(--surface-brand-foreground);
+    --counter: var(--surface-highlight);
+    --counter-foreground: var(--surface-highlight-foreground);
+  }
+  [data-shell-look='design-language'][data-shell-ground] {
+    background-color: var(--page-ground, --theme(--color-background));
+  }
+  [data-shell-look='design-language'] [data-shell-sidebar] [data-nav-child-list],
+  [data-shell-look='design-language'] [data-shell-mobile-menu] [data-nav-child-list] {
+    margin-inline-start: 1.3rem;
+    padding-inline-start: 0.5rem;
+    border-inline-start: 1px solid --theme(--color-border);
+  }
+  [data-shell-look='design-language'] [data-nav-group-toggle]:not([data-nav-row]) {
+    background-color: --theme(--color-tint);
+  }
+  [data-shell-look='design-language'] [data-nav-on-path] > :first-child {
+    font-weight: 600;
+  }
+}
+
 /* Status badges (`StatusBadge`, `data-tone`): the soft surface of the tone through the host's theme binding
    (`--color-<status>-soft`: theme.css binds it to `--<status>-soft`, a host with its own binding binds it its own way,
    e.g. `hsl(var(--success-soft))`), else exactly the tint of `bg-<status>/15` (the status colour at 15 %). Never the

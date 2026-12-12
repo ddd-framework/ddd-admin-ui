@@ -10,7 +10,7 @@ export interface ShellNavLinkProps {
   item: Pick<NavigationLeaf<string>, 'key' | 'href' | 'external' | 'linkProps'>;
   className?: string;
   children?: ReactNode;
-  'aria-current'?: 'page';
+  'aria-current'?: 'page' | 'true';
   'aria-label'?: string;
   onClick?: () => void;
   ref?: Ref<HTMLAnchorElement>;
@@ -36,8 +36,10 @@ export const ShellNavLink = ({ item, children, ...props }: ShellNavLinkProps & R
     );
   }
   const shared = typeof linkProps === 'function' ? linkProps({ key: item.key, href: item.href }) : linkProps;
+  // `aria-current="true"` (a sub-page of the entry) is wider than the link contract's `page`: passed as a plain prop
+  const forwarded: Record<string, unknown> = props;
   return (
-    <Link {...shared} {...item.linkProps} href={item.href} data-nav-key={item.key} {...props}>
+    <Link {...shared} {...item.linkProps} href={item.href} data-nav-key={item.key} {...forwarded}>
       {children}
     </Link>
   );
