@@ -1445,13 +1445,15 @@ contract, exported from `./shell`:
 
 | Name | Value | Written by |
 |---|---|---|
-| `BOTTOM_BAR_ATTRIBUTE` | `data-ddd-bottom-bar` on `<body>`: `rest` \| `composer` \| `other` (`BOTTOM_BAR_STATES`, type `BottomBarState`); absent = no bottom bar shown (wider screens, no `bottomBar`) | the shell (`rest`, `other`); `setBottomBarComposerFocused(true)` sets `composer` |
+| `BOTTOM_BAR_ATTRIBUTE` | `data-ddd-bottom-bar` on `<body>`: `rest` \| `composer` \| `other` (`BOTTOM_BAR_STATES`, type `BottomBarState`); absent = no bottom bar shown (wider screens, no `bottomBar`) | the shell (`rest`, `other`); a composer only `composer` ↔ `rest` (`setBottomBarComposerFocused`, or `@mgamadeus/ddd-agents`' composer itself, never over `other`) |
 | `BOTTOM_BAR_CSS_VARIABLES.menuWidth` | `--ddd-bottom-bar-menu-width`: the menu pill's width (ResizeObserver), `0px` while it is hidden (`composer`, `other`, wider screens) | the shell, with `bottomBar` |
 | `BOTTOM_BAR_CSS_VARIABLES.contentInsetLeft` | `--ddd-content-inset-left`: the sidebar's or rail's current width on desktop and tablet (follows its animation), `0px` on a phone; the inline-start side | the shell, always |
 | `BOTTOM_BAR_CSS_VARIABLES.keyboardInset` | `--ddd-keyboard-inset`: the on-screen keyboard's height (visualViewport), `0px` without one | the shell, with `bottomBar` |
 | `BOTTOM_BAR_CSS_VARIABLES.lift` | `--ddd-bottom-bar-lift`: raises the bar and its pill over the host's own bottom chrome; read with a `0px` fallback | the host |
 | `BOTTOM_BAR_CSS_VARIABLES.composerBandHeight` | `--ddd-composer-band-height`: the room a composer band takes at the window's bottom; the shell's content frame keeps it free in every layout (`padding-bottom`, `0px` fallback); on a phone with the bar the larger of the bar's room and the band's, never both | the composer |
-| `BOTTOM_BAR_HIDING_BODY_CLASS` | `agent-modal-open` on `<body>`: hides the bar and the composer band like `other` | the agent's modal window |
+| `BOTTOM_BAR_HIDING_BODY_CLASS` | `agent-modal-open` on `<body>`: hides the bar and the composer band like `other` | the host's agent window (neither package sets it) |
+| `BOTTOM_BAR_COMPOSER_FOCUS_EVENT` | `ddd-bottom-bar-composer-focus` on `document`, `detail.focused`: the shell follows it, so an open keyboard reads `composer`, not `other` | the composer, on every focus change |
+| `--layer-chrome` (no constant here) | the `z-index` of the shell's fixed chrome, `30` by default (`components.css`, `tokens.json`); a composer band sits at `calc(var(--layer-chrome, 30) + 1)`, under the shell's overlays | the shell's theme |
 
 - **States**: `rest` the bar with its pill; `composer` a composer has the focus: the pill leaves (its width turns
   `0px`) and the bar moves onto the keyboard (`bottom: var(--ddd-keyboard-inset)`), the composer takes the row; `other`
@@ -1475,6 +1477,24 @@ contract, exported from `./shell`:
   body[data-ddd-bottom-bar='composer'] .composer-band { bottom: var(--ddd-keyboard-inset, 0px); padding-right: 12px; }
   body[data-ddd-bottom-bar='other'] .composer-band, body.agent-modal-open .composer-band { visibility: hidden; }
   ```
+
+### Host adoption of the adaptive shell
+
+What a host sets to move onto the adaptive shell with the phone's bottom bar and the agent's composer band (every step
+optional; a host that sets nothing renders as before):
+
+1. **`AppShell`:** `navLayout="adaptive"`, `navDepth={2}`, `look="design-language"` (set the surface pairs
+   `--surface-brand` / `--surface-brand-foreground` and `--surface-highlight` / `--surface-highlight-foreground` in its
+   own colour encoding, both of a pair), `defaultSidebarCollapsed` as its default, `bottomBar` with
+   `bottomBarMenuCount` / `bottomBarMenuCountLabel` (what waits in the menu), `mobileMenuLevels` with
+   `mobileMenuHostLevels` for its own lists (e.g. its projects). A host that sets `collapseShortcut` keeps its own keys;
+   without it the adaptive layout answers `[` and ⌘B / Ctrl+B.
+2. **The composer band:** mount `AgentComposerBar` of `@mgamadeus/ddd-agents/chat` (2.5.0 or later; the host's mascot,
+   placeholder and send handler are its props, web README there) once in the shell, outside the page. The two packages
+   meet only through the contract above, nothing is wired between them. The host's agent window sets `agent-modal-open`
+   on `<body>` while it is open; a bottom bar of the host's own sets `--ddd-bottom-bar-lift`.
+3. **Texts:** re-run the text export for `Menu`, `Back`, `Overview` and the count plural (English until translated).
+4. **Dependencies:** no new peer and no changed peer range (`@mgamadeus/ddd-web`, `lucide-react` as in 0.16).
 
 ## Texts
 

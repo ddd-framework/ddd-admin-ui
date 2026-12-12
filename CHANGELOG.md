@@ -43,7 +43,10 @@ is in 0.x.
   `{count, plural, one {# item waiting} other {# items waiting}}`. Host steps: re-run the text export (until translated
   they show in English).
 - `tokens.json`: the optional properties `--page-ground`, `--ddd-bottom-bar-lift`, `--ddd-keyboard-inset`,
-  `--ddd-bottom-bar-menu-width`, `--ddd-content-inset-left` and the data attributes the new CSS reads.
+  `--ddd-bottom-bar-menu-width`, `--ddd-content-inset-left`, `--ddd-composer-band-height` and the data attributes the
+  new CSS reads.
+- Host steps: README › Shell and navigation › Host adoption of the adaptive shell (options, the composer band of
+  `@mgamadeus/ddd-agents`, texts; no peer range changes).
 
 ### Changed
 
