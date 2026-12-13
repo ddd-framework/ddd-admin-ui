@@ -1966,7 +1966,7 @@
   "{count, plural, one {# match in this file} other {# matches in this file}}__file-search": "File search of the file manager: heading of the matches of one file in the preview; each match below can be clicked.",
   "{count, plural, one {# weaker hit hidden} other {# weaker hits hidden}}__file-search": "File search of the file manager: line under the list: hits below the quality cut are folded away (\"Show\" unfolds them).",
   "“%place%” could not be searched__file-search": "File search of the file manager: error state title; %place% is the place that failed (e.g. connected drives).",
-  "Ask %name%__file-search-assistant": "File search of the file manager: button that hands the question to the host's assistant; %name% is the assistant's name (e.g. „Rudi fragen“).",
+  "Ask %name%__file-search-assistant": "File search of the file manager: button that hands the question to the host's assistant; %name% is the assistant's name (e.g. „Mia fragen“).",
   "Could not be searched__file-search": "File search of the file manager: tooltip of the warning icon on a place tab whose search failed.",
   "Details__file-search-error": "File search of the file manager: toggle (admin screens only) that reveals the technical failure text of a failed search.",
   "In the description__file-search-reason": "File search of the file manager: badge on a hit: the words were found in the file's description (tags, caption).",

@@ -223,8 +223,8 @@ checks.push([
 ]);
 const translated = render(h(FileSearch, searchProps({ q: 'auge' }, { places: { folder: done([hit(7, 'anatomy.pdf', 'PDF', { rankClass: 'TRANSLATED_WORDS', translatedTerm: 'eye', passage: 'the eye', page: 2 }), hit(8, 'cat.jpg', 'IMAGE', { rankClass: 'DESCRIPTION_WORDS' })], { count: 2 }) } })));
 checks.push(['search: reasons "via translation: eye" and "In the description"', translated.includes('via translation: eye') && translated.includes('In the description')]);
-const named = render(h(FileSearch, searchProps({ q: 'what is the prize?' }, { places: { folder: done(docHits, { count: 4 }) } }, { onAsk: () => {}, assistantName: 'Rudi' })));
-checks.push(['search: the assistant button carries the assistant name', named.includes('Ask Rudi') && !named.includes('>Ask the assistant<')]);
+const named = render(h(FileSearch, searchProps({ q: 'what is the prize?' }, { places: { folder: done(docHits, { count: 4 }) } }, { onAsk: () => {}, assistantName: 'Mia' })));
+checks.push(['search: the assistant button carries the assistant name', named.includes('Ask Mia') && !named.includes('>Ask the assistant<')]);
 const longEyes = [1, 2, 3].map(id => hit(id, `2026-12-13 anatomy poster eye final-${id}.png`, 'IMAGE', { rankClass: 'MEANING', meaningMatchText: 'eye' }, { thumbnailUrl: `/thumb/${id}.webp` }));
 const tile = render(h(FileSearch, searchProps({ q: 'auge' }, { places: { folder: done(longEyes, { count: 3 }) } })));
 checks.push(['search: a tile name is one line cut in the middle, its end visible', tile.includes('title="2026-12-13 anatomy poster eye final-1.png"') && tile.includes('whitespace-pre') && tile.includes('final-1.png<')]);

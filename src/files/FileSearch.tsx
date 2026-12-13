@@ -104,7 +104,7 @@ export interface FileSearchOptions {
   onAsk?: (question: string, hits: readonly FileSearchHitView[]) => void;
   /** The assistant's button (default "Ask %assistantName%" with `assistantName`, else "Ask the assistant"). */
   askLabel?: string;
-  /** The assistant's name (`Rudi`): the button reads "Ask Rudi"; absent: "Ask the assistant". */
+  /** The assistant's name (`Mia`): the button reads "Ask Mia"; absent: "Ask the assistant". */
   assistantName?: string;
   /** An admin screen: a failed place offers its raw failure (`FileSearchPlaceResult.errorDetail`) behind "Details". */
   showErrorDetails?: boolean;

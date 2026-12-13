@@ -1580,7 +1580,7 @@
       "files": [
         "files/FileSearch.tsx"
       ],
-      "hint": "File search of the file manager: button that hands the question to the host's assistant; %name% is the assistant's name (e.g. „Rudi fragen“)."
+      "hint": "File search of the file manager: button that hands the question to the host's assistant; %name% is the assistant's name (e.g. „Mia fragen“)."
     },
     {
       "key": "Ask the assistant__file-search",
