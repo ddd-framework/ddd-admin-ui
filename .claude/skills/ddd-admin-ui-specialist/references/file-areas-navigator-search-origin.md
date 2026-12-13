@@ -68,16 +68,18 @@ Connected drives are their own place and never hold up the list.
 
 | Symbol | Role |
 |---|---|
-| `FileSearchOptions` | `useFileSearch(request)` (stable identity), `connectedDrives` (`true` or `{ label }`), `allAreasLabel`, `renderPlaceMark`, `onAsk` / `askLabel`, `onOpenAt(hit, location)`, `storageKey` (`null` keeps nothing) |
-| `FileSearch` / `FileSearchProps` / `FileSearchPlaceView` | the block for a host that places it itself (values, `onChange(patch)`, request, state, places, `onOpenHit(hit, 'open' \| 'folder')`, `onOpenRecentFile`, `onDeclineRecognizedFilter`, `onClose`) |
-| `FileSearchRequest` | what the hook is asked: `q`, `place`, `places`, `areaKey`, `folderId` (folder place only), `families`, `changedFrom` / `changedTo`, `sort`, `includeBelowCut`, `declinedRecognizedFilters` (`filterName:value` the reader took back) |
-| `FileSearchState` / `FileSearchPlaceResult` / `FileSearchPlaceStatus` | the answer by place: `status`, `phase`, `hits`, `count`, `belowCutCount`, `hasMore` / `onLoadMore` / `isLoadingMore`, `didYouMean`, `recognizedFilters` (`FileSearchRecognizedFilterView`), `familyCounts`, `periodCounts`, `unreadable` (`FileSearchUnreadableView`), `note` / `onRetry`, `durationMs`; null hides its counter, chip or line |
+| `FileSearchOptions` | `useFileSearch(request)` (stable identity), `connectedDrives` (`true` or `{ label }`), `allAreasLabel`, `renderPlaceMark`, `onAsk` / `askLabel` / `assistantName` ("Ask Rudi"; absent: "Ask the assistant"), `onOpenAt(hit, location)`, `storageKey` (`null` keeps nothing), `showErrorDetails` (an admin screen: a failed place's raw `errorDetail` behind "Details") |
+| `FileSearch` / `FileSearchProps` / `FileSearchPlaceView` | the block for a host that places it itself (values, `onChange(patch)`, request, state, places, `onOpenHit(hit, 'open' \| 'folder')`, `onOpenRecentFile`, `onDeclineRecognizedFilter`, `appliedRecognizedFilters`, `onSearchLiteral`, `onClose`) |
+| `FileSearchRequest` | what the hook is asked: `q`, `place`, `places`, `areaKey`, `folderId` (folder place only), `families`, `changedFrom` / `changedTo`, `sort`, `includeBelowCut`, `declinedRecognizedFilters` (`filterName:value` the reader took back), `literalQuery` ("Search for X instead": no spelling correction). `q` may be empty with a filter (every place; send `query=`); empty words and no filter ask nothing |
+| `FileSearchState` / `FileSearchPlaceResult` / `FileSearchPlaceStatus` | the answer by place: `status`, `phase`, `hits`, `count`, `belowCutCount`, `hasMore` / `onLoadMore` / `isLoadingMore`, `didYouMean`, `recognizedFilters` (`FileSearchRecognizedFilterView`), `familyCounts`, `periodCounts`, `unreadable` (`FileSearchUnreadableView`), `note` / `onRetry`, `durationMs`, `countIsAtLeast` (`40+`), `correctedQuery` / `originalQueryHadNoHits` ("Showing results for X · Search for Y instead"; `didYouMean` alone: "Did you mean Y?"), `isMeaningUncertain` (a quiet note), `orderedBy` (`MODIFIED`: "Newest first", no reason marks), `errorDetail` (never the text of a failure: the screen says a plain sentence and Try again), `bestMeaningSimilarity` / `meaningSimilarityAtRank5` (carried, not shown); null hides its counter, chip or line — a count the host skipped (`skippedStages`) is null, never the stale one, and a place without a result never spins |
 | `FileSearchHitView` | a hit: `file` (`FileView`; its `thumbnailUrl` / `tileUrl` / `previewUrl` / `previewExcerpt` are the pictures), `areaKey`, `areaName`, `folderNames`, `folderParam`, `score`, `furtherMatches`, `isBelowCut` and the text fields of `FileSearchHitTextFields`; `fileSearchHitDataOf(hit)` gives the plain `FileSearchHitData` of `./search-hit` |
 | `FILE_SEARCH_PLACES` / `FileSearchPlace`, `fileSearchPlacesOf(FileSearchPlacesInput)`, `widenFileSearchPlace` | the places narrowest first (the folder only below the root, all areas only with several, drives only with `connectedDrives`); Tab's next place |
 | `FILE_SEARCH_PLACE_SCOPE_KINDS`, `fileSearchPlaceOfScopeKind` | place ↔ the drive's scope kind (`FOLDER`, `SPACE`, `ALL_SPACES`, `CONNECTED_DRIVE`) |
 | `FileSearchValues`, `EMPTY_FILE_SEARCH_VALUES`, `fileSearchRequestOf(values, FileSearchRequestContext)`, `fileSearchFamiliesOf`, `fileSearchPeriodRangeOf` (`FileSearchPeriod`), `FileSearchSort` | URL values → request (`null` without words or a filter) |
 | `fileSearchPassagesOf`, `fileSearchHitKeyOf`, `stableFileSearchOrderOf`, `isFileSearchPicture`, `FILE_SEARCH_GRID_MIN_HITS`, `isFileSearchQuestion` | the list as data |
 | `FileSearchRecentEntry`, `FileSearchOpenedEntry`, `addFileSearchRecent`, `addFileSearchOpened`, `readFileSearchRecents`, `readFileSearchOpened`, `writeFileSearchList` (`FileSearchStorage`), `FILE_SEARCH_RECENT_MAX`, `FILE_SEARCH_OPENED_MAX` | local storage, tolerant of a missing, full or foreign store (no URLs kept: they expire) |
+| `fileSearchValuesPatchOf` | a URL write with words always names the place (`sscope`): a reload searches where it searched; a search URL without one, a folder open, searches the folder |
+| `fileSearchRecognizedFilterPatchOf`, `fileSearchRecognizedFilterUndoOf`, `fileSearchWordsWithout` | a recognised type or changed range taken into the filters: its words leave the field (`report *.pdf` → `report` + PDF); the chip's ✕ gives them back and takes the filter out |
 | `fileSearchKeyActionOf` (`FileSearchKeyEvent` → `FileSearchKeyAction`), `isFileSearchOpenKey`, `moveFileSearchActive` | the keys as data |
 
 ### One hit outside the manager: `./search-hit`
@@ -85,12 +87,15 @@ Connected drives are their own place and never hold up the list.
 `FileSearchHitRow` and `FileSearchHitTile` (`FileSearchHitRowProps`, `FileSearchHitBlockProps`) draw one hit from
 plain props (`FileSearchHitData`: `name`, `placePath`, `thumbnailUrl`, `isPicture`, `isBelowCut` and the drive's
 answer fields of `FileSearchHitTextFields`: `rankClass`, `matchedBy`, `nameHighlights`, `passage`,
-`passageHighlights`, `page`, `pageKind`, `line`, `meaningMatchText`). No store, no router, no provider, no other entry
+`passageHighlights`, `page`, `pageKind`, `line`, `meaningMatchText`, `translatedTerm`). No store, no router, no provider, no other entry
 of the package: a chat widget or a canvas of the agents draws a drive's search answer exactly like the file manager.
 Texts come in as `labels` (`FileSearchHitLabels`, default `DEFAULT_FILE_SEARCH_HIT_LABELS` in English); `icon` /
-`badge` are the host's file icon; the root takes any `div` attribute (`role="option"`, `onClick`). Parts:
+`badge` are the host's file icon, `picture` replaces the plain `<img>` (the manager passes its queued picture), `showReason={false}` hides the mark; the root takes any `div` attribute (`role="option"`, `onClick`). Parts:
 `FileSearchMarkedText` (`FileSearchTextRange` in UTF-16 code units, as the service sends them),
-`FileSearchReasonMark`, `FileSearchPlacePath`; pure `fileSearchReasonOf` (`FileSearchReasonKind`),
+`FileSearchReasonMark`, `FileSearchPlacePath`, `FileSearchMiddleTruncatedText` (the tile's one-line name cut in the middle,
+the end visible; pure `fileSearchMiddleTruncatedSegmentsOf`); pure `fileSearchReasonOf` (`FileSearchReason` or `null`
+when nothing matched — a filter-only answer shows no mark; kinds `FileSearchReasonKind`: name, content, meaning,
+`description` "In the description", `translation` "via translation: eye"),
 `fileSearchLocationOf` (`FileSearchLocation`, `FileSearchLocationKind`), `fileSearchTextSegmentsOf`
 (`FileSearchTextSegment`), `FILE_SEARCH_RANK_CLASSES` (`FileSearchRankClass`); `FileSearchPassageView` is one match.
 

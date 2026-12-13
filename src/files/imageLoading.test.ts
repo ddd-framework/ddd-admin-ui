@@ -146,6 +146,24 @@ describe('createImageLoadController', () => {
     assert.equal(queue.running, 0);
   });
 
+  it('a refused picture (429 of a busy preview lane) waits 1 s (Retry-After), then 2, 5 and 10 s; no failure while a retry is pending', () => {
+    assert.deepEqual([...IMAGE_LOAD_RETRY_DELAYS_MS], [1000, 2000, 5000, 10000]);
+    const clock = fakeClock();
+    const queue = createImageLoadQueue(8);
+    const { controller } = controllerOf(queue, clock);
+    controller.start();
+    for (const [index, delay] of IMAGE_LOAD_RETRY_DELAYS_MS.entries()) {
+      controller.errored(); // the mocked 429
+      assert.equal(controller.state.phase, 'waiting', `retry ${index + 1} pending: no broken picture`);
+      clock.advance(delay - 1);
+      assert.equal(controller.state.phase, 'waiting');
+      clock.advance(1);
+      assert.deepEqual(controller.state, { phase: 'loading', attempt: index + 2 });
+    }
+    controller.loaded();
+    assert.equal(controller.state.phase, 'loaded');
+  });
+
   it('gives a stalled load its slot back after the timeout', () => {
     const clock = fakeClock();
     const queue = createImageLoadQueue(1);

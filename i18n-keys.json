@@ -1574,6 +1574,15 @@
       "hint": "Hidden help text of the crop frame for keyboard users."
     },
     {
+      "key": "Ask %name%__file-search-assistant",
+      "text": "Ask %name%",
+      "context": "file-search-assistant",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: button that hands the question to the host's assistant; %name% is the assistant's name (e.g. „Rudi fragen“)."
+    },
+    {
       "key": "Ask the assistant__file-search",
       "text": "Ask the assistant",
       "context": "file-search",
@@ -2800,6 +2809,15 @@
       "hint": "File manager, dialog \"Copy to …\": the button while the copy runs. German: „Wird kopiert …“."
     },
     {
+      "key": "Could not be searched__file-search",
+      "text": "Could not be searched",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: tooltip of the warning icon on a place tab whose search failed."
+    },
+    {
       "key": "Could not copy",
       "text": "Could not copy",
       "files": [
@@ -3527,6 +3545,15 @@
         "files/FileContextMenu.tsx"
       ],
       "hint": "File manager, context menu of one file (right click or \"⋯\"): opens the file's details panel (facts, versions, activity); shortcut Cmd/Ctrl+I. German: „Details“."
+    },
+    {
+      "key": "Details__file-search-error",
+      "text": "Details",
+      "context": "file-search-error",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: toggle (admin screens only) that reveals the technical failure text of a failed search."
     },
     {
       "key": "Dev only",
@@ -5497,6 +5524,15 @@
       "hint": "Second line of a search hit: the words were found inside the file; %text% is the passage around them. German: „Im Inhalt: „%text%““."
     },
     {
+      "key": "In the description__file-search-reason",
+      "text": "In the description",
+      "context": "file-search-reason",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: badge on a hit: the words were found in the file's description (tags, caption)."
+    },
+    {
       "key": "In the name__file-search",
       "text": "In the name",
       "context": "file-search",
@@ -7311,6 +7347,15 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). Context: file order."
     },
     {
+      "key": "Newest first__file-search-sort",
+      "text": "Newest first",
+      "context": "file-search-sort",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: heading of the list when only filters are set (no words): the files are ordered by last change, newest first (German „Neueste zuerst“)."
+    },
+    {
       "key": "Next run",
       "text": "Next run",
       "files": [
@@ -8089,6 +8134,15 @@
       "hint": "Workers admin, page of one transport (one queue of background jobs): filter chip: processes that have not stopped."
     },
     {
+      "key": "Nothing certain found: the hits by meaning are only guesses.__file-search",
+      "text": "Nothing certain found: the hits by meaning are only guesses.",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: quiet note above the list when the hits found by meaning are too close together to be sure."
+    },
+    {
       "key": "Nothing found for “%q%”__file-search",
       "text": "Nothing found for “%q%”",
       "context": "file-search",
@@ -8372,14 +8426,6 @@
       "hint": "Slider label in a colour picker: how opaque the colour is (0 to 100 %)."
     },
     {
-      "key": "Open",
-      "text": "Open",
-      "files": [
-        "files/FileSearch.tsx"
-      ],
-      "hint": "Button that opens a file (with its preview)."
-    },
-    {
       "key": "Open PDF",
       "text": "Open PDF",
       "files": [
@@ -8476,7 +8522,8 @@
       "text": "Open",
       "context": "file-action",
       "files": [
-        "files/FileContextMenu.tsx"
+        "files/FileContextMenu.tsx",
+        "files/FileSearch.tsx"
       ],
       "hint": "File manager, right-click (context) menu of a file: first entry, opens the file in its preview / details. German: „Öffnen“."
     },
@@ -10248,6 +10295,15 @@
       "hint": "Hidden (screen-reader only) description of the command palette dialog, telling the user to search for a command or page to run."
     },
     {
+      "key": "Search for__file-search-correction",
+      "text": "Search for",
+      "context": "file-search-correction",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: correction line, middle part: „Search for <typed words> instead“; the typed words follow as a link (German „Stattdessen nach … suchen“ — order the parts as the sentence needs)."
+    },
+    {
       "key": "Search in all places …__file-search",
       "text": "Search in all places …",
       "context": "file-search",
@@ -10746,6 +10802,15 @@
         "database/GeneratedCode.tsx"
       ],
       "hint": "Button that requests and shows generated code (SQL or model code)."
+    },
+    {
+      "key": "Showing results for__file-search-correction",
+      "text": "Showing results for",
+      "context": "file-search-correction",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: correction line, start: the typed words were corrected and the hits shown are those of the corrected words, which follow in bold (German „Ergebnisse für“)."
     },
     {
       "key": "Showing the data of %time%.",
@@ -14892,6 +14957,15 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): hint under the waiting count of a transport."
     },
     {
+      "key": "instead__file-search-correction",
+      "text": "instead",
+      "context": "file-search-correction",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: correction line, last part of „Search for <typed words> instead“ (may be empty in languages that do not need it)."
+    },
+    {
       "key": "key__translation-key-noun",
       "text": "key",
       "context": "translation-key-noun",
@@ -15308,6 +15382,24 @@
         "crons/CronFormDrawer.tsx"
       ],
       "hint": "In the admin screen of the scheduled jobs (Crons): second line in the command picker: the jobs that already run the command."
+    },
+    {
+      "key": "via translation: %term%__file-search-reason",
+      "text": "via translation: %term%",
+      "context": "file-search-reason",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: badge on a hit found through a translation of a query word; %term% is the translated word (e.g. „über Übersetzung: eye“)."
+    },
+    {
+      "key": "via translation__file-search-reason",
+      "text": "via translation",
+      "context": "file-search-reason",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: badge on a hit found through a translation of a query word, when the translated word is not known."
     },
     {
       "key": "wait %duration%",

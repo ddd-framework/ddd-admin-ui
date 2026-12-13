@@ -6,13 +6,20 @@ import type { FileSearchHitData, FileSearchHitTextFields, FileSearchPassageView 
 import { FILE_FAMILIES, type FileAreaKey, type FileFamily, type FileView } from './fileView.ts';
 
 // the hit's reason and marks live in the standalone `./search-hit` entry; ./files offers them too
-export { FILE_SEARCH_RANK_CLASSES, fileSearchLocationOf, fileSearchReasonOf, fileSearchTextSegmentsOf } from '../search-hit/searchHitModel.ts';
+export {
+  FILE_SEARCH_RANK_CLASSES,
+  fileSearchLocationOf,
+  fileSearchMiddleTruncatedSegmentsOf,
+  fileSearchReasonOf,
+  fileSearchTextSegmentsOf,
+} from '../search-hit/searchHitModel.ts';
 export type {
   FileSearchHitTextFields,
   FileSearchLocation,
   FileSearchLocationKind,
   FileSearchPassageView,
   FileSearchRankClass,
+  FileSearchReason,
   FileSearchReasonKind,
   FileSearchTextRange,
   FileSearchTextSegment,
@@ -77,6 +84,8 @@ export interface FileSearchHitView extends FileSearchHitTextFields {
   furtherMatches?: readonly FileSearchPassageView[] | null;
   /** The hit lies below the quality cut (answered only when the weaker hits were asked for). */
   isBelowCut?: boolean;
+  /** How close the hit's meaning is to the query (0–1); carried for hosts and diagnostics, not shown. */
+  meaningSimilarity?: number | null;
 }
 
 /** The plain data of the `./search-hit` row and tile for a hit of the file manager. */
@@ -95,8 +104,8 @@ export const fileSearchHitDataOf = (hit: FileSearchHitView): FileSearchHitData =
   pageKind: hit.pageKind ?? null,
   line: hit.line ?? null,
   meaningMatchText: hit.meaningMatchText ?? null,
+  translatedTerm: hit.translatedTerm ?? null,
 });
-
 
 /** Every matched place of a hit: its own passage first, then the further ones (the preview's "N matches in this file"). */
 export const fileSearchPassagesOf = (hit: FileSearchHitView): FileSearchPassageView[] => {
@@ -209,6 +218,11 @@ export interface FileSearchRequest {
    * that honours it; the host passes it on where it can.
    */
   declinedRecognizedFilters: readonly string[];
+  /**
+   * Search the words exactly as typed (the reader chose "Search for X instead" after a correction): no spelling
+   * correction. Absent / false: the host may correct.
+   */
+  literalQuery?: boolean;
 }
 
 const FAMILY_SET: ReadonlySet<string> = new Set(FILE_FAMILIES);
@@ -221,6 +235,8 @@ export interface FileSearchRequestContext {
   areaKey: FileAreaKey | null;
   folderId: string | number | null;
   declinedRecognizedFilters?: readonly string[];
+  /** The reader asked for the words as typed (`FileSearchRequest.literalQuery`). */
+  literalQuery?: boolean;
   today?: Date;
 }
 
@@ -248,7 +264,65 @@ export const fileSearchRequestOf = (values: FileSearchValues, context: FileSearc
     sort: (FILE_SEARCH_SORTS as readonly string[]).includes(values.sort) ? (values.sort as FileSearchSort) : 'best',
     includeBelowCut: values.weaker === '1',
     declinedRecognizedFilters: context.declinedRecognizedFilters ?? [],
+    ...(context.literalQuery ? { literalQuery: true } : {}),
   };
+};
+
+/**
+ * The URL patch of a change of the search values: with words, the place is always written (`sscope`), the first
+ * offered place where none is set yet, so that a reload searches the same place.
+ */
+export const fileSearchValuesPatchOf = (patch: Partial<FileSearchValues>, current: FileSearchValues, places: readonly FileSearchPlace[]): Partial<FileSearchValues> => {
+  const q = patch.q ?? current.q;
+  const place = patch.place ?? current.place;
+  if (q.trim() === '' || place !== '') return patch;
+  return { ...patch, place: places[0] ?? 'area' };
+};
+
+/** The words without a recognised part (`report *.pdf` without `*.pdf` → `report`), case ignored, spaces tidied. */
+export const fileSearchWordsWithout = (q: string, queryText: string): string => {
+  const part = queryText.trim();
+  if (part === '') return q;
+  const at = q.toLowerCase().indexOf(part.toLowerCase());
+  if (at < 0) return q;
+  return `${q.slice(0, at)} ${q.slice(at + part.length)}`.replace(/\s+/g, ' ').trim();
+};
+
+/**
+ * A recognised filter taken into the search's own filters: its words leave the field, the type or the changed range
+ * becomes a filter (`kinds` / `families` → the type, `changedSince` / `changedUntil` → a chosen period). `null` for a
+ * filter the manager has no filter for (it stays a chip on the words).
+ */
+export const fileSearchRecognizedFilterPatchOf = (
+  filter: { filterName: string; value: string; queryText: string },
+  values: FileSearchValues
+): Partial<FileSearchValues> | null => {
+  const q = fileSearchWordsWithout(values.q, filter.queryText);
+  if (filter.filterName === 'kinds' || filter.filterName === 'families' || filter.filterName === 'family') {
+    const added = fileSearchFamiliesOf(filter.value.toUpperCase());
+    if (added.length === 0) return null;
+    return { q, families: [...new Set([...fileSearchFamiliesOf(values.families), ...added])].join(',') };
+  }
+  const day = /^\d{4}-\d{2}-\d{2}/.exec(filter.value)?.[0];
+  if (!day) return null;
+  if (filter.filterName === 'changedSince') return { q, period: 'custom', from: day, ...(values.period === 'custom' ? {} : { to: '' }) };
+  if (filter.filterName === 'changedUntil') return { q, period: 'custom', to: day, ...(values.period === 'custom' ? {} : { from: '' }) };
+  return null;
+};
+
+/** The values back with a taken-in filter's words (the chip's ✕): the words return, the filter it set goes. */
+export const fileSearchRecognizedFilterUndoOf = (
+  filter: { filterName: string; value: string; queryText: string },
+  values: FileSearchValues
+): Partial<FileSearchValues> => {
+  const q = values.q.trim() === '' ? filter.queryText : `${values.q.trim()} ${filter.queryText}`;
+  if (filter.filterName === 'kinds' || filter.filterName === 'families' || filter.filterName === 'family') {
+    const removed = new Set<string>(fileSearchFamiliesOf(filter.value.toUpperCase()));
+    return { q, families: fileSearchFamiliesOf(values.families).filter(family => !removed.has(family)).join(',') };
+  }
+  if (filter.filterName === 'changedSince') return { q, ...(values.to === '' ? { period: '', from: '' } : { from: '' }) };
+  if (filter.filterName === 'changedUntil') return { q, ...(values.from === '' ? { period: '', to: '' } : { to: '' }) };
+  return { q };
 };
 
 // ─── What the host answers ──────────────────────────────────────────────────────────────────────────────────────────
@@ -284,6 +358,8 @@ export interface FileSearchPlaceResult {
   hits: readonly FileSearchHitView[];
   /** Hits above the cut in this place (the tab's counter); null = unknown (no counter). */
   count?: number | null;
+  /** `count` is a floor (`40+`): the host stopped counting there. */
+  countIsAtLeast?: boolean | null;
   /** Hits below the quality cut ("N weaker hits hidden"). */
   belowCutCount?: number | null;
   hasMore?: boolean;
@@ -303,6 +379,28 @@ export interface FileSearchPlaceResult {
   onRetry?: () => void;
   /** Seconds the answer took (the summary line); null = not shown. */
   durationMs?: number | null;
+  /**
+   * The words were corrected: the hits are those of this query ("Showing results for X · Search for Y instead"; the
+   * second part asks again with `literalQuery`).
+   */
+  correctedQuery?: string | null;
+  /** The words as typed found nothing (with `correctedQuery`). */
+  originalQueryHadNoHits?: boolean | null;
+  /** Only meaning hits too close together to tell a match from noise: a quiet note above the list. */
+  isMeaningUncertain?: boolean | null;
+  /**
+   * How the hits are ordered: `MODIFIED` (an answer without words: the files of the filters, newest change first; no
+   * reason marks, the heading "Newest first"); null / absent: best first.
+   */
+  orderedBy?: 'MODIFIED' | string | null;
+  /**
+   * The raw failure (a server's message) of an `error` place: never shown as the text, only behind "Details" when
+   * `FileSearchOptions.showErrorDetails` is set (an admin screen).
+   */
+  /** The best meaning similarity of the answer, and the fifth's (0–1): carried for hosts and diagnostics, not shown. */
+  bestMeaningSimilarity?: number | null;
+  meaningSimilarityAtRank5?: number | null;
+  errorDetail?: string | null;
 }
 
 /** What the host's search hook answers: the places it asked, by place. */

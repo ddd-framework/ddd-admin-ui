@@ -38,7 +38,7 @@ pnpm add @mgamadeus/ddd-web radix-ui react react-dom lucide-react react-hook-for
 | `./media` | `MediaItemField`, `FormMediaItemField`, `MediaItemPickerDialog`, `MediaPreview`, `ImageCropDialog` (crop surface: file and aspect options in; cropped blob, skip or cancel out) | logic, i18n, primitives, list, form |
 | `./glass` | `GlassPill`, `QuickFilterPills`, `CollapsibleCard`, `GlassGroup`, `ActionRow` | logic, i18n, primitives |
 | `./shell` | the application frame `AppShell` (top bar with slots, sidebar with groups, badges and locks, the icon rail and its `[` shortcut, the mobile menu, the adaptive layout for desktop / tablet / phone, the phone's bottom bar with its menu pill and the bottom bar contract, the content frame), `ShellBreadcrumbs`, `ShellDocumentTitle`, `AccountMenu`, `LanguageMenu`, their parts and hooks (`useSidebarCollapsed`, `useShellShortcut`, `useShellMediaQuery`) | logic, i18n, primitives |
-| `./search-hit` | one hit of a file search, presentational: `FileSearchHitRow` (thumbnail, the name with its marks, the reason with page / slide / sheet / line, the place as a path, the passage with yellow literal and turquoise meaning marks), `FileSearchHitTile` (the picture variant), `FileSearchMarkedText`, `FileSearchReasonMark`, `FileSearchPlacePath`, `DEFAULT_FILE_SEARCH_HIT_LABELS`; pure `fileSearchReasonOf`, `fileSearchLocationOf`, `fileSearchTextSegmentsOf`, `FILE_SEARCH_RANK_CLASSES`; plain props (`FileSearchHitData`: the drive's answer fields), no store, no router, no provider | — (a chat widget or a canvas draws hits without the file manager) |
+| `./search-hit` | one hit of a file search, presentational: `FileSearchHitRow` (thumbnail, the name with its marks, the reason with page / slide / sheet / line, the place as a path, the passage with yellow literal and turquoise meaning marks), `FileSearchHitTile` (the picture variant), `FileSearchMarkedText`, `FileSearchMiddleTruncatedText`, `FileSearchReasonMark`, `FileSearchPlacePath`, `DEFAULT_FILE_SEARCH_HIT_LABELS`; pure `fileSearchReasonOf`, `fileSearchLocationOf`, `fileSearchTextSegmentsOf`, `fileSearchMiddleTruncatedSegmentsOf`, `FILE_SEARCH_RANK_CLASSES`; plain props (`FileSearchHitData`: the drive's answer fields), no store, no router, no provider | — (a chat widget or a canvas draws hits without the file manager) |
 | `./shell-background` | `ShaderBackground`: the animated WebGL background (loaded lazily; a host that does not import the entry pays nothing) | — |
 | `./provider` | `AdminUiProvider` (also the dialog behind `useConfirm`), `useAdminUi`, `defaultStorageKey` | logic, i18n, primitives; types only from media and translations |
 | `./next` | Next.js adapters: `useNextUrlStateAdapter`, `useNextDrawerUrlAdapter`, `useNextPathname`, `useListViewParam`, the one URL writer (`queueSearchParamsWrite`) | logic, provider; the only entry importing `next/*` |
@@ -1009,8 +1009,8 @@ buttons with counts (type; four periods plus "Choose period"), "Did you mean", r
 for a question (`onAsk`), and the start panel while the field is empty (recent searches and recently opened files in
 local storage, quick filters, keys). The host's `useFileSearch(request)` answers `FileSearchState` (one
 `FileSearchPlaceResult` per place: `status`, `phase`, `hits` of `FileSearchHitView`, `count`, `belowCutCount`,
-`didYouMean`, `recognizedFilters`, `familyCounts`, `periodCounts`, `unreadable`, `note` / `onRetry`); every field past
-`status` and `hits` is optional and its counter, chip or line stays hidden while it is null. The hit fields are the
+`didYouMean`, `recognizedFilters`, `familyCounts`, `periodCounts`, `unreadable`, `note` / `onRetry`, `correctedQuery`,
+`isMeaningUncertain`, `orderedBy`, `errorDetail`); every field past `status` and `hits` is optional and its counter, chip or line stays hidden while it is null. The hit fields are the
 drive's search answer (`rankClass`, `nameHighlights`, `passage`, `passageHighlights`, `page`, `pageKind`, `line`,
 `meaningMatchText`, `furtherMatches`, `isBelowCut`); `FILE_SEARCH_PLACE_SCOPE_KINDS` and
 `fileSearchPlaceOfScopeKind` map the places to the drive's scope kinds. One hit outside the manager: `./search-hit`.
@@ -1126,7 +1126,7 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
   picture is ready); without them tiles and previews stay as before.
 - **A busy host** (`FileManagerProps.imageLoadConcurrency`, default 8, `null` = no cap): the grid loads at most that
   many pictures at once, each only once it comes near the viewport; a tile, a picker tile and the preview retry a
-  failed load after 1 s, 2 s and 4 s (`IMAGE_LOAD_RETRY_DELAYS_MS`) with the same URL, then show the icon. A drive that
+  failed load after 1 s, 2 s, 5 s and 10 s (`IMAGE_LOAD_RETRY_DELAYS_MS`) with the same URL, then show the icon. A drive that
   answers 503 / 429 with `Retry-After` under load recovers without a reload.
 - **A newest version above the malware check's size limit** (`FileView.newestVersionReasonCode`
   `FILE_SCAN_LIMIT_REASON_CODE` = `SCAN_TOO_LARGE`, `newestVersionScanLimitBytes`): the banner of the drawer and the

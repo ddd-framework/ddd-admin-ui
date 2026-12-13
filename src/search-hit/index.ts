@@ -6,11 +6,18 @@ export {
   FileSearchHitRow,
   FileSearchHitTile,
   FileSearchMarkedText,
+  FileSearchMiddleTruncatedText,
   FileSearchPlacePath,
   FileSearchReasonMark,
 } from './FileSearchHit.tsx';
 export type { FileSearchHitBlockProps, FileSearchHitLabels, FileSearchHitRowProps } from './FileSearchHit.tsx';
-export { FILE_SEARCH_RANK_CLASSES, fileSearchLocationOf, fileSearchReasonOf, fileSearchTextSegmentsOf } from './searchHitModel.ts';
+export {
+  FILE_SEARCH_RANK_CLASSES,
+  fileSearchLocationOf,
+  fileSearchMiddleTruncatedSegmentsOf,
+  fileSearchReasonOf,
+  fileSearchTextSegmentsOf,
+} from './searchHitModel.ts';
 export type {
   FileSearchHitData,
   FileSearchHitTextFields,
@@ -18,6 +25,7 @@ export type {
   FileSearchLocationKind,
   FileSearchPassageView,
   FileSearchRankClass,
+  FileSearchReason,
   FileSearchReasonKind,
   FileSearchTextRange,
   FileSearchTextSegment,

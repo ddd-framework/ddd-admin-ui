@@ -40,7 +40,7 @@ const DRAWN: ImageLoadState = { phase: 'loading', attempt: 1 };
 
 /**
  * One picture that recovers from a busy host: a failed load (503 / 429 "retry", or any other error: an error event
- * carries no status) is tried again after 1 s, 2 s and 4 s with the same URL (signed URLs take no extra parameter),
+ * carries no status) is tried again after 1 s, 2 s, 5 s and 10 s with the same URL (signed URLs take no extra parameter),
  * then `phase` is `failed`. A grid picture also waits for a slot of the grid's queue and only asks once it is near the
  * viewport (the lazy loading stays).
  */

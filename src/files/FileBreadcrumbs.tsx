@@ -157,14 +157,29 @@ export const FileBreadcrumbs = ({
 
   if (variant === 'pills') {
     const separator = <ChevronRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground/55" />;
+    // on a phone one line: "… › parent › current" (the crumbs before the last two are hidden below `sm`)
+    const crumbCount = leadingCrumbs.length + trail.length + (last !== null ? 1 : 0);
+    const phoneHidden = (position: number) => (position < crumbCount - 2 ? 'max-sm:hidden' : undefined);
+    // the separator before a crumb: the ellipsis brings its own before the first shown crumb
+    const phoneHiddenSeparator = (position: number) => (crumbCount > 2 && position < crumbCount - 1 ? 'max-sm:hidden' : undefined);
     return (
       <div data-slot="file-path" className="flex min-w-0 items-center gap-0.5">
         <nav aria-label={t('Folder path')} className="min-w-0">
-          <ol className="flex min-w-0 flex-wrap items-center gap-0.5">
+          <ol className="flex min-w-0 flex-wrap items-center gap-0.5 max-sm:flex-nowrap">
+            {crumbCount > 2 && (
+              <li aria-hidden data-slot="file-path-ellipsis" className="flex items-center gap-0.5 sm:hidden">
+                <span className={PILL_CRUMB_CLASS}>…</span>
+                {separator}
+              </li>
+            )}
             {leadingCrumbs.map((label, index) => (
               <Fragment key={`lead-${label}`}>
-                {index > 0 && <li aria-hidden>{separator}</li>}
-                <li className="min-w-0">
+                {index > 0 && (
+                  <li aria-hidden className={phoneHiddenSeparator(index)}>
+                    {separator}
+                  </li>
+                )}
+                <li className={cn('min-w-0', phoneHidden(index))}>
                   <span className={PILL_CRUMB_CLASS}>
                     {index === 0 && leadingIcon}
                     <span className="truncate">{label}</span>
@@ -178,8 +193,12 @@ export const FileBreadcrumbs = ({
               const icon = index === 0 && leadingCrumbs.length === 0 ? leadingIcon : undefined;
               return (
                 <Fragment key={crumb.key}>
-                  {(index > 0 || leadingCrumbs.length > 0) && <li aria-hidden>{separator}</li>}
-                  <li className="flex min-w-0 items-center gap-0.5">
+                  {(index > 0 || leadingCrumbs.length > 0) && (
+                    <li aria-hidden className={phoneHiddenSeparator(leadingCrumbs.length + index)}>
+                      {separator}
+                    </li>
+                  )}
+                  <li className={cn('flex min-w-0 items-center gap-0.5', phoneHidden(leadingCrumbs.length + index))}>
                     {isCurrent ? (
                       onEditPath ? (
                         <button

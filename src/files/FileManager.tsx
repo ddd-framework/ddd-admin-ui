@@ -193,6 +193,9 @@ import {
   type FileSearchValues,
   fileSearchPlacesOf,
   fileSearchRequestOf,
+  fileSearchRecognizedFilterPatchOf,
+  fileSearchRecognizedFilterUndoOf,
+  fileSearchValuesPatchOf,
   isFileSearchOpenKey,
 } from './fileSearchModel.ts';
 import { LinkTargetsDialog } from './LinkTargetsDialog.tsx';
@@ -485,7 +488,7 @@ export interface FileManagerProps {
   preferencesStorageKey?: string | null;
   /**
    * The pictures of the grid (tiles) that load at once; the others wait for a slot, near the viewport only (the lazy
-   * loading stays). A failed picture is asked again after 1 s, 2 s and 4 s before it shows its icon. Default 8
+   * loading stays). A failed picture is asked again after 1 s, 2 s, 5 s and 10 s before it shows its icon. Default 8
    * (`DEFAULT_IMAGE_LOAD_CONCURRENCY`); `null` = no cap.
    */
   imageLoadConcurrency?: number | null;
@@ -915,26 +918,47 @@ const FileManagerBody = ({
   const [fileSearchOpen, setFileSearchOpen] = useState(false);
   const fileSearchInputRef = useRef<HTMLInputElement>(null);
   const [declinedRecognizedFilters, setDeclinedRecognizedFilters] = useState<readonly string[]>([]);
-  // a taken-back filter holds for the words it was taken back for
-  // biome-ignore lint/correctness/useExhaustiveDependencies: new words start over
-  useEffect(() => setDeclinedRecognizedFilters([]), [debounced.sq]);
+  // recognised filters taken into the filters: their words left the field, their chip gives them back
+  const [appliedRecognizedFilters, setAppliedRecognizedFilters] = useState<readonly FileSearchRecognizedFilterView[]>([]);
+  // "Search for X instead": the words as typed, until they change
+  const [literalQueryFor, setLiteralQueryFor] = useState<string | null>(null);
+  // a closed search (no words, no filter) forgets what was taken in or back
+  const fileSearchEmpty = values.sq.trim() === '' && values.sfamily === '' && values.speriod === '';
+  useEffect(() => {
+    if (!fileSearchEmpty) return;
+    setDeclinedRecognizedFilters([]);
+    setAppliedRecognizedFilters([]);
+  }, [fileSearchEmpty]);
   const fileSearchValues = useMemo<FileSearchValues>(
     () => ({ q: values.sq, place: values.sscope, families: values.sfamily, period: values.speriod, from: values.sfrom, to: values.sto, sort: values.ssort, weaker: values.sweaker }),
     [values.sq, values.sscope, values.sfamily, values.speriod, values.sfrom, values.sto, values.ssort, values.sweaker]
   );
+  // a folder of the URL whose tree is still loading: the folder place (a reload searches where it searched before)
+  const folderPending = requestedFolder !== null && knownFolderId === undefined && !foldersQuery.data;
   const fileSearchPlaces = useMemo(
-    () => fileSearchPlacesOf({ hasOpenFolder: currentFolderId !== null && !inTrash, hasSeveralAreas: areas.length > 1, hasConnectedDrives: Boolean(search?.connectedDrives) }),
-    [currentFolderId, inTrash, areas.length, search?.connectedDrives]
+    () =>
+      fileSearchPlacesOf({
+        hasOpenFolder: (currentFolderId !== null || folderPending) && !inTrash,
+        hasSeveralAreas: areas.length > 1,
+        hasConnectedDrives: Boolean(search?.connectedDrives),
+      }),
+    [currentFolderId, folderPending, inTrash, areas.length, search?.connectedDrives]
   );
   const fileSearchRequest = useMemo(
     () =>
-      fileSearchOn
+      fileSearchOn && !folderPending
         ? fileSearchRequestOf(
             { q: debounced.sq, place: debounced.sscope, families: debounced.sfamily, period: debounced.speriod, from: debounced.sfrom, to: debounced.sto, sort: debounced.ssort, weaker: debounced.sweaker },
-            { places: fileSearchPlaces, areaKey: area ? areaKey : null, folderId: currentFolderId, declinedRecognizedFilters }
+            {
+              places: fileSearchPlaces,
+              areaKey: area ? areaKey : null,
+              folderId: currentFolderId,
+              declinedRecognizedFilters,
+              literalQuery: literalQueryFor !== null && literalQueryFor.trim() === debounced.sq.trim(),
+            }
           )
         : null,
-    [fileSearchOn, debounced.sq, debounced.sscope, debounced.sfamily, debounced.speriod, debounced.sfrom, debounced.sto, debounced.ssort, debounced.sweaker, fileSearchPlaces, area, areaKey, currentFolderId, declinedRecognizedFilters]
+    [fileSearchOn, folderPending, debounced.sq, debounced.sscope, debounced.sfamily, debounced.speriod, debounced.sfrom, debounced.sto, debounced.ssort, debounced.sweaker, fileSearchPlaces, area, areaKey, currentFolderId, declinedRecognizedFilters, literalQueryFor]
   );
   const useFileSearch = search?.useFileSearch ?? useNoFileSearch;
   const fileSearchState = useFileSearch(fileSearchRequest);
@@ -942,10 +966,39 @@ const FileManagerBody = ({
   const setFileSearchValues = useCallback(
     (patch: Partial<FileSearchValues>) => {
       const next: Partial<Record<(typeof LIST_KEYS)[number], string>> = {};
-      for (const [key, value] of Object.entries(patch)) next[FILE_SEARCH_URL_KEYS[key as keyof FileSearchValues]] = value ?? '';
+      for (const [key, value] of Object.entries(fileSearchValuesPatchOf(patch, fileSearchValues, fileSearchPlaces))) {
+        next[FILE_SEARCH_URL_KEYS[key as keyof FileSearchValues]] = value ?? '';
+      }
       setValues(next);
     },
-    [setValues]
+    [setValues, fileSearchValues, fileSearchPlaces]
+  );
+  // a recognised filter the manager has a filter for (a type, a changed range) is taken in: its words leave the field
+  const recognizedOfAnswer = fileSearchRequest ? fileSearchState.places[fileSearchRequest.place]?.recognizedFilters : undefined;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on a new answer only, the values are read as they are
+  useEffect(() => {
+    const filterKeyOf = (filter: FileSearchRecognizedFilterView) => `${filter.filterName}:${filter.value}`;
+    const taken = new Set([...declinedRecognizedFilters, ...appliedRecognizedFilters.map(filterKeyOf)]);
+    for (const filter of recognizedOfAnswer ?? []) {
+      if (taken.has(filterKeyOf(filter)) || filter.queryText.trim() === '') continue;
+      if (!fileSearchValues.q.toLowerCase().includes(filter.queryText.trim().toLowerCase())) continue;
+      const patch = fileSearchRecognizedFilterPatchOf(filter, fileSearchValues);
+      if (patch === null) continue;
+      setAppliedRecognizedFilters(previous => [...previous, filter]);
+      setFileSearchValues(patch);
+      return;
+    }
+  }, [recognizedOfAnswer]);
+  const declineRecognizedFilter = useCallback(
+    (filter: FileSearchRecognizedFilterView) => {
+      const key = `${filter.filterName}:${filter.value}`;
+      setDeclinedRecognizedFilters(previous => (previous.includes(key) ? previous : [...previous, key]));
+      if (appliedRecognizedFilters.some(applied => `${applied.filterName}:${applied.value}` === key)) {
+        setAppliedRecognizedFilters(previous => previous.filter(applied => `${applied.filterName}:${applied.value}` !== key));
+        setFileSearchValues(fileSearchRecognizedFilterUndoOf(filter, fileSearchValues));
+      }
+    },
+    [appliedRecognizedFilters, fileSearchValues, setFileSearchValues]
   );
   const closeFileSearch = useCallback(() => {
     setValues(CLEARED_AREA_SEARCH);
@@ -2662,7 +2715,9 @@ const FileManagerBody = ({
         places={fileSearchPlaceViews}
         onOpenHit={openFileSearchHit}
         onOpenRecentFile={openRecentFile}
-        onDeclineRecognizedFilter={(filter: FileSearchRecognizedFilterView) => setDeclinedRecognizedFilters(previous => [...previous, `${filter.filterName}:${filter.value}`])}
+        onDeclineRecognizedFilter={declineRecognizedFilter}
+        appliedRecognizedFilters={appliedRecognizedFilters}
+        onSearchLiteral={() => setLiteralQueryFor(values.sq)}
         onClose={closeFileSearch}
         placeholder={t('Search in “%name%”: name, content or meaning', { context: 'file-search', replacements: { name: fileSearchPlaceViews[0]?.label ?? rootLabel } })}
         autoFocus={fileSearchOpen}
@@ -3229,6 +3284,7 @@ const FileManagerBody = ({
             areaActions={headAreaActions}
             path={headPath}
             meta={headMeta}
+            collapsed={fileSearchOn && (values.sq.trim() !== '' || fileSearchRequest !== null)}
           />
         )}
         {headMode && headAlerts}

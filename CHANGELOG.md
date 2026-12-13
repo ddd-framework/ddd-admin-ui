@@ -14,6 +14,47 @@ is in 0.x.
   picture, Markdown as markup and an older version open at the start. Only the preview's own scroll box moves, never
   the page. Pure helpers `pdfPageOfLocation`, `textLineOfLocation`, `initiallyShownPdfPages`, `textOffsetOfLine`; DOM
   helpers `scrollPreviewToElement`, `scrollPreviewToLine`.
+- **File search, release 2 of the drive's search answer** (`FileSearchPlaceResult`): `correctedQuery` /
+  `originalQueryHadNoHits` draw "Showing results for X · Search for Y instead" (the second part asks again with
+  `FileSearchRequest.literalQuery`, `FileSearchProps.onSearchLiteral`); `didYouMean` alone stays "Did you mean Y?".
+  `isMeaningUncertain` adds a quiet note, `orderedBy: 'MODIFIED'` (and every answer without words) heads the list
+  "Newest first" without reason marks, `countIsAtLeast` shows `40+`, `errorDetail` carries a failure's raw text (shown
+  only behind "Details" with `FileSearchOptions.showErrorDetails`), `bestMeaningSimilarity` /
+  `meaningSimilarityAtRank5` and `FileSearchHitView.meaningSimilarity` are carried, not shown.
+- **Reasons** `In the description` (rank class `DESCRIPTION_WORDS`) and `via translation: eye` (`TRANSLATED_WORDS`
+  with the hit's `translatedTerm`); `FileSearchHitLabels.description` / `translation` (optional, English defaults).
+- **Recognised filters taken in:** a recognised type or changed range (`*.pdf`, `since december`) leaves the field and
+  becomes the filter; the chip's ✕ gives the words back and takes the filter out
+  (`fileSearchRecognizedFilterPatchOf`, `fileSearchRecognizedFilterUndoOf`, `fileSearchWordsWithout`,
+  `FileSearchProps.appliedRecognizedFilters`).
+- `FileSearchOptions.assistantName`: the assistant button reads "Ask Rudi" (absent: "Ask the assistant").
+- `./search-hit`: `FileSearchMiddleTruncatedText` / `fileSearchMiddleTruncatedSegmentsOf` (a tile's name on one line,
+  cut in the middle so the end stays visible); `FileSearchHitRow` / `FileSearchHitTile` take `picture` (a host's own
+  picture element) and `showReason`.
+
+### Changed
+
+- **Breaking (`./search-hit`, `./files`): `fileSearchReasonOf` returns `FileSearchReason | null`** — `null` when
+  nothing matched (a filter-only answer); it no longer falls back to "Name". A host reading `.kind` reads `?.kind`;
+  `FileSearchReasonMark` draws nothing then.
+- Search hit thumbnails load through the manager's picture queue (`imageLoadConcurrency`, default 8 at once, near the
+  viewport only) like the folder grid; a refused picture (429 / 503) is asked again after 1 s, then 2 s, 5 s and 10 s
+  (`IMAGE_LOAD_RETRY_DELAYS_MS`, was 1, 2, 4 s); the family icon stands while it waits, never a broken picture.
+- A failed place shows a plain sentence and Try again, never the host's `note` or a server class name; its tab's
+  warning says "Could not be searched".
+- At 360–390 px: the area header's buttons wrap (no sideways page scroll in any scope); while a search has words the
+  area header folds to its actions so the field, the place tabs and the first hits fit the first screen; the path is
+  one line "… › parent › current"; the place tabs fade at the right edge.
+
+### Fixed
+
+- The search place survived no reload: a write with words always sets `sscope` (`fileSearchValuesPatchOf`), and a
+  search URL without it, a folder open, searches the folder while the folders load.
+- React key warning of the start panel's recent searches.
+- A place without a result (never asked, or its count skipped by the host) no longer spins forever; a count skipped
+  is shown without a number.
+- "Best first", the periods and the other sort labels are translated (their context was lost); the preview's open
+  button uses the verb key ("Öffnen", not "Offen").
 
 ## 0.21.0 (2026-12-13)
 

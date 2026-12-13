@@ -246,6 +246,7 @@ export const SHOWCASE_COVERAGE: Readonly<Record<string, ShowcaseEntryCoverage>> 
       FileSearchHitRow: DRAWN_BY('FileSearch (FileManager with search) for every hit of the list'),
       FileSearchHitTile: DRAWN_BY('FileSearch (FileManager with search) for every hit of the grid'),
       FileSearchMarkedText: DRAWN_BY('FileSearchHitRow, FileSearchHitTile and the preview of FileSearch'),
+      FileSearchMiddleTruncatedText: DRAWN_BY('FileSearchHitTile (the name, cut in the middle)'),
       FileSearchPlacePath: DRAWN_BY('FileSearchHitRow and the preview of FileSearch'),
       FileSearchReasonMark: DRAWN_BY('FileSearchHitRow'),
     },

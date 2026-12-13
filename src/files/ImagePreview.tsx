@@ -31,7 +31,7 @@ export interface ImagePreviewProps {
  */
 export const ImagePreview = ({ url, alt, layout = 'drawer', scalable = false }: ImagePreviewProps) => {
   const { t } = useTranslate();
-  // a busy host (503 / 429) is asked again after 1 s, 2 s, 4 s; only then "could not be shown"
+  // a busy host (503 / 429) is asked again after 1 s, 2 s, 5 s, 10 s; only then "could not be shown"
   const image = useQueuedImage(url, { queued: false });
   const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
   // `null` = fitted into the box

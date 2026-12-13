@@ -3,11 +3,22 @@
 // alone, so any screen (the file manager, a chat widget, a canvas) can draw a drive's search answer.
 
 /** The rank classes of the drive service, best first (`DriveNodeListItem::RANK_CLASSES` of ddd-clouddrive). */
-export const FILE_SEARCH_RANK_CLASSES = ['EXACT_NAME', 'NAME_PREFIX', 'PHRASE', 'ALL_WORDS', 'MEANING', 'SOME_WORDS'] as const;
+export const FILE_SEARCH_RANK_CLASSES = ['EXACT_NAME', 'NAME_PREFIX', 'PHRASE', 'ALL_WORDS', 'TRANSLATED_WORDS', 'DESCRIPTION_WORDS', 'MEANING', 'SOME_WORDS'] as const;
 export type FileSearchRankClass = (typeof FILE_SEARCH_RANK_CLASSES)[number];
 
-/** Why a hit was found: its name, words of its content, the meaning of the query. */
-export type FileSearchReasonKind = 'name' | 'content' | 'meaning';
+/**
+ * Why a hit was found: its name, words of its content, the meaning of the query, words of its description (tags,
+ * caption), a translation of a query word (`translatedTerm`).
+ */
+export type FileSearchReasonKind = 'name' | 'content' | 'meaning' | 'description' | 'translation';
+
+/** The reason of a hit and where in the file it stands. */
+export interface FileSearchReason {
+  kind: FileSearchReasonKind;
+  location: FileSearchLocation | null;
+  /** The translated query word (`translation`). */
+  term?: string | null;
+}
 
 /** Where in a file a passage stands: a page, a slide, a sheet, a line. */
 export type FileSearchLocationKind = 'page' | 'slide' | 'sheet' | 'line';
@@ -51,6 +62,8 @@ export interface FileSearchHitTextFields {
   line?: number | null;
   /** The sentence of the passage, or the caption word, the meaning matched (marked turquoise). */
   meaningMatchText?: string | null;
+  /** The query word as the service translated it (rank class `TRANSLATED_WORDS`: "via translation: eye"). */
+  translatedTerm?: string | null;
 }
 
 /** One hit as a row or tile draws it: plain props, no store, no router. */
@@ -80,17 +93,51 @@ export const fileSearchLocationOf = (passage: Pick<FileSearchPassageView, 'page'
 const NAME_RANK_CLASSES: readonly string[] = ['EXACT_NAME', 'NAME_PREFIX'];
 
 /** Why a hit was found and where (the reason mark: Name · Content with page / slide / sheet / line · Meaning). */
-export const fileSearchReasonOf = (hit: FileSearchHitTextFields): { kind: FileSearchReasonKind; location: FileSearchLocation | null } => {
+export const fileSearchReasonOf = (hit: FileSearchHitTextFields): FileSearchReason | null => {
   const location = hit.passage ? fileSearchLocationOf(hit) : null;
   const rankClass = hit.rankClass ?? null;
   if (rankClass === 'MEANING' || (rankClass === null && hit.matchedBy === 'MEANING')) return { kind: 'meaning', location };
   if (rankClass !== null && NAME_RANK_CLASSES.includes(rankClass)) return { kind: 'name', location: null };
-  // words: in the content when a passage shows them, else in the name (a phrase or all words of the name)
+  if (rankClass === 'DESCRIPTION_WORDS') return { kind: 'description', location: null };
+  if (rankClass === 'TRANSLATED_WORDS') return { kind: 'translation', location, term: hit.translatedTerm?.trim() || null };
+  const nameHolds = (hit.nameHighlights?.length ?? 0) > 0;
+  // words: in the content when a passage shows them (or nothing shows them: past the hits that carry a passage), else
+  // in the name (a phrase or all words of the name)
   if (rankClass !== null || hit.matchedBy === 'WORDS') {
-    const nameHolds = (hit.nameHighlights?.length ?? 0) > 0;
     return hit.passage || !nameHolds ? { kind: 'content', location } : { kind: 'name', location: null };
   }
-  return hit.passage ? { kind: 'content', location } : { kind: 'name', location: null };
+  if (hit.matchedBy === 'NAME' || nameHolds) return { kind: 'name', location: null };
+  // nothing matched (a filter-only answer): no reason, no badge
+  return hit.passage ? { kind: 'content', location } : null;
+};
+
+/**
+ * The text cut for a one-line name that keeps its end: the head (truncated with an ellipsis) and the last
+ * `tailLength` characters (the end with the extension), each with its marks. A short text is all head.
+ */
+export const fileSearchMiddleTruncatedSegmentsOf = (
+  text: string,
+  ranges: readonly FileSearchTextRange[] | null | undefined,
+  meaningText?: string | null,
+  tailLength = 12
+): { head: FileSearchTextSegment[]; tail: FileSearchTextSegment[] } => {
+  const segments = fileSearchTextSegmentsOf(text, ranges, meaningText);
+  if (text.length <= tailLength * 2) return { head: segments, tail: [] };
+  const cut = text.length - tailLength;
+  const head: FileSearchTextSegment[] = [];
+  const tail: FileSearchTextSegment[] = [];
+  let at = 0;
+  for (const segment of segments) {
+    const end = at + segment.text.length;
+    if (end <= cut) head.push(segment);
+    else if (at >= cut) tail.push(segment);
+    else {
+      head.push({ text: segment.text.slice(0, cut - at), mark: segment.mark });
+      tail.push({ text: segment.text.slice(cut - at), mark: segment.mark });
+    }
+    at = end;
+  }
+  return { head, tail };
 };
 
 /** A run of a marked text: plain, a literal match (yellow) or a match by meaning (turquoise). */

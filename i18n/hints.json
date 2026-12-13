@@ -1932,7 +1932,6 @@
   "Nothing found for “%q%”__file-search": "File search of the file manager: empty state title: no hit anywhere; %q% is the search words.",
   "Nothing found__file-search": "File search of the file manager: empty state title without search words (only filters were set).",
   "Nothing in “%place%” matches “%q%”__file-search": "File search of the file manager: empty state title: no hit in this place; %place% is the folder or area, %q% the search words.",
-  "Open": "Button that opens a file (with its preview).",
   "Open the search__file-search": "File search of the file manager: keyboard legend in the start panel: / or Cmd+K focuses the search field.",
   "PDF documents__file-search-quick": "File search of the file manager: quick filter in the start panel: only PDF files.",
   "Page %number%__file-search-location": "File search of the file manager: where a match stands in a document; %number% is the page number.",
@@ -1966,5 +1965,16 @@
   "{count, plural, one {# hit} other {# hits}} in “%place%”__file-search-wider": "File search of the file manager: button in the empty state that switches to a place with hits; %place% is that place.",
   "{count, plural, one {# match in this file} other {# matches in this file}}__file-search": "File search of the file manager: heading of the matches of one file in the preview; each match below can be clicked.",
   "{count, plural, one {# weaker hit hidden} other {# weaker hits hidden}}__file-search": "File search of the file manager: line under the list: hits below the quality cut are folded away (\"Show\" unfolds them).",
-  "“%place%” could not be searched__file-search": "File search of the file manager: error state title; %place% is the place that failed (e.g. connected drives)."
+  "“%place%” could not be searched__file-search": "File search of the file manager: error state title; %place% is the place that failed (e.g. connected drives).",
+  "Ask %name%__file-search-assistant": "File search of the file manager: button that hands the question to the host's assistant; %name% is the assistant's name (e.g. „Rudi fragen“).",
+  "Could not be searched__file-search": "File search of the file manager: tooltip of the warning icon on a place tab whose search failed.",
+  "Details__file-search-error": "File search of the file manager: toggle (admin screens only) that reveals the technical failure text of a failed search.",
+  "In the description__file-search-reason": "File search of the file manager: badge on a hit: the words were found in the file's description (tags, caption).",
+  "Newest first__file-search-sort": "File search of the file manager: heading of the list when only filters are set (no words): the files are ordered by last change, newest first (German „Neueste zuerst“).",
+  "Nothing certain found: the hits by meaning are only guesses.__file-search": "File search of the file manager: quiet note above the list when the hits found by meaning are too close together to be sure.",
+  "Search for__file-search-correction": "File search of the file manager: correction line, middle part: „Search for <typed words> instead“; the typed words follow as a link (German „Stattdessen nach … suchen“ — order the parts as the sentence needs).",
+  "Showing results for__file-search-correction": "File search of the file manager: correction line, start: the typed words were corrected and the hits shown are those of the corrected words, which follow in bold (German „Ergebnisse für“).",
+  "instead__file-search-correction": "File search of the file manager: correction line, last part of „Search for <typed words> instead“ (may be empty in languages that do not need it).",
+  "via translation: %term%__file-search-reason": "File search of the file manager: badge on a hit found through a translation of a query word; %term% is the translated word (e.g. „über Übersetzung: eye“).",
+  "via translation__file-search-reason": "File search of the file manager: badge on a hit found through a translation of a query word, when the translated word is not known."
 }

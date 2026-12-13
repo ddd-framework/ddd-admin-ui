@@ -4,8 +4,12 @@
  * Pure (no React, no DOM); `useQueuedImage` binds it to an `<img>`.
  */
 
-/** The waits before the retries of a failed picture load; after the last one the picture counts as failed. */
-export const IMAGE_LOAD_RETRY_DELAYS_MS: readonly number[] = [1000, 2000, 4000];
+/**
+ * The waits before the retries of a failed picture load; after the last one the picture counts as failed. The first
+ * matches the drive's `Retry-After: 1` of a busy preview lane (an `<img>` error carries no status or header), then the
+ * backoff 2, 5 and 10 s.
+ */
+export const IMAGE_LOAD_RETRY_DELAYS_MS: readonly number[] = [1000, 2000, 5000, 10000];
 
 /** The picture loads a file manager grid runs at once (`FileManagerProps.imageLoadConcurrency`). */
 export const DEFAULT_IMAGE_LOAD_CONCURRENCY = 8;

@@ -11,6 +11,14 @@ import { AdminUiProvider } from '@mgamadeus/ddd-admin-ui/provider';
 import { FileSearchHitRow, FileSearchHitTile } from '@mgamadeus/ddd-admin-ui/search-hit';
 import { showcaseFilesData } from '@mgamadeus/ddd-admin-ui/showcase';
 
+// React (development build) reports a list child without a key through console.error: every render here must stay silent
+const keyWarnings = [];
+const consoleError = console.error;
+console.error = (...parts) => {
+  const text = parts.map(String).join(' ');
+  if (text.includes('unique "key"') || text.includes('unique key')) keyWarnings.push(text.slice(0, 200));
+  else consoleError(...parts);
+};
 const render = element => renderToStaticMarkup(h(AdminUiProvider, null, element));
 const file = (id, name, family, extra = {}) => ({ id, areaKey: 'team', folderId: null, name, extension: name.split('.').pop(), family, sizeBytes: 1400000, scanStatus: 'CLEAN', updatedAt: '2026-12-13 10:58:00', ...extra });
 const hit = (id, name, family, extra = {}, fileExtra = {}) => ({
@@ -98,7 +106,7 @@ const state = {
 };
 const list = render(h(FileSearch, searchProps({ q: 'spring prize' }, state)));
 checks.push(['search: a combobox field over a listbox of options', list.includes('role="combobox"') && list.includes('role="listbox"') && (list.match(/role="option"/g) ?? []).length === 4]);
-checks.push(['search: the place tabs with counts, a spinner and a warning', list.includes('role="tablist"') && list.includes('>18<') && list.includes('animate-spin') && list.includes('The drive does not answer.')]);
+checks.push(['search: the place tabs with counts, a spinner and a warning', list.includes('role="tablist"') && list.includes('>18<') && list.includes('animate-spin') && list.includes('Could not be searched') && !list.includes('The drive does not answer.')]);
 checks.push(['search: the result count is announced', /role="status" aria-live="polite"[^>]*>[\s\S]*?4 hits/.test(list)]);
 checks.push(['search: reason marks name, content with its place, meaning', list.includes('data-reason="name"') && list.includes('Content · Slide 7') && list.includes('Content · Line 4') && list.includes('data-reason="meaning"')]);
 checks.push(['search: literal marks yellow, meaning marks turquoise', list.includes('data-mark="literal"') && list.includes('data-mark="meaning"') && list.includes('bg-surface-highlight') && list.includes('bg-brand/30')]);
@@ -118,7 +126,7 @@ checks.push(['search: a meaning hit lists its further matches, each jumpable', m
 // ─── Pictures, names first, states ──────────────────────────────────────────────────────────────────────────────────
 const eyes = [1, 2, 3, 4].map(id => hit(id, `body-eye-${id}.png`, 'IMAGE', { rankClass: 'MEANING', meaningMatchText: 'eye' }, { thumbnailUrl: `/thumb/${id}.webp` }));
 const grid = render(h(FileSearch, searchProps({ q: 'auge' }, { places: { folder: done([...eyes, docHits[0]], { count: 5 }) } })));
-checks.push(['search: most hits pictures: the grid by itself', grid.includes('data-view="grid"') && grid.includes('src="/thumb/1.webp"')]);
+checks.push(['search: most hits pictures: the grid by itself', grid.includes('data-view="grid"') && grid.includes('data-thumbnail-url="/thumb/1.webp"')]);
 checks.push(['search: the caption word marked by meaning in the name', /data-mark="meaning"[^>]*>eye</.test(grid)]);
 const names = render(h(FileSearch, searchProps({ q: 'cards' }, { places: { folder: { status: 'searching', phase: 'names', hits: [docHits[2]] } } })));
 checks.push(['search: name hits first, content and meaning still coming', names.includes('In the name') && names.includes('Content and meaning') && names.includes('aria-busy="true"')]);
@@ -177,6 +185,52 @@ checks.push(['search-hit: the row renders without a provider, with the host labe
 checks.push(['search-hit: no interactive element inside the row', !/<(button|a|input)\b/.test(alone)]);
 const aloneTile = renderToStaticMarkup(h(FileSearchHitTile, { hit: { ...plainHit, isPicture: true } }));
 checks.push(['search-hit: the tile shows the picture and the marked name', aloneTile.includes('src="/p/1.webp"') && aloneTile.includes('data-mark="literal"')]);
+// ─── 0.22.0: corrections, filter-only answers, failures, hits past the passages ──────────────────────────────────
+const corrected = render(
+  h(FileSearch, { ...searchProps({ q: 'lernkartne' }, { places: { folder: done(docHits.slice(0, 2), { count: 2, correctedQuery: 'lernkarten', originalQueryHadNoHits: true }) } }), onSearchLiteral: () => {} })
+);
+checks.push(['search: a corrected query: "Showing results for X · Search for Y instead"', corrected.includes('data-correction="corrected"') && corrected.includes('Showing results for') && corrected.includes('lernkarten') && corrected.includes('>lernkartne<') && corrected.includes('instead')]);
+const suggested = render(h(FileSearch, searchProps({ q: 'lernkartne' }, { places: { folder: done(docHits.slice(0, 1), { count: 1, didYouMean: 'lernkarten' }) } })));
+checks.push(['search: only a suggestion: "Did you mean Y?"', suggested.includes('data-correction="suggested"') && suggested.includes('Did you mean')]);
+const uncertain = render(h(FileSearch, searchProps({ q: 'zebra' }, { places: { folder: done([docHits[3]], { count: 1, isMeaningUncertain: true }) } })));
+checks.push(['search: meaning hits that are only guesses carry a quiet note', uncertain.includes('data-slot="file-search-uncertain"')]);
+const plainNames = [1, 2, 3].map(id => hit(id, `report-${id}.pdf`, 'PDF'));
+const filterOnly = render(h(FileSearch, searchProps({ q: '', families: 'PDF' }, { places: { folder: done(plainNames, { count: 3, orderedBy: 'MODIFIED' }) } })));
+checks.push(['search: a filter without words lists newest first, without reason marks', filterOnly.includes('Newest first') && !filterOnly.includes('data-reason=') && !filterOnly.includes('Best first')]);
+const failedPlace = render(
+  h(FileSearch, searchProps({ q: 'logo' }, { places: { folder: { status: 'error', hits: [], errorDetail: 'DDD\\Infrastructure\\Exceptions\\InternalErrorException: boom', onRetry: () => {} }, area: { status: 'searching', hits: [] } } }, { showErrorDetails: false }))
+);
+checks.push(['search: a failed place: a plain sentence and Try again, never a class name', failedPlace.includes('could not be searched') && failedPlace.includes('Try again') && !failedPlace.includes('InternalErrorException') && !failedPlace.includes('boom')]);
+const failedAdmin = render(
+  h(FileSearch, searchProps({ q: 'logo' }, { places: { folder: { status: 'error', hits: [], errorDetail: 'InternalErrorException: boom', onRetry: () => {} } } }, { showErrorDetails: true }))
+);
+checks.push(['search: an admin screen keeps the raw failure behind Details', failedAdmin.includes('data-slot="file-search-error-detail"') && failedAdmin.includes('InternalErrorException: boom')]);
+const unasked = render(h(FileSearch, searchProps({ q: 'logo' }, { places: { folder: done(plainNames, { count: 3 }) } })));
+checks.push(['search: a place nobody asked shows no spinner', !unasked.includes('animate-spin')]);
+const noCounts = render(h(FileSearch, searchProps({ q: 'logo' }, { places: { folder: done(plainNames, { count: 3 }), area: done([], { count: null }) } })));
+const areaTab = /data-place="area"[\s\S]*?<\/button>/.exec(noCounts)?.[0] ?? '';
+checks.push(['search: counts skipped by the host: the tab without a number, no spinner', areaTab !== '' && !areaTab.includes('tabular-nums') && !noCounts.includes('animate-spin')]);
+const atLeast = render(h(FileSearch, searchProps({ q: 'logo' }, { places: { folder: done(plainNames, { count: 3 }), all: done([], { count: 40, countIsAtLeast: true }) } })));
+checks.push(['search: a count the host stopped counting shows "40+"', /40<!-- -->\+|40\+/.test(atLeast)]);
+const pastPassages = Array.from({ length: 30 }, (_, index) =>
+  hit(100 + index, `notes-${index}.md`, 'TEXT', index < 20 ? { rankClass: 'ALL_WORDS', passage: `the words ${index}`, passageHighlights: [{ start: 4, length: 5 }], line: index + 1 } : { rankClass: 'ALL_WORDS' })
+);
+const longList = render(h(FileSearch, searchProps({ q: 'words' }, { places: { folder: done(pastPassages, { count: 30 }) } })));
+const longOptions = options(longList);
+checks.push([
+  'search: hits past the first 20 (no passage) show name, place and reason, no empty snippet, no "undefined"',
+  longOptions.length === 30 && !longList.includes('undefined') && longOptions.slice(20).every(option => option.includes('data-reason="content"') && !option.includes('Line') && !option.includes('line-clamp-2'))
+]);
+const translated = render(h(FileSearch, searchProps({ q: 'auge' }, { places: { folder: done([hit(7, 'anatomy.pdf', 'PDF', { rankClass: 'TRANSLATED_WORDS', translatedTerm: 'eye', passage: 'the eye', page: 2 }), hit(8, 'cat.jpg', 'IMAGE', { rankClass: 'DESCRIPTION_WORDS' })], { count: 2 }) } })));
+checks.push(['search: reasons "via translation: eye" and "In the description"', translated.includes('via translation: eye') && translated.includes('In the description')]);
+const named = render(h(FileSearch, searchProps({ q: 'what is the prize?' }, { places: { folder: done(docHits, { count: 4 }) } }, { onAsk: () => {}, assistantName: 'Rudi' })));
+checks.push(['search: the assistant button carries the assistant name', named.includes('Ask Rudi') && !named.includes('>Ask the assistant<')]);
+const longEyes = [1, 2, 3].map(id => hit(id, `2026-12-13 anatomy poster eye final-${id}.png`, 'IMAGE', { rankClass: 'MEANING', meaningMatchText: 'eye' }, { thumbnailUrl: `/thumb/${id}.webp` }));
+const tile = render(h(FileSearch, searchProps({ q: 'auge' }, { places: { folder: done(longEyes, { count: 3 }) } })));
+checks.push(['search: a tile name is one line cut in the middle, its end visible', tile.includes('title="2026-12-13 anatomy poster eye final-1.png"') && tile.includes('whitespace-pre') && tile.includes('final-1.png<')]);
+
+checks.push(['no list child without a key in any rendered state', keyWarnings.length === 0]);
+if (keyWarnings.length > 0) consoleError(keyWarnings.join('\n'));
 
 let failed = false;
 for (const [label, passed] of checks) {
