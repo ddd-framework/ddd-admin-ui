@@ -139,7 +139,9 @@ export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter,
   const released = isFileReleased(file.scanStatus);
   // a file in the trash is not previewed (the server releases its content as a download only)
   const trashed = file.deletedAt !== null && file.deletedAt !== undefined;
-  const kind = filePreviewKind(file);
+  // the server's large picture (`previewUrl`) belongs to the current version: an older version is judged without it, so
+  // an older HEIC or SVG never asks for its uploaded bytes as a picture (icon instead)
+  const kind = filePreviewKind(versionId === undefined ? file : { ...file, previewUrl: null });
   const disposition: FileDownloadOptions['disposition'] = filePreviewDispositionOf(kind);
   // the server's large picture of an image is shown as it is (the original is not fetched); an older version shows its own content
   const directUrl = versionId === undefined ? filePreviewDirectUrlOf(file, kind) : null;

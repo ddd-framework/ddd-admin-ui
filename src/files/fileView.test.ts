@@ -101,6 +101,9 @@ describe('file view helpers', () => {
     assert.equal(filePreviewDirectUrlOf({ previewUrl: '/content/p' }, 'image'), '/content/p');
     assert.equal(filePreviewDirectUrlOf({ previewUrl: '/content/p' }, 'sanitized-image'), null);
     assert.equal(filePreviewDirectUrlOf({}, 'image'), null, 'without a preview the original is fetched');
+    // an older version (FilePreview judges it without the current version's previewUrl): no raw SVG or HEIC as a picture
+    assert.equal(filePreviewKind({ family: 'VECTOR', extension: 'svg', previewUrl: null }), 'none');
+    assert.equal(filePreviewKind({ family: 'IMAGE', extension: 'heic', thumbnailUrl: 'https://cdn/x.webp', previewUrl: null }), 'none');
     assert.equal(fileTileUrlOf({ tileUrl: '/t', thumbnailUrl: '/s' }), '/t');
     assert.equal(fileTileUrlOf({ thumbnailUrl: '/s' }), '/s');
     assert.equal(fileTileUrlOf({ isFolder: true, tileUrl: '/t' }), null);

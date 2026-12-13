@@ -1,3 +1,5 @@
+'use client';
+
 import { useTranslate } from '../i18n/useTranslate.ts';
 import { formatBytes, type FileView, newestVersionDetailPartsOf } from './fileView.ts';
 
