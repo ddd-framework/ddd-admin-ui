@@ -19,6 +19,17 @@ is in 0.x.
   (the preview: "This image could not be shown."). Before, about a third of a large folder's tiles stayed icons until a
   reload. Also in the picker's tiles.
 
+### Host / operator
+
+- **Nothing to change, nothing breaks:** `FileManager` caps its grid at 8 picture loads at once without a new prop;
+  tiles, picker tiles and the preview retry on their own. No adapter, service, peer range, token, CSS or text change.
+- **New prop** `FileManagerProps.imageLoadConcurrency` (optional): default 8 (`DEFAULT_IMAGE_LOAD_CONCURRENCY`); a
+  host whose file host takes more parallel requests raises it, `null` turns the cap off (the tiles still load only
+  near the viewport).
+- **`FileCard` outside a `FileManager`** (a host's own grid): its picture retries a failed load (1 s, 2 s, 4 s) but has
+  no cap, since the queue comes from `FileManager`.
+- A tile of a failing host now shows an empty placeholder for up to about 7 s (the retries) before its family icon.
+
 ## 0.18.0
 
 ### Added
