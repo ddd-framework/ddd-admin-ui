@@ -20,8 +20,9 @@ is in 0.x.
   (recent searches and recently opened files in local storage, quick filters, keys). Listbox / option semantics with
   the field as combobox, the count in a live region, no interactive element inside a hit. The host's
   `useFileSearch(request)` answers `FileSearchState` built on the drive's search answer (`rankClass`,
-  `nameHighlights`, `passage`, `passageHighlights`, `page`, `pageKind`, `line`, `belowCutCount`, `scope`, and the
-  reserved `facets`, `didYouMean`, `recognizedFilters`, `furtherMatches`, `meaningMatchText`, `unreadableFileCount`);
+  `nameHighlights`, `passage`, `passageHighlights`, `page`, `pageKind`, `line`, `belowCutCount`, `scope`;
+  `meaningMatchText` and `unreadableFileCount` from drive service 3.9.0 / ddd-clouddrive 2.9.0; the still reserved
+  `facets`, `didYouMean`, `recognizedFilters`, `furtherMatches`);
   every field past `status` and `hits` is optional and its counter, chip or line stays hidden while it is null. Pure
   helpers: `fileSearchRequestOf`, `fileSearchPlacesOf`, `widenFileSearchPlace`, `stableFileSearchOrderOf`,
   `isFileSearchGridPreferred`, `fileSearchKeyActionOf`, `moveFileSearchActive`, the local storage readers and writers,
@@ -39,8 +40,8 @@ is in 0.x.
 
 - **The file search, opt-in, nothing breaks:** without `search` the manager behaves as before (`areaSearch`, Here /
   Everywhere). To adopt it pass `search={{ useFileSearch, connectedDrives }}` with a stable hook that maps the
-  drive's search answer to `FileSearchState` (`@mgamadeus/ddd-clouddrive`'s screen hook is the reference place for
-  that mapping). With `search`, `areaSearch` is ignored: it is **deprecated** and stays working for hosts without
+  drive's search answer to `FileSearchState` (`@mgamadeus/ddd-clouddrive` 2.9.0's screen hook, `createCloudDriveFileSearchHook`,
+  is the reference for that mapping; its drive screen switches to the file search by itself). With `search`, `areaSearch` is ignored: it is **deprecated** and stays working for hosts without
   `search`. New URL keys `speriod`, `ssort`, `sweaker` beside `sq`, `sscope`, `sfamily`, `sfrom`, `sto` (renamable
   with `urlKeys`); a host page using those names for its own state collides with them. Recent searches and recently
   opened files are kept in local storage under `ddd-admin-ui.file-search.*` (`storageKey`; `null` keeps none).
