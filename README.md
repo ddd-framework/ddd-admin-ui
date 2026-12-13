@@ -1102,6 +1102,10 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
   current version: an older version shows its own content, so an older HEIC or SVG (without a sanitised copy) shows
   its icon, never its uploaded bytes. The adapter fills both URLs from the server's preview facts (only where the
   picture is ready); without them tiles and previews stay as before.
+- **A busy host** (`FileManagerProps.imageLoadConcurrency`, default 8, `null` = no cap): the grid loads at most that
+  many pictures at once, each only once it comes near the viewport; a tile, a picker tile and the preview retry a
+  failed load after 1 s, 2 s and 4 s (`IMAGE_LOAD_RETRY_DELAYS_MS`) with the same URL, then show the icon. A drive that
+  answers 503 / 429 with `Retry-After` under load recovers without a reload.
 - **A newest version above the malware check's size limit** (`FileView.newestVersionReasonCode`
   `FILE_SCAN_LIMIT_REASON_CODE` = `SCAN_TOO_LARGE`, `newestVersionScanLimitBytes`): the banner of the drawer and the
   viewer says it is locked until the check takes its size (state `tooLargeForCheck`, `newestVersionStateOf()`) and

@@ -3,6 +3,22 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Added
+
+- **The file grid caps its picture loads** (`./files`): `FileManagerProps.imageLoadConcurrency` (default 8,
+  `DEFAULT_IMAGE_LOAD_CONCURRENCY`; `null` = no cap). A tile asks for a slot only once it comes near the viewport, so
+  the lazy loading stays; a folder of 60 pictures no longer fires 60 loads at once.
+
+### Fixed
+
+- **Tiles and the preview recover from a busy host** (`./files`): a picture that fails to load (a drive answering 503
+  or 429 with `Retry-After`, or any other error: an `<img>` error carries no status) is tried again after 1 s, 2 s and
+  4 s (`IMAGE_LOAD_RETRY_DELAYS_MS`) with a fresh `<img>` of the same, unchanged URL, and only then shows the family icon
+  (the preview: "This image could not be shown."). Before, about a third of a large folder's tiles stayed icons until a
+  reload. Also in the picker's tiles.
+
 ## 0.18.0
 
 ### Added

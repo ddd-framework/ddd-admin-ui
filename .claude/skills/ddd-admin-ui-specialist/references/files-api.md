@@ -157,6 +157,14 @@ inline picture (changed in 0.18.0: such a file shows its icon in the preview unl
 SVG is `sanitized-image` with `hasSanitizedImage`, else `image` with `previewUrl`, else `none`. `FilePreview` judges an
 older version (`versionId`) without `previewUrl`, so its picture is only fetched when the browser shows its type.
 
+**A busy host (0.19.0).** The grid loads at most `FileManagerProps.imageLoadConcurrency` pictures at once (default
+`DEFAULT_IMAGE_LOAD_CONCURRENCY` = 8, `null` = no cap); a tile asks for its slot only once it comes near the viewport,
+so the lazy loading stays. A tile, a picker tile and the preview retry a failed load after `IMAGE_LOAD_RETRY_DELAYS_MS`
+(1 s, 2 s, 4 s) with a fresh `<img>` of the same URL (no cache-busting parameter: the URLs may be signed tokens), then
+show the family icon (the preview: "This image could not be shown."). An `<img>` error carries no status, so every
+failure counts; a drive that answers 503 / 429 with `Retry-After` needs nothing more. A load that neither loads nor
+fails within 20 s gives its slot back. `FileCard` outside a `FileManager` retries without a cap.
+
 ## A newest version above the limit of the malware check
 
 A file whose newest version is not current shows its state (`newestVersionStateOf(file)`, `FILE_NEWEST_VERSION_STATE`):

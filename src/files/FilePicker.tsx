@@ -25,6 +25,7 @@ import {
   fileSizeLabelOf,
   fileThumbnailUrlOf,
 } from './fileView.ts';
+import { useQueuedImage } from './useQueuedImage.tsx';
 
 export interface FilePickerProps {
   /** The API of the open area (its read hooks only; keep its identity per area). */
@@ -86,9 +87,8 @@ const FilePickerTile = ({
   onToggle: () => void;
 }) => {
   const { t } = useTranslate();
-  const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const thumbnailUrl = fileThumbnailUrlOf(file);
-  const thumbnail = thumbnailUrl && failedThumbnail !== thumbnailUrl ? thumbnailUrl : null;
+  const thumbnail = useQueuedImage(thumbnailUrl);
   return (
     <li className="relative">
       <button
@@ -106,9 +106,11 @@ const FilePickerTile = ({
         )}
       >
         <span className="flex aspect-[4/3] w-full items-center justify-center bg-muted/30">
-          {thumbnail ? (
+          {thumbnail.src ? (
             // biome-ignore lint/performance/noImgElement: a short-lived thumbnail URL of the host's API
-            <img src={thumbnail} alt="" loading="lazy" className="size-full object-contain" onError={() => setFailedThumbnail(thumbnail)} />
+            <img key={thumbnail.attempt} src={thumbnail.src} alt="" loading="lazy" className="size-full object-contain" onLoad={thumbnail.onLoad} onError={thumbnail.onError} />
+          ) : thumbnailUrl && thumbnail.phase !== 'failed' ? (
+            <span ref={thumbnail.placeholderRef} aria-hidden="true" className="block size-full" />
           ) : (
             <FileFamilyIcon family={file.family} extension={file.extension} size="lg" />
           )}

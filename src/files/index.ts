@@ -407,6 +407,7 @@ export type {
   FileTypeFilter,
 } from './fileListPreferences.ts';
 export { DEFAULT_FILE_LIST_PREFERENCES_KEY, useFileListPreferences } from './useFileListPreferences.ts';
+export { DEFAULT_IMAGE_LOAD_CONCURRENCY, IMAGE_LOAD_RETRY_DELAYS_MS } from './imageLoading.ts';
 export { FileColumnMenuAtPoint, FileColumnMenuItems, FileColumnsButton } from './FileColumnMenu.tsx';
 export type { FileColumnMenuAtPointProps, FileColumnMenuProps } from './FileColumnMenu.tsx';
 export { FileNameText } from './FileNameText.tsx';

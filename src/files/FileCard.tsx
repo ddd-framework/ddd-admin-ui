@@ -1,7 +1,7 @@
 'use client';
 
 import { FilePen, MoreHorizontal } from 'lucide-react';
-import { type MouseEvent, useState } from 'react';
+import type { MouseEvent } from 'react';
 
 import { useTranslate } from '../i18n/useTranslate.ts';
 import { StatusBadge } from '../list/StatusBadge.tsx';
@@ -22,6 +22,7 @@ import { FILE_TILE_SELECTED_CLASS } from './FolderCard.tsx';
 import type { FileLinkKind } from './fileManagerAdapter.ts';
 import { FILE_NEWEST_VERSION_STATE, FILE_SCAN_STATUS } from './fileStatus.ts';
 import { FILE_FAMILY_LABELS, type FileView, fileSizeLabelOf, fileTileUrlOf, isPageThumbnail, newestVersionStateOf, personWithOnBehalfOf } from './fileView.ts';
+import { useQueuedImage } from './useQueuedImage.tsx';
 
 export interface FileCardSelection {
   selected: boolean;
@@ -70,25 +71,30 @@ export interface FileCardProps {
 /** A click outside the tile's own buttons. */
 const outsideControls = (event: MouseEvent<HTMLElement>) => !(event.target instanceof Element && event.target.closest(INTERACTIVE_SELECTOR));
 
-/** The thumbnail or the family icon; a failed thumbnail falls back to the icon (`iconSize`: the tile's 56 px). */
+/**
+ * The thumbnail or the family icon (`iconSize`: the tile's 56 px). The picture waits for a slot of the grid's queue
+ * once it comes near the viewport and retries a failed load (`useQueuedImage`); after the last retry the icon.
+ */
 const FilePreviewTile = ({ file, iconSize = 'lg' }: { file: FileView; iconSize?: 'lg' | 'preview' }) => {
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const tileUrl = file.isFolder ? null : fileTileUrlOf(file);
+  const image = useQueuedImage(tileUrl);
   if (file.isFolder) return <FileFamilyIcon family="FOLDER" size={iconSize} />;
-  const tileUrl = fileTileUrlOf(file);
-  const src = tileUrl && failedSrc !== tileUrl ? tileUrl : null;
-  if (src) {
+  if (!tileUrl || image.phase === 'failed') return <FileFamilyIcon family={file.family} extension={file.extension} size={iconSize} />;
+  if (image.src) {
     return (
       <img
-        src={src}
+        key={image.attempt}
+        src={image.src}
         alt=""
         loading="lazy"
         draggable={false}
         className={cn('size-full object-cover', isPageThumbnail(file) && 'object-top')}
-        onError={() => setFailedSrc(src)}
+        onLoad={image.onLoad}
+        onError={image.onError}
       />
     );
   }
-  return <FileFamilyIcon family={file.family} extension={file.extension} size={iconSize} />;
+  return <span ref={image.placeholderRef} aria-hidden="true" className="block size-full" />;
 };
 
 /**

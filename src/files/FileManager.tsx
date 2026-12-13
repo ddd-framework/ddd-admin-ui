@@ -128,6 +128,8 @@ import {
   sortFoldersForList,
 } from './fileListPreferences.ts';
 import { DEFAULT_FILE_LIST_PREFERENCES_KEY, useFileListPreferences } from './useFileListPreferences.ts';
+import { DEFAULT_IMAGE_LOAD_CONCURRENCY } from './imageLoading.ts';
+import { ImageLoadQueueProvider } from './useQueuedImage.tsx';
 import { FileSelectionBar, type FileSelectionBarAction } from './FileSelectionBar.tsx';
 import { FileColumnMenuAtPoint, FileColumnsButton } from './FileColumnMenu.tsx';
 import { FileDateText, FileExtensionText, FilePersonText } from './fileListCells.tsx';
@@ -453,6 +455,12 @@ export interface FileManagerProps {
    * nothing. The remembered view is the default; `?view=` wins for the visit and changes it only when the person switches.
    */
   preferencesStorageKey?: string | null;
+  /**
+   * The pictures of the grid (tiles) that load at once; the others wait for a slot, near the viewport only (the lazy
+   * loading stays). A failed picture is asked again after 1 s, 2 s and 4 s before it shows its icon. Default 8
+   * (`DEFAULT_IMAGE_LOAD_CONCURRENCY`); `null` = no cap.
+   */
+  imageLoadConcurrency?: number | null;
   /** Default 8. */
   maxFolderDepth?: number;
   /** pdf.js from the host for the PDF preview. */
@@ -549,7 +557,9 @@ const defaultLocationLink = (
  * drawer (`?file=`) and the trash. Everything API-specific comes through the `adapter` and its capabilities.
  */
 export const FileManager = (props: FileManagerProps) => (
-  <FileManagerBody key={fileManagerAdapterKindOf(props.adapter)} {...props} />
+  <ImageLoadQueueProvider maxConcurrent={props.imageLoadConcurrency === undefined ? DEFAULT_IMAGE_LOAD_CONCURRENCY : props.imageLoadConcurrency}>
+    <FileManagerBody key={fileManagerAdapterKindOf(props.adapter)} {...props} />
+  </ImageLoadQueueProvider>
 );
 
 /** The body of {@link FileManager}; keyed by the adapter's kind, so another kind of adapter mounts a fresh body. */
