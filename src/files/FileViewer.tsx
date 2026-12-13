@@ -31,6 +31,7 @@ import { FileFamilyIcon } from './FileFamilyIcon.tsx';
 import type { FileManagerAdapter } from './fileManagerAdapter.ts';
 import { resolveFileManagerFeatures } from './fileManagerFeatures.ts';
 import { FilePreview, type FilePreviewLoaders } from './FilePreview.tsx';
+import type { FilePreviewLocation } from './filePreviewLocation.ts';
 import { FILE_NEWEST_VERSION_STATE, FILE_SCAN_STATUS } from './fileStatus.ts';
 import { NewestVersionDetail } from './NewestVersionDetail.tsx';
 import { copyFileNameOf, fileTextEditRefusalOf } from './fileTextEditing.ts';
@@ -89,6 +90,11 @@ export interface FileViewerProps extends FilePreviewLoaders {
    * Absent: no line. Ignored by the `row` head.
    */
   eyebrow?: ReactNode;
+  /**
+   * Where the preview opens (`FilePreviewProps.openAt`): a search hit's page, slide or line; absent or `null` the start.
+   * Read when a file's preview is shown; a viewer that cannot (a sheet, a picture) opens at the start.
+   */
+  openAt?: FilePreviewLocation | null;
   className?: string;
 }
 
@@ -160,6 +166,7 @@ export const FileViewer = ({
   headerVariant = 'row',
   menuActions,
   eyebrow,
+  openAt = null,
   className,
 }: FileViewerProps) => {
   const { t } = useTranslate();
@@ -482,6 +489,7 @@ export const FileViewer = ({
             loadCodeHighlighter={loadCodeHighlighter}
             renderMarkdown={renderMarkdown}
             layout="canvas"
+            openAt={showsOlderVersion ? null : openAt}
           />
         </div>
       ) : (
@@ -493,6 +501,7 @@ export const FileViewer = ({
           loadCodeHighlighter={loadCodeHighlighter}
           renderMarkdown={renderMarkdown}
           layout="canvas"
+          openAt={showsOlderVersion ? null : openAt}
         />
       )}
       <Dialog open={conflict !== null} onOpenChange={open => !open && !saving && setConflict(null)}>

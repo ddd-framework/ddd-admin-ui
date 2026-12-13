@@ -269,7 +269,13 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
   menu with the version choice and `menuActions` (`DropdownMenuItem`s); never wraps), default `row` the compact
   labelled row (`eyebrow` and `menuActions` ignored). `fileViewerHeadLayoutOf()` answers a `FileViewerHeadLayout`
   (version select, menu, versions in the menu, icon buttons) for a variant. A host action in the
-  card head is an icon button with a tooltip (`FileViewerHeadIconButton`). `FileView.hasPdfRendition` previews a PDF
+  card head is an icon button with a tooltip (`FileViewerHeadIconButton`). `FileViewer` / `FilePreview` `openAt`
+  (`FilePreviewLocation`, a search hit's `fileSearchLocationOf()`) opens a PDF at the page (`PdfPreview initialPage`:
+  the pages up to it are shown and brought to the top once drawn), a presentation's PDF rendition at the slide, a text
+  or source file at the line (`TextPreview` / `CodePreview` / `CodeText` `initialLine`); a sheet, a picture or Markdown
+  as markup opens at the start. Only the preview's own scroll box moves (`scrollPreviewToElement`,
+  `scrollPreviewToLine`); pure helpers `pdfPageOfLocation`, `textLineOfLocation`, `initiallyShownPdfPages`,
+  `textOffsetOfLine`. `FileView.hasPdfRendition` previews a PDF
   the server renders (`getDownload` variant `PDF_RENDITION`, answer `pending` / `failed` / ready). `FileManager
   variant="compact"` is the manager for a canvas or pane: no tree, a file opens in place, actions by rights.
 - **Server vs client.** Hooks and context live in files with `'use client'`; pure helpers (`m`, `formatDateTime`,

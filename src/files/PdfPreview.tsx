@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslate } from '../i18n/useTranslate.ts';
 import { Button } from '../primitives/button.tsx';
 import { Skeleton } from '../primitives/skeleton.tsx';
+import { initiallyShownPdfPages, scrollPreviewToElement } from './filePreviewLocation.ts';
 
 /** The part of pdf.js the preview uses (structural, so the package does not depend on `pdfjs-dist`). */
 export interface PdfJsLike {
@@ -46,9 +47,29 @@ export interface PdfPreviewProps {
   loadPdfJs: PdfJsLoader;
   /** The widest a page renders (CSS px); default 440 (the drawer). A canvas passes `PDF_PREVIEW_CANVAS_MAX_WIDTH`. */
   maxWidth?: number;
+  /**
+   * The 1-based page to open at (a search hit's page or slide): the pages up to it are shown and, once they are drawn,
+   * the preview's scroll box brings it to the top. Absent, `null` or past the end: the start (past the end: the last page).
+   */
+  initialPage?: number | null;
 }
 
-const PdfPage = ({ pdf, pageNumber, width, maxWidth }: { pdf: PdfDocumentLike; pageNumber: number; width: number; maxWidth: number }) => {
+const PdfPage = ({
+  pdf,
+  pageNumber,
+  width,
+  maxWidth,
+  onDrawn,
+}: {
+  pdf: PdfDocumentLike;
+  pageNumber: number;
+  width: number;
+  maxWidth: number;
+  /** The page is drawn (or could not be): its height is final. */
+  onDrawn?: (pageNumber: number) => void;
+}) => {
+  const onDrawnRef = useRef(onDrawn);
+  onDrawnRef.current = onDrawn;
   const { t } = useTranslate();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
@@ -71,10 +92,15 @@ const PdfPage = ({ pdf, pageNumber, width, maxWidth }: { pdf: PdfDocumentLike; p
         canvas.style.width = `${Math.floor(viewport.width / ratio)}px`;
         canvas.style.height = `${Math.floor(viewport.height / ratio)}px`;
         renderTask = page.render({ canvas, canvasContext: context, viewport });
-        return renderTask.promise;
+        return renderTask.promise.then(() => {
+          if (!cancelled) onDrawnRef.current?.(pageNumber);
+        });
       })
       .catch((error: unknown) => {
-        if (!cancelled && !(error instanceof Error && error.name === 'RenderingCancelledException')) setFailed(true);
+        if (!cancelled && !(error instanceof Error && error.name === 'RenderingCancelledException')) {
+          setFailed(true);
+          onDrawnRef.current?.(pageNumber);
+        }
       });
     return () => {
       cancelled = true;
@@ -83,22 +109,27 @@ const PdfPage = ({ pdf, pageNumber, width, maxWidth }: { pdf: PdfDocumentLike; p
   }, [pdf, pageNumber, width, maxWidth]);
 
   if (failed) return <p className="py-6 text-center text-xs text-muted-foreground">{t('Page %number% could not be shown.', { replacements: { number: pageNumber } })}</p>;
-  return <canvas ref={canvasRef} aria-label={t('Page %number%', { replacements: { number: pageNumber } })} className="mx-auto block rounded-md bg-white shadow-sm" />;
+  return <canvas ref={canvasRef} data-pdf-page={pageNumber} aria-label={t('Page %number%', { replacements: { number: pageNumber } })} className="mx-auto block rounded-md bg-white shadow-sm" />;
 };
 
 /**
  * The PDF preview of the drawer: pdf.js (loaded by the host) renders the first pages onto canvases — no PDF viewer, no
  * scripts (`isEvalSupported: false`), no XFA — three at a time with "Load more".
  */
-export const PdfPreview = ({ url, fileName, loadPdfJs, maxWidth = MAX_WIDTH }: PdfPreviewProps) => {
+export const PdfPreview = ({ url, fileName, loadPdfJs, maxWidth = MAX_WIDTH, initialPage = null }: PdfPreviewProps) => {
   const { t } = useTranslate();
   const containerRef = useRef<HTMLDivElement>(null);
   const loaderRef = useRef(loadPdfJs);
   loaderRef.current = loadPdfJs;
+  const initialPageRef = useRef(initialPage);
+  initialPageRef.current = initialPage;
   const [pdf, setPdf] = useState<PdfDocumentLike | null>(null);
   const [error, setError] = useState(false);
   const [shown, setShown] = useState(PAGE_STEP);
   const [width, setWidth] = useState(0);
+  // the page to open at, brought to the top once every page up to it is drawn (once per document)
+  const drawnPagesRef = useRef(new Set<number>());
+  const openedAtPageRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,7 +144,11 @@ export const PdfPreview = ({ url, fileName, loadPdfJs, maxWidth = MAX_WIDTH }: P
         const task = pdfjs.getDocument({ url, enableXfa: false, isEvalSupported: false, stopAtErrors: false });
         destroy = () => task.destroy();
         return task.promise.then(loaded => {
-          if (!cancelled) setPdf(loaded);
+          if (cancelled) return;
+          drawnPagesRef.current = new Set();
+          openedAtPageRef.current = false;
+          setShown(initiallyShownPdfPages(initialPageRef.current, PAGE_STEP, loaded.numPages));
+          setPdf(loaded);
         });
       })
       .catch(() => {
@@ -139,6 +174,15 @@ export const PdfPreview = ({ url, fileName, loadPdfJs, maxWidth = MAX_WIDTH }: P
 
   const pageCount = pdf?.numPages ?? 0;
   const pages = Array.from({ length: Math.min(shown, pageCount) }, (_, index) => index + 1);
+  const targetPage = initialPage === null ? null : Math.min(initialPage, pageCount);
+  const notePageDrawn = (pageNumber: number) => {
+    drawnPagesRef.current.add(pageNumber);
+    if (openedAtPageRef.current || targetPage === null || targetPage <= 1) return;
+    for (let page = 1; page <= targetPage; page += 1) if (!drawnPagesRef.current.has(page)) return;
+    openedAtPageRef.current = true;
+    const target = containerRef.current?.querySelector<HTMLElement>(`[data-pdf-page="${targetPage}"]`);
+    if (target) scrollPreviewToElement(target);
+  };
 
   return (
     <div ref={containerRef} className="space-y-3" aria-label={t('Preview of %name%', { replacements: { name: fileName } })} role="document">
@@ -149,7 +193,7 @@ export const PdfPreview = ({ url, fileName, loadPdfJs, maxWidth = MAX_WIDTH }: P
       ) : (
         <>
           {pages.map(pageNumber => (
-            <PdfPage key={pageNumber} pdf={pdf} pageNumber={pageNumber} width={width} maxWidth={maxWidth} />
+            <PdfPage key={pageNumber} pdf={pdf} pageNumber={pageNumber} width={width} maxWidth={maxWidth} onDrawn={notePageDrawn} />
           ))}
           <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground">
             <span>{t('%shown% of {count, plural, one {# page} other {# pages}}', { count: pageCount, replacements: { shown: pages.length } })}</span>

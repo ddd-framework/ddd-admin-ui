@@ -1,9 +1,12 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
+
 import { useTranslate } from '../i18n/useTranslate.ts';
 import { cn } from '../primitives/cn.ts';
 import { Skeleton } from '../primitives/skeleton.tsx';
 import { parseCsv } from './csvPreview.ts';
+import { scrollPreviewToLine } from './filePreviewLocation.ts';
 import { TEXT_PREVIEW_BYTES, type TextHead, useTextHead } from './useTextHead.ts';
 
 export { TEXT_PREVIEW_BYTES } from './useTextHead.ts';
@@ -20,6 +23,8 @@ export interface TextPreviewProps {
   layout?: 'drawer' | 'canvas';
   /** How much of the file is read (bytes); default the first 100 KB. */
   maxBytes?: number;
+  /** The 1-based line brought to the top of the text once it is shown (a search hit's line); not for a CSV table. */
+  initialLine?: number | null;
 }
 
 /** The sentence under a text that was cut at the read limit. */
@@ -45,10 +50,16 @@ export const TextPreviewSkeleton = () => (
 );
 
 /** The text / CSV preview: the first 100 KB (or `maxBytes`), rendered as text nodes only (React escapes them). */
-export const TextPreview = ({ url, fileName, asTable = false, layout = 'drawer', maxBytes = TEXT_PREVIEW_BYTES }: TextPreviewProps) => {
+export const TextPreview = ({ url, fileName, asTable = false, layout = 'drawer', maxBytes = TEXT_PREVIEW_BYTES, initialLine = null }: TextPreviewProps) => {
   const { t } = useTranslate();
   const head = useTextHead(url, maxBytes);
   const fills = layout === 'canvas';
+  const preRef = useRef<HTMLPreElement>(null);
+  const shownText = head.status === 'ready' ? head.text : null;
+  useEffect(() => {
+    if (shownText === null || initialLine === null || initialLine <= 1 || preRef.current === null) return;
+    scrollPreviewToLine(preRef.current, initialLine);
+  }, [shownText, initialLine]);
 
   if (head.status === 'failed') return <p className="py-6 text-center text-[13px] text-muted-foreground">{t('This file could not be shown. Download it to open it.')}</p>;
   if (head.status === 'loading') return <TextPreviewSkeleton />;
@@ -98,6 +109,7 @@ export const TextPreview = ({ url, fileName, asTable = false, layout = 'drawer',
   return (
     <section className={cn('space-y-2', fills && 'flex min-h-0 flex-1 flex-col')} aria-label={t('Preview of %name%', { replacements: { name: fileName } })}>
       <pre
+        ref={preRef}
         className={cn(
           'overflow-auto rounded-lg border bg-muted/40 p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap',
           fills ? 'min-h-0 flex-1' : 'max-h-96'

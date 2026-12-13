@@ -177,6 +177,15 @@ export { FileLinkChips } from './FileLinkChips.tsx';
 export type { FileLinkChipsProps } from './FileLinkChips.tsx';
 export { FilePreview } from './FilePreview.tsx';
 export type { FilePreviewLoaders, FilePreviewProps } from './FilePreview.tsx';
+export {
+  initiallyShownPdfPages,
+  pdfPageOfLocation,
+  scrollPreviewToElement,
+  scrollPreviewToLine,
+  textLineOfLocation,
+  textOffsetOfLine,
+} from './filePreviewLocation.ts';
+export type { FilePreviewLocation } from './filePreviewLocation.ts';
 export { FileViewer, FileViewerHeadIconButton, viewableFileVersions } from './FileViewer.tsx';
 export { type FileViewerHeaderVariant, type FileViewerHeadLayout, fileViewerHeadLayoutOf } from './fileViewerHead.ts';
 export type { FileViewerProps } from './FileViewer.tsx';

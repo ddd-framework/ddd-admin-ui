@@ -3,6 +3,18 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Added
+
+- **A file opens where a search hit is** (`./files`): `FileViewerProps.openAt` / `FilePreviewProps.openAt`
+  (`FilePreviewLocation`, the location of `fileSearchLocationOf()`) opens a PDF at the page (`PdfPreview initialPage`:
+  the pages up to it are shown, then brought to the top of the preview once drawn), a presentation's PDF rendition at
+  the slide, a text or source file at the line (`TextPreview` / `CodePreview` / `CodeText` `initialLine`). A sheet, a
+  picture, Markdown as markup and an older version open at the start. Only the preview's own scroll box moves, never
+  the page. Pure helpers `pdfPageOfLocation`, `textLineOfLocation`, `initiallyShownPdfPages`, `textOffsetOfLine`; DOM
+  helpers `scrollPreviewToElement`, `scrollPreviewToLine`.
+
 ## 0.21.0 (2026-12-13)
 
 ### Added

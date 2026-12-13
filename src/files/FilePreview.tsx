@@ -14,6 +14,7 @@ import type { FileDownloadOptions } from './fileManagerAdapter.ts';
 import { FILE_SCAN_STATUS, SCAN_STATUS_EXPLANATION } from './fileStatus.ts';
 import type { CodeHighlighterLoader } from './codeHighlighting.ts';
 import { CodePreview } from './CodePreview.tsx';
+import { type FilePreviewLocation, pdfPageOfLocation, textLineOfLocation } from './filePreviewLocation.ts';
 import {
   codeLanguageOfExtension,
   FILE_FAMILY_LABELS,
@@ -55,6 +56,12 @@ export interface FilePreviewProps extends FilePreviewLoaders {
    * texts are read up to 1 MB instead of 100 KB.
    */
   layout?: 'drawer' | 'canvas';
+  /**
+   * Where to open (a search hit's location, `fileSearchLocationOf`): a PDF at the page, a presentation's PDF rendition
+   * at the slide, a text or source file at the line. Any other location, or a preview that cannot (a sheet, a picture,
+   * Markdown as markup), opens at the start.
+   */
+  openAt?: FilePreviewLocation | null;
   className?: string;
 }
 
@@ -134,7 +141,7 @@ const usePreviewUrl = (
  * never inserted as HTML. `layout="canvas"` fills the column it is put in (a canvas, a wide pane) instead of drawing
  * boxes of a fixed height.
  */
-export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter, renderMarkdown, versionId, layout = 'drawer', className }: FilePreviewProps) => {
+export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter, renderMarkdown, versionId, layout = 'drawer', openAt = null, className }: FilePreviewProps) => {
   const { t } = useTranslate();
   const released = isFileReleased(file.scanStatus);
   // a file in the trash is not previewed (the server releases its content as a download only)
@@ -217,7 +224,13 @@ export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter,
       )}
       {(kind === 'pdf' || kind === 'pdf-rendition') &&
         (loadPdfJs ? (
-          <PdfPreview url={preview.url} fileName={file.name} loadPdfJs={loadPdfJs} maxWidth={fills ? PDF_PREVIEW_CANVAS_MAX_WIDTH : undefined} />
+          <PdfPreview
+            url={preview.url}
+            fileName={file.name}
+            loadPdfJs={loadPdfJs}
+            maxWidth={fills ? PDF_PREVIEW_CANVAS_MAX_WIDTH : undefined}
+            initialPage={pdfPageOfLocation(openAt)}
+          />
         ) : (
           <Panel>
             <FileFamilyIcon family="PDF" size="lg" />
@@ -247,9 +260,12 @@ export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter,
           loadCodeHighlighter={loadCodeHighlighter}
           layout={layout}
           maxBytes={maxBytes}
+          initialLine={textLineOfLocation(openAt)}
         />
       )}
-      {(kind === 'text' || kind === 'csv') && <TextPreview url={preview.url} fileName={file.name} asTable={kind === 'csv'} layout={layout} maxBytes={maxBytes} />}
+      {(kind === 'text' || kind === 'csv') && (
+        <TextPreview url={preview.url} fileName={file.name} asTable={kind === 'csv'} layout={layout} maxBytes={maxBytes} initialLine={textLineOfLocation(openAt)} />
+      )}
       {(kind === 'video' || kind === 'audio') && <MediaPreview url={preview.url} fileName={file.name} kind={kind} layout={layout} />}
     </div>
   );
