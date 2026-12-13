@@ -174,7 +174,7 @@ The adapter fills `tileSources` only with pictures it knows the size of (never a
 
 **A busy host (0.19.0).** The grid loads at most `FileManagerProps.imageLoadConcurrency` pictures at once (default
 `DEFAULT_IMAGE_LOAD_CONCURRENCY` = 8, `null` = no cap); a tile asks for its slot only once it comes near the viewport,
-so the lazy loading stays. A tile, a picker tile and the preview retry a failed load after `IMAGE_LOAD_RETRY_DELAYS_MS`
+so the lazy loading stays. A tile, a picker tile, a file search hit (0.22.0) and the preview retry a failed load after `IMAGE_LOAD_RETRY_DELAYS_MS`
 (1 s, 2 s, 5 s, 10 s) with a fresh `<img>` of the same URL (no cache-busting parameter: the URLs may be signed tokens), then
 show the family icon (the preview: "This image could not be shown."). An `<img>` error carries no status, so every
 failure counts; a drive that answers 503 / 429 with `Retry-After` needs nothing more. A load that neither loads nor

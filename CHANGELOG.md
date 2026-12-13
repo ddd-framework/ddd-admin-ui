@@ -27,7 +27,7 @@ is in 0.x.
   becomes the filter; the chip's ✕ gives the words back and takes the filter out
   (`fileSearchRecognizedFilterPatchOf`, `fileSearchRecognizedFilterUndoOf`, `fileSearchWordsWithout`,
   `FileSearchProps.appliedRecognizedFilters`).
-- `FileSearchOptions.assistantName`: the assistant button reads "Ask Rudi" (absent: "Ask the assistant").
+- `FileSearchOptions.assistantName`: the assistant button reads "Ask <name>" (absent: "Ask the assistant").
 - `./search-hit`: `FileSearchMiddleTruncatedText` / `fileSearchMiddleTruncatedSegmentsOf` (a tile's name on one line,
   cut in the middle so the end stays visible); `FileSearchHitRow` / `FileSearchHitTile` take `picture` (a host's own
   picture element) and `showReason`.

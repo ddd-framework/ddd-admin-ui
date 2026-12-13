@@ -1,127 +1,54 @@
-# Knowledge check 0.21.0
+# Knowledge check 0.22.0
 
-Version: 0.21.0
-Since: v0.20.0
+Version: 0.22.0
+Since: v0.21.0
 
 ## Changelog entries
 
-- **The file search** (`./files`, boards SU-A1 … SU-R1): `FileManagerProps.search` (`FileSearchOptions`) opens `FileSearch`: one field that always looks at names, content and meaning (no Here / Everywhere switch, no "in content" switch; `/` or ⌘/Ctrl+K), the place as tabs with counts (the open folder with its subfolders → the area → all areas → connected drives; Tab widens one step), one list best first with the reason (Name · Content with page / slide / sheet / line · Meaning), the place as a path and the marked words (yellow literal, turquoise meaning), weaker hits folded below the cut ("N weaker hits hidden", Show), the grid by itself when most hits are pictures, a preview column (a sheet on a phone) with every match of the file, filters as buttons with counts (type; today, 7 days, 30 days, this year, "Choose period"), "Did you mean", recognised filters as chips, an assistant banner for a question (`onAsk`), honest states (names first while content and meaning come, nothing here but elsewhere, really nothing, files not yet searchable, a failing drive with Try again) and a start panel while the field is empty (recent searches and recently opened files in local storage, quick filters, keys). Listbox / option semantics with the field as combobox, the count in a live region, no interactive element inside a hit. The host's `useFileSearch(request)` answers `FileSearchState` built on the drive's search answer (`rankClass`, `nameHighlights`, `passage`, `passageHighlights`, `page`, `pageKind`, `line`, `belowCutCount`, `scope`; `meaningMatchText` and `unreadableFileCount` from drive service 3.9.0 / ddd-clouddrive 2.9.0; the still reserved `facets`, `didYouMean`, `recognizedFilters`, `furtherMatches`); every field past `status` and `hits` is optional and its counter, chip or line stays hidden while it is null. Pure helpers: `fileSearchRequestOf`, `fileSearchPlacesOf`, `widenFileSearchPlace`, `stableFileSearchOrderOf`, `isFileSearchGridPreferred`, `fileSearchKeyActionOf`, `moveFileSearchActive`, the local storage readers and writers, `fileSearchHitDataOf`, `FILE_SEARCH_PLACE_SCOPE_KINDS` / `fileSearchPlaceOfScopeKind`. — `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › The file search; README › `./files` (file search paragraph); SKILL.md task row
-- **`./search-hit`, a new entry**: one hit of a file search as a presentational block, `FileSearchHitRow` (thumbnail, marked name, reason with its place in the file, place path, marked passage) and `FileSearchHitTile` (pictures), with `FileSearchMarkedText`, `FileSearchReasonMark`, `FileSearchPlacePath`, `DEFAULT_FILE_SEARCH_HIT_LABELS` and the pure `fileSearchReasonOf`, `fileSearchLocationOf`, `fileSearchTextSegmentsOf`, `FILE_SEARCH_RANK_CLASSES`. Plain props (`FileSearchHitData`), texts as `labels`, no store, router, provider or other entry: a chat widget or a canvas draws search hits like the file manager. `./files` draws its hits with it. — `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › One hit outside the manager: `./search-hit`; README entry table; SKILL.md task row
-- `FileListToolbarSearch.onFocus` (optional): the toolbar field reports its focus (the file search opens on it). — `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › The file search (the toolbar field opens it on focus); CHANGELOG
-- Token manifest: `bg-brand/30` (the turquoise mark of a match by meaning) is listed under `brand`. — `tokens.json` (`brand`); CHANGELOG — a manifest entry, no skill change needed
-- **The file search, opt-in, nothing breaks:** without `search` the manager behaves as before (`areaSearch`, Here / Everywhere). To adopt it pass `search={{ useFileSearch, connectedDrives }}` with a stable hook that maps the drive's search answer to `FileSearchState` (`@mgamadeus/ddd-clouddrive` 2.9.0's screen hook, `createCloudDriveFileSearchHook`, is the reference for that mapping; its drive screen switches to the file search by itself). With `search`, `areaSearch` is ignored: it is **deprecated** and stays working for hosts without `search`. New URL keys `speriod`, `ssort`, `sweaker` beside `sq`, `sscope`, `sfamily`, `sfrom`, `sto` (renamable with `urlKeys`); a host page using those names for its own state collides with them. Recent searches and recently opened files are kept in local storage under `ddd-admin-ui.file-search.*` (`storageKey`; `null` keeps none). — CHANGELOG › Host / operator (ddd-clouddrive 2.9.0 named as the reference hook in this pass); `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md (deprecation of `areaSearch`)
-- **`./search-hit`:** new entry, no peer change; a host that draws hits outside the manager maps its hits to `FileSearchHitData` and passes translated `labels`. — `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › One hit outside the manager; README entry table
+- **A file opens where a search hit is** (`./files`): `FileViewerProps.openAt` / `FilePreviewProps.openAt` (`FilePreviewLocation`, the location of `fileSearchLocationOf()`) opens a PDF at the page (`PdfPreview initialPage`: the pages up to it are shown, then brought to the top of the preview once drawn), a presentation's PDF rendition at the slide, a text or source file at the line (`TextPreview` / `CodePreview` / `CodeText` `initialLine`). A sheet, a picture, Markdown as markup and an older version open at the start. Only the preview's own scroll box moves, never the page. Pure helpers `pdfPageOfLocation`, `textLineOfLocation`, `initiallyShownPdfPages`, `textOffsetOfLine`; DOM helpers `scrollPreviewToElement`, `scrollPreviewToLine`. — `ddd-admin-ui-specialist` › SKILL.md (FileViewer head paragraph: `openAt`, `FilePreviewLocation`, the PDF / text helpers); `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md (`onOpenAt(hit, location)`)
+- **File search, release 2 of the drive's search answer** (`FileSearchPlaceResult`): `correctedQuery` / `originalQueryHadNoHits` draw "Showing results for X · Search for Y instead" (the second part asks again with `FileSearchRequest.literalQuery`, `FileSearchProps.onSearchLiteral`); `didYouMean` alone stays "Did you mean Y?". `isMeaningUncertain` adds a quiet note, `orderedBy: 'MODIFIED'` (and every answer without words) heads the list "Newest first" without reason marks, `countIsAtLeast` shows `40+`, `errorDetail` carries a failure's raw text (shown only behind "Details" with `FileSearchOptions.showErrorDetails`), `bestMeaningSimilarity` / `meaningSimilarityAtRank5` and `FileSearchHitView.meaningSimilarity` are carried, not shown. — `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › `FileSearchState` row (`correctedQuery`, `originalQueryHadNoHits`, `isMeaningUncertain`, `orderedBy`, `countIsAtLeast`, `errorDetail`, similarities), `FileSearchRequest.literalQuery`, `FileSearchProps.onSearchLiteral`, `FileSearchOptions.showErrorDetails`; README › `./files` (file search paragraph)
+- **Reasons** `In the description` (rank class `DESCRIPTION_WORDS`) and `via translation: eye` (`TRANSLATED_WORDS` with the hit's `translatedTerm`); `FileSearchHitLabels.description` / `translation` (optional, English defaults). — `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › One hit outside the manager (`description`, `translation`, `translatedTerm`)
+- **Recognised filters taken in:** a recognised type or changed range (`*.pdf`, `since december`) leaves the field and becomes the filter; the chip's ✕ gives the words back and takes the filter out (`fileSearchRecognizedFilterPatchOf`, `fileSearchRecognizedFilterUndoOf`, `fileSearchWordsWithout`, `FileSearchProps.appliedRecognizedFilters`). — `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › `fileSearchRecognizedFilterPatchOf` / `fileSearchRecognizedFilterUndoOf` / `fileSearchWordsWithout` row, `appliedRecognizedFilters`
+- `FileSearchOptions.assistantName`: the assistant button reads "Ask <name>" (absent: "Ask the assistant"). — `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › `FileSearchOptions` row; SKILL.md file search task row (wording made host-neutral in this pass)
+- `./search-hit`: `FileSearchMiddleTruncatedText` / `fileSearchMiddleTruncatedSegmentsOf` (a tile's name on one line, cut in the middle so the end stays visible); `FileSearchHitRow` / `FileSearchHitTile` take `picture` (a host's own picture element) and `showReason`. — `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › One hit outside the manager (`picture`, `showReason`, `FileSearchMiddleTruncatedText`); README entry table; SKILL.md search-hit task row
+- **Breaking (`./search-hit`, `./files`): `fileSearchReasonOf` returns `FileSearchReason | null`** — `null` when nothing matched (a filter-only answer); it no longer falls back to "Name". A host reading `.kind` reads `?.kind`; `FileSearchReasonMark` draws nothing then. — CHANGELOG (host reads `?.kind`); `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › The file search (filter without words, breaking paragraph added in this pass) and One hit outside the manager; SKILL.md file search task row
+- Search hit thumbnails load through the manager's picture queue (`imageLoadConcurrency`, default 8 at once, near the viewport only) like the folder grid; a refused picture (429 / 503) is asked again after 1 s, then 2 s, 5 s and 10 s (`IMAGE_LOAD_RETRY_DELAYS_MS`, was 1, 2, 4 s); the family icon stands while it waits, never a broken picture. — `ddd-admin-ui-specialist` › references/files-api.md › A busy host (search hits named in this pass); `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › The file search; SKILL.md pictures task row (1 s, 2 s, 5 s, 10 s); README › A busy host
+- A failed place shows a plain sentence and Try again, never the host's `note` or a server class name; its tab's warning says "Could not be searched". — `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › `FileSearchState` row (`errorDetail` wording corrected in this pass) and The file search paragraph
+- At 360–390 px: the area header's buttons wrap (no sideways page scroll in any scope); while a search has words the area header folds to its actions so the field, the place tabs and the first hits fit the first screen; the path is one line "… › parent › current"; the place tabs fade at the right edge. — `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › The file search (phone paragraph added in this pass)
+- The search place survived no reload: a write with words always sets `sscope` (`fileSearchValuesPatchOf`), and a search URL without it, a folder open, searches the folder while the folders load. — `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › `fileSearchValuesPatchOf` row
+- React key warning of the start panel's recent searches. — a fix without host-visible API — no knowledge change needed
+- A place without a result (never asked, or its count skipped by the host) no longer spins forever; a count skipped is shown without a number. — `ddd-admin-ui-specialist` › references/file-areas-navigator-search-origin.md › `FileSearchState` row ("a place without a result never spins", skipped count is null)
+- "Best first", the periods and the other sort labels are translated (their context was lost); the preview's open button uses the verb key ("Öffnen", not "Offen"). — translation fixes (i18n keys, `i18n-keys.json`) — no knowledge change needed
 
 ## New symbols
 
 | Symbol | Declared in | Knowledge |
 |---|---|---|
-| `./search-hit` | package.json | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `DEFAULT_FILE_SEARCH_HIT_LABELS` | src/search-hit/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `EMPTY_FILE_SEARCH_VALUES` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FILE_SEARCH_GRID_MIN_HITS` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FILE_SEARCH_OPENED_MAX` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FILE_SEARCH_PERIODS` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FILE_SEARCH_PLACES` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FILE_SEARCH_PLACE_SCOPE_KINDS` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FILE_SEARCH_RANK_CLASSES` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FILE_SEARCH_RECENT_MAX` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FILE_SEARCH_SORTS` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearch` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `FileSearchHitBlockProps` | src/search-hit/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchHitData` | src/search-hit/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `FileSearchHitLabels` | src/search-hit/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `FileSearchHitRow` | src/search-hit/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `FileSearchHitRowProps` | src/search-hit/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchHitTextFields` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchHitTile` | src/search-hit/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `FileSearchHitView` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `FileSearchKeyAction` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchKeyEvent` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchLocation` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchLocationKind` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchMarkedText` | src/search-hit/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `FileSearchOpenedEntry` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchOptions` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `FileSearchPassageView` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchPeriod` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchPlace` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchPlacePath` | src/search-hit/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `FileSearchPlaceResult` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `FileSearchPlaceStatus` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchPlaceView` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchPlacesInput` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchProps` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchRankClass` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchReasonKind` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchReasonMark` | src/search-hit/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `FileSearchRecentEntry` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchRecognizedFilterView` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchRequest` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchRequestContext` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchSort` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchState` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `FileSearchStorage` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchTextRange` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchTextSegment` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchUnreadableView` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `FileSearchValues` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `addFileSearchOpened` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `addFileSearchRecent` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `fileSearchFamiliesOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `fileSearchHitDataOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `fileSearchHitKeyOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `fileSearchKeyActionOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `fileSearchLocationOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `fileSearchPassagesOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `fileSearchPeriodRangeOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `fileSearchPlaceOfScopeKind` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `fileSearchPlacesOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `fileSearchReasonOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `fileSearchRequestOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `fileSearchTextSegmentsOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `isFileSearchGridPreferred` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `isFileSearchOpenKey` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `isFileSearchPicture` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `isFileSearchQuestion` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `moveFileSearchActive` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `readFileSearchOpened` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `readFileSearchRecents` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `stableFileSearchOrderOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `widenFileSearchPlace` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
-| `writeFileSearchList` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
+| `FilePreviewLocation` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `FileSearchMiddleTruncatedText` | src/search-hit/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `FileSearchReason` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `fileSearchMiddleTruncatedSegmentsOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `fileSearchRecognizedFilterPatchOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
+| `fileSearchRecognizedFilterUndoOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
+| `fileSearchValuesPatchOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
+| `fileSearchWordsWithout` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/file-areas-navigator-search-origin.md |
+| `initiallyShownPdfPages` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `pdfPageOfLocation` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `scrollPreviewToElement` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `scrollPreviewToLine` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `textLineOfLocation` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `textOffsetOfLine` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
 
 ## Knowledge pass (a fresh session, not the one that built the change)
 
-Checked by a session that did not build the change, over `git diff v0.20.0..HEAD` (ee6eae1 and the CSS fix 5dc3545),
-`## Unreleased`, the skill and `references/file-areas-navigator-search-origin.md`, README, against
-`src/files/FileSearch.tsx`, `src/files/fileSearchModel.ts`, `src/search-hit/` and the consumer of
-`@mgamadeus/ddd-clouddrive` (its `createCloudDriveFileSearchHook`, 2.9.0).
-
-- **Code against docs (checked):** the options, URL keys, places, keys, the start panel's local storage (tolerant of a
-  missing or throwing store, no URLs kept), the listbox / combobox semantics and the `./search-hit` entry without
-  store, router or provider match the reference and the README.
-- **Stale knowledge fixed (this pass):** the changelog listed `meaningMatchText` and `unreadableFileCount` as reserved;
-  the drive service 3.9.0 fills them and ddd-clouddrive 2.9.0 maps them — now named so, the rest stays reserved. The
-  host note names ddd-clouddrive 2.9.0's hook as the reference mapping.
-- **Gap (not blocking):** the drive's `isReadByOcr` (a hit on a scanned page read by OCR) has no field in
-  `FileSearchHitTextFields`, so the search draws no OCR mark; a later minor may add it.
-- **Untrusted input:** hit names, passages, captions (`meaningMatchText`) and highlights are drawn as React text
-  through `fileSearchTextSegmentsOf` (UTF-16 ranges, clamped), never as HTML; no `dangerouslySetInnerHTML`.
-- **ddd-standards:** no token, secret or setting; local storage keys under `ddd-admin-ui.file-search.*`.
-- Skills new or updated, their `description` triggers: `ddd-admin-ui-specialist` — two task rows and the reference
-  section with the change; this pass: the description names "file search", the entry `./search-hit` and the trigger
-  "search hits in a chat" (1,020 characters, no hash, quoted; older entries tightened).
-- References and READMEs updated: `references/file-areas-navigator-search-origin.md` › The file search, README
-  (`./search-hit` entry, `./files` file search) with the change; CHANGELOG in this pass.
-- Version fields of the release: `package.json` `version`, SKILL.md `metadata.version` (stands at 0.17.0, behind since
-  0.18.0), `i18n-keys.json` / contract constants as the release checklist names them.
-- Gates (local, 5dc3545 + this pass): typecheck, 726 unit tests, build, `test:render`, i18n manifest check, tokens
-  utilities, `check-package` all green; the consumer run (T5b) is left to CI on 5dc3545.
-
-## Trigger questions
-
-| Question | Skill picked |
-|---|---|
-| "How do I give our file manager one search field over names, content and meaning, with the folder / area / all areas as tabs?" | `ddd-admin-ui-specialist` ("file search" → `references/file-areas-navigator-search-origin.md` › The file search: `FileManagerProps.search`, `FileSearchOptions.useFileSearch`) |
-| "The agent's chat widget should show drive search hits exactly like the file manager does: which component?" | `ddd-admin-ui-specialist` ("search hits in a chat", `./search-hit` → `FileSearchHitRow`, `FileSearchHitData`) |
+- Skills new or updated, their `description` triggers: `ddd-admin-ui-specialist` updated (file search task row: `assistantName`, `showErrorDetails`, filter-only answers, the breaking `fileSearchReasonOf()`; search-hit row; pictures row; FileViewer `openAt`). The description already names the file manager, the file search, `./search-hit` and search hits in a chat and sits at the 1,024-character limit; no new trigger needed for this release.
+- References and READMEs updated: references/file-areas-navigator-search-origin.md (new paragraph: filter without words, the breaking change with `?.kind`, failed vs unavailable place, queued hit thumbnails, the phone layout at 360–390 px; `errorDetail` row corrected; host-neutral `assistantName` example), references/files-api.md (search hits under "A busy host"), CHANGELOG (host-neutral `assistantName` example); README `./files` and `./search-hit` were updated with the feature.
+- Stale knowledge removed (renamed or removed symbols, contradictions, packages that link here): the retry delays 1 s, 2 s, 4 s are gone everywhere (now 1 s, 2 s, 5 s, 10 s); the `errorDetail` row no longer contradicts the code (it is the raw failure text behind "Details"); no doc still says `fileSearchReasonOf()` falls back to "Name"; `didYouMean`, `recognizedFilters` are no longer called reserved in the skill. `@mgamadeus/ddd-clouddrive` maps the drive answer with its own hook: a host reading `fileSearchReasonOf(...).kind` there must move to `?.kind` (named in the CHANGELOG breaking entry). No `ddd-standards` concern touched (no token, link signing or setting).
+- Trigger questions (1–2 per feature, a fresh session picks the right skill):
+  - "How do I open the file viewer at the PDF page of a search hit?" → `ddd-admin-ui-specialist` (FileViewer `openAt`, `fileSearchLocationOf`).
+  - "The drive answers 'Showing results for …' — how does the file search show the corrected query and let the user search the literal words?" → `ddd-admin-ui-specialist` › file-areas-navigator-search-origin.md (`correctedQuery`, `literalQuery`, `onSearchLiteral`).
+  - "Our admin screen should show why a place of the file search failed." → `ddd-admin-ui-specialist` (`FileSearchOptions.showErrorDetails`, `errorDetail`).
+  - "The assistant button in the file search should carry our assistant's name." → `ddd-admin-ui-specialist` (`FileSearchOptions.assistantName`).
+  - "After upgrading, TypeScript says `fileSearchReasonOf(hit)` is possibly null." → `ddd-admin-ui-specialist` (breaking 0.22.0: read `?.kind`).
+  - "Search hit thumbnails stay icons while the drive answers 429." → `ddd-admin-ui-specialist` › files-api.md (A busy host, `IMAGE_LOAD_RETRY_DELAYS_MS`).
+  - "The file search on a phone scrolls sideways / the header pushes the hits off the first screen." → `ddd-admin-ui-specialist` › file-areas-navigator-search-origin.md (phone paragraph).
