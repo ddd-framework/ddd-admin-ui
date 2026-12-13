@@ -418,7 +418,7 @@ export const FileSearch = ({
   const field = (
     <div
       data-slot="file-search-field"
-      className="flex h-12 min-w-0 shrink-0 items-center gap-2.5 rounded-full bg-(--control-bg-focus,var(--card)) pr-2 pl-4 text-[16px] shadow-sm ring-2 ring-ring sm:h-14 sm:gap-3 sm:pl-5 sm:text-[17px]"
+      className="flex h-12 min-w-0 shrink-0 items-center gap-2.5 rounded-full control-field-focus pr-2 pl-4 text-[16px] shadow-sm sm:h-14 sm:gap-3 sm:pl-5 sm:text-[17px]"
     >
       <Search aria-hidden className="size-5 shrink-0 text-brand-ink" />
       {recognized.map(filter => (
