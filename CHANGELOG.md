@@ -3,6 +3,17 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Fixed
+
+- **File search picture grid** (`./files`, `./search-hit`): the tiles have one minimum width (108 px, `auto-fill`) in
+  every layout, so a narrow pane (the preview column open, a phone) shows fewer columns instead of five tiles of about
+  60 px whose names ran into each other. The grid used viewport breakpoints (`xl:grid-cols-5`), not the pane's width.
+- **Middle-cut names never leave their box** (`FileSearchMiddleTruncatedText`, the file manager's `FileNameText`): the
+  head keeps room for its ellipsis, and the kept end shrinks (with an ellipsis) only after the head; before, the end
+  never shrank, the head collapsed to nothing without an ellipsis and the end ran over the next tile.
+
 ## 0.22.0 (2026-12-13)
 
 ### Added

@@ -128,6 +128,11 @@ const eyes = [1, 2, 3, 4].map(id => hit(id, `body-eye-${id}.png`, 'IMAGE', { ran
 const grid = render(h(FileSearch, searchProps({ q: 'auge' }, { places: { folder: done([...eyes, docHits[0]], { count: 5 }) } })));
 checks.push(['search: most hits pictures: the grid by itself', grid.includes('data-view="grid"') && grid.includes('data-thumbnail-url="/thumb/1.webp"')]);
 checks.push(['search: the caption word marked by meaning in the name', /data-mark="meaning"[^>]*>eye</.test(grid)]);
+// one minimum tile width in every layout (the pane decides the columns, not the viewport): a narrow pane shows fewer tiles
+checks.push([
+  'search: the picture grid fills its pane with tiles of one minimum width, no viewport column counts',
+  /data-slot="file-search-hit-grid" class="[^"]*grid-cols-\[repeat\(auto-fill,minmax\(108px,1fr\)\)\]/.test(grid) && !/data-slot="file-search-hit-grid" class="[^"]*\b(sm|md|lg|xl):grid-cols-/.test(grid),
+]);
 const names = render(h(FileSearch, searchProps({ q: 'cards' }, { places: { folder: { status: 'searching', phase: 'names', hits: [docHits[2]] } } })));
 checks.push(['search: name hits first, content and meaning still coming', names.includes('In the name') && names.includes('Content and meaning') && names.includes('aria-busy="true"')]);
 const elsewhere = render(h(FileSearch, searchProps({ q: 'invoice' }, { places: { folder: done([], { count: 0 }), area: done([], { count: 6 }), all: done([], { count: 11 }), drives: done([], { count: 23 }) } })));
@@ -185,6 +190,13 @@ checks.push(['search-hit: the row renders without a provider, with the host labe
 checks.push(['search-hit: no interactive element inside the row', !/<(button|a|input)\b/.test(alone)]);
 const aloneTile = renderToStaticMarkup(h(FileSearchHitTile, { hit: { ...plainHit, isPicture: true } }));
 checks.push(['search-hit: the tile shows the picture and the marked name', aloneTile.includes('src="/p/1.webp"') && aloneTile.includes('data-mark="literal"')]);
+// the middle cut never leaves its box: the head keeps room for its ellipsis, the end shrinks last and cuts with an ellipsis
+const longTile = renderToStaticMarkup(h(FileSearchHitTile, { hit: { ...plainHit, name: '2026-12-13 body feelings confusion.png', nameHighlights: [], isPicture: true } }));
+checks.push([
+  'search-hit: the tile name is cut in the middle and its end may shrink too (no overflow into the next tile)',
+  /<span class="min-w-\[1\.25em\] truncate">[^]*?2026-12-13 body feelings c<\/span><\/span><span class="min-w-0 shrink-\[0\.001\] overflow-hidden text-ellipsis whitespace-pre"><span>onfusion\.png<\/span><\/span>/.test(longTile) &&
+    !longTile.includes('shrink-0 whitespace-pre'),
+]);
 // ─── 0.22.0: corrections, filter-only answers, failures, hits past the passages ──────────────────────────────────
 const corrected = render(
   h(FileSearch, { ...searchProps({ q: 'lernkartne' }, { places: { folder: done(docHits.slice(0, 2), { count: 2, correctedQuery: 'lernkarten', originalQueryHadNoHits: true }) } }), onSearchLiteral: () => {} })

@@ -104,7 +104,8 @@ Texts come in as `labels` (`FileSearchHitLabels`, default `DEFAULT_FILE_SEARCH_H
 `badge` are the host's file icon, `picture` replaces the plain `<img>` (the manager passes its queued picture), `showReason={false}` hides the mark; the root takes any `div` attribute (`role="option"`, `onClick`). Parts:
 `FileSearchMarkedText` (`FileSearchTextRange` in UTF-16 code units, as the service sends them),
 `FileSearchReasonMark`, `FileSearchPlacePath`, `FileSearchMiddleTruncatedText` (the tile's one-line name cut in the middle,
-the end visible; pure `fileSearchMiddleTruncatedSegmentsOf`); pure `fileSearchReasonOf` (`FileSearchReason` or `null`
+the end visible and shrinking only after the head, never out of its box; a host grid of tiles gives them one minimum
+width and lets the pane decide the columns, as the file search does with `repeat(auto-fill, minmax(108px, 1fr))`; pure `fileSearchMiddleTruncatedSegmentsOf`); pure `fileSearchReasonOf` (`FileSearchReason` or `null`
 when nothing matched — a filter-only answer shows no mark; kinds `FileSearchReasonKind`: name, content, meaning,
 `description` "In the description", `translation` "via translation: eye"),
 `fileSearchLocationOf` (`FileSearchLocation`, `FileSearchLocationKind`), `fileSearchTextSegmentsOf`

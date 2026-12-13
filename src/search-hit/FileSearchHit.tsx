@@ -85,11 +85,13 @@ export const FileSearchMiddleTruncatedText = ({
   const { head, tail } = fileSearchMiddleTruncatedSegmentsOf(text, ranges, meaningText);
   return (
     <span title={text} className={join('flex min-w-0', className)}>
-      <span className="min-w-0 truncate">
+      {/* the head shrinks first and keeps room for its ellipsis; the end shrinks only after it (near-zero shrink factor)
+          and then cuts with an ellipsis too, so a name never runs out of its box */}
+      <span className="min-w-[1.25em] truncate">
         <MarkedSegments segments={head} />
       </span>
       {tail.length > 0 && (
-        <span className="shrink-0 whitespace-pre">
+        <span className="min-w-0 shrink-[0.001] overflow-hidden text-ellipsis whitespace-pre">
           <MarkedSegments segments={tail} />
         </span>
       )}

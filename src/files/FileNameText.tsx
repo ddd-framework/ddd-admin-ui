@@ -16,8 +16,9 @@ export const FileNameText = ({ name, className, keep }: FileNameTextProps) => {
   const { head, tail } = fileNamePartsOf(name, keep);
   return (
     <span className={cn('flex min-w-0', className)} title={name}>
-      <span className="min-w-0 truncate">{head}</span>
-      {tail !== '' && <span className="shrink-0 whitespace-pre">{tail}</span>}
+      {/* the head shrinks first and keeps room for its ellipsis; the end shrinks only after it, never out of the box */}
+      <span className={cn('truncate', tail !== '' ? 'min-w-[1.25em]' : 'min-w-0')}>{head}</span>
+      {tail !== '' && <span className="min-w-0 shrink-[0.001] overflow-hidden text-ellipsis whitespace-pre">{tail}</span>}
     </span>
   );
 };

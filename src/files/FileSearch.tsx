@@ -849,7 +849,11 @@ export const FileSearch = ({
   );
   const renderHits = (list: readonly FileSearchHitView[], offset: number) =>
     isGrid ? (
-      <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 xl:grid-cols-5">{list.map((hit, index) => renderTile(hit, offset + index))}</div>
+      // one minimum tile width in every layout: a narrow pane (the preview column open, a phone) shows fewer columns, never
+      // tiles narrower than a name's kept end (viewport breakpoints gave five ~60 px tiles in a 370 px pane)
+      <div data-slot="file-search-hit-grid" className="grid grid-cols-[repeat(auto-fill,minmax(108px,1fr))] gap-1.5">
+        {list.map((hit, index) => renderTile(hit, offset + index))}
+      </div>
     ) : (
       list.map((hit, index) => renderRow(hit, offset + index))
     );
