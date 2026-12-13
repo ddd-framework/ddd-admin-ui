@@ -10,7 +10,10 @@ import {
   fileNameStem,
   codeLanguageOfExtension,
   filePreviewDispositionOf,
+  filePreviewDirectUrlOf,
   filePreviewKind,
+  fileThumbnailUrlOf,
+  fileTileUrlOf,
   filePreviewVariantOf,
   isTextPreviewKind,
   folderDepth,
@@ -91,7 +94,18 @@ describe('file view helpers', () => {
   it('previews only safe types', () => {
     assert.equal(filePreviewKind({ family: 'IMAGE', extension: 'png' }), 'image');
     assert.equal(filePreviewKind({ family: 'IMAGE', extension: 'heic' }), 'none');
-    assert.equal(filePreviewKind({ family: 'IMAGE', extension: 'heic', thumbnailUrl: 'https://cdn/x.webp' }), 'image');
+    assert.equal(filePreviewKind({ family: 'IMAGE', extension: 'heic', thumbnailUrl: 'https://cdn/x.webp' }), 'none', 'a thumbnail never says the browser shows the original');
+    assert.equal(filePreviewKind({ family: 'IMAGE', extension: 'heic', previewUrl: '/content/p' }), 'image', 'the server\'s large picture stands in');
+    assert.equal(filePreviewKind({ family: 'VECTOR', extension: 'svg', previewUrl: '/content/p' }), 'image');
+    assert.equal(filePreviewKind({ family: 'VECTOR', extension: 'svg', previewUrl: '/content/p', hasSanitizedImage: true }), 'sanitized-image');
+    assert.equal(filePreviewDirectUrlOf({ previewUrl: '/content/p' }, 'image'), '/content/p');
+    assert.equal(filePreviewDirectUrlOf({ previewUrl: '/content/p' }, 'sanitized-image'), null);
+    assert.equal(filePreviewDirectUrlOf({}, 'image'), null, 'without a preview the original is fetched');
+    assert.equal(fileTileUrlOf({ tileUrl: '/t', thumbnailUrl: '/s' }), '/t');
+    assert.equal(fileTileUrlOf({ thumbnailUrl: '/s' }), '/s');
+    assert.equal(fileTileUrlOf({ isFolder: true, tileUrl: '/t' }), null);
+    assert.equal(fileThumbnailUrlOf({ tileUrl: '/t', thumbnailUrl: '/s' }), '/s');
+    assert.equal(fileThumbnailUrlOf({ tileUrl: '/t' }), '/t');
     assert.equal(filePreviewKind({ family: 'VECTOR', extension: 'svg' }), 'none', 'an SVG the server sanitised no copy of never renders in the browser');
     // an Office document the server renders as a PDF: every page, not the first page's picture
     assert.equal(filePreviewKind({ family: 'DOCUMENT', extension: 'docx', hasPdfRendition: true }), 'pdf-rendition');

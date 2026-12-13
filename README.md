@@ -1094,6 +1094,12 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
 - **Recorded accesses:** downloads ask `getDownload` with `variant: 'ORIGINAL'`, the drawer's preview with `PREVIEW`
   and list pictures come from `thumbnailUrl` (or `THUMBNAIL`), so a server that records views and downloads never
   records a scrolled list.
+- **Server-made pictures** (`FileView.tileUrl`, `FileView.previewUrl`): a grid tile shows `tileUrl` before
+  `thumbnailUrl` (`fileTileUrlOf()`; a picker row the thumbnail first, `fileThumbnailUrlOf()`), and the preview of a
+  picture shows `previewUrl` instead of fetching the original (`filePreviewDirectUrlOf()`), also for HEIC and an SVG
+  without a sanitised copy. Whether the browser may show the ORIGINAL stays a matter of its type: a thumbnail or
+  preview URL never makes an unknown image type an inline picture (`filePreviewKind()`). An older version shows its
+  own content.
 - **Untrusted content:** previews draw only JPEG, PNG, GIF and WebP (or a rendition the server made) as `<img>`
   (click or the buttons zoom in steps), PDF on canvases through the host's pdf.js (`loadPdfJs`; without it "Open PDF"
   in a new tab), Markdown as markup or as its source, source files (JSON, YAML, TypeScript, PHP, …:

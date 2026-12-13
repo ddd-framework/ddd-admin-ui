@@ -20,6 +20,7 @@ import {
   type FileDownloadView,
   type FileItemId,
   type FileView,
+  filePreviewDirectUrlOf,
   filePreviewDispositionOf,
   filePreviewKind,
   filePreviewVariantOf,
@@ -140,7 +141,10 @@ export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter,
   const trashed = file.deletedAt !== null && file.deletedAt !== undefined;
   const kind = filePreviewKind(file);
   const disposition: FileDownloadOptions['disposition'] = filePreviewDispositionOf(kind);
-  const preview = usePreviewUrl(file, released && !trashed && kind !== 'none', disposition, getDownload, versionId, filePreviewVariantOf(kind));
+  // the server's large picture of an image is shown as it is (the original is not fetched); an older version shows its own content
+  const directUrl = versionId === undefined ? filePreviewDirectUrlOf(file, kind) : null;
+  const fetchedPreview = usePreviewUrl(file, released && !trashed && kind !== 'none' && directUrl === null, disposition, getDownload, versionId, filePreviewVariantOf(kind));
+  const preview = directUrl !== null ? { ...fetchedPreview, url: directUrl } : fetchedPreview;
   const fills = layout === 'canvas';
   const maxBytes = fills ? TEXT_VIEWER_BYTES : TEXT_PREVIEW_BYTES;
 

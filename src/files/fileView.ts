@@ -183,6 +183,16 @@ export interface FileView {
   /** Short-lived thumbnail URL of a released image (or a page rendition); absent otherwise. */
   thumbnailUrl?: string | null;
   /**
+   * A picture the server made of the file for a grid tile (about 960 px, e.g. WebP), also for types the browser cannot
+   * show (HEIC, SVG). Tiles prefer it to {@link FileView.thumbnailUrl}; it says nothing about the original's type.
+   */
+  tileUrl?: string | null;
+  /**
+   * A large picture the server made of the file (about 2048 px) for the preview of a picture: shown instead of
+   * fetching the original, also for HEIC and SVG. It says nothing about whether the browser can show the original.
+   */
+  previewUrl?: string | null;
+  /**
    * The server shows this file as a PDF it renders itself (a Word, Excel or PowerPoint document): the preview asks
    * `getDownload` with `variant: 'PDF_RENDITION'` and draws the answer like a PDF. Absent / `false`: no rendition.
    */
@@ -711,13 +721,15 @@ export const isPageThumbnail = (file: Pick<FileView, 'family' | 'extension'>): b
  * browser — icon, facts and Download only.
  */
 export const filePreviewKind = (
-  file: Pick<FileView, 'family' | 'extension' | 'thumbnailUrl' | 'hasPdfRendition' | 'hasSanitizedImage'>
+  file: Pick<FileView, 'family' | 'extension' | 'thumbnailUrl' | 'hasPdfRendition' | 'hasSanitizedImage' | 'previewUrl'>
 ): FilePreviewKind => {
   const extension = file.extension.toLowerCase();
   const hasRendition = Boolean(file.thumbnailUrl);
-  if (file.family === 'IMAGE') return INLINE_IMAGE_EXTENSIONS.has(extension) || hasRendition ? 'image' : 'none';
-  // a vector file is never its own preview and no thumbnail stands in for it: only the server's sanitised copy
-  if (file.family === 'VECTOR') return file.hasSanitizedImage === true ? 'sanitized-image' : 'none';
+  // a picture: the original only when the browser shows its type (a thumbnail never says so), else the server's preview
+  if (file.family === 'IMAGE') return INLINE_IMAGE_EXTENSIONS.has(extension) || Boolean(file.previewUrl) ? 'image' : 'none';
+  // a vector file is never its own preview and no thumbnail stands in for it: the server's sanitised copy, else its
+  // raster preview
+  if (file.family === 'VECTOR') return file.hasSanitizedImage === true ? 'sanitized-image' : file.previewUrl ? 'image' : 'none';
   // every page as a PDF beats the first page as a picture
   if (file.family !== 'PDF' && file.hasPdfRendition === true) return 'pdf-rendition';
   if (file.family !== 'PDF' && isPageThumbnail(file) && hasRendition) return 'image';
@@ -744,6 +756,24 @@ export const filePreviewVariantOf = (kind: FilePreviewKind): NonNullable<FileDow
   if (kind === 'sanitized-image') return 'SANITIZED_IMAGE';
   return 'PREVIEW';
 };
+
+/**
+ * The picture a grid tile shows: the server's tile picture ({@link FileView.tileUrl}), else the thumbnail; null for
+ * a folder or a file without either.
+ */
+export const fileTileUrlOf = (file: Pick<FileView, 'isFolder' | 'tileUrl' | 'thumbnailUrl'>): string | null =>
+  file.isFolder ? null : (file.tileUrl ?? file.thumbnailUrl ?? null);
+
+/** The picture of a small slot (a picker row): the thumbnail, else the server's tile picture. */
+export const fileThumbnailUrlOf = (file: Pick<FileView, 'isFolder' | 'tileUrl' | 'thumbnailUrl'>): string | null =>
+  file.isFolder ? null : (file.thumbnailUrl ?? file.tileUrl ?? null);
+
+/**
+ * The URL the preview of a picture shows without asking `getDownload`: the server's large preview of an image
+ * ({@link FileView.previewUrl}); null when the preview fetches its content (the original, a sanitised copy, a PDF).
+ */
+export const filePreviewDirectUrlOf = (file: Pick<FileView, 'previewUrl'>, kind: FilePreviewKind): string | null =>
+  kind === 'image' && file.previewUrl ? file.previewUrl : null;
 
 /** The kinds whose content is read as text (`fetch`), never handed to the browser as a document. */
 export const isTextPreviewKind = (kind: FilePreviewKind): boolean => kind === 'markdown' || kind === 'code' || kind === 'text' || kind === 'csv';

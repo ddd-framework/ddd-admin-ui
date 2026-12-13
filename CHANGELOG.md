@@ -15,8 +15,16 @@ is in 0.x.
   "Limit of the malware check: %limit%") and never prints the server's raw English reason for a reason with a code.
   Three new translation keys with hints (German wording in the hints).
 
+- **Server-made pictures in tiles and previews** (`./files`): `FileView` takes `tileUrl` (a ~960 px picture for the
+  grid) and `previewUrl` (a ~2048 px picture for the preview). Tiles show `tileUrl`, falling back to `thumbnailUrl`
+  (`fileTileUrlOf()`; picker rows `fileThumbnailUrlOf()`); the preview of an image (also HEIC, and an SVG without a
+  sanitised copy) shows `previewUrl` without fetching the original (`filePreviewDirectUrlOf()`).
+
 ### Changed
 
+- `filePreviewKind()`: a `thumbnailUrl` no longer makes an image of a type the browser cannot show (HEIC) an inline
+  picture; only `previewUrl` stands in for it. A host that gave such images a thumbnail and relied on the original
+  opening inline now gets the family icon in the preview unless it passes `previewUrl`.
 - `FileNewestVersionState` gains `tooLargeForCheck`: a host that defines its own map over the states adds the entry.
 
 ## 0.17.0

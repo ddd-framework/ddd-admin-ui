@@ -23,6 +23,7 @@ import {
   folderPath,
   sameFileId,
   fileSizeLabelOf,
+  fileThumbnailUrlOf,
 } from './fileView.ts';
 
 export interface FilePickerProps {
@@ -86,7 +87,8 @@ const FilePickerTile = ({
 }) => {
   const { t } = useTranslate();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
-  const thumbnail = file.thumbnailUrl && failedThumbnail !== file.thumbnailUrl ? file.thumbnailUrl : null;
+  const thumbnailUrl = fileThumbnailUrlOf(file);
+  const thumbnail = thumbnailUrl && failedThumbnail !== thumbnailUrl ? thumbnailUrl : null;
   return (
     <li className="relative">
       <button

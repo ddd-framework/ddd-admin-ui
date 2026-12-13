@@ -21,7 +21,7 @@ import { FileOriginMark } from './FileOriginMark.tsx';
 import { FILE_TILE_SELECTED_CLASS } from './FolderCard.tsx';
 import type { FileLinkKind } from './fileManagerAdapter.ts';
 import { FILE_NEWEST_VERSION_STATE, FILE_SCAN_STATUS } from './fileStatus.ts';
-import { FILE_FAMILY_LABELS, type FileView, fileSizeLabelOf, isPageThumbnail, newestVersionStateOf, personWithOnBehalfOf } from './fileView.ts';
+import { FILE_FAMILY_LABELS, type FileView, fileSizeLabelOf, fileTileUrlOf, isPageThumbnail, newestVersionStateOf, personWithOnBehalfOf } from './fileView.ts';
 
 export interface FileCardSelection {
   selected: boolean;
@@ -74,7 +74,8 @@ const outsideControls = (event: MouseEvent<HTMLElement>) => !(event.target insta
 const FilePreviewTile = ({ file, iconSize = 'lg' }: { file: FileView; iconSize?: 'lg' | 'preview' }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   if (file.isFolder) return <FileFamilyIcon family="FOLDER" size={iconSize} />;
-  const src = file.thumbnailUrl && failedSrc !== file.thumbnailUrl ? file.thumbnailUrl : null;
+  const tileUrl = fileTileUrlOf(file);
+  const src = tileUrl && failedSrc !== tileUrl ? tileUrl : null;
   if (src) {
     return (
       <img
@@ -220,7 +221,7 @@ export const FileCard = ({
           </div>
         )}
         {/* over a thumbnail the type stays readable; the icon of a file without one says it already */}
-        {(file.thumbnailUrl || file.typeLabel) && !file.isFolder && (
+        {(fileTileUrlOf(file) || file.typeLabel) && !file.isFolder && (
           <span className="absolute bottom-2.5 left-2.5 rounded-md bg-card/90 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground uppercase shadow-sm">
             {file.typeLabel || file.extension || t(FILE_FAMILY_LABELS[file.family])}
           </span>
