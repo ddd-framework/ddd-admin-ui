@@ -133,6 +133,13 @@ export interface FileLinkView extends FileLinkRef {
 }
 
 /** One file as the list, the grid and the trash draw it. */
+/** One size of a tile picture ({@link FileView.tileSources}): its URL and its pixel size. */
+export interface FileTileSource {
+  url: string;
+  width: number;
+  height: number;
+}
+
 export interface FileView {
   id: FileItemId;
   areaKey: FileAreaKey;
@@ -187,6 +194,13 @@ export interface FileView {
    * show (HEIC, SVG). Tiles prefer it to {@link FileView.thumbnailUrl}; it says nothing about the original's type.
    */
   tileUrl?: string | null;
+  /**
+   * The tile picture in several sizes, when the server made more than one (e.g. its thumbnail and its tile picture of
+   * the same version): the grid draws them as `srcset` and the browser takes the smallest that covers the tile at the
+   * screen's pixel density. Each names its pixel size. Absent or fewer than two: the tile draws {@link FileView.tileUrl}
+   * (else the thumbnail) alone, as before.
+   */
+  tileSources?: readonly FileTileSource[] | null;
   /**
    * A large picture the server made of the file (about 2048 px) for the preview of a picture: shown instead of
    * fetching the original, also for HEIC and SVG. It says nothing about whether the browser can show the original.
@@ -763,6 +777,43 @@ export const filePreviewVariantOf = (kind: FilePreviewKind): NonNullable<FileDow
  */
 export const fileTileUrlOf = (file: Pick<FileView, 'isFolder' | 'tileUrl' | 'thumbnailUrl'>): string | null =>
   file.isFolder ? null : (file.tileUrl ?? file.thumbnailUrl ?? null);
+
+/** The sizes of a tile picture usable in `srcset`: a URL without white space or comma, a positive pixel size. */
+const usableTileSourcesOf = (sources: readonly FileTileSource[] | null | undefined): FileTileSource[] =>
+  (sources ?? []).filter(
+    source => typeof source.url === 'string' && source.url !== '' && !/[\s,]/.test(source.url) && source.width > 0 && source.height > 0
+  );
+
+/**
+ * The `srcset` of a grid tile ({@link FileView.tileSources}): `"<url> <width>w, …"`, smallest first, one URL per
+ * width; null for a folder or fewer than two usable sizes (the tile then draws its one URL).
+ */
+export const fileTileSrcSetOf = (file: Pick<FileView, 'isFolder' | 'tileSources'>): string | null => {
+  if (file.isFolder) return null;
+  const byWidth = new Map<number, FileTileSource>();
+  for (const source of usableTileSourcesOf(file.tileSources)) {
+    const width = Math.round(source.width);
+    if (!byWidth.has(width)) byWidth.set(width, source);
+  }
+  if (byWidth.size < 2) return null;
+  return [...byWidth.entries()]
+    .sort(([left], [right]) => left - right)
+    .map(([width, source]) => `${source.url} ${String(width)}w`)
+    .join(', ');
+};
+
+/**
+ * The `sizes` of a grid tile of `cellWidth` x `cellHeight` CSS pixels whose picture covers it (`object-cover`): the
+ * width the picture is drawn at, which is wider than the cell for a picture wider than the cell's shape (its height
+ * fills the cell); e.g. `"401px"`. Null while the cell is not measured or the file has no usable sizes.
+ */
+export const fileTileSizesOf = (file: Pick<FileView, 'tileSources'>, cellWidth: number, cellHeight: number): string | null => {
+  if (!(cellWidth > 0) || !(cellHeight > 0)) return null;
+  const largest = usableTileSourcesOf(file.tileSources).reduce<FileTileSource | null>((found, source) => (found === null || source.width > found.width ? source : found), null);
+  if (largest === null) return null;
+  const drawnWidth = Math.max(cellWidth, cellHeight * (largest.width / largest.height));
+  return `${String(Math.ceil(drawnWidth))}px`;
+};
 
 /** The picture of a small slot (a picker row): the thumbnail, else the server's tile picture. */
 export const fileThumbnailUrlOf = (file: Pick<FileView, 'isFolder' | 'tileUrl' | 'thumbnailUrl'>): string | null =>

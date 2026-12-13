@@ -1095,7 +1095,10 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
   and list pictures come from `tileUrl` / `thumbnailUrl` (or `THUMBNAIL`), so a server that records views and downloads never
   records a scrolled list.
 - **Server-made pictures** (`FileView.tileUrl`, `FileView.previewUrl`): a grid tile shows `tileUrl` before
-  `thumbnailUrl` (`fileTileUrlOf()`; a picker row the thumbnail first, `fileThumbnailUrlOf()`), and the preview of a
+  `thumbnailUrl` (`fileTileUrlOf()`; a picker row the thumbnail first, `fileThumbnailUrlOf()`); with
+  `FileView.tileSources` (several sizes of the picture, each with its pixel size) the tile draws `srcset` / `sizes`
+  (`fileTileSrcSetOf()`, `fileTileSizesOf()` for the measured cell) and the browser loads the smallest size that
+  covers it, and the preview of a
   picture shows `previewUrl` instead of fetching the original (`filePreviewDirectUrlOf()`), also for HEIC and an SVG
   without a sanitised copy. Whether the browser may show the ORIGINAL stays a matter of its type: a thumbnail or
   preview URL never makes an unknown image type an inline picture (`filePreviewKind()`). `previewUrl` belongs to the

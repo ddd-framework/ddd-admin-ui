@@ -3,6 +3,21 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Added
+
+- **A grid tile loads the smallest picture that covers it** (`./files`): `FileView.tileSources` (optional,
+  `FileTileSource`: `url`, `width`, `height`) lists the sizes the server made of a picture (e.g. a 320 px thumbnail and
+  a 960 px tile picture). With two or more, the tile's `<img>` carries `srcset` (`fileTileSrcSetOf()`) and `sizes` for
+  the cell its placeholder measured (`fileTileSizesOf()`: the width a covering picture is drawn at, a wide picture in
+  a flat cell included); the browser picks by the screen's pixel density. `src` stays the tile picture.
+
+### Host / operator
+
+- **Nothing to change, nothing breaks:** without `tileSources` a tile draws its one URL as before. An adapter that
+  knows several sizes of its pictures fills `tileSources` (the drive's adapter of `@mgamadeus/ddd-clouddrive` does).
+
 ## 0.19.0
 
 ### Added

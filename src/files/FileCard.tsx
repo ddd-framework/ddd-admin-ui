@@ -1,7 +1,7 @@
 'use client';
 
 import { FilePen, MoreHorizontal } from 'lucide-react';
-import type { MouseEvent } from 'react';
+import { type MouseEvent, useCallback, useState } from 'react';
 
 import { useTranslate } from '../i18n/useTranslate.ts';
 import { StatusBadge } from '../list/StatusBadge.tsx';
@@ -21,7 +21,7 @@ import { FileOriginMark } from './FileOriginMark.tsx';
 import { FILE_TILE_SELECTED_CLASS } from './FolderCard.tsx';
 import type { FileLinkKind } from './fileManagerAdapter.ts';
 import { FILE_NEWEST_VERSION_STATE, FILE_SCAN_STATUS } from './fileStatus.ts';
-import { FILE_FAMILY_LABELS, type FileView, fileSizeLabelOf, fileTileUrlOf, isPageThumbnail, newestVersionStateOf, personWithOnBehalfOf } from './fileView.ts';
+import { FILE_FAMILY_LABELS, type FileView, fileSizeLabelOf, fileTileSizesOf, fileTileSrcSetOf, fileTileUrlOf, isPageThumbnail, newestVersionStateOf, personWithOnBehalfOf } from './fileView.ts';
 import { useQueuedImage } from './useQueuedImage.tsx';
 
 export interface FileCardSelection {
@@ -73,17 +73,34 @@ const outsideControls = (event: MouseEvent<HTMLElement>) => !(event.target insta
 
 /**
  * The thumbnail or the family icon (`iconSize`: the tile's 56 px). The picture waits for a slot of the grid's queue
- * once it comes near the viewport and retries a failed load (`useQueuedImage`); after the last retry the icon.
+ * once it comes near the viewport and retries a failed load (`useQueuedImage`); after the last retry the icon. With
+ * several sizes of the picture ({@link FileView.tileSources}) the `<img>` carries `srcset` and `sizes` for the tile as
+ * the placeholder measured it, so the browser loads the smallest size that covers it at the screen's pixel density.
  */
 const FilePreviewTile = ({ file, iconSize = 'lg' }: { file: FileView; iconSize?: 'lg' | 'preview' }) => {
   const tileUrl = file.isFolder ? null : fileTileUrlOf(file);
   const image = useQueuedImage(tileUrl);
+  const [cellSize, setCellSize] = useState<{ width: number; height: number } | null>(null);
+  const { placeholderRef } = image;
+  const measuredPlaceholderRef = useCallback(
+    (element: Element | null) => {
+      placeholderRef(element);
+      if (element === null) return;
+      const { width, height } = element.getBoundingClientRect();
+      if (width > 0 && height > 0) setCellSize({ width, height });
+    },
+    [placeholderRef]
+  );
   if (file.isFolder) return <FileFamilyIcon family="FOLDER" size={iconSize} />;
   if (!tileUrl || image.phase === 'failed') return <FileFamilyIcon family={file.family} extension={file.extension} size={iconSize} />;
   if (image.src) {
+    const srcSet = fileTileSrcSetOf(file);
+    const sizes = srcSet !== null && cellSize !== null ? fileTileSizesOf(file, cellSize.width, cellSize.height) : null;
     return (
       <img
         key={image.attempt}
+        // srcset and sizes before src: the browser picks from srcset instead of starting the src first
+        {...(srcSet !== null && sizes !== null ? { srcSet, sizes } : {})}
         src={image.src}
         alt=""
         draggable={false}
@@ -93,7 +110,7 @@ const FilePreviewTile = ({ file, iconSize = 'lg' }: { file: FileView; iconSize?:
       />
     );
   }
-  return <span ref={image.placeholderRef} aria-hidden="true" className="block size-full" />;
+  return <span ref={measuredPlaceholderRef} aria-hidden="true" className="block size-full" />;
 };
 
 /**

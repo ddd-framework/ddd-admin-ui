@@ -157,6 +157,15 @@ inline picture (changed in 0.18.0: such a file shows its icon in the preview unl
 SVG is `sanitized-image` with `hasSanitizedImage`, else `image` with `previewUrl`, else `none`. `FilePreview` judges an
 older version (`versionId`) without `previewUrl`, so its picture is only fetched when the browser shows its type.
 
+**Several sizes of a tile picture.** `FileView.tileSources` (`FileTileSource`: `url`, `width`, `height`; optional)
+lists the sizes the server made of the same picture, e.g. its 320 px thumbnail and its 960 px tile picture. With two or
+more, the grid tile draws `srcset` (`fileTileSrcSetOf(file)`: smallest first, one URL per width) and `sizes`
+(`fileTileSizesOf(file, cellWidth, cellHeight)`: the width the covering picture is drawn at in the cell its
+placeholder measured), so the browser loads the smallest size that covers the tile at the screen's pixel density; a
+wide picture in a flat cell counts its overflowing width. `src` stays `fileTileUrlOf(file)`. A URL with white space or
+a comma, or a size without pixels, is left out; fewer than two sizes, or an unmeasured cell: `src` alone, as before.
+The adapter fills `tileSources` only with pictures it knows the size of (never an original of unknown size).
+
 **A busy host (0.19.0).** The grid loads at most `FileManagerProps.imageLoadConcurrency` pictures at once (default
 `DEFAULT_IMAGE_LOAD_CONCURRENCY` = 8, `null` = no cap); a tile asks for its slot only once it comes near the viewport,
 so the lazy loading stays. A tile, a picker tile and the preview retry a failed load after `IMAGE_LOAD_RETRY_DELAYS_MS`

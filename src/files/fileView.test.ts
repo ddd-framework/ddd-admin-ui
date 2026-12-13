@@ -13,6 +13,8 @@ import {
   filePreviewDirectUrlOf,
   filePreviewKind,
   fileThumbnailUrlOf,
+  fileTileSizesOf,
+  fileTileSrcSetOf,
   fileTileUrlOf,
   filePreviewVariantOf,
   isTextPreviewKind,
@@ -203,5 +205,45 @@ describe('fileAreaGroupLabelBesideNameOf', () => {
 
   it('returns the label trimmed', () => {
     assert.equal(fileAreaGroupLabelBesideNameOf({ name: 'Offers', groupLabel: ' Google Drive ' }), 'Google Drive');
+  });
+});
+
+describe('tile picture sizes', () => {
+  const landscape = [
+    { url: '/c/tile', width: 960, height: 720 },
+    { url: '/c/thumb', width: 320, height: 240 },
+  ];
+
+  it('lists the sizes smallest first as srcset', () => {
+    assert.equal(fileTileSrcSetOf({ tileSources: landscape }), '/c/thumb 320w, /c/tile 960w');
+  });
+
+  it('draws one URL for a folder, one size or none', () => {
+    assert.equal(fileTileSrcSetOf({ isFolder: true, tileSources: landscape }), null);
+    assert.equal(fileTileSrcSetOf({ tileSources: [landscape[0]!] }), null);
+    assert.equal(fileTileSrcSetOf({ tileSources: null }), null);
+    assert.equal(fileTileSrcSetOf({}), null);
+    // two URLs of the same width are one size
+    assert.equal(fileTileSrcSetOf({ tileSources: [landscape[0]!, { url: '/c/other', width: 960, height: 720 }] }), null);
+  });
+
+  it('leaves out a size whose URL would break the srcset or whose size is unknown', () => {
+    assert.equal(fileTileSrcSetOf({ tileSources: [landscape[0]!, { url: '/c/a b', width: 320, height: 240 }] }), null);
+    assert.equal(fileTileSrcSetOf({ tileSources: [landscape[0]!, { url: '/c/a,b', width: 320, height: 240 }] }), null);
+    assert.equal(fileTileSrcSetOf({ tileSources: [landscape[0]!, { url: '/c/t', width: 0, height: 240 }] }), null);
+  });
+
+  it('sizes a covering picture by the width it is drawn at', () => {
+    // a 401 x 132 cell: a 4:3 picture is drawn 401 px wide (its height overflows and is cut)
+    assert.equal(fileTileSizesOf({ tileSources: landscape }, 401, 132), '401px');
+    // a panorama is drawn as high as the cell, wider than it
+    assert.equal(fileTileSizesOf({ tileSources: [{ url: '/p', width: 960, height: 240 }] }, 401, 132), '528px');
+    // a portrait picture fills the width
+    assert.equal(fileTileSizesOf({ tileSources: [{ url: '/p', width: 540, height: 960 }] }, 240.4, 132), '241px');
+  });
+
+  it('has no sizes before the cell is measured', () => {
+    assert.equal(fileTileSizesOf({ tileSources: landscape }, 0, 132), null);
+    assert.equal(fileTileSizesOf({ tileSources: [] }, 401, 132), null);
   });
 });
