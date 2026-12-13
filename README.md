@@ -38,6 +38,7 @@ pnpm add @mgamadeus/ddd-web radix-ui react react-dom lucide-react react-hook-for
 | `./media` | `MediaItemField`, `FormMediaItemField`, `MediaItemPickerDialog`, `MediaPreview`, `ImageCropDialog` (crop surface: file and aspect options in; cropped blob, skip or cancel out) | logic, i18n, primitives, list, form |
 | `./glass` | `GlassPill`, `QuickFilterPills`, `CollapsibleCard`, `GlassGroup`, `ActionRow` | logic, i18n, primitives |
 | `./shell` | the application frame `AppShell` (top bar with slots, sidebar with groups, badges and locks, the icon rail and its `[` shortcut, the mobile menu, the adaptive layout for desktop / tablet / phone, the phone's bottom bar with its menu pill and the bottom bar contract, the content frame), `ShellBreadcrumbs`, `ShellDocumentTitle`, `AccountMenu`, `LanguageMenu`, their parts and hooks (`useSidebarCollapsed`, `useShellShortcut`, `useShellMediaQuery`) | logic, i18n, primitives |
+| `./search-hit` | one hit of a file search, presentational: `FileSearchHitRow` (thumbnail, the name with its marks, the reason with page / slide / sheet / line, the place as a path, the passage with yellow literal and turquoise meaning marks), `FileSearchHitTile` (the picture variant), `FileSearchMarkedText`, `FileSearchReasonMark`, `FileSearchPlacePath`, `DEFAULT_FILE_SEARCH_HIT_LABELS`; pure `fileSearchReasonOf`, `fileSearchLocationOf`, `fileSearchTextSegmentsOf`, `FILE_SEARCH_RANK_CLASSES`; plain props (`FileSearchHitData`: the drive's answer fields), no store, no router, no provider | — (a chat widget or a canvas draws hits without the file manager) |
 | `./shell-background` | `ShaderBackground`: the animated WebGL background (loaded lazily; a host that does not import the entry pays nothing) | — |
 | `./provider` | `AdminUiProvider` (also the dialog behind `useConfirm`), `useAdminUi`, `defaultStorageKey` | logic, i18n, primitives; types only from media and translations |
 | `./next` | Next.js adapters: `useNextUrlStateAdapter`, `useNextDrawerUrlAdapter`, `useNextPathname`, `useListViewParam`, the one URL writer (`queueSearchParamsWrite`) | logic, provider; the only entry importing `next/*` |
@@ -997,6 +998,22 @@ field), `renderOverview` (the page while no area is open; every area is named in
 `areaSearch.useAreaSearch(request)` answers one group per area as each area answers (`reduceFileAreaSearch` keeps that
 state): a slow or unreachable area is named in its group, never waited for. A file's `origin`, `accessNote` and
 `agentPath` fill the drawer's "Origin" card.
+
+**The file search** (`search`, `FileSearchOptions`) replaces `areaSearch` and its Here / Everywhere switch: one field
+that always looks at names, content and meaning (`/` or ⌘/Ctrl+K), the place as tabs under it (the open folder with
+its subfolders → the area → all areas → connected drives, each with its count; Tab widens one step), one list best
+first with the reason (Name · Content with page / slide / sheet / line · Meaning), the place as a path and the marked
+words at each hit (yellow literal, turquoise meaning), weaker hits folded ("N weaker hits hidden", Show), the grid by
+itself when most hits are pictures, a preview column (a sheet on a phone) with every match of the file, filters as
+buttons with counts (type; four periods plus "Choose period"), "Did you mean", recognised filters as chips, a banner
+for a question (`onAsk`), and the start panel while the field is empty (recent searches and recently opened files in
+local storage, quick filters, keys). The host's `useFileSearch(request)` answers `FileSearchState` (one
+`FileSearchPlaceResult` per place: `status`, `phase`, `hits` of `FileSearchHitView`, `count`, `belowCutCount`,
+`didYouMean`, `recognizedFilters`, `familyCounts`, `periodCounts`, `unreadable`, `note` / `onRetry`); every field past
+`status` and `hits` is optional and its counter, chip or line stays hidden while it is null. The hit fields are the
+drive's search answer (`rankClass`, `nameHighlights`, `passage`, `passageHighlights`, `page`, `pageKind`, `line`,
+`meaningMatchText`, `furtherMatches`, `isBelowCut`); `FILE_SEARCH_PLACE_SCOPE_KINDS` and
+`fileSearchPlaceOfScopeKind` map the places to the drive's scope kinds. One hit outside the manager: `./search-hit`.
 
 ```tsx
 'use client';

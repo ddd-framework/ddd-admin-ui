@@ -29,6 +29,8 @@ export interface FileListToolbarSearch {
   'aria-label': string;
   onClear: () => void;
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+  /** The field got the focus (the file search opens on it). */
+  onFocus?: () => void;
   inputRef?: Ref<HTMLInputElement>;
 }
 
@@ -258,6 +260,7 @@ export const FileListToolbar = ({
             value={search.value}
             onChange={event => search.onChange(event.target.value)}
             onKeyDown={search.onKeyDown}
+            onFocus={search.onFocus}
             placeholder={search.placeholder}
             aria-label={search['aria-label']}
             className="min-w-0 flex-1 bg-transparent font-normal outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"

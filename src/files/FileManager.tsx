@@ -184,6 +184,17 @@ import { FolderCard, folderSizeLabel } from './FolderCard.tsx';
 import { FolderNameDialog } from './FolderNameDialog.tsx';
 import { type FileLocation, FolderTree, type FolderTreeActions, type FolderTreeNavigator, renderFileAreaIcon } from './FolderTree.tsx';
 import { type FileAreaSearchGroupView, type FileAreaSearchHitView, type FileAreaSearchOptions, FileAreaSearchResults, type FileAreaSearchValues, fileAreaSearchRequestOf } from './FileAreaSearchResults.tsx';
+import { FileSearch, type FileSearchOptions, type FileSearchPlaceView } from './FileSearch.tsx';
+import {
+  type FileSearchHitView,
+  type FileSearchOpenedEntry,
+  type FileSearchRecognizedFilterView,
+  type FileSearchState,
+  type FileSearchValues,
+  fileSearchPlacesOf,
+  fileSearchRequestOf,
+  isFileSearchOpenKey,
+} from './fileSearchModel.ts';
 import { LinkTargetsDialog } from './LinkTargetsDialog.tsx';
 import { type MoveAcrossAreasRequest, MoveAcrossAreasDialog } from './MoveAcrossAreasDialog.tsx';
 import { type MoveDialogAreaPicker, MoveDialog } from './MoveDialog.tsx';
@@ -238,10 +249,25 @@ const LIST_KEYS = [
   'sto',
   'ssize',
   'scontent',
+  // the file search (`search`): its period, order and the weaker hits (with `sq`, `sscope`, `sfamily`, `sfrom`, `sto`)
+  'speriod',
+  'ssort',
+  'sweaker',
 ] as const;
 const FILTER_KEYS = ['q', 'family', 'types', 'link', 'target', 'mine', 'by', 'from', 'to', 'ufrom', 'uto'] as const;
-const UNCOUNTED = ['area', 'folder', 'tab', 'view', 'q', 'order', 'sq', 'sscope', 'sfamily', 'sfrom', 'sto', 'ssize', 'scontent'] as const;
-const CLEARED_AREA_SEARCH = { sq: '', sscope: '', sfamily: '', sfrom: '', sto: '', ssize: '', scontent: '' } as const;
+const UNCOUNTED = ['area', 'folder', 'tab', 'view', 'q', 'order', 'sq', 'sscope', 'sfamily', 'sfrom', 'sto', 'ssize', 'scontent', 'speriod', 'ssort', 'sweaker'] as const;
+const CLEARED_AREA_SEARCH = { sq: '', sscope: '', sfamily: '', sfrom: '', sto: '', ssize: '', scontent: '', speriod: '', ssort: '', sweaker: '' } as const;
+/** The URL keys of the file search's values (`search`). */
+const FILE_SEARCH_URL_KEYS: Readonly<Record<keyof FileSearchValues, (typeof LIST_KEYS)[number]>> = {
+  q: 'sq',
+  place: 'sscope',
+  families: 'sfamily',
+  period: 'speriod',
+  from: 'sfrom',
+  to: 'sto',
+  sort: 'ssort',
+  weaker: 'sweaker',
+};
 /** Keys that are a place: a change is a history entry (Back returns), filters are replaced. */
 const PLACE_KEYS = ['area', 'folder', 'tab'] as const;
 
@@ -290,6 +316,8 @@ const NO_TYPE_COUNTS: FileQueryState<FileTypeCountsView> = { data: undefined, is
 const useNoTypeCounts = (_query: FileListQuery | null): FileQueryState<FileTypeCountsView> => NO_TYPE_COUNTS;
 const NO_AREA_SEARCH = { groups: [] } as const;
 const useNoAreaSearch = (_request: unknown) => NO_AREA_SEARCH;
+const NO_FILE_SEARCH: FileSearchState = { places: {} };
+const useNoFileSearch = (_request: unknown): FileSearchState => NO_FILE_SEARCH;
 
 /** The name cell of a file row: drags the file (or the selection it belongs to). */
 const FileNameCell = ({ file, dragItem }: { file: FileView; dragItem: FileDragItem | null }) => {
@@ -512,8 +540,20 @@ export interface FileManagerProps {
   /**
    * A search over every area: a field "Search in all places" in the page header (`/` focuses it); while it holds
    * words or a filter the main column shows the groups of `useAreaSearch`, one per area.
+   *
+   * @deprecated Pass `search` (the file search: one field, the place as tabs, one list best first); with both,
+   *   `search` wins. Kept working for hosts without `search`.
    */
   areaSearch?: FileAreaSearchOptions;
+  /**
+   * The file search (boards SU-A1 … SU-R1): one field that always looks at names, content and meaning; the place is a
+   * tab bar under it (the open folder with its subfolders, the area, all areas, connected drives, each with its count;
+   * Tab widens), one list best first with the reason and the marked words at each hit, a preview beside it, filters as
+   * buttons with counts, a start panel while the field is empty (recent searches, quick filters, keys, recently
+   * opened). `/` or ⌘/Ctrl+K focus it. It replaces `areaSearch` and the Here / Everywhere switch: with both, `search`
+   * wins.
+   */
+  search?: FileSearchOptions;
   /**
    * The host's entries of an area's context menu (a right click on the navigator's row, after Open, Copy link and Area
    * settings): delete the area, rename it, … Keep it stable (`useCallback`).
@@ -597,10 +637,13 @@ const FileManagerBody = ({
   renderOverview,
   renderAreaHeader,
   renderAreaLock,
-  areaSearch,
+  areaSearch: legacyAreaSearch,
+  search,
   areaMenuActions,
   areaHead,
 }: FileManagerProps) => {
+  // the file search replaces the search over every area and its Here / Everywhere switch
+  const areaSearch = search ? undefined : legacyAreaSearch;
   const { t } = useTranslate();
   const memory = useMemoryUrlState(initialState);
   const compact = variant === 'compact';
@@ -866,18 +909,67 @@ const FileManagerBody = ({
   const areaSearchState = useAreaSearch(compact || context ? null : areaSearchRequest);
   const showAreaSearch = areaSearchRequest !== null && !compact && !context;
   const areaSearchInputRef = useRef<HTMLInputElement>(null);
+
+  // ─── The file search (`search`): one field, the place as tabs, one list best first ──────────────────────────────
+  const fileSearchOn = search !== undefined && !compact && !context;
+  const [fileSearchOpen, setFileSearchOpen] = useState(false);
+  const fileSearchInputRef = useRef<HTMLInputElement>(null);
+  const [declinedRecognizedFilters, setDeclinedRecognizedFilters] = useState<readonly string[]>([]);
+  // a taken-back filter holds for the words it was taken back for
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new words start over
+  useEffect(() => setDeclinedRecognizedFilters([]), [debounced.sq]);
+  const fileSearchValues = useMemo<FileSearchValues>(
+    () => ({ q: values.sq, place: values.sscope, families: values.sfamily, period: values.speriod, from: values.sfrom, to: values.sto, sort: values.ssort, weaker: values.sweaker }),
+    [values.sq, values.sscope, values.sfamily, values.speriod, values.sfrom, values.sto, values.ssort, values.sweaker]
+  );
+  const fileSearchPlaces = useMemo(
+    () => fileSearchPlacesOf({ hasOpenFolder: currentFolderId !== null && !inTrash, hasSeveralAreas: areas.length > 1, hasConnectedDrives: Boolean(search?.connectedDrives) }),
+    [currentFolderId, inTrash, areas.length, search?.connectedDrives]
+  );
+  const fileSearchRequest = useMemo(
+    () =>
+      fileSearchOn
+        ? fileSearchRequestOf(
+            { q: debounced.sq, place: debounced.sscope, families: debounced.sfamily, period: debounced.speriod, from: debounced.sfrom, to: debounced.sto, sort: debounced.ssort, weaker: debounced.sweaker },
+            { places: fileSearchPlaces, areaKey: area ? areaKey : null, folderId: currentFolderId, declinedRecognizedFilters }
+          )
+        : null,
+    [fileSearchOn, debounced.sq, debounced.sscope, debounced.sfamily, debounced.speriod, debounced.sfrom, debounced.sto, debounced.ssort, debounced.sweaker, fileSearchPlaces, area, areaKey, currentFolderId, declinedRecognizedFilters]
+  );
+  const useFileSearch = search?.useFileSearch ?? useNoFileSearch;
+  const fileSearchState = useFileSearch(fileSearchRequest);
+  const fileSearchActive = fileSearchOn && (fileSearchOpen || fileSearchRequest !== null || values.sq !== '');
+  const setFileSearchValues = useCallback(
+    (patch: Partial<FileSearchValues>) => {
+      const next: Partial<Record<(typeof LIST_KEYS)[number], string>> = {};
+      for (const [key, value] of Object.entries(patch)) next[FILE_SEARCH_URL_KEYS[key as keyof FileSearchValues]] = value ?? '';
+      setValues(next);
+    },
+    [setValues]
+  );
+  const closeFileSearch = useCallback(() => {
+    setValues(CLEARED_AREA_SEARCH);
+    setFileSearchOpen(false);
+  }, [setValues]);
   useEffect(() => {
-    if ((!areaSearch && !headMode) || compact || context) return;
+    if ((!areaSearch && !headMode && !search) || compact || context) return;
     const focusOnSlash = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== '/' || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.defaultPrevented) return;
+      // the file search also opens with ⌘/Ctrl+K, from a field too
+      const isModK = search !== undefined && isFileSearchOpenKey(event) && event.key !== '/';
+      if (!isModK && (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey)) return;
       const target = event.target as HTMLElement | null;
-      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+      if (!isModK && target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
       event.preventDefault();
+      if (search) {
+        setFileSearchOpen(true);
+        fileSearchInputRef.current?.focus();
+      }
       areaSearchInputRef.current?.focus();
     };
     document.addEventListener('keydown', focusOnSlash);
     return () => document.removeEventListener('keydown', focusOnSlash);
-  }, [areaSearch, headMode, compact, context]);
+  }, [areaSearch, search, headMode, compact, context]);
   const clearFilters = useCallback(() => setValues(CLEARED_FILTERS), [setValues]);
   // the toolbar's one search field (head mode): Here searches the open area (`q`), Everywhere every area (`sq`)
   const [searchEverywhere, setSearchEverywhere] = useState(() => values.sq !== '');
@@ -2531,6 +2623,65 @@ const FileManagerBody = ({
     setLocationMiss(null);
     drawer.openEdit(hit.file.id);
   };
+  /** A hit of the file search: its area and folder; `open` also opens the file with its preview. */
+  const openFileSearchPlace = (targetAreaKey: FileAreaKey, folderParam: string, fileId: FileItemId | null) => {
+    const folder = folderParam === '/' ? '' : folderParam;
+    if (onAreaKeyChange) {
+      onAreaKeyChange(targetAreaKey);
+      setValues({ folder, tab: '', ...CLEARED_AREA_SEARCH, ...CLEARED_FILTERS });
+    } else {
+      setValues({ area: String(targetAreaKey), folder, tab: '', ...CLEARED_AREA_SEARCH, ...CLEARED_FILTERS });
+    }
+    setFileSearchOpen(false);
+    setLocationMiss(null);
+    if (fileId !== null) drawer.openEdit(fileId);
+  };
+  const openFileSearchHit = (hit: FileSearchHitView, intent: 'open' | 'folder') => openFileSearchPlace(hit.areaKey, hit.folderParam, intent === 'open' ? hit.file.id : null);
+  const openRecentFile = (entry: FileSearchOpenedEntry) => openFileSearchPlace(entry.areaKey, entry.folderParam, entry.fileId);
+  const fileSearchPlaceViews: FileSearchPlaceView[] = fileSearchPlaces.map(place => ({
+    place,
+    label:
+      place === 'folder'
+        ? currentFolderName
+        : place === 'area'
+          ? rootLabel
+          : place === 'all'
+            ? (search?.allAreasLabel ?? t('All areas', { context: 'file-search' }))
+            : typeof search?.connectedDrives === 'object'
+              ? search.connectedDrives.label
+              : t('Connected drives', { context: 'file-search' }),
+  }));
+  const fileSearchView =
+    fileSearchActive && search ? (
+      <FileSearch
+        options={search}
+        values={fileSearchValues}
+        onChange={setFileSearchValues}
+        request={fileSearchRequest}
+        state={fileSearchState}
+        places={fileSearchPlaceViews}
+        onOpenHit={openFileSearchHit}
+        onOpenRecentFile={openRecentFile}
+        onDeclineRecognizedFilter={(filter: FileSearchRecognizedFilterView) => setDeclinedRecognizedFilters(previous => [...previous, `${filter.filterName}:${filter.value}`])}
+        onClose={closeFileSearch}
+        placeholder={t('Search in “%name%”: name, content or meaning', { context: 'file-search', replacements: { name: fileSearchPlaceViews[0]?.label ?? rootLabel } })}
+        autoFocus={fileSearchOpen}
+        inputRef={fileSearchInputRef}
+      />
+    ) : null;
+  /** The resting field of the file search (in the toolbar or the page header): focusing it opens the search. */
+  const fileSearchRestField = {
+    value: values.sq,
+    onChange: (value: string) => {
+      setValue('sq', value);
+      setFileSearchOpen(true);
+    },
+    onFocus: () => setFileSearchOpen(true),
+    placeholder: t('Search in “%name%”: name, content or meaning', { context: 'file-search', replacements: { name: fileSearchPlaceViews[0]?.label ?? rootLabel } }),
+    'aria-label': t('Search files: name, content or meaning', { context: 'file-search' }),
+    onClear: closeFileSearch,
+    inputRef: areaSearchInputRef,
+  };
   // ─── Head mode (boards DS-10, DS-12, DS-16, DS-22): head, toolbar and list on the page ground ─────────────────
   const writeLockReason = areaHeadView?.writeLockReason ?? t('You may read this area, but not change it.');
   /** Why the write actions are off: no right here, or writes are switched off on this server. */
@@ -2795,7 +2946,9 @@ const FileManagerBody = ({
       search={
         inTrash
           ? undefined
-          : {
+          : fileSearchOn
+            ? fileSearchRestField
+            : {
               value: everywhere ? values.sq : values.q,
               onChange: value => setValue(everywhere ? 'sq' : 'q', value),
               placeholder: everywhere
@@ -3081,14 +3234,16 @@ const FileManagerBody = ({
         {headMode && headAlerts}
         {areaHeaderSlot}
         {!headMode && folderBarInMain && (areaLockSlot === null || areaLockSlot === undefined) && folderBar}
-        {headMode && (areaLockSlot === null || areaLockSlot === undefined) && (
+        {headMode && !fileSearchView && (areaLockSlot === null || areaLockSlot === undefined) && (
           <>
             {headToolbar}
             {filterChipViews.length > 0 && <FileFilterChips chips={filterChipViews} onClearAll={clearFilters} summary={filterSummary} />}
             {bulkBar && <div className="empty:hidden">{bulkBar}</div>}
           </>
         )}
-        {areaLockSlot !== null && areaLockSlot !== undefined ? areaLockSlot : headMode && showAreaSearch && areaSearch ? (
+        {areaLockSlot !== null && areaLockSlot !== undefined ? areaLockSlot : headMode && fileSearchView ? (
+          fileSearchView
+        ) : headMode && showAreaSearch && areaSearch ? (
           <FileAreaSearchResults
             options={areaSearch}
             values={{ q: values.sq, scope: values.sscope, family: values.sfamily, from: values.sfrom, to: values.sto, size: values.ssize, content: values.scontent }}
@@ -3326,8 +3481,26 @@ const FileManagerBody = ({
   );
 
   // ─── The search field, the overview and the search results ────────────────────────────────────────────────────────
-  const areaSearchField =
-    areaSearch && !compact && !context ? (
+  const areaSearchField = fileSearchOn ? (
+    fileSearchView ? null : (
+      <label className="flex h-9 w-full min-w-0 items-center gap-2 rounded-full border border-input bg-background px-3 text-[13px] focus-within:ring-2 focus-within:ring-ring sm:w-[460px]">
+        <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        <input
+          ref={areaSearchInputRef}
+          type="search"
+          value={fileSearchRestField.value}
+          onChange={event => fileSearchRestField.onChange(event.target.value)}
+          onFocus={fileSearchRestField.onFocus}
+          placeholder={fileSearchRestField.placeholder}
+          aria-label={fileSearchRestField['aria-label']}
+          className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+        />
+        <kbd className="rounded border px-1.5 text-[11px] text-muted-foreground" aria-hidden>
+          /
+        </kbd>
+      </label>
+    )
+  ) : areaSearch && !compact && !context ? (
       <label className="flex h-9 w-full min-w-0 items-center gap-2 rounded-lg border border-input bg-background px-3 text-[13px] focus-within:ring-2 focus-within:ring-ring sm:w-72">
         <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         <input
@@ -3353,7 +3526,9 @@ const FileManagerBody = ({
         )}
       </label>
     ) : null;
-  const mainOverride = showAreaSearch && areaSearch && !headMode ? (
+  const mainOverride = fileSearchView && !headMode ? (
+    fileSearchView
+  ) : showAreaSearch && areaSearch && !headMode ? (
     <FileAreaSearchResults
       options={areaSearch}
       values={{ q: values.sq, scope: values.sscope, family: values.sfamily, from: values.sfrom, to: values.sto, size: values.ssize, content: values.scontent }}

@@ -4,7 +4,7 @@ What `FileManager` offers a host whose file areas come from several places (the 
 drives of external accounts). All of it is optional; a manager without these props looks as before.
 
 Contents: [Navigator](#navigator) · [Overview, area head, area lock](#overview-area-head-area-lock) ·
-[One search over every area](#one-search-over-every-area) · [Origin, access and agent path of a file](#origin-access-and-agent-path-of-a-file) ·
+[The file search](#the-file-search) · [One search over every area](#one-search-over-every-area) · [Origin, access and agent path of a file](#origin-access-and-agent-path-of-a-file) ·
 [Files without a size](#files-without-a-size) · [Viewer head in a host row](#viewer-head-in-a-host-row) · [Traps](#traps)
 
 ## Navigator
@@ -40,7 +40,64 @@ row, the other areas list below it and the chevron shows only when there are any
 - `renderAreaLock` (same props): while it returns something other than `null`, it replaces the toolbar and the file
   list of an area that cannot be read right now (an expired connection); tree and header stay.
 
+## The file search
+
+`FileManager` `search` (`FileSearchOptions`) is the drive file search (boards SU-A1 … SU-R1). With it the manager has no
+Here / Everywhere switch and no "in content" switch (`areaSearch` is ignored): one field always searches names,
+content and meaning. Focusing the resting field (toolbar or page header), `/` or ⌘/Ctrl+K opens `FileSearch` in place
+of the list. URL keys: `sq` (words), `sscope` (place, `''` = the first), `sfamily` (comma list), `speriod`, `sfrom`,
+`sto`, `ssort`, `sweaker` (renamable with `urlKeys`).
+
+What it draws: the place tabs (`role="tablist"`, each with its count, a spinner while it searches, a warning when it
+failed; Tab in the field widens one step while words are typed), the filter buttons with counts (type, the four
+periods `FILE_SEARCH_PERIODS` plus "Choose period"), the order (`FILE_SEARCH_SORTS`), the list / grid switch (the grid
+comes by itself when most hits are pictures: `isFileSearchGridPreferred`), one list best first (`role="listbox"`, one
+`role="option"` per hit, no interactive element inside a hit, the field is the `combobox` with
+`aria-activedescendant`; the count is announced in a polite live region), "N weaker hits hidden" with Show, "N hits in
+<wider place>", files the search cannot read yet, a failed drive with Try again, the preview column (a bottom sheet
+below `lg`) with every match of the file (each jumps through `onOpenAt`), Open and Show in folder. Empty states:
+nothing here but elsewhere (buttons to the places with hits), really nothing (Clear filters, the assistant). While the
+field is empty: the start panel (recent searches and recently opened files in local storage under
+`storageKey`, quick filters, keys). A question (`isFileSearchQuestion`) shows a banner when the host passes `onAsk`.
+Keys: ↑ ↓ (← → Home End in the grid / list), Enter preview (wide: the file opens; narrow: the sheet), ⌘/Ctrl+Enter
+the folder (or the assistant for a question), Esc clears, a second Esc closes.
+
+Name hits first, no jump: a place may answer `status: 'searching'` with its name hits (`phase: 'names'`); the list
+shows them with a progress line and keeps them on top when content and meaning arrive (`stableFileSearchOrderOf`).
+Connected drives are their own place and never hold up the list.
+
+| Symbol | Role |
+|---|---|
+| `FileSearchOptions` | `useFileSearch(request)` (stable identity), `connectedDrives` (`true` or `{ label }`), `allAreasLabel`, `renderPlaceMark`, `onAsk` / `askLabel`, `onOpenAt(hit, location)`, `storageKey` (`null` keeps nothing) |
+| `FileSearch` / `FileSearchProps` / `FileSearchPlaceView` | the block for a host that places it itself (values, `onChange(patch)`, request, state, places, `onOpenHit(hit, 'open' \| 'folder')`, `onOpenRecentFile`, `onDeclineRecognizedFilter`, `onClose`) |
+| `FileSearchRequest` | what the hook is asked: `q`, `place`, `places`, `areaKey`, `folderId` (folder place only), `families`, `changedFrom` / `changedTo`, `sort`, `includeBelowCut`, `declinedRecognizedFilters` (`filterName:value` the reader took back) |
+| `FileSearchState` / `FileSearchPlaceResult` / `FileSearchPlaceStatus` | the answer by place: `status`, `phase`, `hits`, `count`, `belowCutCount`, `hasMore` / `onLoadMore` / `isLoadingMore`, `didYouMean`, `recognizedFilters` (`FileSearchRecognizedFilterView`), `familyCounts`, `periodCounts`, `unreadable` (`FileSearchUnreadableView`), `note` / `onRetry`, `durationMs`; null hides its counter, chip or line |
+| `FileSearchHitView` | a hit: `file` (`FileView`; its `thumbnailUrl` / `tileUrl` / `previewUrl` / `previewExcerpt` are the pictures), `areaKey`, `areaName`, `folderNames`, `folderParam`, `score`, `furtherMatches`, `isBelowCut` and the text fields of `FileSearchHitTextFields`; `fileSearchHitDataOf(hit)` gives the plain `FileSearchHitData` of `./search-hit` |
+| `FILE_SEARCH_PLACES` / `FileSearchPlace`, `fileSearchPlacesOf(FileSearchPlacesInput)`, `widenFileSearchPlace` | the places narrowest first (the folder only below the root, all areas only with several, drives only with `connectedDrives`); Tab's next place |
+| `FILE_SEARCH_PLACE_SCOPE_KINDS`, `fileSearchPlaceOfScopeKind` | place ↔ the drive's scope kind (`FOLDER`, `SPACE`, `ALL_SPACES`, `CONNECTED_DRIVE`) |
+| `FileSearchValues`, `EMPTY_FILE_SEARCH_VALUES`, `fileSearchRequestOf(values, FileSearchRequestContext)`, `fileSearchFamiliesOf`, `fileSearchPeriodRangeOf` (`FileSearchPeriod`), `FileSearchSort` | URL values → request (`null` without words or a filter) |
+| `fileSearchPassagesOf`, `fileSearchHitKeyOf`, `stableFileSearchOrderOf`, `isFileSearchPicture`, `FILE_SEARCH_GRID_MIN_HITS`, `isFileSearchQuestion` | the list as data |
+| `FileSearchRecentEntry`, `FileSearchOpenedEntry`, `addFileSearchRecent`, `addFileSearchOpened`, `readFileSearchRecents`, `readFileSearchOpened`, `writeFileSearchList` (`FileSearchStorage`), `FILE_SEARCH_RECENT_MAX`, `FILE_SEARCH_OPENED_MAX` | local storage, tolerant of a missing, full or foreign store (no URLs kept: they expire) |
+| `fileSearchKeyActionOf` (`FileSearchKeyEvent` → `FileSearchKeyAction`), `isFileSearchOpenKey`, `moveFileSearchActive` | the keys as data |
+
+### One hit outside the manager: `./search-hit`
+
+`FileSearchHitRow` and `FileSearchHitTile` (`FileSearchHitRowProps`, `FileSearchHitBlockProps`) draw one hit from
+plain props (`FileSearchHitData`: `name`, `placePath`, `thumbnailUrl`, `isPicture`, `isBelowCut` and the drive's
+answer fields of `FileSearchHitTextFields`: `rankClass`, `matchedBy`, `nameHighlights`, `passage`,
+`passageHighlights`, `page`, `pageKind`, `line`, `meaningMatchText`). No store, no router, no provider, no other entry
+of the package: a chat widget or a canvas of the agents draws a drive's search answer exactly like the file manager.
+Texts come in as `labels` (`FileSearchHitLabels`, default `DEFAULT_FILE_SEARCH_HIT_LABELS` in English); `icon` /
+`badge` are the host's file icon; the root takes any `div` attribute (`role="option"`, `onClick`). Parts:
+`FileSearchMarkedText` (`FileSearchTextRange` in UTF-16 code units, as the service sends them),
+`FileSearchReasonMark`, `FileSearchPlacePath`; pure `fileSearchReasonOf` (`FileSearchReasonKind`),
+`fileSearchLocationOf` (`FileSearchLocation`, `FileSearchLocationKind`), `fileSearchTextSegmentsOf`
+(`FileSearchTextSegment`), `FILE_SEARCH_RANK_CLASSES` (`FileSearchRankClass`); `FileSearchPassageView` is one match.
+
 ## One search over every area
+
+Kept for hosts without `search` (deprecated: pass `search` instead; with both, `search` wins).
+
 
 `FileManager` `areaSearch` (`FileAreaSearchOptions`: `scopes`, `useAreaSearch(request)`, `contentSearch`) puts
 "Search in all places" into the page header (`/` focuses it, Escape clears it). While it holds words or a filter, the

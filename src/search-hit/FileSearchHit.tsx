@@ -1,0 +1,185 @@
+import { FileText, Sparkles, Type } from 'lucide-react';
+import type { HTMLAttributes, ReactNode } from 'react';
+
+import {
+  type FileSearchHitData,
+  type FileSearchHitTextFields,
+  type FileSearchLocation,
+  type FileSearchTextRange,
+  fileSearchReasonOf,
+  fileSearchTextSegmentsOf,
+} from './searchHitModel.ts';
+
+/**
+ * The words of the hit blocks, already translated by the host (default English). The location texts get the number
+ * (`Page 3`, `Slide 7`).
+ */
+export interface FileSearchHitLabels {
+  name: string;
+  content: string;
+  meaning: string;
+  location: (location: FileSearchLocation) => string;
+}
+
+export const DEFAULT_FILE_SEARCH_HIT_LABELS: FileSearchHitLabels = {
+  name: 'Name',
+  content: 'Content',
+  meaning: 'Meaning',
+  location: location =>
+    `${location.kind === 'slide' ? 'Slide' : location.kind === 'sheet' ? 'Sheet' : location.kind === 'line' ? 'Line' : 'Page'} ${location.number}`,
+};
+
+const join = (...classes: (string | false | null | undefined)[]) => classes.filter(Boolean).join(' ');
+
+/** A text with its marks: literal matches on the highlight surface (yellow), matches by meaning on the brand (turquoise). */
+export const FileSearchMarkedText = ({ text, ranges, meaningText }: { text: string; ranges?: readonly FileSearchTextRange[] | null; meaningText?: string | null }) => (
+  <>
+    {fileSearchTextSegmentsOf(text, ranges, meaningText).map((segment, index) =>
+      segment.mark === null ? (
+        // biome-ignore lint/suspicious/noArrayIndexKey: runs of one text never reorder
+        <span key={index}>{segment.text}</span>
+      ) : (
+        <mark
+          // biome-ignore lint/suspicious/noArrayIndexKey: runs of one text never reorder
+          key={index}
+          data-mark={segment.mark}
+          className={join('-mx-0.5 rounded-[4px] px-0.5 font-semibold text-foreground', segment.mark === 'literal' ? 'bg-surface-highlight' : 'bg-brand/30')}
+        >
+          {segment.text}
+        </mark>
+      )
+    )}
+  </>
+);
+
+/** The reason mark of a hit: Name · Content (with its page, slide, sheet or line) · Meaning. */
+export const FileSearchReasonMark = ({ hit, labels = DEFAULT_FILE_SEARCH_HIT_LABELS }: { hit: FileSearchHitTextFields; labels?: FileSearchHitLabels }) => {
+  const reason = fileSearchReasonOf(hit);
+  const Icon = reason.kind === 'name' ? Type : reason.kind === 'content' ? FileText : Sparkles;
+  return (
+    <span
+      data-reason={reason.kind}
+      className={join(
+        'inline-flex h-5 shrink-0 items-center gap-1 rounded-full px-2 text-[11.5px] font-semibold',
+        reason.kind === 'name' && 'bg-surface-brand text-surface-brand-foreground',
+        reason.kind === 'content' && 'bg-surface-highlight text-surface-highlight-foreground',
+        reason.kind === 'meaning' && 'bg-brand/30 text-foreground'
+      )}
+    >
+      <Icon aria-hidden className="size-3" />
+      {labels[reason.kind]}
+      {reason.location ? ` · ${labels.location(reason.location)}` : ''}
+    </span>
+  );
+};
+
+/** The place of a hit as a path (`Team › cards › assets`). */
+export const FileSearchPlacePath = ({ parts, className }: { parts: readonly string[]; className?: string }) => (
+  <span className={join('flex min-w-0 items-center gap-1 truncate', className)}>
+    {parts
+      .filter(part => part !== '')
+      .map((part, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a path's steps never reorder
+        <span key={index} className="flex min-w-0 items-center gap-1">
+          {index > 0 && (
+            <span aria-hidden className="opacity-50">
+              ›
+            </span>
+          )}
+          <span className="truncate">{part}</span>
+        </span>
+      ))}
+  </span>
+);
+
+/** The small picture of a hit: its thumbnail (a non-picture keeps `badge` in the corner), else `icon`. */
+const HitPicture = ({ hit, icon, badge, tile }: { hit: FileSearchHitData; icon?: ReactNode; badge?: ReactNode; tile: boolean }) => {
+  const box = tile ? 'aspect-[4/3] w-full rounded-[10px]' : 'size-[52px] rounded-xl';
+  if (hit.thumbnailUrl) {
+    return (
+      <span className={join('relative block shrink-0 overflow-hidden bg-tint', box)}>
+        <img src={hit.thumbnailUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+        {!hit.isPicture && badge && <span className="absolute right-0.5 bottom-0.5">{badge}</span>}
+      </span>
+    );
+  }
+  return <span className={join('flex shrink-0 items-center justify-center bg-tint', box)}>{icon ?? badge}</span>;
+};
+
+/** The props every hit block takes: the hit, its fallback icon, the labels; the rest goes onto the root element. */
+export interface FileSearchHitBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  hit: FileSearchHitData;
+  /** Drawn without a thumbnail (the host's file icon). */
+  icon?: ReactNode;
+  /** The kind in the corner of a non-picture thumbnail (a small file icon). */
+  badge?: ReactNode;
+  labels?: FileSearchHitLabels;
+  /** The hit is the chosen one (also `aria-selected` when the host sets `role="option"`). */
+  selected?: boolean;
+}
+
+export interface FileSearchHitRowProps extends FileSearchHitBlockProps {
+  /** The right column (changed date, size), already formatted. */
+  meta?: ReactNode;
+}
+
+/**
+ * One hit as a list row (boards SU-A1, SU-A2): thumbnail, the name with its marks, the reason with its page / slide /
+ * sheet / line and the place as a path, two lines of the passage with yellow (literal) and turquoise (meaning) marks,
+ * `meta` on the right. Presentational: no store, no router, no interactive element inside (the host makes the row an
+ * option of its listbox, a button or a link).
+ */
+export const FileSearchHitRow = ({ hit, icon, badge, labels = DEFAULT_FILE_SEARCH_HIT_LABELS, selected, meta, className, ...rest }: FileSearchHitRowProps) => {
+  const meaningInName = fileSearchReasonOf(hit).kind === 'meaning' ? hit.meaningMatchText : null;
+  return (
+    <div
+      data-slot="file-search-hit"
+      data-selected={selected ? '' : undefined}
+      className={join(
+        'flex items-start gap-3 rounded-2xl p-2.5',
+        selected && 'bg-file-selection',
+        hit.isBelowCut && 'opacity-80',
+        className
+      )}
+      {...rest}
+    >
+      <HitPicture hit={hit} icon={icon} badge={badge} tile={false} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-[14px] leading-5 font-semibold">
+          <FileSearchMarkedText text={hit.name} ranges={hit.nameHighlights} meaningText={meaningInName} />
+        </span>
+        <span className="mt-0.5 flex min-h-[22px] min-w-0 items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
+          <FileSearchReasonMark hit={hit} labels={labels} />
+          <FileSearchPlacePath parts={hit.placePath} />
+        </span>
+        {hit.passage && (
+          <span className="mt-0.5 line-clamp-2 text-[12.5px] leading-[18px] text-muted-foreground">
+            <FileSearchMarkedText text={hit.passage} ranges={hit.passageHighlights} meaningText={hit.meaningMatchText} />
+          </span>
+        )}
+      </div>
+      {meta !== undefined && meta !== null && <span className="hidden shrink-0 pt-0.5 text-right text-[12px] leading-[17px] text-muted-foreground tabular-nums sm:block">{meta}</span>}
+    </div>
+  );
+};
+
+/**
+ * One hit as a grid tile (pictures, boards SU-A1, SU-H1): the picture large, the name with its marks below. The same
+ * contract as `FileSearchHitRow`.
+ */
+export const FileSearchHitTile = ({ hit, icon, badge, labels: _labels, selected, className, ...rest }: FileSearchHitBlockProps) => {
+  const meaningInName = fileSearchReasonOf(hit).kind === 'meaning' ? hit.meaningMatchText : null;
+  return (
+    <div
+      data-slot="file-search-hit-tile"
+      data-selected={selected ? '' : undefined}
+      className={join('flex min-w-0 flex-col gap-1.5 rounded-2xl p-1.5', selected && 'bg-file-selection ring-2 ring-brand-emphasis', className)}
+      {...rest}
+    >
+      <HitPicture hit={hit} icon={icon} badge={badge} tile />
+      <span className="line-clamp-2 h-8 text-[12px] leading-4 font-semibold break-words">
+        <FileSearchMarkedText text={hit.name} ranges={hit.nameHighlights} meaningText={meaningInName} />
+      </span>
+    </div>
+  );
+};

@@ -103,6 +103,15 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): tile hint: how many transports are stuck."
     },
     {
+      "key": "%count% types__file-search",
+      "text": "%count% types",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: label of the type filter button when several file types are chosen; %count% is how many."
+    },
+    {
       "key": "%count% waiting",
       "text": "%count% waiting",
       "files": [
@@ -466,6 +475,15 @@
       "hint": "In the admin screen of the scheduled jobs (Crons): hint under the 'Active' tile: how many jobs are paused and how many are running now."
     },
     {
+      "key": "%pdfs% scanned PDFs without text and %pictures% pictures without a description are found by their name only.__file-search",
+      "text": "%pdfs% scanned PDFs without text and %pictures% pictures without a description are found by their name only.",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: line under the results: files whose content the search cannot read yet; %pdfs% and %pictures% are numbers."
+    },
+    {
       "key": "%percent% % of the last %window%",
       "text": "%percent% % of the last %window%",
       "files": [
@@ -536,6 +554,15 @@
         "issues/IssueEventDetails.tsx"
       ],
       "hint": "Issues admin screen, one occurrence of an error in the details drawer: how long after it was dispatched the failed worker message ran; %seconds% is a number of seconds."
+    },
+    {
+      "key": "%seconds% s__file-search",
+      "text": "%seconds% s",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: how long the search took, after the hit count (e.g. \"0.8 s\"); %seconds% is a decimal number."
     },
     {
       "key": "%shown% of {count, plural, one {# page} other {# pages}}",
@@ -1140,6 +1167,15 @@
       "hint": "Area filter of the trash over every area: no filter, with the number of entries."
     },
     {
+      "key": "All areas__file-search",
+      "text": "All areas",
+      "context": "file-search",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File search of the file manager: tab of the place bar: search every file area the reader can open."
+    },
+    {
       "key": "All environments",
       "text": "All environments",
       "files": [
@@ -1521,12 +1557,30 @@
       "hint": "In the admin screen of the scheduled jobs (Crons): label of the field with the command-line arguments of the scheduled command."
     },
     {
+      "key": "Arrow keys choose a hit, Enter opens its preview, Command or Control with Enter shows its folder, Tab searches one place wider, Escape clears.__file-search",
+      "text": "Arrow keys choose a hit, Enter opens its preview, Command or Control with Enter shows its folder, Tab searches one place wider, Escape clears.",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: description read by screen readers for the search field: the keyboard shortcuts."
+    },
+    {
       "key": "Arrow keys move the frame (with Shift further), + and − zoom.",
       "text": "Arrow keys move the frame (with Shift further), + and − zoom.",
       "files": [
         "media/ImageCropDialog.tsx"
       ],
       "hint": "Hidden help text of the crop frame for keyboard users."
+    },
+    {
+      "key": "Ask the assistant__file-search",
+      "text": "Ask the assistant",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: button that sends a question typed into the search to the host's assistant with the best hits."
     },
     {
       "key": "Asked %processes% to restart",
@@ -1755,6 +1809,15 @@
       "hint": "File manager, malware check status of a file (badge and its tooltip). Context: file scan status."
     },
     {
+      "key": "Best first__file-search-sort",
+      "text": "Best first",
+      "context": "file-search-sort",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: sort order: the best hits first (by relevance). Also the heading of the list."
+    },
+    {
       "key": "Blocked by the malware check",
       "text": "Blocked by the malware check",
       "files": [
@@ -1955,6 +2018,15 @@
       "hint": "Button label under a media field preview; click to open the picker and replace the currently chosen image. Shown only when an image is already set."
     },
     {
+      "key": "Changed today__file-search-quick",
+      "text": "Changed today",
+      "context": "file-search-quick",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: quick filter in the start panel: files changed today."
+    },
+    {
       "key": "Changed: %range%",
       "text": "Changed: %range%",
       "files": [
@@ -1969,6 +2041,7 @@
       "files": [
         "files/FileAreaSearchResults.tsx",
         "files/FileManager.tsx",
+        "files/FileSearch.tsx",
         "files/fileListPreferences.ts"
       ],
       "hint": "Label of the date range filter of the search over all places: when a file was last changed. German: „Geändert“."
@@ -2050,6 +2123,15 @@
       "hint": "In the admin screen of the scheduled jobs (Crons): shown under the schedule field while the server checks the expression."
     },
     {
+      "key": "Choose a hit__file-search",
+      "text": "Choose a hit",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: keyboard legend in the start panel: the arrow keys move between hits."
+    },
+    {
       "key": "Choose an area__file-picker",
       "text": "Choose an area",
       "context": "file-picker",
@@ -2057,6 +2139,24 @@
         "files/FilePicker.tsx"
       ],
       "hint": "File picker (a dialog or a tab of the media picker to pick files of the drive or another file area: area switch, folders, picture tiles, search). Placeholder of the area dropdown and the empty state before an area is chosen."
+    },
+    {
+      "key": "Choose period …__file-search-period",
+      "text": "Choose period …",
+      "context": "file-search-period",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: last entry of the time filter menu: opens two date fields for an own period."
+    },
+    {
+      "key": "Chosen period__file-search-period",
+      "text": "Chosen period",
+      "context": "file-search-period",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: label of the time filter button while an own period (two dates) is set."
     },
     {
       "key": "Clear",
@@ -2111,6 +2211,7 @@
       "key": "Clear filters",
       "text": "Clear filters",
       "files": [
+        "files/FileSearch.tsx",
         "list/EntityListToolbar.tsx"
       ],
       "hint": "Button in a list toolbar that resets all active filters at once. It only appears while at least one filter is set."
@@ -2146,7 +2247,8 @@
       "context": "file-search",
       "files": [
         "files/FileListToolbar.tsx",
-        "files/FileManager.tsx"
+        "files/FileManager.tsx",
+        "files/FileSearch.tsx"
       ],
       "hint": "Accessible label of the small × in the search field “Search in all places”: empties the field and leaves the search. German: „Suche leeren“."
     },
@@ -2392,6 +2494,15 @@
       "hint": "File manager, conflict question when an uploaded file's name is taken in the target folder (dialog, one file at a time). Small counter above the title when several files clash. German: „Konflikt %position% von %count%“"
     },
     {
+      "key": "Connected drives__file-search",
+      "text": "Connected drives",
+      "context": "file-search",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File search of the file manager: tab of the place bar: search the connected external drives (e.g. a cloud drive of an account)."
+    },
+    {
       "key": "Console command",
       "text": "Console command",
       "files": [
@@ -2416,12 +2527,30 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): description of the loops section."
     },
     {
+      "key": "Content and meaning …__file-search",
+      "text": "Content and meaning …",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: pill while the name hits are shown and the content and meaning search is still running."
+    },
+    {
       "key": "Content of %name%",
       "text": "Content of %name%",
       "files": [
         "files/FileTextEditor.tsx"
       ],
       "hint": "File viewer: accessible label of the text field that holds a file's content while it is edited. %name% is the file name."
+    },
+    {
+      "key": "Content__file-search-reason",
+      "text": "Content",
+      "context": "file-search-reason",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: reason mark at a hit: the search words stand in the file's text (often followed by page, slide, sheet or line)."
     },
     {
       "key": "Context of %label%",
@@ -3408,6 +3537,15 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): tag: the transport runs only on development stages."
     },
     {
+      "key": "Did you mean__file-search",
+      "text": "Did you mean",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: start of the correction line for a typo, followed by the suggested words as a link and a question mark."
+    },
+    {
       "key": "Diff of %table%",
       "text": "Diff of %table%",
       "files": [
@@ -4098,6 +4236,15 @@
         "crons/CronsScreen.tsx"
       ],
       "hint": "In the admin screen of the scheduled jobs (Crons): description of the runs section."
+    },
+    {
+      "key": "Every search looks at names, content and meaning. Write as you speak; the place is chosen under the field.__file-search",
+      "text": "Every search looks at names, content and meaning. Write as you speak; the place is chosen under the field.",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: hint at the bottom of the start panel."
     },
     {
       "key": "Every style",
@@ -4967,6 +5114,15 @@
       "hint": "Tooltip and accessible label of the icon button in a list toolbar that switches the list to a grid of cards."
     },
     {
+      "key": "Grid__file-search-view",
+      "text": "Grid",
+      "context": "file-search-view",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: accessible label of the view switch button that shows the hits as a grid of pictures."
+    },
+    {
       "key": "HTML document__file-kind",
       "text": "HTML document",
       "context": "file-kind",
@@ -5108,6 +5264,15 @@
       "hint": "File manager, upload tray (floating panel listing the running uploads)."
     },
     {
+      "key": "Hide__file-search-weaker",
+      "text": "Hide",
+      "context": "file-search-weaker",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: button that folds the weaker hits away again."
+    },
+    {
       "key": "Hint: %hint%",
       "text": "Hint: %hint%",
       "files": [
@@ -5124,6 +5289,15 @@
         "workers/WorkersOverviewScreen.tsx"
       ],
       "hint": "Workers admin: section title of the charts over a time window."
+    },
+    {
+      "key": "Hits in %place%__file-search",
+      "text": "Hits in %place%",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: accessible name of the list of hits; %place% is the searched place (folder or area name)."
     },
     {
       "key": "Host · PID",
@@ -5323,6 +5497,15 @@
       "hint": "Second line of a search hit: the words were found inside the file; %text% is the passage around them. German: „Im Inhalt: „%text%““."
     },
     {
+      "key": "In the name__file-search",
+      "text": "In the name",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: heading of the list while only the name hits have arrived."
+    },
+    {
       "key": "In the trash",
       "text": "In the trash",
       "files": [
@@ -5451,6 +5634,15 @@
       "hint": "Confirm text before an older file version is moved to the trash."
     },
     {
+      "key": "It reads the best hits and answers with them as sources.__file-search",
+      "text": "It reads the best hits and answers with them as sources.",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: second line of the banner that offers to send a question to the assistant."
+    },
+    {
       "key": "It will be tried again.",
       "text": "It will be tried again.",
       "files": [
@@ -5563,6 +5755,15 @@
         "files/fileKinds.ts"
       ],
       "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. An Apple Keynote presentation (.key). German: „Keynote-Präsentation“."
+    },
+    {
+      "key": "Keys__file-search",
+      "text": "Keys",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: heading of the keyboard legend in the start panel."
     },
     {
       "key": "Kind · several possible__file-type-filter",
@@ -5701,6 +5902,15 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). Context: file order."
     },
     {
+      "key": "Largest first__file-search-sort",
+      "text": "Largest first",
+      "context": "file-search-sort",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: sort order: the largest files first."
+    },
+    {
       "key": "Last %minutes% min",
       "text": "Last %minutes% min",
       "files": [
@@ -5749,6 +5959,15 @@
       "hint": "Preset of a date range filter: today and the 29 days before it."
     },
     {
+      "key": "Last 30 days__file-search-period",
+      "text": "Last 30 days",
+      "context": "file-search-period",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: time filter: files changed in the last 30 days."
+    },
+    {
       "key": "Last 5 min",
       "text": "Last 5 min",
       "files": [
@@ -5763,6 +5982,24 @@
         "logic/pure/dateRangePresets.ts"
       ],
       "hint": "Preset of a date range filter: today and the six days before it."
+    },
+    {
+      "key": "Last 7 days__file-search-period",
+      "text": "Last 7 days",
+      "context": "file-search-period",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: time filter and quick filter: files changed in the last 7 days."
+    },
+    {
+      "key": "Last changed__file-search-sort",
+      "text": "Last changed",
+      "context": "file-search-sort",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: sort order: the most recently changed files first."
     },
     {
       "key": "Last error",
@@ -5856,6 +6093,15 @@
       "hint": "File manager (the admin's file area): details drawer and preview: under the banner of a version too large for the malware check; %limit% is the size limit of the check (e.g. 25 MB). German: „Grenze der Prüfung auf Schadsoftware: %limit%“."
     },
     {
+      "key": "Line %number%__file-search-location",
+      "text": "Line %number%",
+      "context": "file-search-location",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: where a match stands in a text file; %number% is the line number."
+    },
+    {
       "key": "Link copied",
       "text": "Link copied",
       "files": [
@@ -5914,6 +6160,15 @@
         "files/FileManager.tsx"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: file links."
+    },
+    {
+      "key": "List__file-search-view",
+      "text": "List",
+      "context": "file-search-view",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: accessible label of the view switch button that shows the hits as a list."
     },
     {
       "key": "List__file-view",
@@ -5987,7 +6242,8 @@
       "text": "Load more hits",
       "context": "file-search",
       "files": [
-        "files/FileAreaSearchResults.tsx"
+        "files/FileAreaSearchResults.tsx",
+        "files/FileSearch.tsx"
       ],
       "hint": "Button at the end of one place's group of search hits: loads the next hits of that place only. German: „Weitere Treffer laden“."
     },
@@ -6297,6 +6553,24 @@
       "hint": "Issues admin screen, details drawer of one error group: toast after a group was resolved."
     },
     {
+      "key": "Match__file-search",
+      "text": "Match",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: label of a match in the preview when its place in the file (page, line) is unknown."
+    },
+    {
+      "key": "Matches the meaning__file-search",
+      "text": "Matches the meaning",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: heading of the list when the search is a question: the hits found by meaning."
+    },
+    {
       "key": "Maximum__chart-series",
       "text": "Maximum",
       "context": "chart-series",
@@ -6313,6 +6587,15 @@
         "files/FileManager.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). Context: file uploader filter."
+    },
+    {
+      "key": "Meaning__file-search-reason",
+      "text": "Meaning",
+      "context": "file-search-reason",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: reason mark at a hit: found by the meaning of the words (also across languages), not by the words themselves."
     },
     {
       "key": "Media library__media-picker",
@@ -6573,6 +6856,15 @@
       "hint": "Accessible label (tooltip for screen readers) of an icon-only button showing three dots that opens more actions. Sample in the UI showcase, Buttons section."
     },
     {
+      "key": "More hits than shown.__file-search",
+      "text": "More hits than shown.",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: line under the list when the place has more hits than loaded, before the \"Load more hits\" button."
+    },
+    {
       "key": "More__breadcrumb-ellipsis",
       "text": "More",
       "context": "breadcrumb-ellipsis",
@@ -6783,6 +7075,15 @@
       "hint": "Languages and locales admin: column header, the name of the language or locale."
     },
     {
+      "key": "Name A to Z__file-search-sort",
+      "text": "Name A to Z",
+      "context": "file-search-sort",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: sort order: by file name, alphabetical."
+    },
+    {
       "key": "Name__file-name",
       "text": "Name",
       "context": "file-name",
@@ -6804,6 +7105,15 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). Context: file order."
     },
     {
+      "key": "Name__file-search-reason",
+      "text": "Name",
+      "context": "file-search-reason",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: reason mark at a hit: the search words stand in the file name."
+    },
+    {
       "key": "Name__folder-name",
       "text": "Name",
       "context": "folder-name",
@@ -6811,6 +7121,33 @@
         "files/FolderNameDialog.tsx"
       ],
       "hint": "File manager, dialog to create or rename a folder. Context: folder name."
+    },
+    {
+      "key": "Names, content and meaning were searched here. Other places have hits.__file-search",
+      "text": "Names, content and meaning were searched here. Other places have hits.",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: empty state: nothing in the current place, but the buttons below lead to places with hits."
+    },
+    {
+      "key": "Names, content and meaning were searched here. The other places are still searching.__file-search",
+      "text": "Names, content and meaning were searched here. The other places are still searching.",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: empty state: nothing in the current place, the other places have not answered yet."
+    },
+    {
+      "key": "Narrow down__file-search",
+      "text": "Narrow down",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: heading of the quick filters in the start panel."
     },
     {
       "key": "Native name",
@@ -7752,6 +8089,24 @@
       "hint": "Workers admin, page of one transport (one queue of background jobs): filter chip: processes that have not stopped."
     },
     {
+      "key": "Nothing found for “%q%”__file-search",
+      "text": "Nothing found for “%q%”",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: empty state title: no hit anywhere; %q% is the search words."
+    },
+    {
+      "key": "Nothing found__file-search",
+      "text": "Nothing found",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: empty state title without search words (only filters were set)."
+    },
+    {
       "key": "Nothing here yet",
       "text": "Nothing here yet",
       "files": [
@@ -7775,6 +8130,15 @@
         "workers/charts.tsx"
       ],
       "hint": "Workers admin chart: placeholder when the chart has nothing to show in the chosen time window."
+    },
+    {
+      "key": "Nothing in “%place%” matches “%q%”__file-search",
+      "text": "Nothing in “%place%” matches “%q%”",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: empty state title: no hit in this place; %place% is the folder or area, %q% the search words."
     },
     {
       "key": "Nothing is uploaded; the existing entry stays as it is.__upload-conflict",
@@ -8008,6 +8372,14 @@
       "hint": "Slider label in a colour picker: how opaque the colour is (0 to 100 %)."
     },
     {
+      "key": "Open",
+      "text": "Open",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "Button that opens a file (with its preview)."
+    },
+    {
       "key": "Open PDF",
       "text": "Open PDF",
       "files": [
@@ -8062,6 +8434,15 @@
         "files/FileTrashOverview.tsx"
       ],
       "hint": "Tooltip of the original place of a trashed entry: opens its folder."
+    },
+    {
+      "key": "Open the search__file-search",
+      "text": "Open the search",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: keyboard legend in the start panel: / or Cmd+K focuses the search field."
     },
     {
       "key": "OpenDocument presentation__file-kind",
@@ -8281,6 +8662,15 @@
       "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A PDF file (.pdf). German: „PDF-Dokument“."
     },
     {
+      "key": "PDF documents__file-search-quick",
+      "text": "PDF documents",
+      "context": "file-search-quick",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: quick filter in the start panel: only PDF files."
+    },
+    {
       "key": "PDF__file-type-filter",
       "text": "PDF",
       "context": "file-type-filter",
@@ -8313,6 +8703,15 @@
         "files/PdfPreview.tsx"
       ],
       "hint": "File manager, PDF preview (pages drawn as images). %number% is a version or page number."
+    },
+    {
+      "key": "Page %number%__file-search-location",
+      "text": "Page %number%",
+      "context": "file-search-location",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: where a match stands in a document; %number% is the page number."
     },
     {
       "key": "Page %page%",
@@ -8498,6 +8897,15 @@
       "hint": "File manager, move dialog (pick the target folder, optionally another file area)."
     },
     {
+      "key": "Pictures__file-search-quick",
+      "text": "Pictures",
+      "context": "file-search-quick",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: quick filter in the start panel: only pictures."
+    },
+    {
       "key": "Places__files-navigator",
       "text": "Places",
       "context": "files-navigator",
@@ -8599,6 +9007,7 @@
       "files": [
         "files/CodePreview.tsx",
         "files/FilePreview.tsx",
+        "files/FileSearch.tsx",
         "files/MarkdownFilePreview.tsx",
         "files/MediaPreview.tsx",
         "files/PdfPreview.tsx",
@@ -8614,6 +9023,15 @@
         "files/fileEventLabels.ts"
       ],
       "hint": "In a file's access history: the person viewed a preview of the file (in the details panel), not the download."
+    },
+    {
+      "key": "Preview__file-search",
+      "text": "Preview",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: keyboard legend (Enter opens the preview) and accessible name of the preview column."
     },
     {
       "key": "Preview__markdown-view",
@@ -8815,6 +9233,24 @@
         "crons/parts.tsx"
       ],
       "hint": "In the admin screen of the scheduled jobs (Crons): column header: a strip of the newest runs."
+    },
+    {
+      "key": "Recent searches__file-search",
+      "text": "Recent searches",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: heading of the recent searches in the start panel."
+    },
+    {
+      "key": "Recently opened__file-search",
+      "text": "Recently opened",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: heading of the recently opened files in the start panel."
     },
     {
       "key": "Redelivered__chart-series",
@@ -9767,6 +10203,16 @@
       "hint": "Issues admin screen (errors grouped by root cause): accessible name of the search field."
     },
     {
+      "key": "Search files: name, content or meaning__file-search",
+      "text": "Search files: name, content or meaning",
+      "context": "file-search",
+      "files": [
+        "files/FileManager.tsx",
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: accessible label of the search field."
+    },
+    {
       "key": "Search files__file-picker",
       "text": "Search files",
       "context": "file-picker",
@@ -9827,6 +10273,15 @@
         "files/FileManager.tsx"
       ],
       "hint": "Accessible label of the search field in the header of the file manager when it searches the open folder (“Here”): names, words and meaning of the files in the folder and every folder below it. German: „In diesem Ordner und seinen Unterordnern suchen“."
+    },
+    {
+      "key": "Search in “%name%”: name, content or meaning__file-search",
+      "text": "Search in “%name%”: name, content or meaning",
+      "context": "file-search",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "File search of the file manager: placeholder of the search field; %name% is the open folder or area where the search starts."
     },
     {
       "key": "Search in “%name%”…",
@@ -9901,6 +10356,15 @@
       "hint": "In the admin screen of the scheduled jobs (Crons): placeholder of the search field."
     },
     {
+      "key": "Search one place wider__file-search",
+      "text": "Search one place wider",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: keyboard legend in the start panel: Tab widens the place (folder → area → all areas → drives)."
+    },
+    {
       "key": "Search results",
       "text": "Search results",
       "files": [
@@ -9932,6 +10396,15 @@
         "translations/AppTranslationKeyDrawer.tsx"
       ],
       "hint": "App translations admin, drawer of one translation key: accessible name of the search field over the values."
+    },
+    {
+      "key": "Search there__file-search",
+      "text": "Search there",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: button that switches the search to a wider place that has more hits."
     },
     {
       "key": "Search this area…__file-picker",
@@ -9973,6 +10446,33 @@
         "translations/AppTranslationKeyDrawer.tsx"
       ],
       "hint": "App translations admin, drawer of one translation key: placeholder of the search field over the values."
+    },
+    {
+      "key": "Search “%words%” as words__file-search",
+      "text": "Search “%words%” as words",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: accessible label of the × on a recognised filter chip: take the filter back and search its words as text; %words% are those words."
+    },
+    {
+      "key": "Searched names, content and meaning in “%place%”.__file-search",
+      "text": "Searched names, content and meaning in “%place%”.",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: empty state text under \"Nothing found\"; %place% is the searched place."
+    },
+    {
+      "key": "Searching …__file-search",
+      "text": "Searching …",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: summary line while the first hits have not arrived."
     },
     {
       "key": "Search…",
@@ -10120,6 +10620,15 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): sentence in the “monitoring is off” banner naming the configuration switch; %setting% is a technical setting name, not translated."
     },
     {
+      "key": "Sheet %number%__file-search-location",
+      "text": "Sheet %number%",
+      "context": "file-search-location",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: where a match stands in a spreadsheet; %number% is the sheet number."
+    },
+    {
       "key": "Shell script__file-kind",
       "text": "Shell script",
       "context": "file-kind",
@@ -10179,6 +10688,15 @@
       "hint": "Accessible name of the '…' button in the breadcrumb trail when it is shortened on narrow screens: lists the hidden levels."
     },
     {
+      "key": "Show in folder__file-search",
+      "text": "Show in folder",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: button that opens the folder of a hit (and closes the search)."
+    },
+    {
       "key": "Show in its folder__file-search",
       "text": "Show in its folder",
       "context": "file-search",
@@ -10210,6 +10728,15 @@
         "files/UploadTray.tsx"
       ],
       "hint": "File manager, upload tray (floating panel listing the running uploads)."
+    },
+    {
+      "key": "Show__file-search-weaker",
+      "text": "Show",
+      "context": "file-search-weaker",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: button that shows the hidden weaker hits."
     },
     {
       "key": "Show__generated-code",
@@ -10338,6 +10865,15 @@
         "files/UploadTray.tsx"
       ],
       "hint": "File manager, upload tray (floating panel listing the running uploads). State of a file the person chose to skip because the name exists. %target% is a folder or area name. German: „Übersprungen: In %target% gibt es schon eine Datei mit diesem Namen“"
+    },
+    {
+      "key": "Slide %number%__file-search-location",
+      "text": "Slide %number%",
+      "context": "file-search-location",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: where a match stands in a presentation; %number% is the slide number."
     },
     {
       "key": "Some areas hold more in their trash than is listed here: filter by the area to see its newest entries.",
@@ -11556,6 +12092,15 @@
       "hint": "Issues admin screen, details drawer of one error group: title of the warning shown instead of the newest events (the reason follows)."
     },
     {
+      "key": "The place did not answer. The other places are not affected.__file-search",
+      "text": "The place did not answer. The other places are not affected.",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: error state when a place (e.g. a connected drive) could not be searched."
+    },
+    {
       "key": "The preview is being prepared. This can take a moment for a large document.",
       "text": "The preview is being prepared. This can take a moment for a large document.",
       "files": [
@@ -12289,6 +12834,15 @@
       "hint": "File manager, file preview in the details drawer."
     },
     {
+      "key": "This is a question. Ask the assistant?__file-search",
+      "text": "This is a question. Ask the assistant?",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: title of the banner shown when the search words are a question."
+    },
+    {
       "key": "This is not a valid cron expression.",
       "text": "This is not a valid cron expression.",
       "files": [
@@ -12433,6 +12987,15 @@
       "hint": "Validation message from the server shown next to a form field (or in the error list above a form) after a failed save. A required field was left empty."
     },
     {
+      "key": "This year__file-search-period",
+      "text": "This year",
+      "context": "file-search-period",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: time filter: files changed since 1 January of this year."
+    },
+    {
       "key": "Throughput",
       "text": "Throughput",
       "files": [
@@ -12548,6 +13111,15 @@
         "logic/pure/dateRangePresets.ts"
       ],
       "hint": "Preset of a date range filter: only today."
+    },
+    {
+      "key": "Today__file-search-period",
+      "text": "Today",
+      "context": "file-search-period",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: time filter: files changed today."
     },
     {
       "key": "Toggle filters",
@@ -12790,6 +13362,7 @@
       "text": "Try again",
       "files": [
         "files/FileManager.tsx",
+        "files/FileSearch.tsx",
         "page/RouteError.tsx"
       ],
       "hint": "Button on the error card of a crashed screen: render the screen again."
@@ -12820,6 +13393,15 @@
       "hint": "File manager (the admin's file area): status badge of a file refused because its content is not a file type the area allows (not malware)."
     },
     {
+      "key": "Type · hits__file-search",
+      "text": "Type · hits",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: heading of the type filter menu when each type shows its number of hits."
+    },
+    {
       "key": "Type “%phrase%” to confirm",
       "text": "Type “%phrase%” to confirm",
       "files": [
@@ -12843,7 +13425,8 @@
       "files": [
         "files/FileAreaSearchResults.tsx",
         "files/FileDrawer.tsx",
-        "files/FileManager.tsx"
+        "files/FileManager.tsx",
+        "files/FileSearch.tsx"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: file type."
     },
@@ -13400,6 +13983,15 @@
       "hint": "Short form of the status 'Waiting for Customer', on a compact status button in the support ticket sidebar. Keep it to one short word."
     },
     {
+      "key": "Weaker hits__file-search",
+      "text": "Weaker hits",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: heading of the weaker hits below the cut, once they are shown."
+    },
+    {
       "key": "Web font (WOFF)__file-kind",
       "text": "Web font (WOFF)",
       "context": "file-kind",
@@ -13479,7 +14071,8 @@
       "context": "file-search",
       "files": [
         "files/FileAreaSearchResults.tsx",
-        "files/FileListToolbar.tsx"
+        "files/FileListToolbar.tsx",
+        "files/FileSearch.tsx"
       ],
       "hint": "Accessible name of the scope switch above the search results (all places, our spaces, connected drives). German: „Wo suchen“."
     },
@@ -13781,6 +14374,15 @@
       "hint": "File viewer: success message after the edited text was saved as a copy beside the original file. %name% is the copy's file name."
     },
     {
+      "key": "Your searches appear here.__file-search",
+      "text": "Your searches appear here.",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: start panel text while no search was made yet."
+    },
+    {
       "key": "Your session has ended. Log in again to upload.",
       "text": "Your session has ended. Log in again to upload.",
       "files": [
@@ -13939,6 +14541,15 @@
         "primitives/breadcrumb.tsx"
       ],
       "hint": "Accessible name (screen reader label) of the breadcrumb navigation trail at the top of admin pages; use a short lowercase noun like the English."
+    },
+    {
+      "key": "by %name%__file-search",
+      "text": "by %name%",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: fact in the preview: who uploaded the file; %name% is a person."
     },
     {
       "key": "by %user%",
@@ -14229,6 +14840,24 @@
         "files/FileManager.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). %name% is a file or folder name."
+    },
+    {
+      "key": "in %place% · %count% hits__file-search",
+      "text": "in %place% · %count% hits",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: second part of a recent search in the start panel; %place% is where it searched, %count% its hits."
+    },
+    {
+      "key": "in %place%__file-search",
+      "text": "in %place%",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: after the hit count in the summary line (\"5 hits in Team\"); %place% is the searched place."
     },
     {
       "key": "in every queue",
@@ -14576,7 +15205,8 @@
       "text": "searching …",
       "context": "file-search",
       "files": [
-        "files/FileAreaSearchResults.tsx"
+        "files/FileAreaSearchResults.tsx",
+        "files/FileSearch.tsx"
       ],
       "hint": "Right side of a place's group header while that place still searches (a slow provider). German: „sucht …“."
     },
@@ -14932,6 +15562,15 @@
       "hint": "File manager (file list as grid, table or compact list), context menu of a file, a folder or a selection (right click or \"⋯\"): second line under a copy action (e.g. into the media library) naming how many selected files it leaves out. German: „{count, plural, one {# Datei wird übersprungen} other {# Dateien werden übersprungen}}“."
     },
     {
+      "key": "{count, plural, one {# file is} other {# files are}} found by name only: the search cannot read their content yet.__file-search",
+      "text": "{count, plural, one {# file is} other {# files are}} found by name only: the search cannot read their content yet.",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: line under the results: files whose content cannot be searched yet."
+    },
+    {
       "key": "{count, plural, one {# file moved to %target%} other {# files moved to %target%}}",
       "text": "{count, plural, one {# file moved to %target%} other {# files moved to %target%}}",
       "files": [
@@ -15026,11 +15665,30 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash): a number of folders. ICU plural; # is the number."
     },
     {
+      "key": "{count, plural, one {# hit} other {# hits}} in “%place%”.__file-search-wider",
+      "text": "{count, plural, one {# hit} other {# hits}} in “%place%”.",
+      "context": "file-search-wider",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: line under the list: a wider place has more hits; %place% is that place."
+    },
+    {
+      "key": "{count, plural, one {# hit} other {# hits}} in “%place%”__file-search-wider",
+      "text": "{count, plural, one {# hit} other {# hits}} in “%place%”",
+      "context": "file-search-wider",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: button in the empty state that switches to a place with hits; %place% is that place."
+    },
+    {
       "key": "{count, plural, one {# hit} other {# hits}}__file-search",
       "text": "{count, plural, one {# hit} other {# hits}}",
       "context": "file-search",
       "files": [
-        "files/FileAreaSearchResults.tsx"
+        "files/FileAreaSearchResults.tsx",
+        "files/FileSearch.tsx"
       ],
       "hint": "Count of search hits (in the summary line and per place). German: „{count, plural, one {# Treffer} other {# Treffer}}“."
     },
@@ -15083,6 +15741,15 @@
         "files/FileManager.tsx"
       ],
       "hint": "File manager, message after a move into another file area: how many links of the moved files were removed. ICU plural; # is the number."
+    },
+    {
+      "key": "{count, plural, one {# match in this file} other {# matches in this file}}__file-search",
+      "text": "{count, plural, one {# match in this file} other {# matches in this file}}",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: heading of the matches of one file in the preview; each match below can be clicked."
     },
     {
       "key": "{count, plural, one {# message finished in this window.} other {# messages finished in this window.}}",
@@ -15261,6 +15928,15 @@
         "files/FileContextMenu.tsx"
       ],
       "hint": "File manager (file list as grid, table or compact list): head line of the context menu of several selected files, what they are by family; # is the count. German: „{count, plural, one {# Video} other {# Videos}}“."
+    },
+    {
+      "key": "{count, plural, one {# weaker hit hidden} other {# weaker hits hidden}}__file-search",
+      "text": "{count, plural, one {# weaker hit hidden} other {# weaker hits hidden}}",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: line under the list: hits below the quality cut are folded away (\"Show\" unfolds them)."
     },
     {
       "key": "{count, plural, one {# worker running} other {# workers running}}",
@@ -15703,6 +16379,15 @@
         "files/FileTrashOverview.tsx"
       ],
       "hint": "Success toast: the original folder is gone, the entry went to the area's root."
+    },
+    {
+      "key": "“%place%” could not be searched__file-search",
+      "text": "“%place%” could not be searched",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: error state title; %place% is the place that failed (e.g. connected drives)."
     },
     {
       "key": "≈ %duration% at this rate",

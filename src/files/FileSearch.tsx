@@ -1,0 +1,1152 @@
+'use client';
+
+import {
+  AlertTriangle,
+  ArrowDownUp,
+  Calendar,
+  ChevronDown,
+  Eye,
+  FileText,
+  Folder,
+  FolderOpen,
+  HardDrive,
+  History,
+  Image as ImageIcon,
+  Info,
+  Layers,
+  LayoutGrid,
+  List,
+  ListFilter,
+  Loader2,
+  RefreshCw,
+  ScanText,
+  Search,
+  Sparkles,
+  Users,
+  X,
+} from 'lucide-react';
+import { type KeyboardEvent, type ReactNode, type Ref, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+
+import { m } from '../i18n/store.ts';
+import { useTranslate } from '../i18n/useTranslate.ts';
+import { DateCell } from '../list/cells.tsx';
+import { FilterDateRange } from '../list/filters.tsx';
+import { Button } from '../primitives/button.tsx';
+import { cn } from '../primitives/cn.ts';
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../primitives/dropdown-menu.tsx';
+import { Sheet, SheetContent, SheetTitle } from '../primitives/sheet.tsx';
+import { Skeleton } from '../primitives/skeleton.tsx';
+import {
+  addFileSearchOpened,
+  addFileSearchRecent,
+  FILE_SEARCH_PERIODS,
+  FILE_SEARCH_SORTS,
+  type FileSearchHitView,
+  type FileSearchKeyAction,
+  type FileSearchLocation,
+  type FileSearchOpenedEntry,
+  type FileSearchPassageView,
+  type FileSearchPeriod,
+  type FileSearchPlace,
+  type FileSearchPlaceResult,
+  type FileSearchRecentEntry,
+  type FileSearchRecognizedFilterView,
+  type FileSearchRequest,
+  type FileSearchSort,
+  type FileSearchState,
+  type FileSearchStorage,
+  type FileSearchValues,
+  fileSearchFamiliesOf,
+  fileSearchHitKeyOf,
+  fileSearchKeyActionOf,
+  fileSearchLocationOf,
+  fileSearchHitDataOf,
+  fileSearchPassagesOf,
+  fileSearchReasonOf,
+  isFileSearchGridPreferred,
+  isFileSearchPicture,
+  isFileSearchQuestion,
+  moveFileSearchActive,
+  readFileSearchOpened,
+  readFileSearchRecents,
+  stableFileSearchOrderOf,
+  widenFileSearchPlace,
+  writeFileSearchList,
+} from './fileSearchModel.ts';
+import {
+  FileSearchHitRow,
+  type FileSearchHitLabels,
+  FileSearchHitTile,
+  FileSearchMarkedText,
+  FileSearchPlacePath,
+} from '../search-hit/FileSearchHit.tsx';
+import { FileFamilyIcon } from './FileFamilyIcon.tsx';
+import { FILE_FAMILIES, FILE_FAMILY_LABELS, type FileFamily, fileSizeLabelOf } from './fileView.ts';
+
+/** The search of `FileManager` (`FileManagerProps.search`): one field over names, content and meaning. */
+export interface FileSearchOptions {
+  /**
+   * The search: called on every render with the request (`null` while nothing is searched); its identity must stay
+   * stable (module scope or `useMemo`). It answers the place of the list and, as it can, the counts of the others.
+   */
+  useFileSearch: (request: FileSearchRequest | null) => FileSearchState;
+  /** Connected drives are a place of their own (`true`, or its label); absent: no such tab. */
+  connectedDrives?: boolean | { label: string };
+  /** The tab of every area (default "All areas"). */
+  allAreasLabel?: string;
+  /** A mark drawn in a place's tab instead of its icon (a provider's logo for the drives). */
+  renderPlaceMark?: (place: FileSearchPlace) => ReactNode;
+  /**
+   * A question goes to the host's assistant with the best hits (a banner above the list, ⌘/Ctrl+Enter); absent: no
+   * banner.
+   */
+  onAsk?: (question: string, hits: readonly FileSearchHitView[]) => void;
+  /** The assistant's button (default "Ask the assistant"). */
+  askLabel?: string;
+  /** Opens a file at a matched place (page, slide, sheet, line); absent: the file opens as with Open. */
+  onOpenAt?: (hit: FileSearchHitView, location: FileSearchLocation) => void;
+  /** The local storage keys' prefix of recent searches and recently opened files; `null` keeps none. */
+  storageKey?: string | null;
+}
+
+/** A tab of the place bar: the place and its name (the open folder's, the area's). */
+export interface FileSearchPlaceView {
+  place: FileSearchPlace;
+  label: string;
+}
+
+export interface FileSearchProps {
+  options: FileSearchOptions;
+  values: FileSearchValues;
+  onChange: (patch: Partial<FileSearchValues>) => void;
+  /** The request of `values` (`fileSearchRequestOf`); `null` shows the start panel. */
+  request: FileSearchRequest | null;
+  state: FileSearchState;
+  places: readonly FileSearchPlaceView[];
+  /** Open: the file in its folder with its preview; folder: its folder only. */
+  onOpenHit: (hit: FileSearchHitView, intent: 'open' | 'folder') => void;
+  /** Opens a recently opened file again (the start panel). */
+  onOpenRecentFile?: (entry: FileSearchOpenedEntry) => void;
+  /** A recognised filter taken back: its words search as text again. */
+  onDeclineRecognizedFilter?: (filter: FileSearchRecognizedFilterView) => void;
+  /** Esc in an empty field: back to the folder. */
+  onClose: () => void;
+  placeholder: string;
+  autoFocus?: boolean;
+  inputRef?: Ref<HTMLInputElement>;
+}
+
+const PLACE_ICONS: Readonly<Record<FileSearchPlace, typeof Folder>> = { folder: Folder, area: Users, all: Layers, drives: HardDrive };
+const PERIOD_LABELS: Readonly<Record<FileSearchPeriod, string>> = {
+  today: m('Today', { context: 'file-search-period' }),
+  week: m('Last 7 days', { context: 'file-search-period' }),
+  month: m('Last 30 days', { context: 'file-search-period' }),
+  year: m('This year', { context: 'file-search-period' }),
+};
+const SORT_LABELS: Readonly<Record<FileSearchSort, string>> = {
+  best: m('Best first', { context: 'file-search-sort' }),
+  changed: m('Last changed', { context: 'file-search-sort' }),
+  name: m('Name A to Z', { context: 'file-search-sort' }),
+  size: m('Largest first', { context: 'file-search-sort' }),
+};
+const DEFAULT_STORAGE_KEY = 'ddd-admin-ui.file-search';
+const WIDE_QUERY = '(min-width: 1024px)';
+const RECENT_AFTER_MS = 1200;
+
+const storageOf = (): FileSearchStorage | null => {
+  try {
+    return typeof window !== 'undefined' ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+};
+
+const Kbd = ({ children }: { children: ReactNode }) => (
+  <kbd className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md bg-tint px-1.5 font-sans text-[11px] font-semibold text-muted-foreground">{children}</kbd>
+);
+
+/** The hit blocks' words in the reader's language. */
+const useHitLabels = (): FileSearchHitLabels => {
+  const { t } = useTranslate();
+  return useMemo(
+    () => ({
+      name: t('Name', { context: 'file-search-reason' }),
+      content: t('Content', { context: 'file-search-reason' }),
+      meaning: t('Meaning', { context: 'file-search-reason' }),
+      location: (location: FileSearchLocation) => {
+        const replacements = { number: location.number };
+        if (location.kind === 'slide') return t('Slide %number%', { context: 'file-search-location', replacements });
+        if (location.kind === 'sheet') return t('Sheet %number%', { context: 'file-search-location', replacements });
+        if (location.kind === 'line') return t('Line %number%', { context: 'file-search-location', replacements });
+        return t('Page %number%', { context: 'file-search-location', replacements });
+      },
+    }),
+    [t]
+  );
+};
+
+const placeTrail = (hit: FileSearchHitView) => [hit.areaName, ...hit.folderNames];
+
+const PlaceCount = ({ result }: { result: FileSearchPlaceResult | undefined }) => {
+  const { t } = useTranslate();
+  if (!result || result.status === 'searching') {
+    return (
+      <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center" title={t('searching …', { context: 'file-search' })}>
+        <Loader2 aria-hidden className="size-3 animate-spin motion-reduce:animate-none" />
+      </span>
+    );
+  }
+  if (result.status === 'error' || result.status === 'unavailable') {
+    return (
+      <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center text-warning" title={result.note ?? undefined}>
+        <AlertTriangle aria-hidden className="size-3.5" />
+      </span>
+    );
+  }
+  if (typeof result.count !== 'number') return null;
+  return (
+    <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-tint-strong px-1.5 text-[11.5px] font-bold tabular-nums group-aria-selected:bg-counter group-aria-selected:text-counter-foreground">
+      {result.count}
+    </span>
+  );
+};
+
+/**
+ * The drive file search (boards SU-A1 … SU-R1): one wide field over names, content and meaning; the place as tabs with
+ * their counts under it (Tab widens one step); filters as buttons with counts; one list, best first, with the reason,
+ * the place and the marked words at each hit, weak hits folded below the cut; pictures switch the list to a grid; the
+ * preview on the right (a sheet on a phone). The start panel while the field is empty: recent searches, quick filters,
+ * keys, recently opened. Keys: ↑ ↓ (← → in the grid), Enter preview, ⌘/Ctrl+Enter folder, Esc clear / close.
+ */
+export const FileSearch = ({
+  options,
+  values,
+  onChange,
+  request,
+  state,
+  places,
+  onOpenHit,
+  onOpenRecentFile,
+  onDeclineRecognizedFilter,
+  onClose,
+  placeholder,
+  autoFocus,
+  inputRef,
+}: FileSearchProps) => {
+  const { t } = useTranslate();
+  const hitLabels = useHitLabels();
+  const locationLabel = (location: FileSearchLocation | null) => (location ? hitLabels.location(location) : null);
+  const baseId = useId();
+  const listId = `${baseId}-hits`;
+  const fieldRef = useRef<HTMLInputElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const storageKey = options.storageKey === undefined ? DEFAULT_STORAGE_KEY : options.storageKey;
+  const recentKey = storageKey ? `${storageKey}.recent` : null;
+  const openedKey = storageKey ? `${storageKey}.opened` : null;
+
+  // ─── Kept in the browser ───────────────────────────────────────────────────────────────────────────────────────
+  const [recents, setRecents] = useState<FileSearchRecentEntry[]>([]);
+  const [opened, setOpened] = useState<FileSearchOpenedEntry[]>([]);
+  useEffect(() => {
+    if (recentKey) setRecents(readFileSearchRecents(storageOf(), recentKey));
+    if (openedKey) setOpened(readFileSearchOpened(storageOf(), openedKey));
+  }, [recentKey, openedKey]);
+
+  // ─── The place, its answer, the order ──────────────────────────────────────────────────────────────────────────
+  const place = request?.place ?? (places[0]?.place as FileSearchPlace | undefined) ?? 'area';
+  const placeLabel = places.find(entry => entry.place === place)?.label ?? '';
+  const result: FileSearchPlaceResult | undefined = request ? state.places[place] : undefined;
+  // the start panel while nothing is asked; words typed but not yet sent (the debounce) already count as searching
+  const showStart = request === null && values.q.trim() === '' && values.families === '' && values.period === '';
+  const status = request ? (result?.status ?? 'searching') : 'searching';
+  const requestKey = request ? JSON.stringify([request.q, request.place, request.families, request.changedFrom, request.changedTo, request.sort, request.declinedRecognizedFilters]) : '';
+  const orderRef = useRef<{ key: string; order: string[] }>({ key: '', order: [] });
+  const hits = useMemo(() => {
+    const answered = result?.hits ?? [];
+    const shown = orderRef.current.key === requestKey ? orderRef.current.order : [];
+    const ordered = stableFileSearchOrderOf(shown, answered);
+    orderRef.current = { key: requestKey, order: ordered.map(fileSearchHitKeyOf) };
+    return ordered;
+  }, [result?.hits, requestKey]);
+  const aboveHits = useMemo(() => hits.filter(hit => !hit.isBelowCut), [hits]);
+  const belowHits = useMemo(() => (values.weaker === '1' ? hits.filter(hit => hit.isBelowCut) : []), [hits, values.weaker]);
+  const listed = useMemo(() => [...aboveHits, ...belowHits], [aboveHits, belowHits]);
+  const [viewChoice, setViewChoice] = useState<'list' | 'grid' | null>(null);
+  const isGrid = (viewChoice ?? (isFileSearchGridPreferred(aboveHits) ? 'grid' : 'list')) === 'grid';
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // a new request starts at its first hit, in the view the hits ask for
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the request's key is the trigger
+  useEffect(() => {
+    setActiveIndex(0);
+    setViewChoice(null);
+  }, [requestKey]);
+  const active = activeIndex >= 0 ? (listed[Math.min(activeIndex, listed.length - 1)] ?? null) : null;
+  const activeId = active ? `${listId}-${Math.min(activeIndex, listed.length - 1)}` : undefined;
+  const widerPlace = widenFileSearchPlace(place, places.map(entry => entry.place));
+  const families = fileSearchFamiliesOf(values.families);
+  const hasFilters = families.length > 0 || values.period !== '';
+  const isQuestion = options.onAsk !== undefined && request !== null && isFileSearchQuestion(request.q);
+
+  // a finished search is kept as a recent one (after a moment, so typing does not fill the list)
+  useEffect(() => {
+    if (!recentKey || !request || request.q === '' || status !== 'done') return;
+    const timer = setTimeout(() => {
+      setRecents(previous => {
+        const next = addFileSearchRecent(previous, { q: request.q, place: request.place, count: typeof result?.count === 'number' ? result.count : aboveHits.length });
+        writeFileSearchList(storageOf(), recentKey, next);
+        return next;
+      });
+    }, RECENT_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [recentKey, request, status, result?.count, aboveHits.length]);
+
+  // ─── Actions ───────────────────────────────────────────────────────────────────────────────────────────────────
+  const rememberOpened = useCallback(
+    (hit: FileSearchHitView) => {
+      if (!openedKey) return;
+      setOpened(previous => {
+        const next = addFileSearchOpened(previous, {
+          areaKey: hit.areaKey,
+          fileId: hit.file.id,
+          name: hit.file.name,
+          family: hit.file.family,
+          extension: hit.file.extension,
+          folderParam: hit.folderParam,
+        });
+        writeFileSearchList(storageOf(), openedKey, next);
+        return next;
+      });
+    },
+    [openedKey]
+  );
+  const openHit = useCallback(
+    (hit: FileSearchHitView, intent: 'open' | 'folder') => {
+      rememberOpened(hit);
+      setSheetOpen(false);
+      onOpenHit(hit, intent);
+    },
+    [onOpenHit, rememberOpened]
+  );
+  const openAt = useCallback(
+    (hit: FileSearchHitView, passage: FileSearchPassageView) => {
+      const location = fileSearchLocationOf(passage);
+      if (location && options.onOpenAt) {
+        rememberOpened(hit);
+        setSheetOpen(false);
+        options.onOpenAt(hit, location);
+      } else openHit(hit, 'open');
+    },
+    [options, openHit, rememberOpened]
+  );
+  const isWide = () => typeof window === 'undefined' || typeof window.matchMedia !== 'function' || window.matchMedia(WIDE_QUERY).matches;
+  /** Enter: the preview (wide: the file opens with its preview; narrow: the preview sheet). */
+  const preview = (hit: FileSearchHitView) => {
+    if (isWide()) openHit(hit, 'open');
+    else setSheetOpen(true);
+  };
+  const ask = () => {
+    if (options.onAsk && request) options.onAsk(request.q, aboveHits.slice(0, 3));
+  };
+  const columnsOfGrid = () => {
+    const optionsInList = listRef.current?.querySelectorAll<HTMLElement>('[role="option"]');
+    if (!optionsInList || optionsInList.length === 0) return 1;
+    const top = optionsInList[0]!.offsetTop;
+    let columns = 0;
+    for (const option of optionsInList) {
+      if (option.offsetTop !== top) break;
+      columns++;
+    }
+    return Math.max(1, columns);
+  };
+  const showActive = (index: number) => {
+    setActiveIndex(index);
+    if (index >= 0) listRef.current?.querySelector(`#${CSS.escape(`${listId}-${index}`)}`)?.scrollIntoView?.({ block: 'nearest' });
+  };
+  const runKey = (event: KeyboardEvent<HTMLElement>, inField: boolean) => {
+    const action: FileSearchKeyAction | null = fileSearchKeyActionOf(event, { inField, isGrid, canWiden: values.q.trim() !== '' && widerPlace !== null });
+    if (action === null) return;
+    if (action === 'clear') {
+      event.preventDefault();
+      if (values.q !== '') onChange({ q: '' });
+      else onClose();
+      return;
+    }
+    if (action === 'widen') {
+      if (!widerPlace) return;
+      event.preventDefault();
+      onChange({ place: widerPlace });
+      return;
+    }
+    if (action === 'open') {
+      if (!active) return;
+      event.preventDefault();
+      preview(active);
+      return;
+    }
+    if (action === 'folder') {
+      event.preventDefault();
+      if (active) openHit(active, 'folder');
+      else if (isQuestion) ask();
+      return;
+    }
+    if (listed.length === 0) return;
+    event.preventDefault();
+    showActive(moveFileSearchActive(activeIndex, action, listed.length, isGrid ? columnsOfGrid() : 1));
+  };
+  const setFieldRef = (element: HTMLInputElement | null) => {
+    fieldRef.current = element;
+    if (typeof inputRef === 'function') inputRef(element);
+    else if (inputRef && typeof inputRef === 'object') (inputRef as { current: HTMLInputElement | null }).current = element;
+  };
+  // opened from the folder's field: focus with the caret at the end
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once on mount
+  useEffect(() => {
+    if (!autoFocus || !fieldRef.current) return;
+    const field = fieldRef.current;
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }, []);
+  const toggleFamily = (family: FileFamily) => {
+    const next = families.includes(family) ? families.filter(entry => entry !== family) : [...families, family];
+    onChange({ families: next.join(',') });
+  };
+  const choosePeriod = (period: string) => onChange(period === 'custom' ? { period } : { period: values.period === period ? '' : period, from: '', to: '' });
+
+  // ─── The field ─────────────────────────────────────────────────────────────────────────────────────────────────
+  const recognized = (result?.recognizedFilters ?? []).filter(filter => filter.queryText !== '' || filter.label);
+  const field = (
+    <div
+      data-slot="file-search-field"
+      className="flex h-12 min-w-0 shrink-0 items-center gap-2.5 rounded-full bg-(--control-bg-focus,var(--card)) pr-2 pl-4 text-[16px] shadow-sm ring-2 ring-ring sm:h-14 sm:gap-3 sm:pl-5 sm:text-[17px]"
+    >
+      <Search aria-hidden className="size-5 shrink-0 text-brand-ink" />
+      {recognized.map(filter => (
+        <span key={`${filter.filterName}:${filter.value}`} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-surface-brand pr-1 pl-3 text-[13px] font-semibold text-surface-brand-foreground">
+          {filter.label ?? filter.queryText}
+          {onDeclineRecognizedFilter && (
+            <button
+              type="button"
+              onClick={() => onDeclineRecognizedFilter(filter)}
+              aria-label={t('Search “%words%” as words', { context: 'file-search', replacements: { words: filter.queryText } })}
+              className="inline-flex size-5 items-center justify-center rounded-full bg-tint focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <X aria-hidden className="size-3" />
+            </button>
+          )}
+        </span>
+      ))}
+      <input
+        ref={setFieldRef}
+        type="search"
+        role="combobox"
+        aria-expanded={!showStart && listed.length > 0}
+        aria-controls={showStart ? undefined : listId}
+        aria-activedescendant={showStart ? undefined : activeId}
+        aria-autocomplete="list"
+        aria-describedby={`${baseId}-keys`}
+        value={values.q}
+        onChange={event => onChange({ q: event.target.value })}
+        onKeyDown={event => runKey(event, true)}
+        placeholder={placeholder}
+        aria-label={t('Search files: name, content or meaning', { context: 'file-search' })}
+        className="min-w-0 flex-1 bg-transparent font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+      />
+      {values.q !== '' && (
+        <button
+          type="button"
+          onClick={() => {
+            onChange({ q: '' });
+            fieldRef.current?.focus();
+          }}
+          aria-label={t('Clear the search', { context: 'file-search' })}
+          className="shrink-0 rounded-full p-1.5 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <X aria-hidden className="size-4" />
+        </button>
+      )}
+      <span className="hidden sm:inline-flex">
+        <Kbd>Esc</Kbd>
+      </span>
+      <span id={`${baseId}-keys`} className="sr-only">
+        {t('Arrow keys choose a hit, Enter opens its preview, Command or Control with Enter shows its folder, Tab searches one place wider, Escape clears.', {
+          context: 'file-search',
+        })}
+      </span>
+    </div>
+  );
+
+  // ─── The place tabs ────────────────────────────────────────────────────────────────────────────────────────────
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const placeTabs = !showStart && places.length > 1 && (
+    <div role="tablist" aria-label={t('Where to search', { context: 'file-search' })} data-slot="file-search-places" className="flex min-w-0 shrink-0 gap-1 overflow-x-auto">
+      {places.map((entry, index) => {
+        const Icon = PLACE_ICONS[entry.place];
+        const selected = entry.place === place;
+        const placeResult = state.places[entry.place];
+        return (
+          <button
+            key={entry.place}
+            ref={element => {
+              tabRefs.current[index] = element;
+            }}
+            type="button"
+            role="tab"
+            id={`${baseId}-place-${entry.place}`}
+            aria-selected={selected}
+            aria-controls={listId}
+            tabIndex={selected ? 0 : -1}
+            data-place={entry.place}
+            onClick={() => onChange({ place: index === 0 ? '' : entry.place })}
+            onKeyDown={event => {
+              if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+              event.preventDefault();
+              const next = (index + (event.key === 'ArrowRight' ? 1 : places.length - 1)) % places.length;
+              tabRefs.current[next]?.focus();
+              onChange({ place: next === 0 ? '' : places[next]!.place });
+            }}
+            className={cn(
+              'group inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+              selected ? 'bg-segment-active text-segment-active-foreground' : 'text-foreground hover:bg-foreground/5',
+              placeResult?.status === 'done' && placeResult.count === 0 && !selected && 'opacity-60'
+            )}
+          >
+            {options.renderPlaceMark?.(entry.place) ?? <Icon aria-hidden className="size-3.5 shrink-0" />}
+            <span className="max-w-48 truncate">{entry.label}</span>
+            <PlaceCount result={placeResult} />
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  // ─── Filters, order, view, summary ─────────────────────────────────────────────────────────────────────────────
+  const familyCounts = result?.familyCounts ?? null;
+  const periodCounts = result?.periodCounts ?? null;
+  const filterButtonClass = (on: boolean) => cn('rounded-full', on && 'bg-segment-active text-segment-active-foreground hover:bg-segment-active/85');
+  const familyLabel = families.length === 1 ? t(FILE_FAMILY_LABELS[families[0]!]) : families.length > 1 ? t('%count% types', { context: 'file-search', replacements: { count: families.length } }) : null;
+  const periodLabel =
+    values.period === 'custom' ? t('Chosen period', { context: 'file-search-period' }) : values.period in PERIOD_LABELS ? t(PERIOD_LABELS[values.period as FileSearchPeriod]) : null;
+  const sortValue: FileSearchSort = (FILE_SEARCH_SORTS as readonly string[]).includes(values.sort) ? (values.sort as FileSearchSort) : 'best';
+  const hitCount = typeof result?.count === 'number' ? result.count : aboveHits.length;
+  const seconds = typeof result?.durationMs === 'number' ? (result.durationMs / 1000).toFixed(1) : null;
+  const filterRow = !showStart && (
+    <div data-slot="file-search-filters" className="flex min-w-0 shrink-0 flex-wrap items-center gap-2">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="secondary" size="sm" className={filterButtonClass(families.length > 0)}>
+            <FileText aria-hidden />
+            {familyLabel ? `${t('Type', { context: 'file-type' })}: ${familyLabel}` : t('Type', { context: 'file-type' })}
+            <ChevronDown aria-hidden className="size-3" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-64">
+          <DropdownMenuLabel>{familyCounts ? t('Type · hits', { context: 'file-search' }) : t('Type', { context: 'file-type' })}</DropdownMenuLabel>
+          {FILE_FAMILIES.filter(family => family !== 'OTHER').map(family => {
+            const count = familyCounts ? (familyCounts[family] ?? 0) : null;
+            return (
+              <DropdownMenuCheckboxItem
+                key={family}
+                checked={families.includes(family)}
+                disabled={count === 0 && !families.includes(family)}
+                onSelect={event => event.preventDefault()}
+                onCheckedChange={() => toggleFamily(family)}
+              >
+                <span className="flex-1">{t(FILE_FAMILY_LABELS[family])}</span>
+                {count !== null && <span className="text-[12px] text-muted-foreground tabular-nums">{count}</span>}
+              </DropdownMenuCheckboxItem>
+            );
+          })}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="secondary" size="sm" className={filterButtonClass(values.period !== '')}>
+            <Calendar aria-hidden />
+            {periodLabel ? `${t('Changed', { context: 'file-date' })}: ${periodLabel}` : t('Changed', { context: 'file-date' })}
+            <ChevronDown aria-hidden className="size-3" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-60">
+          {FILE_SEARCH_PERIODS.map(period => {
+            const count = periodCounts ? (periodCounts[period] ?? 0) : null;
+            return (
+              <DropdownMenuCheckboxItem key={period} checked={values.period === period} disabled={count === 0 && values.period !== period} onCheckedChange={() => choosePeriod(period)}>
+                <span className="flex-1">{t(PERIOD_LABELS[period])}</span>
+                {count !== null && <span className="text-[12px] text-muted-foreground tabular-nums">{count}</span>}
+              </DropdownMenuCheckboxItem>
+            );
+          })}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => choosePeriod('custom')}>
+            <ListFilter aria-hidden />
+            {t('Choose period …', { context: 'file-search-period' })}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {hasFilters && (
+        <Button type="button" variant="ghost" size="sm" onClick={() => onChange({ families: '', period: '', from: '', to: '' })}>
+          <X aria-hidden />
+          {t('Clear filters')}
+        </Button>
+      )}
+      <span className="grow" />
+      <span role="status" aria-live="polite" className="text-[12.5px] whitespace-nowrap text-muted-foreground tabular-nums" data-slot="file-search-summary">
+        {status === 'searching' && aboveHits.length === 0 ? (
+          t('Searching …', { context: 'file-search' })
+        ) : (
+          <>
+            <b className="font-bold text-foreground">{t('{count, plural, one {# hit} other {# hits}}', { count: hitCount, context: 'file-search' })}</b>{' '}
+            {t('in %place%', { context: 'file-search', replacements: { place: placeLabel } })}
+            {seconds !== null ? ` · ${t('%seconds% s', { context: 'file-search', replacements: { seconds } })}` : ''}
+          </>
+        )}
+      </span>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="ghost" size="sm">
+            <ArrowDownUp aria-hidden />
+            {t(SORT_LABELS[sortValue])}
+            <ChevronDown aria-hidden className="size-3" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {FILE_SEARCH_SORTS.map(sort => (
+            <DropdownMenuCheckboxItem key={sort} checked={sort === sortValue} onCheckedChange={() => onChange({ sort: sort === 'best' ? '' : sort })}>
+              {t(SORT_LABELS[sort])}
+            </DropdownMenuCheckboxItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <span className="inline-flex rounded-full bg-tint p-0.5">
+        <Button type="button" variant="ghost" size="icon-sm" rounded="full" aria-label={t('List', { context: 'file-search-view' })} aria-pressed={!isGrid} onClick={() => setViewChoice('list')} className={cn(!isGrid && 'bg-card shadow-sm')}>
+          <List aria-hidden />
+        </Button>
+        <Button type="button" variant="ghost" size="icon-sm" rounded="full" aria-label={t('Grid', { context: 'file-search-view' })} aria-pressed={isGrid} onClick={() => setViewChoice('grid')} className={cn(isGrid && 'bg-card shadow-sm')}>
+          <LayoutGrid aria-hidden />
+        </Button>
+      </span>
+    </div>
+  );
+  const customRange = !showStart && values.period === 'custom' && (
+    <div className="flex flex-wrap items-end gap-2">
+      <FilterDateRange
+        label={t('Changed', { context: 'file-date' })}
+        from={values.from}
+        to={values.to}
+        onFromChange={from => onChange({ from })}
+        onToChange={to => onChange({ to })}
+      />
+    </div>
+  );
+
+  // ─── The start panel (empty field) ─────────────────────────────────────────────────────────────────────────────
+  const quick = (icon: ReactNode, label: string, onSelect: () => void, trailing?: ReactNode) => (
+    <button
+      type="button"
+      onClick={onSelect}
+      className="flex h-9 w-full min-w-0 items-center gap-2.5 rounded-xl px-2.5 text-left text-[13.5px] hover:bg-tint focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      <span className="shrink-0 text-muted-foreground [&_svg]:size-4">{icon}</span>
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {trailing && <span className="shrink-0 pl-3 text-[12px] text-muted-foreground">{trailing}</span>}
+    </button>
+  );
+  const keyRow = (keys: ReactNode, label: string) => (
+    <div className="flex h-9 items-center gap-2.5 px-2.5 text-[13.5px]">
+      <span className="flex w-24 shrink-0 gap-1">{keys}</span>
+      <span className="min-w-0 truncate">{label}</span>
+    </div>
+  );
+  const placeName = (target: FileSearchPlace) => places.find(entry => entry.place === target)?.label ?? '';
+  const sectionTitle = (text: string) => <div className="px-2.5 pt-1 pb-1.5 text-[11px] font-bold tracking-[.12em] text-muted-foreground uppercase">{text}</div>;
+  const startPanel = (
+    <div data-slot="file-search-start" className="surface flex flex-col gap-4 rounded-(--surface-radius,1.5rem) p-4">
+      <div className="grid gap-4 md:grid-cols-[1.25fr_1fr_1fr]">
+        <div className="min-w-0">
+          {sectionTitle(t('Recent searches', { context: 'file-search' }))}
+          {recents.length === 0 ? (
+            <p className="px-2.5 text-[12.5px] text-muted-foreground">{t('Your searches appear here.', { context: 'file-search' })}</p>
+          ) : (
+            recents.map(entry =>
+              quick(
+                <History />,
+                entry.q,
+                () => onChange({ q: entry.q, place: entry.place === places[0]?.place ? '' : entry.place }),
+                entry.count !== null
+                  ? t('in %place% · %count% hits', { context: 'file-search', replacements: { place: placeName(entry.place), count: entry.count } })
+                  : placeName(entry.place)
+              )
+            )
+          )}
+        </div>
+        <div className="min-w-0">
+          {sectionTitle(t('Narrow down', { context: 'file-search' }))}
+          {quick(<ImageIcon />, t('Pictures', { context: 'file-search-quick' }), () => onChange({ families: 'IMAGE' }))}
+          {quick(<FileText />, t('PDF documents', { context: 'file-search-quick' }), () => onChange({ families: 'PDF' }))}
+          {quick(<Calendar />, t('Changed today', { context: 'file-search-quick' }), () => onChange({ period: 'today' }))}
+          {quick(<Calendar />, t('Last 7 days', { context: 'file-search-period' }), () => onChange({ period: 'week' }))}
+        </div>
+        <div className="hidden min-w-0 sm:block">
+          {sectionTitle(t('Keys', { context: 'file-search' }))}
+          {keyRow(
+            <>
+              <Kbd>/</Kbd>
+              <Kbd>⌘K</Kbd>
+            </>,
+            t('Open the search', { context: 'file-search' })
+          )}
+          {keyRow(
+            <>
+              <Kbd>↑</Kbd>
+              <Kbd>↓</Kbd>
+            </>,
+            t('Choose a hit', { context: 'file-search' })
+          )}
+          {keyRow(<Kbd>↵</Kbd>, t('Preview', { context: 'file-search' }))}
+          {keyRow(
+            <>
+              <Kbd>⌘</Kbd>
+              <Kbd>↵</Kbd>
+            </>,
+            t('Show in folder', { context: 'file-search' })
+          )}
+          {keyRow(<Kbd>Tab</Kbd>, t('Search one place wider', { context: 'file-search' }))}
+        </div>
+      </div>
+      {opened.length > 0 && (
+        <>
+          <div className="h-px bg-border" />
+          <div>
+            {sectionTitle(t('Recently opened', { context: 'file-search' }))}
+            <div className="flex gap-1.5 overflow-x-auto pb-1">
+              {opened.map(entry => (
+                <button
+                  key={`${String(entry.areaKey)}:${String(entry.fileId)}`}
+                  type="button"
+                  disabled={!onOpenRecentFile}
+                  onClick={() => onOpenRecentFile?.(entry)}
+                  className="flex w-28 shrink-0 flex-col items-center gap-1.5 rounded-xl p-1.5 text-center hover:bg-tint focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <span className="flex aspect-[4/3] w-full items-center justify-center rounded-[10px] bg-tint">
+                    <FileFamilyIcon family={entry.family} extension={entry.extension} size="md" />
+                  </span>
+                  <span className="line-clamp-2 w-full text-[12px] font-semibold break-words">{entry.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+      <p className="flex items-start gap-2 px-2.5 text-[12.5px] text-muted-foreground">
+        <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+        {t('Every search looks at names, content and meaning. Write as you speak; the place is chosen under the field.', { context: 'file-search' })}
+      </p>
+    </div>
+  );
+
+  // ─── Hits ──────────────────────────────────────────────────────────────────────────────────────────────────────
+  const optionProps = (hit: FileSearchHitView, index: number) => ({
+    id: `${listId}-${index}`,
+    role: 'option' as const,
+    'aria-selected': active === hit,
+    'data-hit-key': fileSearchHitKeyOf(hit),
+    onClick: () => {
+      setActiveIndex(index);
+      if (!isWide()) setSheetOpen(true);
+    },
+    onDoubleClick: () => openHit(hit, 'open'),
+  });
+  const renderRow = (hit: FileSearchHitView, index: number) => (
+    <FileSearchHitRow
+      key={fileSearchHitKeyOf(hit)}
+      {...optionProps(hit, index)}
+      hit={fileSearchHitDataOf(hit)}
+      labels={hitLabels}
+      selected={active === hit}
+      icon={<FileFamilyIcon family={hit.file.family} extension={hit.file.extension} size="md" />}
+      badge={<FileFamilyIcon family={hit.file.family} extension={hit.file.extension} size="xs" />}
+      meta={
+        <>
+          <DateCell value={hit.file.updatedAt ?? hit.file.createdAt ?? null} format="date" />
+          <br />
+          {fileSizeLabelOf(hit.file)}
+        </>
+      }
+      className="cursor-pointer hover:bg-foreground/5"
+    />
+  );
+  const renderTile = (hit: FileSearchHitView, index: number) => (
+    <FileSearchHitTile
+      key={fileSearchHitKeyOf(hit)}
+      {...optionProps(hit, index)}
+      hit={fileSearchHitDataOf(hit)}
+      labels={hitLabels}
+      selected={active === hit}
+      icon={<FileFamilyIcon family={hit.file.family} extension={hit.file.extension} size="preview" />}
+      className="cursor-pointer hover:bg-foreground/5"
+    />
+  );
+  const renderHits = (list: readonly FileSearchHitView[], offset: number) =>
+    isGrid ? (
+      <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 xl:grid-cols-5">{list.map((hit, index) => renderTile(hit, offset + index))}</div>
+    ) : (
+      list.map((hit, index) => renderRow(hit, offset + index))
+    );
+  const skeletons = (
+    <div aria-hidden>
+      {[52, 40].map(width => (
+        <div key={width} className="flex gap-3 p-2.5">
+          <Skeleton className="size-[52px] rounded-xl" />
+          <div className="flex flex-1 flex-col gap-2 pt-1">
+            <Skeleton className="h-3.5" style={{ width: `${width}%` }} />
+            <Skeleton className="h-2.5 w-3/4" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+  const footer = (icon: ReactNode, text: ReactNode, action?: ReactNode, key?: string) => (
+    <div key={key} className="flex items-start gap-2.5 border-t px-2 pt-2.5 pb-0.5 text-[13px] leading-[18px]">
+      <span className="mt-px shrink-0 text-muted-foreground [&_svg]:size-4">{icon}</span>
+      <span className="min-w-0 flex-1 text-muted-foreground">{text}</span>
+      {action}
+    </div>
+  );
+  const unreadable = result?.unreadable ?? null;
+  const unreadableText = (() => {
+    if (!unreadable || unreadable.total <= 0) return null;
+    const pdfs = unreadable.scannedPdfs ?? null;
+    const pictures = unreadable.picturesWithoutDescription ?? null;
+    if (pdfs !== null && pictures !== null)
+      return t('%pdfs% scanned PDFs without text and %pictures% pictures without a description are found by their name only.', {
+        context: 'file-search',
+        replacements: { pdfs, pictures },
+      });
+    return t('{count, plural, one {# file is} other {# files are}} found by name only: the search cannot read their content yet.', { count: unreadable.total, context: 'file-search' });
+  })();
+  const widerWithMore = (() => {
+    const order = places.map(entry => entry.place);
+    for (let index = order.indexOf(place) + 1; index < order.length; index++) {
+      const other = state.places[order[index]!];
+      if (other?.status === 'done' && typeof other.count === 'number' && other.count > hitCount) return { place: order[index]!, count: other.count };
+    }
+    return null;
+  })();
+  const elsewhere = places.filter(entry => entry.place !== place && (state.places[entry.place]?.count ?? 0) > 0);
+  const othersSearching = places.some(entry => entry.place !== place && state.places[entry.place]?.status === 'searching');
+  const belowCutCount = result?.belowCutCount ?? 0;
+  const footers: ReactNode[] = [];
+  if (status !== 'searching' && listed.length > 0) {
+    if (belowCutCount > 0 && values.weaker !== '1')
+      footers.push(
+        footer(
+          <ListFilter />,
+          <b className="font-semibold text-foreground">{t('{count, plural, one {# weaker hit hidden} other {# weaker hits hidden}}', { count: belowCutCount, context: 'file-search' })}</b>,
+          <Button type="button" variant="ghost" size="sm" onClick={() => onChange({ weaker: '1' })}>
+            {t('Show', { context: 'file-search-weaker' })}
+          </Button>,
+          'weaker'
+        )
+      );
+    if (result?.hasMore)
+      footers.push(
+        footer(
+          <List />,
+          t('More hits than shown.', { context: 'file-search' }),
+          <Button type="button" variant="ghost" size="sm" onClick={result.onLoadMore} disabled={result.isLoadingMore === true || !result.onLoadMore} loading={result.isLoadingMore === true}>
+            {t('Load more hits', { context: 'file-search' })}
+          </Button>,
+          'more'
+        )
+      );
+    if (widerWithMore)
+      footers.push(
+        footer(
+          <Layers />,
+          t('{count, plural, one {# hit} other {# hits}} in “%place%”.', { count: widerWithMore.count, context: 'file-search-wider', replacements: { place: placeName(widerWithMore.place) } }),
+          <Button type="button" variant="ghost" size="sm" onClick={() => onChange({ place: widerWithMore.place })}>
+            {t('Search there', { context: 'file-search' })}
+            <Kbd>Tab</Kbd>
+          </Button>,
+          'wider'
+        )
+      );
+  }
+  if (status === 'done' && unreadableText) footers.push(footer(<ScanText />, unreadableText, undefined, 'unreadable'));
+  if (result?.note && (status === 'done' || listed.length > 0))
+    footers.push(
+      footer(
+        options.renderPlaceMark?.(place) ?? <AlertTriangle />,
+        result.note,
+        result.onRetry ? (
+          <Button type="button" variant="ghost" size="sm" onClick={result.onRetry}>
+            <RefreshCw aria-hidden />
+            {t('Try again')}
+          </Button>
+        ) : undefined,
+        'note'
+      )
+    );
+
+  const emptyState = (icon: ReactNode, title: string, text: string, actions?: ReactNode) => (
+    <div className="flex flex-col items-center gap-2 px-4 py-10 text-center" data-slot="file-search-empty">
+      <span className="flex size-12 items-center justify-center rounded-full bg-surface-brand text-surface-brand-foreground [&_svg]:size-5">{icon}</span>
+      <b className="text-[15px]">{title}</b>
+      <p className="max-w-md text-[13px] text-muted-foreground">{text}</p>
+      {actions && <div className="mt-2 flex flex-wrap justify-center gap-2">{actions}</div>}
+    </div>
+  );
+  let body: ReactNode;
+  if (status === 'error' || status === 'unavailable') {
+    body = emptyState(
+      <AlertTriangle />,
+      t('“%place%” could not be searched', { context: 'file-search', replacements: { place: placeLabel } }),
+      result?.note ?? t('The place did not answer. The other places are not affected.', { context: 'file-search' }),
+      result?.onRetry ? (
+        <Button type="button" variant="secondary" size="sm" onClick={result.onRetry}>
+          <RefreshCw aria-hidden />
+          {t('Try again')}
+        </Button>
+      ) : undefined
+    );
+  } else if (listed.length === 0 && status === 'searching') {
+    body = (
+      <>
+        <div className="mx-2 mt-1 mb-1.5 h-[3px] overflow-hidden rounded-full bg-tint-strong" aria-hidden>
+          <i className="block h-full w-2/5 animate-pulse rounded-full bg-brand-emphasis motion-reduce:animate-none" />
+        </div>
+        {skeletons}
+      </>
+    );
+  } else if (listed.length === 0 && request) {
+    if (elsewhere.length > 0 || othersSearching) {
+      body = emptyState(
+        <Folder />,
+        t('Nothing in “%place%” matches “%q%”', { context: 'file-search', replacements: { place: placeLabel, q: request.q } }),
+        elsewhere.length > 0
+          ? t('Names, content and meaning were searched here. Other places have hits.', { context: 'file-search' })
+          : t('Names, content and meaning were searched here. The other places are still searching.', { context: 'file-search' }),
+        elsewhere.map((entry, index) => {
+          const Icon = PLACE_ICONS[entry.place];
+          return (
+            <Button key={entry.place} type="button" variant={index === 0 ? 'cta' : 'secondary'} size="sm" onClick={() => onChange({ place: entry.place })}>
+              {options.renderPlaceMark?.(entry.place) ?? <Icon aria-hidden />}
+              {t('{count, plural, one {# hit} other {# hits}} in “%place%”', { count: state.places[entry.place]?.count ?? 0, context: 'file-search-wider', replacements: { place: entry.label } })}
+            </Button>
+          );
+        })
+      );
+    } else {
+      body = emptyState(
+        <Search />,
+        request.q !== '' ? t('Nothing found for “%q%”', { context: 'file-search', replacements: { q: request.q } }) : t('Nothing found', { context: 'file-search' }),
+        t('Searched names, content and meaning in “%place%”.', { context: 'file-search', replacements: { place: placeLabel } }),
+        <>
+          {options.onAsk && request.q !== '' && (
+            <Button type="button" variant="secondary" size="sm" onClick={ask}>
+              <Sparkles aria-hidden />
+              {options.askLabel ?? t('Ask the assistant', { context: 'file-search' })}
+            </Button>
+          )}
+          {hasFilters && (
+            <Button type="button" variant="secondary" size="sm" onClick={() => onChange({ families: '', period: '', from: '', to: '' })}>
+              <X aria-hidden />
+              {t('Clear filters')}
+            </Button>
+          )}
+        </>
+      );
+    }
+  } else {
+    const namesPhase = status === 'searching' || result?.phase === 'names';
+    body = (
+      <>
+        <div className="flex h-8 shrink-0 items-center gap-2 px-2 text-[11px] font-bold tracking-[.12em] whitespace-nowrap text-muted-foreground uppercase">
+          {namesPhase ? t('In the name', { context: 'file-search' }) : isQuestion ? t('Matches the meaning', { context: 'file-search' }) : t(SORT_LABELS[sortValue])}
+          <span className="tracking-normal text-foreground tabular-nums">{aboveHits.length}</span>
+          {namesPhase && (
+            <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-tint px-2 py-0.5 text-[11.5px] font-semibold tracking-normal normal-case">
+              <Loader2 aria-hidden className="size-3 animate-spin motion-reduce:animate-none" />
+              {t('Content and meaning …', { context: 'file-search' })}
+            </span>
+          )}
+        </div>
+        {namesPhase && (
+          <div className="mx-2 mb-1.5 h-[3px] overflow-hidden rounded-full bg-tint-strong" aria-hidden>
+            <i className="block h-full w-2/5 animate-pulse rounded-full bg-brand-emphasis motion-reduce:animate-none" />
+          </div>
+        )}
+        {renderHits(aboveHits, 0)}
+        {namesPhase && !isGrid && skeletons}
+        {belowHits.length > 0 && (
+          <>
+            <div className="mt-2 flex h-8 items-center gap-2 border-t px-2 text-[11px] font-bold tracking-[.12em] text-muted-foreground uppercase">
+              {t('Weaker hits', { context: 'file-search' })}
+              <span className="tracking-normal text-foreground tabular-nums">{belowHits.length}</span>
+              <span className="grow" />
+              <Button type="button" variant="ghost" size="xs" onClick={() => onChange({ weaker: '' })} className="tracking-normal normal-case">
+                {t('Hide', { context: 'file-search-weaker' })}
+              </Button>
+            </div>
+            {renderHits(belowHits, aboveHits.length)}
+          </>
+        )}
+      </>
+    );
+  }
+
+  // ─── Preview ───────────────────────────────────────────────────────────────────────────────────────────────────
+  const previewOf = (hit: FileSearchHitView) => {
+    const passages = fileSearchPassagesOf(hit);
+    const reason = fileSearchReasonOf(hit);
+    const picture = hit.file.previewUrl ?? hit.file.tileUrl ?? hit.file.thumbnailUrl ?? null;
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-3" data-slot="file-search-preview" data-hit-key={fileSearchHitKeyOf(hit)}>
+        <div className="relative flex h-48 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-tint lg:h-58">
+          {picture ? (
+            <img src={picture} alt={t('Preview of %name%', { replacements: { name: hit.file.name } })} className={cn('size-full', isFileSearchPicture(hit.file) ? 'object-contain' : 'object-cover object-top')} />
+          ) : hit.file.previewExcerpt ? (
+            <pre className="size-full overflow-hidden bg-surface-warm p-3 font-mono text-[11.5px] leading-[19px] whitespace-pre-wrap">{hit.file.previewExcerpt}</pre>
+          ) : (
+            <FileFamilyIcon family={hit.file.family} extension={hit.file.extension} size="lg" />
+          )}
+        </div>
+        <h3 className="text-[15px] leading-[21px] font-bold break-words">{hit.file.name}</h3>
+        <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium text-muted-foreground">
+          <Folder aria-hidden className="size-3.5 shrink-0" />
+          <FileSearchPlacePath parts={placeTrail(hit)} />
+        </span>
+        {passages.length > 0 && (
+          <div className={cn('flex shrink-0 flex-col gap-1.5 rounded-2xl p-3 text-[12.5px]', reason.kind === 'meaning' ? 'bg-surface-brand' : 'bg-surface-highlight')}>
+            <span className="flex items-center gap-1.5 font-bold">
+              {reason.kind === 'meaning' ? <Sparkles aria-hidden className="size-3.5" /> : <FileText aria-hidden className="size-3.5" />}
+              {t('{count, plural, one {# match in this file} other {# matches in this file}}', { count: passages.length, context: 'file-search' })}
+            </span>
+            <ul className="flex flex-col gap-0.5">
+              {passages.map((passage, index) => {
+                const where = locationLabel(fileSearchLocationOf(passage));
+                return (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: the matches of one file never reorder
+                  <li key={index}>
+                    <button
+                      type="button"
+                      onClick={() => openAt(hit, passage)}
+                      className="flex w-full items-baseline gap-2.5 rounded-lg px-2 py-1 text-left hover:bg-tint focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                      <b className="w-16 shrink-0 font-bold tabular-nums">{where ?? t('Match', { context: 'file-search' })}</b>
+                      <span className="line-clamp-2 min-w-0 text-muted-foreground">
+                        <FileSearchMarkedText text={passage.passage} ranges={passage.highlights} meaningText={index === 0 ? hit.meaningMatchText : null} />
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+        <p className="text-[12px] leading-[18px] text-muted-foreground">
+          {[
+            t(FILE_FAMILY_LABELS[hit.file.family]),
+            fileSizeLabelOf(hit.file),
+            hit.file.uploadedBy ? t('by %name%', { context: 'file-search', replacements: { name: hit.file.uploadedBy } }) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+          {(hit.file.updatedAt ?? hit.file.createdAt) && (
+            <>
+              {' · '}
+              <DateCell value={hit.file.updatedAt ?? hit.file.createdAt ?? null} />
+            </>
+          )}
+        </p>
+        <div className="mt-auto flex shrink-0 flex-wrap items-center gap-2">
+          <Button type="button" variant="ink" size="sm" onClick={() => openHit(hit, 'open')}>
+            <Eye aria-hidden />
+            {t('Open')}
+            <span className="hidden lg:inline-flex">
+              <Kbd>↵</Kbd>
+            </span>
+          </Button>
+          <Button type="button" variant="secondary" size="sm" onClick={() => openHit(hit, 'folder')}>
+            <FolderOpen aria-hidden />
+            {t('Show in folder', { context: 'file-search' })}
+            <span className="hidden lg:inline-flex">
+              <Kbd>⌘↵</Kbd>
+            </span>
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
+  const askBanner = isQuestion && request && (
+    <div className="mx-0.5 mb-2 flex shrink-0 flex-wrap items-center gap-3 rounded-2xl bg-card px-3 py-2.5 shadow-sm ring-2 ring-brand-emphasis" data-slot="file-search-ask">
+      <Sparkles aria-hidden className="size-5 shrink-0 text-brand-ink" />
+      <span className="min-w-0 flex-1 text-[13px] text-muted-foreground">
+        <b className="block text-[14px] text-foreground">{t('This is a question. Ask the assistant?', { context: 'file-search' })}</b>
+        {t('It reads the best hits and answers with them as sources.', { context: 'file-search' })}
+      </span>
+      <Button type="button" variant="cta" size="sm" onClick={ask}>
+        {options.askLabel ?? t('Ask the assistant', { context: 'file-search' })}
+        <Kbd>⌘↵</Kbd>
+      </Button>
+    </div>
+  );
+  const correction = result?.didYouMean && request && result.didYouMean.trim() !== '' && result.didYouMean !== request.q && (
+    <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-x-2 text-[13.5px]" data-slot="file-search-correction">
+      <Sparkles aria-hidden className="size-4 text-brand-ink" />
+      <span className="text-muted-foreground">{t('Did you mean', { context: 'file-search' })}</span>
+      <button
+        type="button"
+        onClick={() => onChange({ q: result.didYouMean ?? '' })}
+        className="font-semibold text-brand-ink underline underline-offset-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        {result.didYouMean}
+      </button>
+      <span className="text-muted-foreground">?</span>
+    </div>
+  );
+
+  return (
+    <div data-slot="file-search" className="flex min-w-0 flex-col gap-3">
+      {field}
+      {showStart ? (
+        startPanel
+      ) : (
+        <>
+          {placeTabs}
+          {correction}
+          {filterRow}
+          {customRange}
+          <div className="flex min-w-0 gap-4">
+            <div className="surface flex min-w-0 flex-1 flex-col rounded-(--surface-radius,1.5rem) p-2.5" data-slot="file-search-results" data-view={isGrid ? 'grid' : 'list'}>
+              {askBanner}
+              <div
+                ref={listRef}
+                id={listId}
+                role="listbox"
+                tabIndex={listed.length > 0 ? 0 : -1}
+                aria-label={t('Hits in %place%', { context: 'file-search', replacements: { place: placeLabel } })}
+                aria-activedescendant={activeId}
+                aria-busy={status === 'searching'}
+                onKeyDown={event => runKey(event, false)}
+                className="flex min-w-0 flex-col rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                {body}
+              </div>
+              {footers}
+            </div>
+            {active && <aside className="surface hidden w-[400px] shrink-0 flex-col rounded-(--surface-radius,1.5rem) p-4 lg:flex" aria-label={t('Preview', { context: 'file-search' })}>{previewOf(active)}</aside>}
+          </div>
+          <Sheet open={sheetOpen && active !== null} onOpenChange={setSheetOpen}>
+            <SheetContent side="bottom" className="max-h-[85vh] rounded-t-[26px] p-4 pt-6 lg:hidden">
+              <SheetTitle className="sr-only">{t('Preview', { context: 'file-search' })}</SheetTitle>
+              {active && previewOf(active)}
+            </SheetContent>
+          </Sheet>
+        </>
+      )}
+    </div>
+  );
+};

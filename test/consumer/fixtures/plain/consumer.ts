@@ -126,6 +126,7 @@ export const screenComponents = [WorkersOverviewScreen, LocalesScreen];
 import { resolveCrumbs, resolveDocumentTitle, type NavigationItem, type ResolvedCrumb } from '@mgamadeus/ddd-admin-ui/logic';
 import { AccountMenu, AppShell, LanguageMenu, ShellBreadcrumbs, type AppShellProps, type UseEntityLabel } from '@mgamadeus/ddd-admin-ui/shell';
 import { ShaderBackground, type ShaderBackgroundProps } from '@mgamadeus/ddd-admin-ui/shell-background';
+import { FileSearchHitRow, FileSearchHitTile, type FileSearchHitData } from '@mgamadeus/ddd-admin-ui/search-hit';
 import type { UsePathname } from '@mgamadeus/ddd-admin-ui/provider';
 
 export const navigation: NavigationItem<'item'>[] = [
@@ -144,6 +145,9 @@ export const crumbs: ResolvedCrumb<'item'>[] = resolveCrumbs('/items/4/details',
 export const documentTitle: string | null = resolveDocumentTitle('/items/4', navigation, { appName: 'Admin' });
 export const usePathname: UsePathname = () => '/items';
 export const backgroundProps: ShaderBackgroundProps = { tint: { primary: [10, 20, 30] }, idleAfterMs: 30_000 };
+// one hit of a file search, outside the file manager (plain props, no provider needed)
+export const searchHit: FileSearchHitData = { name: 'notes.md', placePath: ['Team', 'notes'], rankClass: 'MEANING', passage: 'the first prize', passageHighlights: [{ start: 4, length: 5 }], line: 4 };
+export const searchHitBlocks = [FileSearchHitRow, FileSearchHitTile];
 export const shellComponents = [AppShell, ShellBreadcrumbs, AccountMenu, LanguageMenu, ShaderBackground];
 
 export const issuesApi: IssuesApi = createStaticIssuesApi({});

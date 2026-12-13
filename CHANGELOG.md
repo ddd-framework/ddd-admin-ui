@@ -3,6 +3,50 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Added
+
+- **The file search** (`./files`, boards SU-A1 … SU-R1): `FileManagerProps.search` (`FileSearchOptions`) opens
+  `FileSearch`: one field that always looks at names, content and meaning (no Here / Everywhere switch, no "in
+  content" switch; `/` or ⌘/Ctrl+K), the place as tabs with counts (the open folder with its subfolders → the area →
+  all areas → connected drives; Tab widens one step), one list best first with the reason (Name · Content with page /
+  slide / sheet / line · Meaning), the place as a path and the marked words (yellow literal, turquoise meaning),
+  weaker hits folded below the cut ("N weaker hits hidden", Show), the grid by itself when most hits are pictures, a
+  preview column (a sheet on a phone) with every match of the file, filters as buttons with counts (type; today, 7
+  days, 30 days, this year, "Choose period"), "Did you mean", recognised filters as chips, an assistant banner for a
+  question (`onAsk`), honest states (names first while content and meaning come, nothing here but elsewhere, really
+  nothing, files not yet searchable, a failing drive with Try again) and a start panel while the field is empty
+  (recent searches and recently opened files in local storage, quick filters, keys). Listbox / option semantics with
+  the field as combobox, the count in a live region, no interactive element inside a hit. The host's
+  `useFileSearch(request)` answers `FileSearchState` built on the drive's search answer (`rankClass`,
+  `nameHighlights`, `passage`, `passageHighlights`, `page`, `pageKind`, `line`, `belowCutCount`, `scope`, and the
+  reserved `facets`, `didYouMean`, `recognizedFilters`, `furtherMatches`, `meaningMatchText`, `unreadableFileCount`);
+  every field past `status` and `hits` is optional and its counter, chip or line stays hidden while it is null. Pure
+  helpers: `fileSearchRequestOf`, `fileSearchPlacesOf`, `widenFileSearchPlace`, `stableFileSearchOrderOf`,
+  `isFileSearchGridPreferred`, `fileSearchKeyActionOf`, `moveFileSearchActive`, the local storage readers and writers,
+  `fileSearchHitDataOf`, `FILE_SEARCH_PLACE_SCOPE_KINDS` / `fileSearchPlaceOfScopeKind`.
+- **`./search-hit`, a new entry**: one hit of a file search as a presentational block, `FileSearchHitRow` (thumbnail,
+  marked name, reason with its place in the file, place path, marked passage) and `FileSearchHitTile` (pictures),
+  with `FileSearchMarkedText`, `FileSearchReasonMark`, `FileSearchPlacePath`, `DEFAULT_FILE_SEARCH_HIT_LABELS` and
+  the pure `fileSearchReasonOf`, `fileSearchLocationOf`, `fileSearchTextSegmentsOf`, `FILE_SEARCH_RANK_CLASSES`.
+  Plain props (`FileSearchHitData`), texts as `labels`, no store, router, provider or other entry: a chat widget or a
+  canvas draws search hits like the file manager. `./files` draws its hits with it.
+- `FileListToolbarSearch.onFocus` (optional): the toolbar field reports its focus (the file search opens on it).
+- Token manifest: `bg-brand/30` (the turquoise mark of a match by meaning) is listed under `brand`.
+
+### Host / operator
+
+- **The file search, opt-in, nothing breaks:** without `search` the manager behaves as before (`areaSearch`, Here /
+  Everywhere). To adopt it pass `search={{ useFileSearch, connectedDrives }}` with a stable hook that maps the
+  drive's search answer to `FileSearchState` (`@mgamadeus/ddd-clouddrive`'s screen hook is the reference place for
+  that mapping). With `search`, `areaSearch` is ignored: it is **deprecated** and stays working for hosts without
+  `search`. New URL keys `speriod`, `ssort`, `sweaker` beside `sq`, `sscope`, `sfamily`, `sfrom`, `sto` (renamable
+  with `urlKeys`); a host page using those names for its own state collides with them. Recent searches and recently
+  opened files are kept in local storage under `ddd-admin-ui.file-search.*` (`storageKey`; `null` keeps none).
+- **`./search-hit`:** new entry, no peer change; a host that draws hits outside the manager maps its hits to
+  `FileSearchHitData` and passes translated `labels`.
+
 ## 0.20.0 (2026-12-13)
 
 ### Changed

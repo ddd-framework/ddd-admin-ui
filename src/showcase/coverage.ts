@@ -153,6 +153,7 @@ export const SHOWCASE_COVERAGE: Readonly<Record<string, ShowcaseEntryCoverage>> 
       FolderNameDialog: DRAWN_BY('FileManager (new folder, rename)'),
       FolderTree: DRAWN_BY('FileManager'),
       FileAreaSearchResults: DRAWN_BY('FileManager with areaSearch while words or a filter are set'),
+      FileSearch: DRAWN_BY('FileManager with search while its field is focused or holds words'),
       LinkTargetsDialog: DRAWN_BY('FileManager (edit links)'),
       MoveAcrossAreasDialog: DRAWN_BY('FileManager (move into another area)'),
       MoveDialog: DRAWN_BY('FileManager (move)'),
@@ -238,6 +239,16 @@ export const SHOWCASE_COVERAGE: Readonly<Record<string, ShowcaseEntryCoverage>> 
   'shell-background': {
     shown: ['ShaderBackground'],
     notShown: {},
+  },
+  'search-hit': {
+    shown: [],
+    notShown: {
+      FileSearchHitRow: DRAWN_BY('FileSearch (FileManager with search) for every hit of the list'),
+      FileSearchHitTile: DRAWN_BY('FileSearch (FileManager with search) for every hit of the grid'),
+      FileSearchMarkedText: DRAWN_BY('FileSearchHitRow, FileSearchHitTile and the preview of FileSearch'),
+      FileSearchPlacePath: DRAWN_BY('FileSearchHitRow and the preview of FileSearch'),
+      FileSearchReasonMark: DRAWN_BY('FileSearchHitRow'),
+    },
   },
   provider: {
     shown: [],

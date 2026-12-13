@@ -268,6 +268,8 @@ export function checkPackage(packageDirectory, options = {}) {
       shell: ['logic', 'i18n', 'primitives'],
       // the animated background: no other entry (a host that does not import it pays nothing)
       'shell-background': [],
+      // one hit of a file search (row, tile, marks, reason): no other entry, so a chat widget or a canvas draws it alone
+      'search-hit': [],
       // the development page: every block entry, never an entry with an optional peer (./next, ./notify-sonner)
       showcase: [
         'logic', 'i18n', 'primitives', 'list', 'page', 'form', 'translations', 'media', 'glass', 'data', 'workers', 'issues',
@@ -284,7 +286,7 @@ export function checkPackage(packageDirectory, options = {}) {
       // the adapters of the agents package's Agent.UI: navigation model, navigation guard, pathname; never the agents package
       'agent-ui': ['logic', 'i18n', 'primitives'],
       // the generic file manager (tree, list, drawer, dialogs) on the host's adapter
-      files: ['logic', 'i18n', 'primitives', 'list', 'page', 'form'],
+      files: ['logic', 'i18n', 'primitives', 'list', 'page', 'form', 'search-hit'],
       data: ['logic', 'i18n', 'primitives'],
       markdown: ['logic', 'i18n', 'primitives'],
       // the design studio's components map: blocks only

@@ -1,0 +1,186 @@
+// The file search of ./files (server render): FileManager with `search` opens it from the URL (no Here / Everywhere
+// switch, no content switch), the place tabs with their counts, one list best first with reason marks and marked words
+// (literal and by meaning), the weaker hits folded, the preview beside the list; the grid when most hits are pictures;
+// the states (names first, nothing here but elsewhere, really nothing with unreadable files, a failing drive); what a
+// missing stage-2 field hides (counters, chips, the correction, the thumbnail); the listbox semantics; foreign text as
+// text.
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createStaticFileManagerAdapter, FileManager, FileSearch, fileSearchRequestOf, EMPTY_FILE_SEARCH_VALUES } from '@mgamadeus/ddd-admin-ui/files';
+import { AdminUiProvider } from '@mgamadeus/ddd-admin-ui/provider';
+import { FileSearchHitRow, FileSearchHitTile } from '@mgamadeus/ddd-admin-ui/search-hit';
+import { showcaseFilesData } from '@mgamadeus/ddd-admin-ui/showcase';
+
+const render = element => renderToStaticMarkup(h(AdminUiProvider, null, element));
+const file = (id, name, family, extra = {}) => ({ id, areaKey: 'team', folderId: null, name, extension: name.split('.').pop(), family, sizeBytes: 1400000, scanStatus: 'CLEAN', updatedAt: '2026-12-13 10:58:00', ...extra });
+const hit = (id, name, family, extra = {}, fileExtra = {}) => ({
+  file: file(id, name, family, fileExtra),
+  areaKey: 'team',
+  areaName: 'Team',
+  folderNames: ['cards', 'assets'],
+  folderParam: '/cards/assets',
+  ...extra,
+});
+const docHits = [
+  hit(1, 'campaign-notes.md', 'TEXT', { rankClass: 'PHRASE', passage: 'Main prize of the spring campaign: a gravel bike', passageHighlights: [{ start: 0, length: 10 }], line: 4 }),
+  hit(2, 'performance.pptx', 'PRESENTATION', { rankClass: 'ALL_WORDS', passage: 'Prizes at a glance', passageHighlights: [{ start: 0, length: 6 }], page: 7, pageKind: 'SLIDE' }),
+  hit(3, 'Prices-spring-2027.xlsx', 'SPREADSHEET', { rankClass: 'NAME_PREFIX', nameHighlights: [{ start: 7, length: 6 }] }),
+  hit(4, 'terms.md', 'TEXT', { rankClass: 'MEANING', passage: 'the first prize is drawn on 5 June', meaningMatchText: 'the first prize is drawn', furtherMatches: [{ passage: 'handed over on 5 June', line: 19 }] }),
+];
+const places = [
+  { place: 'folder', label: 'assets' },
+  { place: 'area', label: 'Team' },
+  { place: 'all', label: 'All areas' },
+  { place: 'drives', label: 'Connected drives' },
+];
+const context = { places: places.map(entry => entry.place), areaKey: 'team', folderId: 9 };
+const searchProps = (values, state, options = {}) => ({
+  options: { useFileSearch: () => state, connectedDrives: true, ...options },
+  values: { ...EMPTY_FILE_SEARCH_VALUES, ...values },
+  onChange: () => {},
+  request: fileSearchRequestOf({ ...EMPTY_FILE_SEARCH_VALUES, ...values }, context),
+  state,
+  places,
+  onOpenHit: () => {},
+  onClose: () => {},
+  placeholder: 'Search in “assets”',
+});
+const done = (hits, extra = {}) => ({ status: 'done', phase: 'complete', hits, ...extra });
+/** The inner markup of every option (`<div role="option">` up to its own closing tag). */
+const options = html => {
+  const found = [];
+  for (const start of html.matchAll(/<div[^>]*role="option"[^>]*>/g)) {
+    let depth = 1;
+    const tags = /<\/?div\b[^>]*>/g;
+    tags.lastIndex = start.index + start[0].length;
+    let end = html.length;
+    for (let tag = tags.exec(html); tag; tag = tags.exec(html)) {
+      depth += tag[0].startsWith('</') ? -1 : 1;
+      if (depth === 0) {
+        end = tag.index;
+        break;
+      }
+    }
+    found.push(html.slice(start.index + start[0].length, end));
+  }
+  return found;
+};
+const checks = [];
+
+// ─── FileManager with `search`, opened by the URL ───────────────────────────────────────────────────────────────────
+const adapter = createStaticFileManagerAdapter(showcaseFilesData);
+const urlAdapter = values => ({ get: key => values[key] ?? null, replace: () => {} });
+const managerState = { places: { area: done(docHits, { count: 4, belowCutCount: 9 }), all: done([], { count: 11 }) } };
+const manager = render(
+  h(FileManager, {
+    adapter,
+    areas: [{ key: 'team', name: 'Team' }, { key: 'web', name: 'Web' }],
+    variant: 'embedded',
+    search: { useFileSearch: () => managerState },
+    areaSearch: { useAreaSearch: () => ({ groups: [] }), scopes: [{ key: 'all', label: 'Everywhere' }] },
+    urlStateAdapter: urlAdapter({ sq: 'spring prize' }),
+  })
+);
+checks.push(['search: the manager draws the file search from the URL', manager.includes('data-slot="file-search"') && manager.includes('value="spring prize"')]);
+checks.push(['search: no Here / Everywhere switch and no content switch beside it', !manager.includes('Also search in the file content') && !manager.includes('>Everywhere<')]);
+checks.push(['search: the place tabs of the manager (area, all areas)', manager.includes('data-place="area"') && manager.includes('data-place="all"') && !manager.includes('data-place="folder"')]);
+const managerResting = render(h(FileManager, { adapter, areas: [{ key: 'team', name: 'Team' }], variant: 'embedded', search: { useFileSearch: () => managerState } }));
+checks.push(['search: at rest the manager shows its list and a resting field', !managerResting.includes('data-slot="file-search"') && managerResting.includes('name, content or meaning')]);
+
+// ─── One list, best first ───────────────────────────────────────────────────────────────────────────────────────────
+const state = {
+  places: {
+    folder: done(docHits, { count: 4, belowCutCount: 9, durationMs: 800, familyCounts: { TEXT: 2, PRESENTATION: 1, SPREADSHEET: 1 } }),
+    area: done([], { count: 18 }),
+    all: { status: 'searching', hits: [] },
+    drives: { status: 'error', hits: [], note: 'The drive does not answer.' },
+  },
+};
+const list = render(h(FileSearch, searchProps({ q: 'spring prize' }, state)));
+checks.push(['search: a combobox field over a listbox of options', list.includes('role="combobox"') && list.includes('role="listbox"') && (list.match(/role="option"/g) ?? []).length === 4]);
+checks.push(['search: the place tabs with counts, a spinner and a warning', list.includes('role="tablist"') && list.includes('>18<') && list.includes('animate-spin') && list.includes('The drive does not answer.')]);
+checks.push(['search: the result count is announced', /role="status" aria-live="polite"[^>]*>[\s\S]*?4 hits/.test(list)]);
+checks.push(['search: reason marks name, content with its place, meaning', list.includes('data-reason="name"') && list.includes('Content · Slide 7') && list.includes('Content · Line 4') && list.includes('data-reason="meaning"')]);
+checks.push(['search: literal marks yellow, meaning marks turquoise', list.includes('data-mark="literal"') && list.includes('data-mark="meaning"') && list.includes('bg-surface-highlight') && list.includes('bg-brand/30')]);
+checks.push(['search: the place of a hit as a path', list.includes('>Team<') && list.includes('>assets<')]);
+checks.push(['search: weaker hits are folded with a count and Show', list.includes('9 weaker hits hidden') && list.includes('>Show<')]);
+checks.push(['search: the wider place with more hits is offered', list.includes('18 hits in “Team”')]);
+checks.push(['search: the preview with its matches and actions', list.includes('data-slot="file-search-preview"') && list.includes('1 match in this file') && list.includes('Show in folder')]);
+checks.push(['search: filters are buttons, not an open form', list.includes('data-slot="file-search-filters"') && !list.includes('type="date"')]);
+checks.push(['search: the summary names the place and the time', list.includes('in assets') && list.includes('0.8 s')]);
+checks.push([
+  'search: no nested interactive element in a hit',
+  options(list).length === 4 && options(list).every(inner => !/<(button|a|input|select|textarea)\b/.test(inner) && !/tabindex="0"/.test(inner)),
+]);
+const meaningPreview = render(h(FileSearch, searchProps({ q: 'spring prize' }, { places: { folder: done([docHits[3]], { count: 1 }) } })));
+checks.push(['search: a meaning hit lists its further matches, each jumpable', meaningPreview.includes('2 matches in this file') && meaningPreview.includes('Line 19')]);
+
+// ─── Pictures, names first, states ──────────────────────────────────────────────────────────────────────────────────
+const eyes = [1, 2, 3, 4].map(id => hit(id, `body-eye-${id}.png`, 'IMAGE', { rankClass: 'MEANING', meaningMatchText: 'eye' }, { thumbnailUrl: `/thumb/${id}.webp` }));
+const grid = render(h(FileSearch, searchProps({ q: 'auge' }, { places: { folder: done([...eyes, docHits[0]], { count: 5 }) } })));
+checks.push(['search: most hits pictures: the grid by itself', grid.includes('data-view="grid"') && grid.includes('src="/thumb/1.webp"')]);
+checks.push(['search: the caption word marked by meaning in the name', /data-mark="meaning"[^>]*>eye</.test(grid)]);
+const names = render(h(FileSearch, searchProps({ q: 'cards' }, { places: { folder: { status: 'searching', phase: 'names', hits: [docHits[2]] } } })));
+checks.push(['search: name hits first, content and meaning still coming', names.includes('In the name') && names.includes('Content and meaning') && names.includes('aria-busy="true"')]);
+const elsewhere = render(h(FileSearch, searchProps({ q: 'invoice' }, { places: { folder: done([], { count: 0 }), area: done([], { count: 6 }), all: done([], { count: 11 }), drives: done([], { count: 23 }) } })));
+checks.push(['search: nothing here but elsewhere, with the places that have hits', elsewhere.includes('Nothing in “assets” matches “invoice”') && elsewhere.includes('6 hits in “Team”') && elsewhere.includes('23 hits in “Connected drives”')]);
+const nothing = render(
+  h(
+    FileSearch,
+    searchProps(
+      { q: 'quantum physics', families: 'PDF' },
+      { places: { folder: done([], { count: 0, unreadable: { total: 44, scannedPdfs: 3, picturesWithoutDescription: 41 } }), area: done([], { count: 0 }), all: done([], { count: 0 }), drives: done([], { count: 0 }) } },
+      { onAsk: () => {} }
+    )
+  )
+);
+checks.push(['search: really nothing, with clear filters and the assistant', nothing.includes('Nothing found for “quantum physics”') && nothing.includes('Clear filters') && nothing.includes('Ask the assistant')]);
+checks.push(['search: files the search cannot read yet are named', nothing.includes('3 scanned PDFs without text and 41 pictures without a description')]);
+const driveDown = render(h(FileSearch, searchProps({ q: 'plan', place: 'drives' }, { places: { drives: { status: 'error', hits: [], note: 'The drive does not answer.', onRetry: () => {} } } })));
+checks.push(['search: a failing drive names itself and offers a retry', driveDown.includes('could not be searched') && driveDown.includes('Try again')]);
+
+// ─── Understanding the words; a question ────────────────────────────────────────────────────────────────────────────
+const understood = render(
+  h(
+    FileSearch,
+    searchProps(
+      { q: 'lernkraten' },
+      { places: { folder: done([docHits[2]], { count: 1, didYouMean: 'lernkarten', recognizedFilters: [{ filterName: 'kinds', value: 'PDF', queryText: 'pdf', label: 'Type: PDF' }] }) } }
+    ),
+    ...[]
+  )
+);
+checks.push(['search: did you mean', understood.includes('data-slot="file-search-correction"') && understood.includes('lernkarten')]);
+checks.push(['search: recognised filters as chips in the field', understood.includes('Type: PDF')]);
+const question = render(h(FileSearch, searchProps({ q: 'What can I win in spring?' }, { places: { folder: done(docHits, { count: 4 }) } }, { onAsk: () => {} })));
+checks.push(['search: a question offers the assistant', question.includes('data-slot="file-search-ask"') && question.includes('Matches the meaning')]);
+const questionWithoutAssistant = render(h(FileSearch, searchProps({ q: 'What can I win in spring?' }, { places: { folder: done(docHits, { count: 4 }) } })));
+checks.push(['search: no assistant, no banner', !questionWithoutAssistant.includes('data-slot="file-search-ask"')]);
+
+// ─── Stage-2 fields missing: nothing breaks, nothing is invented ────────────────────────────────────────────────────
+const bare = render(h(FileSearch, searchProps({ q: 'spring' }, { places: { folder: done(docHits.map(entry => ({ ...entry, rankClass: null, matchedBy: 'WORDS' }))) } })));
+checks.push(['search: without counts no counter, the list still shows', (bare.match(/role="option"/g) ?? []).length === 4 && !bare.includes('weaker hits hidden') && !/tabular-nums group-aria-selected/.test(bare)]);
+checks.push(['search: without suggestion and recognised filters no line, no chip', !bare.includes('file-search-correction') && !bare.includes('Type: PDF')]);
+checks.push(['search: without a picture the family icon', !bare.includes('<img')]);
+checks.push(['search: without type counts the type button has no counters', bare.includes('data-slot="file-search-filters"')]);
+
+// ─── The start panel, foreign text ──────────────────────────────────────────────────────────────────────────────────
+const start = render(h(FileSearch, { ...searchProps({}, { places: {} }), request: null }));
+checks.push(['search: the start panel while the field is empty', start.includes('data-slot="file-search-start"') && start.includes('Recent searches') && start.includes('Pictures') && start.includes('Show in folder') && !start.includes('role="listbox"')]);
+const hostile = render(h(FileSearch, searchProps({ q: 'x' }, { places: { folder: done([hit(9, '<img src=x onerror=alert(1)>.txt', 'TEXT', { passage: '<script>alert(1)</script>', passageHighlights: [{ start: 1, length: 6 }] })]) } })));
+checks.push(['search: names and passages are text, never markup', !hostile.includes('<script>') && !hostile.includes('<img src=x') && hostile.includes('&lt;img src=x') && hostile.includes('&lt;')]);
+
+// ─── ./search-hit alone: plain props, no provider, own labels ───────────────────────────────────────────────────────
+const plainHit = { name: 'Lernkarten.pdf', placePath: ['Team', 'cards'], rankClass: 'ALL_WORDS', nameHighlights: [{ start: 0, length: 10 }], passage: 'the eye · das Auge', passageHighlights: [{ start: 13, length: 4 }], page: 3, thumbnailUrl: '/p/1.webp' };
+const alone = renderToStaticMarkup(h(FileSearchHitRow, { hit: plainHit, role: 'option', 'aria-selected': true, labels: { name: 'Name', content: 'Inhalt', meaning: 'Bedeutung', location: location => `S. ${location.number}` } }));
+checks.push(['search-hit: the row renders without a provider, with the host labels', alone.includes('Inhalt · S. 3') && alone.includes('data-mark="literal"') && alone.includes('role="option"') && alone.includes('>cards<')]);
+checks.push(['search-hit: no interactive element inside the row', !/<(button|a|input)\b/.test(alone)]);
+const aloneTile = renderToStaticMarkup(h(FileSearchHitTile, { hit: { ...plainHit, isPicture: true } }));
+checks.push(['search-hit: the tile shows the picture and the marked name', aloneTile.includes('src="/p/1.webp"') && aloneTile.includes('data-mark="literal"')]);
+
+let failed = false;
+for (const [label, passed] of checks) {
+  console.log(`${passed ? 'ok     ' : 'FAILED '} ${label}`);
+  if (!passed) failed = true;
+}
+if (failed) process.exit(1);
