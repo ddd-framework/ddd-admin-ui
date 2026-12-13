@@ -21,7 +21,7 @@ import { FileOriginMark } from './FileOriginMark.tsx';
 import { FILE_TILE_SELECTED_CLASS } from './FolderCard.tsx';
 import type { FileLinkKind } from './fileManagerAdapter.ts';
 import { FILE_NEWEST_VERSION_STATE, FILE_SCAN_STATUS } from './fileStatus.ts';
-import { FILE_FAMILY_LABELS, type FileView, fileSizeLabelOf, fileTileSizesOf, fileTileSrcSetOf, fileTileUrlOf, isPageThumbnail, newestVersionStateOf, personWithOnBehalfOf } from './fileView.ts';
+import { FILE_FAMILY_LABELS, type FileView, fileSizeLabelOf, fileTileSizesOf, fileTileExcerptOf, fileTileSrcSetOf, fileTileUrlOf, isPageThumbnail, newestVersionStateOf, personWithOnBehalfOf } from './fileView.ts';
 import { useQueuedImage } from './useQueuedImage.tsx';
 
 export interface FileCardSelection {
@@ -72,7 +72,22 @@ export interface FileCardProps {
 const outsideControls = (event: MouseEvent<HTMLElement>) => !(event.target instanceof Element && event.target.closest(INTERACTIVE_SELECTOR));
 
 /**
- * The thumbnail or the family icon (`iconSize`: the tile's 56 px). The picture waits for a slot of the grid's queue
+ * The first lines of a text, code, CSV or Markdown file ({@link FileView.previewExcerpt}) on a tile without a picture:
+ * a text node in a monospace `<pre>`, clipped by the tile; never markup, never Markdown.
+ */
+const FileExcerptTile = ({ excerpt }: { excerpt: string }) => (
+  <pre
+    data-slot="file-tile-excerpt"
+    aria-hidden="true"
+    className="size-full overflow-hidden px-3 pt-3 pb-9 text-left font-mono text-[10.5px] leading-[14px] whitespace-pre text-muted-foreground"
+  >
+    {excerpt}
+  </pre>
+);
+
+/**
+ * The thumbnail, the first lines of a text file ({@link FileView.previewExcerpt}) or the family icon (`iconSize`: the
+ * tile's 56 px). The picture waits for a slot of the grid's queue
  * once it comes near the viewport and retries a failed load (`useQueuedImage`); after the last retry the icon. With
  * several sizes of the picture ({@link FileView.tileSources}) the `<img>` carries `srcset` and `sizes` for the tile as
  * the placeholder measured it, so the browser loads the smallest size that covers it at the screen's pixel density.
@@ -92,7 +107,11 @@ const FilePreviewTile = ({ file, iconSize = 'lg' }: { file: FileView; iconSize?:
     [placeholderRef]
   );
   if (file.isFolder) return <FileFamilyIcon family="FOLDER" size={iconSize} />;
-  if (!tileUrl || image.phase === 'failed') return <FileFamilyIcon family={file.family} extension={file.extension} size={iconSize} />;
+  if (!tileUrl) {
+    const excerpt = fileTileExcerptOf(file);
+    return excerpt !== null ? <FileExcerptTile excerpt={excerpt} /> : <FileFamilyIcon family={file.family} extension={file.extension} size={iconSize} />;
+  }
+  if (image.phase === 'failed') return <FileFamilyIcon family={file.family} extension={file.extension} size={iconSize} />;
   if (image.src) {
     const srcSet = fileTileSrcSetOf(file);
     const sizes = srcSet !== null && cellSize !== null ? fileTileSizesOf(file, cellSize.width, cellSize.height) : null;
@@ -243,7 +262,7 @@ export const FileCard = ({
           </div>
         )}
         {/* over a thumbnail the type stays readable; the icon of a file without one says it already */}
-        {(fileTileUrlOf(file) || file.typeLabel) && !file.isFolder && (
+        {(fileTileUrlOf(file) || fileTileExcerptOf(file) || file.typeLabel) && !file.isFolder && (
           <span className="absolute bottom-2.5 left-2.5 rounded-md bg-card/90 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground uppercase shadow-sm">
             {file.typeLabel || file.extension || t(FILE_FAMILY_LABELS[file.family])}
           </span>

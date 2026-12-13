@@ -4,7 +4,7 @@
 // upload with its reason; the upload tray's done line follows the scan state of the uploaded file's row.
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createStaticFileManagerAdapter, FileManager, FilePreview, ImagePreview, UploadTray } from '@mgamadeus/ddd-admin-ui/files';
+import { createStaticFileManagerAdapter, FileCard, FileManager, FilePreview, ImagePreview, UploadTray } from '@mgamadeus/ddd-admin-ui/files';
 import { WriteAccessProvider } from '@mgamadeus/ddd-admin-ui/logic';
 import { AdminUiProvider } from '@mgamadeus/ddd-admin-ui/provider';
 import { showcaseFilesData } from '@mgamadeus/ddd-admin-ui/showcase';
@@ -118,6 +118,18 @@ checks.push(['files: the tray says "being checked" for an upload in its scan', t
 checks.push(['files: the tray says "released" once the row is released', trayReleased.includes('released') && !trayReleased.includes('being checked')]);
 checks.push(['files: the tray says "blocked" once the row is blocked', trayBlocked.includes('blocked') && !trayBlocked.includes('being checked')]);
 checks.push(['files: the tray says "check failed" once the check failed', trayFailed.includes('check failed') && !trayFailed.includes('being checked')]);
+
+// a text file's tile without a picture shows its first lines as text in a monospace block; a picture wins over them
+const excerptFile = { ...showcaseFilesData.files[0], id: 51, name: 'notes.md', extension: 'md', family: 'TEXT', tileUrl: null, thumbnailUrl: null, previewExcerpt: '# Notes\n<script>alert(1)</script>' };
+const cardOf = (file, onSelectClick) => render(h(FileCard, { file, handlers: {}, inTrash: false, canWrite: false, writesAllowed: false, ...(onSelectClick ? { onSelectClick } : {}) }));
+const excerptCard = cardOf(excerptFile);
+const excerptTile = cardOf(excerptFile, () => {});
+const pictureTile = cardOf({ ...excerptFile, tileUrl: '/tile.webp' }, () => {});
+const iconTile = cardOf({ ...excerptFile, previewExcerpt: null }, () => {});
+checks.push(['files: a tile shows the excerpt as escaped text', excerptTile.includes('data-slot="file-tile-excerpt"') && excerptTile.includes('&lt;script&gt;alert(1)&lt;/script&gt;') && !excerptTile.includes('<script>')]);
+checks.push(['files: a card shows the excerpt as escaped text', excerptCard.includes('data-slot="file-tile-excerpt"') && !excerptCard.includes('<script>')]);
+checks.push(['files: a picture wins over the excerpt', !pictureTile.includes('file-tile-excerpt')]);
+checks.push(['files: without an excerpt the tile shows its icon', !iconTile.includes('file-tile-excerpt')]);
 
 let failed = false;
 for (const [label, passed] of checks) {

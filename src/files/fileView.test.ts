@@ -16,6 +16,9 @@ import {
   fileTileSizesOf,
   fileTileSrcSetOf,
   fileTileUrlOf,
+  fileTileExcerptOf,
+  FILE_TILE_EXCERPT_MAX_CHARACTERS,
+  FILE_TILE_EXCERPT_MAX_LINES,
   filePreviewVariantOf,
   isTextPreviewKind,
   folderDepth,
@@ -245,5 +248,25 @@ describe('tile picture sizes', () => {
   it('has no sizes before the cell is measured', () => {
     assert.equal(fileTileSizesOf({ tileSources: landscape }, 0, 132), null);
     assert.equal(fileTileSizesOf({ tileSources: [] }, 401, 132), null);
+  });
+});
+
+describe('fileTileExcerptOf', () => {
+  it('gives the first lines of a text file without a picture, as plain text', () => {
+    assert.equal(fileTileExcerptOf({ previewExcerpt: '# Notes\n<script>alert(1)</script>\n\n' }), '# Notes\n<script>alert(1)</script>');
+    assert.equal(fileTileExcerptOf({ previewExcerpt: 'a\r\nb' }), 'a\nb');
+  });
+  it('lets a picture win, and gives nothing for folders, blanks and older servers', () => {
+    assert.equal(fileTileExcerptOf({ previewExcerpt: 'text', tileUrl: '/t' }), null);
+    assert.equal(fileTileExcerptOf({ previewExcerpt: 'text', thumbnailUrl: '/s' }), null);
+    assert.equal(fileTileExcerptOf({ previewExcerpt: 'text', isFolder: true }), null);
+    assert.equal(fileTileExcerptOf({ previewExcerpt: ' \n\t' }), null);
+    assert.equal(fileTileExcerptOf({ previewExcerpt: null }), null);
+    assert.equal(fileTileExcerptOf({}), null);
+  });
+  it('cuts to the lines and characters a tile draws', () => {
+    const lines = Array.from({ length: 20 }, (_, index) => `line ${index}`).join('\n');
+    assert.equal(fileTileExcerptOf({ previewExcerpt: lines })?.split('\n').length, FILE_TILE_EXCERPT_MAX_LINES);
+    assert.equal(Array.from(fileTileExcerptOf({ previewExcerpt: '\u00e4'.repeat(1000) }) ?? '').length, FILE_TILE_EXCERPT_MAX_CHARACTERS);
   });
 });

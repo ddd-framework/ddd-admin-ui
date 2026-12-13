@@ -12,11 +12,19 @@ is in 0.x.
   a 960 px tile picture). With two or more, the tile's `<img>` carries `srcset` (`fileTileSrcSetOf()`) and `sizes` for
   the cell its placeholder measured (`fileTileSizesOf()`: the width a covering picture is drawn at, a wide picture in
   a flat cell included); the browser picks by the screen's pixel density. `src` stays the tile picture.
+- **A text file's tile shows its first lines** (`./files`): `FileView.previewExcerpt` (optional, plain text: the first
+  lines of a text, code, CSV or Markdown file the server read, at most 8 lines / 600 characters) is drawn on a grid
+  tile and a grid card without a picture as a text node in a monospace `<pre>`, clipped by the tile, the type badge
+  kept; never markup, never Markdown. A picture wins over it. `fileTileExcerptOf()` (with
+  `FILE_TILE_EXCERPT_MAX_LINES`, `FILE_TILE_EXCERPT_MAX_CHARACTERS`) says what a tile draws. Office documents with a
+  first-page picture of the server (`tileUrl`) show it like a PDF, cropped from the top, with no change here.
 
 ### Host / operator
 
 - **Nothing to change, nothing breaks:** without `tileSources` a tile draws its one URL as before. An adapter that
   knows several sizes of its pictures fills `tileSources` (the drive's adapter of `@mgamadeus/ddd-clouddrive` does).
+- **Text tiles:** without `previewExcerpt` a text file's tile shows its icon as before. An adapter whose server sends the
+  first lines of a file (the drive's `previewExcerpt` of list items) passes them through unchanged.
 
 ## 0.19.0
 

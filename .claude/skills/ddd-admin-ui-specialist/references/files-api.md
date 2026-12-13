@@ -157,6 +157,12 @@ inline picture (changed in 0.18.0: such a file shows its icon in the preview unl
 SVG is `sanitized-image` with `hasSanitizedImage`, else `image` with `previewUrl`, else `none`. `FilePreview` judges an
 older version (`versionId`) without `previewUrl`, so its picture is only fetched when the browser shows its type.
 
+**First lines of a text file.** `FileView.previewExcerpt` (optional, plain text, at most 8 lines / 600 characters)
+is drawn on a grid tile or card without a picture as a text node in a monospace `<pre>` (`data-slot="file-tile-excerpt"`,
+clipped, type badge kept), never as markup or Markdown; a picture wins. `fileTileExcerptOf(file)` answers what a tile
+draws (null for a folder, a file with a tile picture or a blank excerpt; cut to `FILE_TILE_EXCERPT_MAX_LINES` and
+`FILE_TILE_EXCERPT_MAX_CHARACTERS`). Office documents with a first-page picture (`tileUrl`) show it like a PDF.
+
 **Several sizes of a tile picture.** `FileView.tileSources` (`FileTileSource`: `url`, `width`, `height`; optional)
 lists the sizes the server made of the same picture, e.g. its 320 px thumbnail and its 960 px tile picture. With two or
 more, the grid tile draws `srcset` (`fileTileSrcSetOf(file)`: smallest first, one URL per width) and `sizes`

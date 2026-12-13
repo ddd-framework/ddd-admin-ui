@@ -1094,6 +1094,8 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
 - **Recorded accesses:** downloads ask `getDownload` with `variant: 'ORIGINAL'`, the drawer's preview with `PREVIEW`
   and list pictures come from `tileUrl` / `thumbnailUrl` (or `THUMBNAIL`), so a server that records views and downloads never
   records a scrolled list.
+- **First lines of a text file** (`FileView.previewExcerpt`): a grid tile without a picture shows them as plain text
+  in a monospace block (`fileTileExcerptOf()`), never as markup; a picture wins.
 - **Server-made pictures** (`FileView.tileUrl`, `FileView.previewUrl`): a grid tile shows `tileUrl` before
   `thumbnailUrl` (`fileTileUrlOf()`; a picker row the thumbnail first, `fileThumbnailUrlOf()`); with
   `FileView.tileSources` (several sizes of the picture, each with its pixel size) the tile draws `srcset` / `sizes`

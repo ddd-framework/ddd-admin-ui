@@ -202,6 +202,12 @@ export interface FileView {
    */
   tileSources?: readonly FileTileSource[] | null;
   /**
+   * The first lines of a text, code, CSV or Markdown file as plain text (at most 8 lines and 600 characters, lines
+   * joined with `\n`), for a grid tile without a picture: drawn as text in a monospace block, never as markup or
+   * Markdown ({@link fileTileExcerptOf}). Absent / null: the tile shows the picture or the family icon as before.
+   */
+  previewExcerpt?: string | null;
+  /**
    * A large picture the server made of the file (about 2048 px) for the preview of a picture: shown instead of
    * fetching the original, also for HEIC and SVG. It says nothing about whether the browser can show the original.
    */
@@ -818,6 +824,25 @@ export const fileTileSizesOf = (file: Pick<FileView, 'tileSources'>, cellWidth: 
 /** The picture of a small slot (a picker row): the thumbnail, else the server's tile picture. */
 export const fileThumbnailUrlOf = (file: Pick<FileView, 'isFolder' | 'tileUrl' | 'thumbnailUrl'>): string | null =>
   file.isFolder ? null : (file.thumbnailUrl ?? file.tileUrl ?? null);
+
+/** The most lines of {@link FileView.previewExcerpt} a tile draws. */
+export const FILE_TILE_EXCERPT_MAX_LINES = 8;
+
+/** The most characters of {@link FileView.previewExcerpt} a tile draws. */
+export const FILE_TILE_EXCERPT_MAX_CHARACTERS = 600;
+
+/**
+ * The text a grid tile draws instead of a picture ({@link FileView.previewExcerpt}): null for a folder, a file with a
+ * tile picture (a picture wins) and an excerpt of white space only; else the excerpt without trailing blank lines, cut
+ * to {@link FILE_TILE_EXCERPT_MAX_LINES} lines and {@link FILE_TILE_EXCERPT_MAX_CHARACTERS} characters. Plain text: the
+ * tile puts it into a `<pre>` as a text node.
+ */
+export const fileTileExcerptOf = (file: Pick<FileView, 'isFolder' | 'tileUrl' | 'thumbnailUrl' | 'previewExcerpt'>): string | null => {
+  if (file.isFolder || fileTileUrlOf(file) !== null || typeof file.previewExcerpt !== 'string') return null;
+  const lines = file.previewExcerpt.replace(/\r\n?/g, '\n').split('\n').slice(0, FILE_TILE_EXCERPT_MAX_LINES);
+  const excerpt = Array.from(lines.join('\n').replace(/\s+$/u, '')).slice(0, FILE_TILE_EXCERPT_MAX_CHARACTERS).join('');
+  return excerpt.trim() === '' ? null : excerpt;
+};
 
 /**
  * The URL the preview of a picture shows without asking `getDownload`: the server's large preview of an image
