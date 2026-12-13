@@ -29,10 +29,13 @@ is in 0.x.
 
 ### Host / operator
 
-- **Nothing to change, nothing breaks:** without `tileSources` a tile draws its one URL as before. An adapter that
+- **Tiles: nothing to change:** without `tileSources` a tile draws its one URL as before. An adapter that
   knows several sizes of its pictures fills `tileSources` (the drive's adapter of `@mgamadeus/ddd-clouddrive` does).
 - **Text tiles:** without `previewExcerpt` a text file's tile shows its icon as before. An adapter whose server sends the
   first lines of a file (the drive's `previewExcerpt` of list items) passes them through unchanged.
+- **Translations (the one break, 0.x minor):** a host that translates the file manager's search field itself moves its
+  texts of `Search file names` / `Search file names…` to `Search files__file-search`, `Search files…__file-search` and
+  `Search in this folder and its subfolders__file-search` (`i18n/hints.json` suggests the German texts).
 
 ## 0.19.0
 

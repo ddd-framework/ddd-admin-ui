@@ -1,48 +1,56 @@
-# Knowledge check 0.19.0
+# Knowledge check 0.20.0
 
-Version: 0.19.0
-Since: v0.18.0
+Version: 0.20.0
+Since: v0.19.0
 
 ## Changelog entries
 
-- **The file grid caps its picture loads** (`./files`): `FileManagerProps.imageLoadConcurrency` (default 8, `DEFAULT_IMAGE_LOAD_CONCURRENCY`; `null` = no cap). A tile asks for a slot only once it comes near the viewport, so the pictures still load only near the viewport (the queued `<img>` itself carries no `loading="lazy"`); a folder of 60 pictures no longer fires 60 loads at once. — `ddd-admin-ui-specialist` › SKILL.md task table (row "server-made pictures … tiles stay icons when the host answers 503 / 429"); references/files-api.md › Server-made pictures › A busy host (0.19.0); README › `./files` › A busy host; JSDoc of `FileManagerProps.imageLoadConcurrency`; CHANGELOG › Host / operator.
-- **Tiles and the preview recover from a busy host** (`./files`): a picture that fails to load (503 / 429 with `Retry-After`, or any other error) is tried again after 1 s, 2 s and 4 s (`IMAGE_LOAD_RETRY_DELAYS_MS`) with a fresh `<img>` of the same URL, then shows the family icon (the preview: "This image could not be shown."). Also in the picker's tiles. — references/files-api.md › A busy host (also: no cache-busting parameter, the 20 s slot timeout, `FileCard` outside a `FileManager` retries without a cap); README › `./files` › A busy host; SKILL.md task table row; tests in `src/files/imageLoading.test.ts`.
-- **Host / operator** (added by this pass): the new prop and its default, `null` disables the cap, nothing breaks, `FileCard` outside `FileManager` retries without a cap, the placeholder shown during the retries. — CHANGELOG › Host / operator (this entry is that part).
+- **files: the list's search is no longer named "search file names".** With a drive adapter it searches names, words and meaning of the files (`@mgamadeus/ddd-clouddrive`: the open folder and its subfolders), so its accessible name is "Search files" (`Search files__file-search`, placeholder `Search files…__file-search`) and, in the header's "Here" scope, "Search in this folder and its subfolders" (`Search in this folder and its subfolders__file-search`). The keys `Search file names` and `Search file names…` are gone: a host's translations of them move to the new keys. — `ddd-admin-ui-specialist` › references/files-api.md `FileListToolbar` row (this pass); `i18n/hints.json`; `i18n-keys.json`
+- **A grid tile loads the smallest picture that covers it** (`./files`): `FileView.tileSources` (optional, `FileTileSource`: `url`, `width`, `height`) lists the sizes the server made of a picture (e.g. a 320 px thumbnail and a 960 px tile picture). With two or more, the tile's `<img>` carries `srcset` (`fileTileSrcSetOf()`) and `sizes` for the cell its placeholder measured (`fileTileSizesOf()`: the width a covering picture is drawn at, a wide picture in a flat cell included); the browser picks by the screen's pixel density. `src` stays the tile picture. — `ddd-admin-ui-specialist` › references/files-api.md › Several sizes of a tile picture; README › `./files`; SKILL.md task row
+- **A text file's tile shows its first lines** (`./files`): `FileView.previewExcerpt` (optional, plain text: the first lines of a text, code, CSV or Markdown file the server read, at most 8 lines / 600 characters) is drawn on a grid tile and a grid card without a picture as a text node in a monospace `<pre>`, clipped by the tile, the type badge kept; never markup, never Markdown. A picture wins over it. `fileTileExcerptOf()` (with `FILE_TILE_EXCERPT_MAX_LINES`, `FILE_TILE_EXCERPT_MAX_CHARACTERS`) says what a tile draws. Office documents with a first-page picture of the server (`tileUrl`) show it like a PDF, cropped from the top, with no change here. — `ddd-admin-ui-specialist` › references/files-api.md › First lines of a text file; README › `./files`; SKILL.md task row
+- **Tiles: nothing to change:** without `tileSources` a tile draws its one URL as before. An adapter that knows several sizes of its pictures fills `tileSources` (the drive's adapter of `@mgamadeus/ddd-clouddrive` does). — `ddd-admin-ui-specialist` › references/files-api.md › Several sizes of a tile picture (fewer than two sizes: `src` alone)
+- **Text tiles:** without `previewExcerpt` a text file's tile shows its icon as before. An adapter whose server sends the first lines of a file (the drive's `previewExcerpt` of list items) passes them through unchanged. — `ddd-admin-ui-specialist` › references/files-api.md › First lines of a text file
+- **Translations (the one break, 0.x minor):** a host that translates the file manager's search field itself moves its texts of `Search file names` / `Search file names…` to `Search files__file-search`, `Search files…__file-search` and `Search in this folder and its subfolders__file-search` (`i18n/hints.json` suggests the German texts). — `ddd-admin-ui-specialist` › references/files-api.md `FileListToolbar` row (this pass); CHANGELOG (this entry, written in this pass)
 
 ## New symbols
 
 | Symbol | Declared in | Knowledge |
 |---|---|---|
-| `DEFAULT_IMAGE_LOAD_CONCURRENCY` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md, references/files-api.md |
-| `IMAGE_LOAD_RETRY_DELAYS_MS` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/files-api.md |
-
-`FileManagerProps.imageLoadConcurrency` is a new optional member of an exported interface (named in the same places).
-`createImageLoadQueue`, `createImageLoadController`, `IMAGE_LOAD_SLOT_TIMEOUT_MS`, `useQueuedImage` and
-`ImageLoadQueueProvider` are internal (not exported from `./files`).
+| `FILE_TILE_EXCERPT_MAX_CHARACTERS` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/files-api.md |
+| `FILE_TILE_EXCERPT_MAX_LINES` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/references/files-api.md |
+| `FileTileSource` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `fileTileExcerptOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `fileTileSizesOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `fileTileSrcSetOf` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
 
 ## Knowledge pass (a fresh session, not the one that built the change)
 
-- Skills new or updated, their `description` triggers: no new skill. `ddd-admin-ui-specialist`'s description is
-  unchanged (it already names `./files` tiles and previews and "HEIC tiles stay blank"; at about 1,015 characters it
-  has no room for a further trigger); the task table row carries "tiles stay icons when the host answers 503 / 429".
-- References and READMEs updated: with the feature (SKILL.md task table, references/files-api.md › A busy host, README
-  › `./files` › A busy host). This pass added the CHANGELOG's Host / operator part.
-- Checked in the code: the queue is FIFO and gives a slot back once (a second release does nothing); a waiting request
-  leaves the line on release; `dispose()` (unmount, another URL, another queue) clears the retry timer and gives the
-  slot back; a load that neither loads nor fails gives its slot back after 20 s; the retries end after three
-  (`failed`); `FileManager` wraps the body in `ImageLoadQueueProvider` with the default 8; the preview draws its
-  `<img>` at once (server render kept) and is never queued.
-- Review finding, fixed before the release: the queued `<img>` of a tile and a picker tile no longer carries
-  `loading="lazy"` (the queue already waits for the viewport); before, a tile scrolled past before its slot came was
-  drawn off screen, the browser deferred the request and the slot was held until the 20 s timeout.
-- `ddd-standards`: no own token, secret, setting or foreign-input sink in the diff; the retried URL is the host's,
-  unchanged.
-- Public repository: the diff names no application, person or local path.
-- Stale knowledge removed (renamed or removed symbols, contradictions, packages that link here): nothing renamed or
-  removed; the 0.18.0 text of this file replaced. Searched README and the skill for text saying a failed picture
-  falls back to the icon at once: none found.
+Checked by a session that did not build the change, over `git diff v0.19.0..HEAD` (2c68c6c), `## Unreleased`, the
+skill and `references/files-api.md`, README and `i18n/hints.json`, against `src/files/fileView.ts`, `FileCard.tsx`,
+`FileManager.tsx` and the drive adapter that fills the new fields (`@mgamadeus/ddd-clouddrive` 2.8.0,
+`driveFileViewOf()`).
+
+- **Version:** 0.20.0, a minor (0.x): two additive features and one break for hosts with their own translations of
+  the search field (the keys `Search file names` / `Search file names…` are gone).
+- Skills new or updated, their `description` triggers: `ddd-admin-ui-specialist` task table row (with the change:
+  Office first pages, a text file's first lines, srcset). The description already names "./files (… search, tiles,
+  previews)"; no change (1015 characters).
+- References and READMEs updated: `references/files-api.md` (with the change: first lines of a text file, several sizes
+  of a tile picture); README › `./files`. This pass: the `FileListToolbar` row in `references/files-api.md` names the
+  field's new accessible names and keys and that the adapter decides what the search covers.
+- Stale knowledge removed: grep of README, skill, references and hints for "Search file names" / "file names": none
+  left outside the changelog. The changelog's Host / operator said "Nothing to change, nothing breaks" beside the key
+  removal: the translation move is named there in this pass ("Translations (the one break, 0.x minor)").
+- Standards: no token, secret or setting; `previewExcerpt` is foreign text rendered as a text node in a `<pre>`, never
+  markup (`ddd-untrusted-input-specialist` rule), `tileSources` URLs with white space or a comma are dropped before they
+  reach `srcset`.
 - Trigger questions (1–2 per feature, a fresh session picks the right skill):
-  - "In a folder with many photos a third of the tiles stay icons until I reload; the drive answers 503 under load" →
-    `ddd-admin-ui-specialist` (task table row, references/files-api.md › A busy host: nothing to do, retries built in).
-  - "Can the file manager load more than 8 thumbnails at once, or turn the limit off?" → `ddd-admin-ui-specialist`
-    (`FileManagerProps.imageLoadConcurrency`, `null` = no cap; CHANGELOG › Host / operator).
+  - "Drive grid tiles load the big 960 px picture even for small tiles" → `ddd-admin-ui-specialist` (task row;
+    files-api.md › Several sizes of a tile picture: `FileView.tileSources`, `fileTileSrcSetOf()`).
+  - "Show the first lines of Markdown or CSV files in the file grid" → `ddd-admin-ui-specialist` (files-api.md › First
+    lines of a text file: `FileView.previewExcerpt`, `fileTileExcerptOf()`).
+  - "Our German translation of the file search placeholder disappeared after the update" → `ddd-admin-ui-specialist`
+    (files-api.md `FileListToolbar` row; CHANGELOG Host / operator).
+- Review findings: none.
+- Gates: `ddd-knowledge-check release` OK; typecheck, 701 tests, build, render tests, i18n manifest check, tokens
+  utilities, check-package all OK.
