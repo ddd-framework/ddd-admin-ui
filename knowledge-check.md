@@ -5,7 +5,7 @@ Since: v0.18.0
 
 ## Changelog entries
 
-- **The file grid caps its picture loads** (`./files`): `FileManagerProps.imageLoadConcurrency` (default 8, `DEFAULT_IMAGE_LOAD_CONCURRENCY`; `null` = no cap). A tile asks for a slot only once it comes near the viewport, so the lazy loading stays; a folder of 60 pictures no longer fires 60 loads at once. — `ddd-admin-ui-specialist` › SKILL.md task table (row "server-made pictures … tiles stay icons when the host answers 503 / 429"); references/files-api.md › Server-made pictures › A busy host (0.19.0); README › `./files` › A busy host; JSDoc of `FileManagerProps.imageLoadConcurrency`; CHANGELOG › Host / operator.
+- **The file grid caps its picture loads** (`./files`): `FileManagerProps.imageLoadConcurrency` (default 8, `DEFAULT_IMAGE_LOAD_CONCURRENCY`; `null` = no cap). A tile asks for a slot only once it comes near the viewport, so the pictures still load only near the viewport (the queued `<img>` itself carries no `loading="lazy"`); a folder of 60 pictures no longer fires 60 loads at once. — `ddd-admin-ui-specialist` › SKILL.md task table (row "server-made pictures … tiles stay icons when the host answers 503 / 429"); references/files-api.md › Server-made pictures › A busy host (0.19.0); README › `./files` › A busy host; JSDoc of `FileManagerProps.imageLoadConcurrency`; CHANGELOG › Host / operator.
 - **Tiles and the preview recover from a busy host** (`./files`): a picture that fails to load (503 / 429 with `Retry-After`, or any other error) is tried again after 1 s, 2 s and 4 s (`IMAGE_LOAD_RETRY_DELAYS_MS`) with a fresh `<img>` of the same URL, then shows the family icon (the preview: "This image could not be shown."). Also in the picker's tiles. — references/files-api.md › A busy host (also: no cache-busting parameter, the 20 s slot timeout, `FileCard` outside a `FileManager` retries without a cap); README › `./files` › A busy host; SKILL.md task table row; tests in `src/files/imageLoading.test.ts`.
 - **Host / operator** (added by this pass): the new prop and its default, `null` disables the cap, nothing breaks, `FileCard` outside `FileManager` retries without a cap, the placeholder shown during the retries. — CHANGELOG › Host / operator (this entry is that part).
 
@@ -32,11 +32,9 @@ Since: v0.18.0
   slot back; a load that neither loads nor fails gives its slot back after 20 s; the retries end after three
   (`failed`); `FileManager` wraps the body in `ImageLoadQueueProvider` with the default 8; the preview draws its
   `<img>` at once (server render kept) and is never queued.
-- Review finding (not fixed here, for a follow-up patch): the queued `<img>` of a tile and a picker tile keeps
-  `loading="lazy"`. A tile that came near the viewport and was scrolled past before its slot came is drawn off screen;
-  the browser then defers the request, so the slot is held until the 20 s timeout. Fast scrolling through a large
-  folder can fill all 8 slots this way and delay the visible tiles by up to 20 s. Not a leak (bounded by the timeout),
-  no endless retry. Fix: drop `loading="lazy"` on queued pictures (the queue already waits for the viewport).
+- Review finding, fixed before the release: the queued `<img>` of a tile and a picker tile no longer carries
+  `loading="lazy"` (the queue already waits for the viewport); before, a tile scrolled past before its slot came was
+  drawn off screen, the browser deferred the request and the slot was held until the 20 s timeout.
 - `ddd-standards`: no own token, secret, setting or foreign-input sink in the diff; the retried URL is the host's,
   unchanged.
 - Public repository: the diff names no application, person or local path.

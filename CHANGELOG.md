@@ -9,7 +9,7 @@ is in 0.x.
 
 - **The file grid caps its picture loads** (`./files`): `FileManagerProps.imageLoadConcurrency` (default 8,
   `DEFAULT_IMAGE_LOAD_CONCURRENCY`; `null` = no cap). A tile asks for a slot only once it comes near the viewport, so
-  the lazy loading stays; a folder of 60 pictures no longer fires 60 loads at once.
+  pictures still load only near the viewport (the queued `<img>` itself is not `loading="lazy"`, so a tile scrolled past never holds a slot); a folder of 60 pictures no longer fires 60 loads at once.
 
 ### Fixed
 

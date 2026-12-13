@@ -108,7 +108,7 @@ const FilePickerTile = ({
         <span className="flex aspect-[4/3] w-full items-center justify-center bg-muted/30">
           {thumbnail.src ? (
             // biome-ignore lint/performance/noImgElement: a short-lived thumbnail URL of the host's API
-            <img key={thumbnail.attempt} src={thumbnail.src} alt="" loading="lazy" className="size-full object-contain" onLoad={thumbnail.onLoad} onError={thumbnail.onError} />
+            <img key={thumbnail.attempt} src={thumbnail.src} alt="" className="size-full object-contain" onLoad={thumbnail.onLoad} onError={thumbnail.onError} />
           ) : thumbnailUrl && thumbnail.phase !== 'failed' ? (
             <span ref={thumbnail.placeholderRef} aria-hidden="true" className="block size-full" />
           ) : (

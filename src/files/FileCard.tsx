@@ -86,7 +86,6 @@ const FilePreviewTile = ({ file, iconSize = 'lg' }: { file: FileView; iconSize?:
         key={image.attempt}
         src={image.src}
         alt=""
-        loading="lazy"
         draggable={false}
         className={cn('size-full object-cover', isPageThumbnail(file) && 'object-top')}
         onLoad={image.onLoad}
