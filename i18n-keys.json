@@ -9767,22 +9767,6 @@
       "hint": "Issues admin screen (errors grouped by root cause): accessible name of the search field."
     },
     {
-      "key": "Search file names",
-      "text": "Search file names",
-      "files": [
-        "files/FileManager.tsx"
-      ],
-      "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
-    },
-    {
-      "key": "Search file names…",
-      "text": "Search file names…",
-      "files": [
-        "files/FileManager.tsx"
-      ],
-      "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). Placeholder of a search field."
-    },
-    {
       "key": "Search files__file-picker",
       "text": "Search files",
       "context": "file-picker",
@@ -9790,6 +9774,24 @@
         "files/FilePicker.tsx"
       ],
       "hint": "File picker (a dialog or a tab of the media picker to pick files of the drive or another file area: area switch, folders, picture tiles, search). Accessible name of the search field."
+    },
+    {
+      "key": "Search files__file-search",
+      "text": "Search files",
+      "context": "file-search",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "Accessible label of the search field of the file manager's list: searches the files' names and, where the place has a content index, their words and meaning. German: „Dateien durchsuchen“."
+    },
+    {
+      "key": "Search files…__file-search",
+      "text": "Search files…",
+      "context": "file-search",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "Placeholder of the search field of the file manager's list (names, and where available words and meaning of the files). German: „Dateien durchsuchen …“."
     },
     {
       "key": "Search for a command to run…",
@@ -9816,6 +9818,15 @@
         "files/FileManager.tsx"
       ],
       "hint": "Accessible label of the search field in the header of the file manager. German: „In allen Orten suchen“."
+    },
+    {
+      "key": "Search in this folder and its subfolders__file-search",
+      "text": "Search in this folder and its subfolders",
+      "context": "file-search",
+      "files": [
+        "files/FileManager.tsx"
+      ],
+      "hint": "Accessible label of the search field in the header of the file manager when it searches the open folder (“Here”): names, words and meaning of the files in the folder and every folder below it. German: „In diesem Ordner und seinen Unterordnern suchen“."
     },
     {
       "key": "Search in “%name%”…",

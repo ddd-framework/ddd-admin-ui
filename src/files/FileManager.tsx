@@ -2393,8 +2393,9 @@ const FileManagerBody = ({
               value: values.q,
               onChange: value => setValue('q', value),
               // with the navigator the field searches the open place only, and says so ("Search in “Marketing”…")
-              placeholder: navigator && area ? t('Search in “%name%”…', { replacements: { name: rootLabel } }) : t('Search file names…'),
-              'aria-label': t('Search file names'),
+              // names, and with a content search the files' words and meaning (the adapter decides): no "file names"
+              placeholder: navigator && area ? t('Search in “%name%”…', { replacements: { name: rootLabel } }) : t('Search files…', { context: 'file-search' }),
+              'aria-label': t('Search files', { context: 'file-search' }),
             }
       }
       filters={
@@ -2800,7 +2801,9 @@ const FileManagerBody = ({
               placeholder: everywhere
                 ? t('Search in all places …', { context: 'file-search' })
                 : t('Search in “%name%”…', { replacements: { name: currentFolderName } }),
-              'aria-label': everywhere ? t('Search in all places', { context: 'file-search' }) : t('Search file names'),
+              'aria-label': everywhere
+                ? t('Search in all places', { context: 'file-search' })
+                : t('Search in this folder and its subfolders', { context: 'file-search' }),
               onClear: () => (everywhere ? setValues(CLEARED_AREA_SEARCH) : setValue('q', '')),
               onKeyDown: event => {
                 if (event.key !== 'Escape') return;

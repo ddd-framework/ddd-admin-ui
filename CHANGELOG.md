@@ -5,6 +5,14 @@ is in 0.x.
 
 ## Unreleased
 
+### Changed
+
+- **files: the list's search is no longer named "search file names".** With a drive adapter it searches names, words
+  and meaning of the files (`@mgamadeus/ddd-clouddrive`: the open folder and its subfolders), so its accessible name
+  is "Search files" (`Search files__file-search`, placeholder `Search files…__file-search`) and, in the header's "Here"
+  scope, "Search in this folder and its subfolders" (`Search in this folder and its subfolders__file-search`). The
+  keys `Search file names` and `Search file names…` are gone: a host's translations of them move to the new keys.
+
 ### Added
 
 - **A grid tile loads the smallest picture that covers it** (`./files`): `FileView.tileSources` (optional,
