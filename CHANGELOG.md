@@ -3,6 +3,22 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Added
+
+- **A newest version above the size limit of the malware check has its own state** (`./files`): `FileView` takes
+  `newestVersionReasonCode` and `newestVersionScanLimitBytes`; `newestVersionStateOf()` answers `tooLargeForCheck` for
+  `BLOCKED` with the code `FILE_SCAN_LIMIT_REASON_CODE` (`SCAN_TOO_LARGE`), with its own badge, title and calm sentence
+  (locked until it can be checked, checked again by itself once the limit allows; the current version stays) instead
+  of "New version refused: type not allowed". The banner's line names the limit (`newestVersionDetailPartsOf()`,
+  "Limit of the malware check: %limit%") and never prints the server's raw English reason for a reason with a code.
+  Three new translation keys with hints (German wording in the hints).
+
+### Changed
+
+- `FileNewestVersionState` gains `tooLargeForCheck`: a host that defines its own map over the states adds the entry.
+
 ## 0.17.0
 
 ### Added

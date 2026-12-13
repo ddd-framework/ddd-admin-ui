@@ -229,7 +229,9 @@ export {
   isPageThumbnail,
   isTextPreviewKind,
   MAX_FOLDER_DEPTH,
+  newestVersionDetailPartsOf,
   newestVersionStateOf,
+  FILE_SCAN_LIMIT_REASON_CODE,
   safeHttpsLinkOf,
   sameFileId,
 } from './fileView.ts';

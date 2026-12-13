@@ -85,6 +85,14 @@ export const FILE_NEWEST_VERSION_STATE = defineStatusMap<FileNewestVersionState>
       icon: ShieldOff,
       description: m('The new version does not match a file type this area allows; it was refused and the current version stays.'),
     },
+    tooLargeForCheck: {
+      label: m('New version locked: too large for the malware check'),
+      tone: 'warning',
+      icon: ShieldAlert,
+      description: m(
+        'The new version is larger than the malware check takes. It stays locked and is checked by itself once the limit allows it; the current version stays available.'
+      ),
+    },
     infected: {
       label: m('New version: malware found'),
       tone: 'danger',

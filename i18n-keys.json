@@ -5848,6 +5848,14 @@
       "hint": "Issues admin screen, one occurrence of an error in the details drawer: label of the log level of the event (ERROR, CRITICAL, …)."
     },
     {
+      "key": "Limit of the malware check: %limit%",
+      "text": "Limit of the malware check: %limit%",
+      "files": [
+        "files/NewestVersionDetail.tsx"
+      ],
+      "hint": "File manager (the admin's file area): details drawer and preview: under the banner of a version too large for the malware check; %limit% is the size limit of the check (e.g. 25 MB). German: „Grenze der Prüfung auf Schadsoftware: %limit%“."
+    },
+    {
       "key": "Link copied",
       "text": "Link copied",
       "files": [
@@ -6881,6 +6889,14 @@
         "files/fileStatus.ts"
       ],
       "hint": "File manager, file card in the grid."
+    },
+    {
+      "key": "New version locked: too large for the malware check",
+      "text": "New version locked: too large for the malware check",
+      "files": [
+        "files/fileStatus.ts"
+      ],
+      "hint": "File manager (the admin's file area): badge and banner on a file: its newest version is larger than the malware check takes, so it is stored but locked until it can be checked (not malware, not a type refusal); the previous version stays current. German: „Neue Version gesperrt: zu groß für die Prüfung auf Schadsoftware“."
     },
     {
       "key": "New version refused: type not allowed",
@@ -11505,6 +11521,14 @@
       "hint": "File manager (the admin's file area): details drawer: explanation under the badge New version refused: type not allowed."
     },
     {
+      "key": "The new version is larger than the malware check takes. It stays locked and is checked by itself once the limit allows it; the current version stays available.",
+      "text": "The new version is larger than the malware check takes. It stays locked and is checked by itself once the limit allows it; the current version stays available.",
+      "files": [
+        "files/fileStatus.ts"
+      ],
+      "hint": "File manager (the admin's file area): details drawer and preview: explanation under the badge New version locked: too large for the malware check. Calm, no action asked. German: „Die neue Version ist größer, als die Prüfung auf Schadsoftware annimmt. Sie bleibt gesperrt und wird von selbst geprüft, sobald die Grenze es zulässt; die aktuelle Version bleibt verfügbar.“"
+    },
+    {
       "key": "The number of missing keys is not known.",
       "text": "The number of missing keys is not known.",
       "files": [
@@ -13148,8 +13172,8 @@
       "key": "Version %number%",
       "text": "Version %number%",
       "files": [
-        "files/FileDrawer.tsx",
-        "files/FileViewer.tsx"
+        "files/FileViewer.tsx",
+        "files/NewestVersionDetail.tsx"
       ],
       "hint": "File manager (the admin's file area): details drawer: the number of the newest version under its state; %number% is the version number."
     },

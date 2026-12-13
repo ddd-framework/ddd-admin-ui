@@ -41,6 +41,7 @@ import type { CodeHighlighterLoader } from './codeHighlighting.ts';
 import { FilePreview } from './FilePreview.tsx';
 import type { MarkdownFileRenderer } from './MarkdownFilePreview.tsx';
 import { FILE_NEWEST_VERSION_STATE, FILE_SCAN_STATUS } from './fileStatus.ts';
+import { NewestVersionDetail } from './NewestVersionDetail.tsx';
 import {
   extensionOf,
   FILE_FAMILY_LABELS,
@@ -830,13 +831,7 @@ export const FileDrawer = ({
               <AlertTitle>{t(FILE_NEWEST_VERSION_STATE[newestVersionStateOf(file) ?? 'checking'].label)}</AlertTitle>
               <AlertDescription>
                 {t(FILE_NEWEST_VERSION_STATE[newestVersionStateOf(file) ?? 'checking'].description ?? '')}
-                {(file.newestVersionNumber || file.newestVersionReason) && (
-                  <span className="mt-1 block text-muted-foreground">
-                    {[file.newestVersionNumber ? t('Version %number%', { replacements: { number: file.newestVersionNumber } }) : null, file.newestVersionReason]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                )}
+                <NewestVersionDetail file={file} />
               </AlertDescription>
             </Alert>
           )}

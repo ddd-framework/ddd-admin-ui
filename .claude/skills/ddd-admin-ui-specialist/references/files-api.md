@@ -146,6 +146,17 @@ parts: `uploadedFileScanStateOf(file)` (`UploadedFileScanState`: an upload that 
 version; only `CLEAN` and `SKIPPED` read as released, a state the package does not know as being checked) and `mergeUploadedFileViews(previous, uploadedFileIds, listedFiles)` (`UploadedFileViews`, empty
 `NO_UPLOADED_FILE_VIEWS`). A host that mounts `UploadTray` on its own passes `currentFileOf` from its list.
 
+## A newest version above the limit of the malware check
+
+A file whose newest version is not current shows its state (`newestVersionStateOf(file)`, `FILE_NEWEST_VERSION_STATE`):
+being checked, check failed, refused by the type rules, malware found, or `tooLargeForCheck` — `newestVersionStatus`
+`BLOCKED` with `newestVersionReasonCode` `FILE_SCAN_LIMIT_REASON_CODE` (`SCAN_TOO_LARGE`): stored but locked until the
+check takes its size; the drive checks it by itself once its limit allows. The line under the banner
+(`newestVersionDetailPartsOf(file, versionText, limitText)`) names the version and, for that state, the limit
+(`newestVersionScanLimitBytes`, formatted with `formatBytes`); a reason that came with a code is never shown as the
+server's raw text, a reason without a code still is. An adapter fills `newestVersionReasonCode` and
+`newestVersionScanLimitBytes` when its API knows them; without them the banner is the type refusal's as before.
+
 ## Trash over every area (0.14.0)
 
 Capability `trash.useTrashOverview(query: FileTrashOverviewQuery)` returns a `FileTrashOverviewState` (areas as

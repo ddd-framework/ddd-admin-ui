@@ -32,6 +32,7 @@ import type { FileManagerAdapter } from './fileManagerAdapter.ts';
 import { resolveFileManagerFeatures } from './fileManagerFeatures.ts';
 import { FilePreview, type FilePreviewLoaders } from './FilePreview.tsx';
 import { FILE_NEWEST_VERSION_STATE, FILE_SCAN_STATUS } from './fileStatus.ts';
+import { NewestVersionDetail } from './NewestVersionDetail.tsx';
 import { copyFileNameOf, fileTextEditRefusalOf } from './fileTextEditing.ts';
 import { FileTextEditor } from './FileTextEditor.tsx';
 import { type FileViewerHeaderVariant, fileViewerHeadLayoutOf } from './fileViewerHead.ts';
@@ -456,11 +457,7 @@ export const FileViewer = ({
           <AlertTitle>{t(FILE_NEWEST_VERSION_STATE[newestState].label)}</AlertTitle>
           <AlertDescription>
             {t(FILE_NEWEST_VERSION_STATE[newestState].description ?? '')}
-            {(file.newestVersionNumber || file.newestVersionReason) && (
-              <span className="mt-1 block text-muted-foreground">
-                {[file.newestVersionNumber ? t('Version %number%', { replacements: { number: file.newestVersionNumber } }) : null, file.newestVersionReason].filter(Boolean).join(' · ')}
-              </span>
-            )}
+            <NewestVersionDetail file={file} />
           </AlertDescription>
         </Alert>
       )}

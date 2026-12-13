@@ -170,6 +170,14 @@ export interface FileView {
   newestVersionNumber?: number | null;
   /** Why the newest version was refused or failed (a short server text), when known. */
   newestVersionReason?: string | null;
+  /**
+   * The server's code of why the newest version was refused or failed (e.g. `SCAN_TOO_LARGE`,
+   * {@link FILE_SCAN_LIMIT_REASON_CODE}), when known. A screen shows its own text for a code it knows and never the
+   * server's text {@link FileView.newestVersionReason} beside it.
+   */
+  newestVersionReasonCode?: string | null;
+  /** The size limit of the malware check the newest version was above (`SCAN_TOO_LARGE`), in bytes, when known. */
+  newestVersionScanLimitBytes?: number | null;
   /** Changes of a working copy are not committed yet (capability `workingCopy`). */
   hasWorkingCopyChanges?: boolean;
   /** Short-lived thumbnail URL of a released image (or a page rendition); absent otherwise. */
@@ -549,18 +557,27 @@ export interface FileAreaUsagePart {
 }
 
 /**
- * What the newest, not yet current version of a file is: being checked, check failed, refused by the type rules
- * (`blocked`), refused by the malware check (`infected`); `null` = nothing to say.
+ * The server's reason code of a version above the size limit of the malware check: stored, not checked, locked for
+ * everyone; the server checks it by itself once its limit allows the size.
  */
-export type FileNewestVersionState = 'checking' | 'failed' | 'blocked' | 'infected';
+export const FILE_SCAN_LIMIT_REASON_CODE = 'SCAN_TOO_LARGE';
+
+/**
+ * What the newest, not yet current version of a file is: being checked, check failed, refused by the type rules
+ * (`blocked`), locked because it is above the size limit of the malware check (`tooLargeForCheck`), refused by the
+ * malware check (`infected`); `null` = nothing to say.
+ */
+export type FileNewestVersionState = 'checking' | 'failed' | 'blocked' | 'tooLargeForCheck' | 'infected';
 
 /** The state of a file's newest version that is not current yet (`hasPendingVersion` / `newestVersionStatus`). */
-export const newestVersionStateOf = (file: Pick<FileView, 'hasPendingVersion' | 'newestVersionStatus'>): FileNewestVersionState | null => {
+export const newestVersionStateOf = (
+  file: Pick<FileView, 'hasPendingVersion' | 'newestVersionStatus' | 'newestVersionReasonCode'>
+): FileNewestVersionState | null => {
   switch (file.newestVersionStatus) {
     case 'INFECTED':
       return 'infected';
     case 'BLOCKED':
-      return 'blocked';
+      return file.newestVersionReasonCode === FILE_SCAN_LIMIT_REASON_CODE ? 'tooLargeForCheck' : 'blocked';
     case 'FAILED':
       return 'failed';
     case 'PENDING':
@@ -569,6 +586,25 @@ export const newestVersionStateOf = (file: Pick<FileView, 'hasPendingVersion' | 
     default:
       return file.hasPendingVersion ? 'checking' : null;
   }
+};
+
+/**
+ * The line under a newest version's state: its number, then why it is not current. A version above the limit of the
+ * malware check names the limit (`limitText`, built by the caller from {@link formatBytes} of the limit; null = no
+ * limit known, nothing). Any other version with a reason code shows nothing more (the state's own text says it); only
+ * a reason without a code shows the server's text. Empty = no line.
+ */
+export const newestVersionDetailPartsOf = (
+  file: Pick<FileView, 'newestVersionNumber' | 'newestVersionReason' | 'newestVersionReasonCode'>,
+  versionText: (versionNumber: number) => string,
+  limitText: () => string | null
+): string[] => {
+  const reasonText = file.newestVersionReasonCode === FILE_SCAN_LIMIT_REASON_CODE
+    ? limitText()
+    : file.newestVersionReasonCode
+      ? null
+      : (file.newestVersionReason ?? null);
+  return [file.newestVersionNumber ? versionText(file.newestVersionNumber) : null, reasonText].filter((part): part is string => Boolean(part));
 };
 
 /** How often the drawer fetches a file again while one of its versions is being checked. */
