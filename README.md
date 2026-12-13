@@ -1092,14 +1092,21 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
   goes there, a miss names the missing name. Every file and folder has "Copy path" and "Copy link" (`buildLink`
   overrides the link; default: this page with the area, path and file). `readOnlyNotice` explains a read-only area.
 - **Recorded accesses:** downloads ask `getDownload` with `variant: 'ORIGINAL'`, the drawer's preview with `PREVIEW`
-  and list pictures come from `thumbnailUrl` (or `THUMBNAIL`), so a server that records views and downloads never
+  and list pictures come from `tileUrl` / `thumbnailUrl` (or `THUMBNAIL`), so a server that records views and downloads never
   records a scrolled list.
 - **Server-made pictures** (`FileView.tileUrl`, `FileView.previewUrl`): a grid tile shows `tileUrl` before
   `thumbnailUrl` (`fileTileUrlOf()`; a picker row the thumbnail first, `fileThumbnailUrlOf()`), and the preview of a
   picture shows `previewUrl` instead of fetching the original (`filePreviewDirectUrlOf()`), also for HEIC and an SVG
   without a sanitised copy. Whether the browser may show the ORIGINAL stays a matter of its type: a thumbnail or
-  preview URL never makes an unknown image type an inline picture (`filePreviewKind()`). An older version shows its
-  own content.
+  preview URL never makes an unknown image type an inline picture (`filePreviewKind()`). `previewUrl` belongs to the
+  current version: an older version shows its own content, so an older HEIC or SVG (without a sanitised copy) shows
+  its icon, never its uploaded bytes. The adapter fills both URLs from the server's preview facts (only where the
+  picture is ready); without them tiles and previews stay as before.
+- **A newest version above the malware check's size limit** (`FileView.newestVersionReasonCode`
+  `FILE_SCAN_LIMIT_REASON_CODE` = `SCAN_TOO_LARGE`, `newestVersionScanLimitBytes`): the banner of the drawer and the
+  viewer says it is locked until the check takes its size (state `tooLargeForCheck`, `newestVersionStateOf()`) and
+  names the limit ("Limit of the malware check: %limit%", `newestVersionDetailPartsOf()`); the current version stays.
+  A reason that came with a code is never shown as the server's raw text.
 - **Untrusted content:** previews draw only JPEG, PNG, GIF and WebP (or a rendition the server made) as `<img>`
   (click or the buttons zoom in steps), PDF on canvases through the host's pdf.js (`loadPdfJs`; without it "Open PDF"
   in a new tab), Markdown as markup or as its source, source files (JSON, YAML, TypeScript, PHP, …:

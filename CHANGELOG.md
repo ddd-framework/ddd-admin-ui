@@ -27,6 +27,31 @@ is in 0.x.
   opening inline now gets the family icon in the preview unless it passes `previewUrl`.
 - `FileNewestVersionState` gains `tooLargeForCheck`: a host that defines its own map over the states adds the entry.
 
+### Fixed
+
+- `NewestVersionDetail` (the banner line under a newest version's state) is a client component (`'use client'`): the
+  package check refused the build without it (added by the knowledge pass).
+- The preview of an OLDER version of a HEIC or an SVG without a sanitised copy shows the icon: `previewUrl` is the
+  current version's picture, and the older version's preview asked `getDownload` for its uploaded bytes as an inline
+  picture (variant `PREVIEW`), which the package never does for an SVG (added by the knowledge pass).
+
+### Host / operator
+
+- **Service:** tiles and previews of HEIC / SVG and the scan-limit banner need a file API that delivers the picture
+  URLs and the reason code with the limit. For the drive that is `mgamadeus/ddd-clouddrive-server` 3.5.0 (preview
+  facts of file cards and list items, `SCAN_TOO_LARGE` with the limit of the check) behind a client that maps them;
+  an older service or an adapter that does not fill the fields keeps today's look, nothing breaks.
+- **Adapter:** fill `FileView.tileUrl` and `FileView.previewUrl` only with pictures that are ready (a URL the
+  browser can load; the drive: the preview kinds `TILE` / `PREVIEW` the service reports for the shown version), and
+  `newestVersionReasonCode` / `newestVersionScanLimitBytes` from the newest version's reason code and limit.
+- **Behaviour change, check before adopting:** an adapter that gave HEIC (or another type the browser cannot show) a
+  `thumbnailUrl` and relied on the preview opening the original inline now gets the family icon there; pass
+  `previewUrl` instead. A host map over `FileNewestVersionState` (a `Record`) must add `tooLargeForCheck`, else its
+  type check fails.
+- **Texts:** three new keys (the `tooLargeForCheck` label and description, "Limit of the malware check: %limit%");
+  re-run the text export (until translated they show in English).
+- No peer range, token or CSS change; no server setting.
+
 ## 0.17.0
 
 ### Added

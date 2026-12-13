@@ -146,6 +146,17 @@ parts: `uploadedFileScanStateOf(file)` (`UploadedFileScanState`: an upload that 
 version; only `CLEAN` and `SKIPPED` read as released, a state the package does not know as being checked) and `mergeUploadedFileViews(previous, uploadedFileIds, listedFiles)` (`UploadedFileViews`, empty
 `NO_UPLOADED_FILE_VIEWS`). A host that mounts `UploadTray` on its own passes `currentFileOf` from its list.
 
+## Server-made pictures: tiles and the preview
+
+`FileView.tileUrl` (about 960 px) and `FileView.previewUrl` (about 2048 px) are pictures the server made of the current
+version, also for types the browser cannot show (HEIC, SVG). `fileTileUrlOf(file)` (grid tiles: tile, else thumbnail),
+`fileThumbnailUrlOf(file)` (small slots such as a picker row: thumbnail, else tile), `filePreviewDirectUrlOf(file,
+kind)` (the preview of kind `image` shows `previewUrl` without asking `getDownload`). `filePreviewKind(file)`: an image
+is `image` when the browser shows its type or `previewUrl` is set; a `thumbnailUrl` alone no longer makes a HEIC an
+inline picture (changed in 0.18.0: such a file shows its icon in the preview unless the adapter passes `previewUrl`); an
+SVG is `sanitized-image` with `hasSanitizedImage`, else `image` with `previewUrl`, else `none`. `FilePreview` judges an
+older version (`versionId`) without `previewUrl`, so its picture is only fetched when the browser shows its type.
+
 ## A newest version above the limit of the malware check
 
 A file whose newest version is not current shows its state (`newestVersionStateOf(file)`, `FILE_NEWEST_VERSION_STATE`):
