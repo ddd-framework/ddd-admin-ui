@@ -55,7 +55,7 @@ toolbar, its own cells). Everything below is exported from `@mgamadeus/ddd-admin
 | `FileMenuItems`, `EntriesMenuItems`, `FolderMenuItems`, `AreaMenuItems`, `BackgroundMenuItems` | the entries of a file / selection, a mixed selection, a folder, an area of the navigator, the list's empty space | `FileMenuItemsProps`, `EntriesMenuItemsProps`, `FolderMenuItemsProps`, `AreaMenuItemsProps`, `BackgroundMenuItemsProps`, `FileMenuActions`, `FileMenuShortcut`, `FileAreaMenuAction` |
 | `FileColumnsButton`, `FileColumnMenuItems`, `FileColumnMenuAtPoint` | the column chooser (toolbar button, right click on a header) | `FileColumnMenuProps`, `FileColumnMenuAtPointProps` |
 | `FileTypeIcon` | the one icon set (folded sheet with a coloured band: PDF, W, X, P, MD, …); `FileFamilyIcon` draws it | `FileTypeIconProps` |
-| `FileNameText`, `FileDateText`, `FileExtensionText`, `FilePersonText` | list cells: name shortened in the middle, "Today, 09:12", extension in monospace, first name with the full name as tooltip | `FileNameTextProps` |
+| `FileNameText`, `FileDateText`, `FileExtensionText`, `FilePersonText` | list cells: name shortened in the middle (the head keeps its ellipsis, the end shrinks only after it, never out of the cell), "Today, 09:12", extension in monospace, first name with the full name as tooltip | `FileNameTextProps` |
 | `FileOriginMark` | the quiet "Copy of …" icon with a tooltip | — |
 | `FILE_TILE_SELECTED_CLASS`, `FILE_NAVIGATOR_ROW_CLASS`, `FILE_NAVIGATOR_ICON_CLASS` | a selected tile; a host's own row in the navigator (`footer`, `bottom`) with the shell's nav row look | — |
 
