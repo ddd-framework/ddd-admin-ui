@@ -3,7 +3,7 @@ name: ddd-admin-ui-specialist
 description: "Build admin screens with @mgamadeus/ddd-admin-ui and extend it: entries, host setup (AdminUiProvider, theme.css), the shell (adaptive desktop/tablet/phone menu, two levels, phone bottom bar and sheet), list pages with URL filters, form drawers, dialogs, useConfirm, write access, locale::style translations, image crop, markdown, design-language roles, screens ./workers, ./translations, ./issues, ./database, ./crons, ./files (file manager: picker, uploads, imports, exports, navigator, file search, tiles, previews), ./search-hit, ./agent-ui, ./design-studio. Use when building a list, form, file manager or admin screen, search hits in a chat, a phone menu button next to the agent input, sidebar collapse or ⌘B, an upload hits a taken name, one trash for all areas, a file picker, import, many areas need a navigator, a FileViewer head in a pane row, HEIC tiles stay blank, a version too large for the scan, wiring agent screen tools, a save drops a background translation, a confirm answers false, lost URL filters."
 metadata:
   author: mgamadeus
-  version: 0.23.0
+  version: 0.24.0
 ---
 
 # ddd-admin-ui specialist
