@@ -1002,7 +1002,7 @@ state): a slow or unreachable area is named in its group, never waited for. A fi
 **The file search** (`search`, `FileSearchOptions`) replaces `areaSearch` and its Here / Everywhere switch: one field
 that always looks at names, content and meaning (`/` or ⌘/Ctrl+K), the place as tabs under it (the open folder with
 its subfolders → the area → all areas → connected drives, each with its count; Tab widens one step), one list best
-first with the reason (Name · Content with page / slide / sheet / line · Meaning), the place as a path and the marked
+first (a place answered in result sets: the list of the chosen set, below) with the reason (Name · Content with page / slide / sheet / line · Meaning), the place as a path and the marked
 words at each hit (yellow literal, turquoise meaning), weaker hits folded ("N weaker hits hidden", Show), the grid by
 itself when most hits are pictures, a preview column (a sheet on a phone) with every match of the file, filters as
 buttons with counts (type; four periods plus "Choose period"), "Did you mean", recognised filters as chips, a banner

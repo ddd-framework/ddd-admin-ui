@@ -51,7 +51,8 @@ of the list. URL keys: `sq` (words), `sscope` (place, `''` = the first), `sfamil
 What it draws: the place tabs (`role="tablist"`, each with its count, a spinner while it searches, a warning when it
 failed; Tab in the field widens one step while words are typed), the filter buttons with counts (type, the four
 periods `FILE_SEARCH_PERIODS` plus "Choose period"), the order (`FILE_SEARCH_SORTS`), the list / grid switch (the grid
-comes by itself when most hits are pictures: `isFileSearchGridPreferred`), one list best first (`role="listbox"`, one
+comes by itself when most hits are pictures: `isFileSearchGridPreferred`), one list best first — for a place answered
+in result sets (`FileSearchPlaceResult.sets`, below) the list of the chosen set, never a merged one (`role="listbox"`, one
 `role="option"` per hit, no interactive element inside a hit, the field is the `combobox` with
 `aria-activedescendant`; the count is announced in a polite live region), "N weaker hits hidden" with Show, "N hits in
 <wider place>", files the search cannot read yet, a failed drive with Try again, the preview column (a bottom sheet
@@ -69,7 +70,8 @@ Connected drives are their own place and never hold up the list.
 What the places ask today (the drive screen's hook of `@mgamadeus/ddd-clouddrive`): the hook asks the place of the
 list only. Folder and area: one ranked search of the open space; "all areas": one `GET /search` over our spaces (never a
 connected drive); the drives place: one request per connected drive, all at once in the browser, each answering on its
-own.
+own — two or more chosen drives as result sets (`FileSearchPlaceResult.sets`, one set chip per drive, each with its own
+count, "Show more" and retry; ddd-clouddrive 2.21.0 sends them).
 
 ### Source, space and the further filters
 
