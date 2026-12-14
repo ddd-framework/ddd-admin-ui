@@ -1999,5 +1999,6 @@
   "Uploaded by me__file-search-filter": "File search of the file manager: name of the uploaded-by-me filter in the note that a source did not apply it.",
   "Uploaded by__file-search-filter": "File search of the file manager: name of the uploaded-by filter in the note that a source did not apply it.",
   "via translation: %term%__file-search-reason": "File search of the file manager: badge on a hit found through a translation of a query word; %term% is the translated word (e.g. „über Übersetzung: eye“).",
-  "via translation__file-search-reason": "File search of the file manager: badge on a hit found through a translation of a query word, when the translated word is not known."
+  "via translation__file-search-reason": "File search of the file manager: badge on a hit found through a translation of a query word, when the translated word is not known.",
+  "Result sets of this place__file-search": "File search of the file manager: label (for screen readers) of the row of chips under the place tabs; each chip is one connected drive of the place \"connected drives\", whose hits are shown and browsed on their own."
 }

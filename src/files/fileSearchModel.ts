@@ -701,7 +701,70 @@ export interface FileSearchPlaceResult {
    * list ("Google Drive: Uploaded by not applied"), never dropped silently.
    */
   unappliedFilters?: readonly FileSearchUnappliedFiltersView[] | null;
+  /**
+   * The place's answer in independent result sets, one per source the place covers (each connected drive of the
+   * place "connected drives"): two or more are drawn as their own sets — a set to choose, the list and the arrow keys
+   * inside the chosen set only, its own count, "Show more" and retry. Each set's fields replace the place's when it is
+   * chosen ({@link fileSearchResultOfSet}); the place's own `hits` are not drawn then. One set or none: the place's
+   * fields as before.
+   */
+  sets?: readonly FileSearchResultSetView[] | null;
 }
+
+/** One independent result set of a place (a connected drive of "connected drives"): its own hits and paging. */
+export interface FileSearchResultSetView {
+  /** Stable while the request stays the same (the host's key of the source, e.g. the space id). */
+  key: string;
+  /** The set's name (`Google Drive · Sales`), already translated. */
+  label: string;
+  status: FileSearchPlaceStatus;
+  /** Best first; hits below the cut after the others. */
+  hits: readonly FileSearchHitView[];
+  count?: number | null;
+  countIsAtLeast?: boolean | null;
+  belowCutCount?: number | null;
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  /** The next page of THIS set only; the other sets do not change. */
+  onLoadMore?: () => void;
+  note?: string | null;
+  errorDetail?: string | null;
+  onRetry?: () => void;
+  unappliedFilters?: readonly FileSearchUnappliedFiltersView[] | null;
+}
+
+/** The sets of a place drawn as sets: two or more; one set or none = the place's own answer. */
+export const fileSearchSetsOf = (result: FileSearchPlaceResult | undefined): readonly FileSearchResultSetView[] | null =>
+  result?.sets && result.sets.length > 1 ? result.sets : null;
+
+/** The key of the set drawn: the chosen one while the place has it, else the first. */
+export const fileSearchActiveSetKeyOf = (sets: readonly FileSearchResultSetView[] | null, chosenKey: string | null): string | null =>
+  sets === null ? null : (sets.find(set => set.key === chosenKey)?.key ?? sets[0]?.key ?? null);
+
+/**
+ * The answer drawn for a place with sets: the chosen set's hits, counts, paging, note and retry over the place's other
+ * fields (filters' counters, duration); without sets the place's answer itself.
+ */
+export const fileSearchResultOfSet = (result: FileSearchPlaceResult | undefined, setKey: string | null): FileSearchPlaceResult | undefined => {
+  const sets = fileSearchSetsOf(result);
+  if (!result || sets === null) return result;
+  const set = sets.find(candidate => candidate.key === setKey) ?? sets[0]!;
+  return {
+    ...result,
+    status: set.status,
+    hits: set.hits,
+    count: set.count ?? null,
+    countIsAtLeast: set.countIsAtLeast ?? null,
+    belowCutCount: set.belowCutCount ?? null,
+    hasMore: set.hasMore ?? false,
+    isLoadingMore: set.isLoadingMore ?? false,
+    onLoadMore: set.onLoadMore,
+    note: set.note ?? null,
+    errorDetail: set.errorDetail ?? null,
+    onRetry: set.onRetry,
+    unappliedFilters: set.unappliedFilters ?? result.unappliedFilters ?? null,
+  };
+};
 
 /** A source of a place that did not apply some filters (a connected drive without "Uploaded by"): named under the filters. */
 export interface FileSearchUnappliedFiltersView {

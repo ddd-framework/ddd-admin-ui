@@ -65,6 +65,7 @@ import {
   type FileSearchState,
   type FileSearchStorage,
   type FileSearchValues,
+  fileSearchActiveSetKeyOf,
   fileSearchFamiliesOf,
   fileSearchHitKeyOf,
   fileSearchKeyActionOf,
@@ -72,6 +73,8 @@ import {
   fileSearchHitDataOf,
   fileSearchPassagesOf,
   fileSearchReasonOf,
+  fileSearchResultOfSet,
+  fileSearchSetsOf,
   isFileSearchGridPreferred,
   isFileSearchPicture,
   isFileSearchQuestion,
@@ -377,7 +380,12 @@ export const FileSearch = ({
   // ─── The place, its answer, the order ──────────────────────────────────────────────────────────────────────────
   const place = request?.place ?? (places[0]?.place as FileSearchPlace | undefined) ?? 'area';
   const placeLabel = places.find(entry => entry.place === place)?.label ?? '';
-  const result: FileSearchPlaceResult | undefined = request ? state.places[place] : undefined;
+  const placeResult: FileSearchPlaceResult | undefined = request ? state.places[place] : undefined;
+  // a place answered in independent sets (each connected drive): one set is drawn, the list and the keys stay inside it
+  const resultSets = fileSearchSetsOf(placeResult);
+  const [chosenSetKey, setChosenSetKey] = useState<string | null>(null);
+  const activeSetKey = fileSearchActiveSetKeyOf(resultSets, chosenSetKey);
+  const result: FileSearchPlaceResult | undefined = fileSearchResultOfSet(placeResult, activeSetKey);
   // the start panel while nothing is asked; words typed but not yet sent (the debounce) already count as searching
   const showStart =
     request === null &&
@@ -407,13 +415,14 @@ export const FileSearch = ({
       ])
     : '';
   const orderRef = useRef<{ key: string; order: string[] }>({ key: '', order: [] });
+  const orderKey = activeSetKey === null ? requestKey : `${requestKey}|${activeSetKey}`;
   const hits = useMemo(() => {
     const answered = result?.hits ?? [];
-    const shown = orderRef.current.key === requestKey ? orderRef.current.order : [];
+    const shown = orderRef.current.key === orderKey ? orderRef.current.order : [];
     const ordered = stableFileSearchOrderOf(shown, answered);
-    orderRef.current = { key: requestKey, order: ordered.map(fileSearchHitKeyOf) };
+    orderRef.current = { key: orderKey, order: ordered.map(fileSearchHitKeyOf) };
     return ordered;
-  }, [result?.hits, requestKey]);
+  }, [result?.hits, orderKey]);
   const aboveHits = useMemo(() => hits.filter(hit => !hit.isBelowCut), [hits]);
   const belowHits = useMemo(() => (values.weaker === '1' ? hits.filter(hit => hit.isBelowCut) : []), [hits, values.weaker]);
   const listed = useMemo(() => [...aboveHits, ...belowHits], [aboveHits, belowHits]);
@@ -426,7 +435,13 @@ export const FileSearch = ({
   useEffect(() => {
     setActiveIndex(0);
     setViewChoice(null);
+    setChosenSetKey(null);
   }, [requestKey]);
+  // another set: its first hit, the arrows move inside that set only
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the set's key is the trigger
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [activeSetKey]);
   const active = activeIndex >= 0 ? (listed[Math.min(activeIndex, listed.length - 1)] ?? null) : null;
   const activeId = active ? `${listId}-${Math.min(activeIndex, listed.length - 1)}` : undefined;
   const widerPlace = widenFileSearchPlace(place, places.map(entry => entry.place));
@@ -716,6 +731,49 @@ export const FileSearch = ({
             {options.renderPlaceMark?.(entry.place) ?? <Icon aria-hidden className="size-3.5 shrink-0" />}
             <span className="max-w-48 truncate">{entry.label}</span>
             <PlaceCount result={placeResult} />
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  // ─── The sets of a place (each connected drive its own) ─────────────────────────────────────────────────────────
+  const setTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const setTabs = !showStart && resultSets !== null && (
+    <div role="tablist" aria-label={t('Result sets of this place', { context: 'file-search' })} data-slot="file-search-sets"
+      className="flex min-w-0 shrink-0 gap-1 overflow-x-auto max-sm:pr-6"
+    >
+      {resultSets.map((set, index) => {
+        const selected = set.key === activeSetKey;
+        return (
+          <button
+            key={set.key}
+            ref={element => {
+              setTabRefs.current[index] = element;
+            }}
+            type="button"
+            role="tab"
+            id={`${baseId}-set-${index}`}
+            aria-selected={selected}
+            aria-controls={listId}
+            tabIndex={selected ? 0 : -1}
+            data-set-key={set.key}
+            onClick={() => setChosenSetKey(set.key)}
+            onKeyDown={event => {
+              if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+              event.preventDefault();
+              const next = (index + (event.key === 'ArrowRight' ? 1 : resultSets.length - 1)) % resultSets.length;
+              setTabRefs.current[next]?.focus();
+              setChosenSetKey(resultSets[next]!.key);
+            }}
+            className={cn(
+              'group inline-flex h-8 shrink-0 items-center gap-2 rounded-full border px-3 text-[12.5px] font-semibold whitespace-nowrap focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+              selected ? 'border-transparent bg-segment-active text-segment-active-foreground' : 'text-foreground hover:bg-foreground/5',
+              set.status === 'done' && set.count === 0 && !selected && 'opacity-60'
+            )}
+          >
+            <span className="max-w-48 truncate">{set.label}</span>
+            <PlaceCount result={{ status: set.status, hits: set.hits, count: set.count ?? null, countIsAtLeast: set.countIsAtLeast ?? null, note: set.note ?? null }} />
           </button>
         );
       })}
@@ -1569,6 +1627,7 @@ export const FileSearch = ({
       ) : (
         <>
           {placeTabs}
+          {setTabs}
           {correction}
           {uncertainNote}
           {filterRow}

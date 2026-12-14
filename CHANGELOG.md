@@ -3,6 +3,19 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Added
+
+- **Result sets in the file search** (`./files`): a place's answer may come as independent sets, one per source it
+  covers — each chosen connected drive of the drives tab (`FileSearchPlaceResult.sets`, `FileSearchResultSetView`:
+  `key`, `label`, `status`, `hits`, `count`, `hasMore` / `onLoadMore` / `isLoadingMore`, `note`, `errorDetail` /
+  `onRetry`, `unappliedFilters`). With two or more sets a row of set chips (with counts) under the place tabs chooses
+  the set; the list, the arrow keys, the counter and "Show more" belong to that set only — no merged list of the
+  drives, the "Show more" of one set never pages another. Pure `fileSearchSetsOf`, `fileSearchActiveSetKeyOf`,
+  `fileSearchResultOfSet`. New text key with a hint: `Result sets of this place` (context `file-search`). A host that
+  sends no sets is unchanged. Host notes: ddd-clouddrive 2.21.0 answers its connected drives as sets.
+
 ## 0.23.0 (2026-12-14)
 
 ### Added

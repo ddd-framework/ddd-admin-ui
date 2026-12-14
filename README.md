@@ -1032,6 +1032,14 @@ back in `unappliedFilters`. The host answers those, and the service's own `unsup
 `FileSearchPlaceResult.unappliedFilters` (`FileSearchUnappliedFiltersView`): the search names them above the list
 ("Google Drive: Uploaded by, Origin not applied"), never silently.
 
+Independent places of one tab — each chosen connected drive of the drives tab — are answered as **result sets**:
+`FileSearchPlaceResult.sets` (`FileSearchResultSetView`: `key`, `label`, `status`, `hits`, `count`, `hasMore` /
+`onLoadMore` / `isLoadingMore`, `note`, `errorDetail` / `onRetry`, `unappliedFilters`). With two or more sets the search
+shows a row of set chips under the place tabs (each with its own count); the list, the arrow keys and "Show more"
+belong to the chosen set only, there is no merged list of the drives. The pure `fileSearchSetsOf`,
+`fileSearchActiveSetKeyOf` and `fileSearchResultOfSet` pick the drawn set. One set or none: the place's own fields as
+before (a host that sends no sets is unchanged).
+
 ```tsx
 'use client';
 import { FileManager, type FileManagerAdapter } from '@mgamadeus/ddd-admin-ui/files';

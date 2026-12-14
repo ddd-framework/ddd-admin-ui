@@ -9939,6 +9939,15 @@
       "hint": "In the admin screen of the scheduled jobs (Crons): accessible name of the result filter of the runs list."
     },
     {
+      "key": "Result sets of this place__file-search",
+      "text": "Result sets of this place",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: label (for screen readers) of the row of chips under the place tabs; each chip is one connected drive of the place \"connected drives\", whose hits are shown and browsed on their own."
+    },
+    {
       "key": "Result__cron-run-filter",
       "text": "Result",
       "context": "cron-run-filter",
