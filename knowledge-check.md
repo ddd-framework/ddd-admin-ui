@@ -46,7 +46,7 @@ Since: v0.22.1
 Checked by a session that did not build the change, over `git diff v0.22.1..HEAD` (11fa875), `## Unreleased`, the
 skill `ddd-admin-ui-specialist` (SKILL.md task table, references/file-areas-navigator-search-origin.md) and README.md ›
 `./files`, against `src/files/fileSearchModel.ts`, `FileSearch.tsx`, `FileManager.tsx`, `src/files/index.ts`, the
-spec `fileSearchSourcesTest` (`src/files/fileSearchSources.test.ts`) and the render fixture `files-search-render.mjs`.
+spec `src/files/fileSearchSources.test.ts` and the render fixture `files-search-render.mjs`.
 
 - **Version:** 0.23.0 (minor of a 0.x package: new exports and optional request fields; every filter off unless the
   host sets it, absent fields = as before). No breaking change.
