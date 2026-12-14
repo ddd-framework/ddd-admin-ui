@@ -3,6 +3,38 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Added
+
+- **Source, space and further filters in the file search** (`./files`, `FileSearchOptions.filters`,
+  `FileSearchFilterOptions`; each off unless the host sets it): **Source** ("All sources" by default, "Own drive" = our
+  spaces without connected drives, each connected drive; several at once), **Spaces** (one, several or all of our
+  areas, `spaceIds`), **Uploaded by** (Me / a person through `useUploaders`), **Created** (periods or a chosen range)
+  and **Origin** (Upload, Agent, Copy, Import, Migrated). The manager takes the choices from its `areas`
+  (`filters.sources.connectedDriveKeys` marks the connected drives) and keeps them in the URL (`ssource`, `sspace`,
+  `sby`, `smine`, `screated`, `scfrom`, `scto`, `sorigin`); a choice without our spaces drops the "all areas" tab, one
+  without a connected drive the drives tab. New request fields `FileSearchRequest.sources`, `uploadedBy`,
+  `createdByMe`, `createdFrom`, `createdTo`, `origins` (all optional: absent = as before). The pure
+  `fileSearchSourcePlanOf()` tells a search hook which requests to send (our spaces with `spaceIds`, each chosen
+  connected drive on its own route, side by side) with their parameters (`fileSearchFilterParametersOf()`), leaving
+  out of a drive what it cannot apply.
+- **Unapplied filters are named** (`FileSearchPlaceResult.unappliedFilters`, `FileSearchUnappliedFiltersView`): a
+  source that did not apply a filter (a connected drive without "Uploaded by" or "Origin") gets a line above the list
+  ("Google Drive: Uploaded by, Origin not applied").
+- New texts (keys in `i18n-keys.json` with translator hints): `Source`, `All sources`, `Own drive`, `%count% sources`
+  (`file-search-source`); `Spaces`, `All spaces`, `%count% spaces` (`file-search-space`); `Upload`, `Agent`, `Copy`,
+  `Import`, `Migrated`, `%count% origins` (`file-search-origin`); `Uploaded by`, `Uploaded by me`, `Created`,
+  `Origin`, `Type`, `Changed`, `Size`, `Content` (`file-search-filter`); `%source%: %filters% not applied`,
+  `Loading …` (`file-search`).
+
+### Adoption
+
+- A search hook honours the filters before the host turns them on: read `request.sources` (or call
+  `fileSearchSourcePlanOf(request, connectedDrives)`) and send only the chosen sources, `spaceIds` for the chosen
+  spaces, and the parameters of `fileSearchFilterParametersOf()` on the cross-space and per-space search; answer what
+  a drive did not apply as `unappliedFilters`.
+
 ## 0.22.1 (2026-12-13)
 
 ### Fixed

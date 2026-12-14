@@ -66,6 +66,39 @@ Name hits first, no jump: a place may answer `status: 'searching'` with its name
 shows them with a progress line and keeps them on top when content and meaning arrive (`stableFileSearchOrderOf`).
 Connected drives are their own place and never hold up the list.
 
+What the places ask today (the drive screen's hook of `@mgamadeus/ddd-clouddrive`): the hook asks the place of the
+list only. Folder and area: one ranked search of the open space; "all areas": one `GET /search` over our spaces (never a
+connected drive); the drives place: one request per connected drive, all at once in the browser, each answering on its
+own.
+
+### Source, space and the further filters
+
+`FileSearchOptions.filters` (`FileSearchFilterOptions`) adds filter buttons beside Type and Changed; each is off unless
+set, because the host's hook must send what is chosen:
+
+| Option | Button | Request field | Drive parameter |
+|---|---|---|---|
+| `sources: { connectedDriveKeys }` | Source: All sources (default) / Own drive / each connected drive, several at once | `sources` (`FileSearchSourceSelection`: `ownSpaces`, `connectedDriveKeys`) | which routes are called |
+| `spaces: true` | Spaces: all (default), one or several of our areas (more than one area, our spaces chosen) | `sources.spaceKeys` | `spaceIds` |
+| `uploadedByMe`, `useUploaders(query)` | Uploaded by: Anyone / Me / a person (`FileSearchUploadersQuery`, asked once the menu opened) | `createdByMe`, `uploadedBy` | `createdByMe=true`, `uploadedBy` |
+| `created: true` | Created: four periods or a chosen range | `createdFrom`, `createdTo` | `createdFrom`, `createdTo` |
+| `origins: true` (or a list) | Origin: Upload, Agent, Copy, Import, Migrated | `origins` (`FileSearchOrigin`) | `origin` (comma list) |
+
+The size filter has no button. The manager builds the choices from its `areas` (`FileSearchSourcesView` of `FileSearchSourceView` entries: the keys of
+`connectedDriveKeys` are the connected drives, every other area is ours; `FileSearchProps.sources` for a host that
+places `FileSearch` itself) and keeps them in the URL keys `ssource`, `sspace`, `sby`, `smine`, `screated`, `scfrom`,
+`scto`, `sorigin`. A choice without our spaces drops the "all areas" tab, one without a connected drive drops the
+drives tab (`fileSearchPlacesOf` `sources`), and the list moves to the tab of the choice (`fileSearchSourcesPatchOf`).
+"Clear filters" empties them all (`CLEARED_FILE_SEARCH_FILTERS`, `hasFileSearchFilters`).
+
+| Symbol | Role |
+|---|---|
+| `fileSearchSourceSelectionOf(values, FileSearchSourcesInput)` | the selection of the URL values; `null` = every source and area (unknown keys dropped); `FILE_SEARCH_OWN_SOURCE` (`own`) names our spaces |
+| `fileSearchSourcePlanOf(request, connectedDrives)` | `FileSearchSourcePlan`: on "all areas" `ownSpaces` (`FileSearchOwnSpacesCall`: `spaceKeys`, `parameters`) unless the choice leaves our spaces out; on the drives place one `FileSearchConnectedDriveCall` per chosen drive (`FileSearchConnectedDriveInput.unsupportedFilters` left out of its `parameters`, named in `unappliedFilters`); folder and area: nothing (the open area's own request). Several calls run side by side; one source is just that request |
+| `fileSearchFilterParametersOf(request, leftOut)` | `FileSearchFilterParameters` (`uploadedBy`, `createdByMe`, `createdFrom`, `createdTo`, `origin`); `FileSearchFilterName` |
+| `fileSearchOriginsOf`, `FILE_SEARCH_ORIGINS` | the origin values |
+| `FileSearchPlaceResult.unappliedFilters` (`FileSearchUnappliedFiltersView`: `sourceLabel`, `filters`) | sources that did not apply filters (the drive's answered `unsupportedFilters`, or the plan's `unappliedFilters`): one line each above the list, "Google Drive: Uploaded by, Origin not applied"; `fileSearchUnappliedFilterGroupsOf` / `FILE_SEARCH_FILTER_GROUPS` (`FileSearchFilterGroup`) name `createdFrom` + `createdTo` once |
+
 A filter without words (a type or a period alone) is a search too: every place is asked with `q` empty, the list
 reads "Newest first" and its hits carry no reason mark. **Breaking in 0.22.0:** `fileSearchReasonOf()` returns
 `FileSearchReason | null` — `null` when nothing matched (it no longer falls back to "Name"); a host that reads the
@@ -79,7 +112,7 @@ the page sideways.
 
 | Symbol | Role |
 |---|---|
-| `FileSearchOptions` | `useFileSearch(request)` (stable identity), `connectedDrives` (`true` or `{ label }`), `allAreasLabel`, `renderPlaceMark`, `onAsk` / `askLabel` / `assistantName` (the button reads "Ask <name>"; absent: "Ask the assistant"), `onOpenAt(hit, location)`, `storageKey` (`null` keeps nothing), `showErrorDetails` (an admin screen: a failed place's raw `errorDetail` behind "Details") |
+| `FileSearchOptions` | `useFileSearch(request)` (stable identity), `connectedDrives` (`true` or `{ label }`), `filters` (`FileSearchFilterOptions`, below), `allAreasLabel`, `renderPlaceMark`, `onAsk` / `askLabel` / `assistantName` (the button reads "Ask <name>"; absent: "Ask the assistant"), `onOpenAt(hit, location)`, `storageKey` (`null` keeps nothing), `showErrorDetails` (an admin screen: a failed place's raw `errorDetail` behind "Details") |
 | `FileSearch` / `FileSearchProps` / `FileSearchPlaceView` | the block for a host that places it itself (values, `onChange(patch)`, request, state, places, `onOpenHit(hit, 'open' \| 'folder')`, `onOpenRecentFile`, `onDeclineRecognizedFilter`, `appliedRecognizedFilters`, `onSearchLiteral`, `onClose`) |
 | `FileSearchRequest` | what the hook is asked: `q`, `place`, `places`, `areaKey`, `folderId` (folder place only), `families`, `changedFrom` / `changedTo`, `sort`, `includeBelowCut`, `declinedRecognizedFilters` (`filterName:value` the reader took back), `literalQuery` ("Search for X instead": no spelling correction). `q` may be empty with a filter (every place; send `query=`); empty words and no filter ask nothing |
 | `FileSearchState` / `FileSearchPlaceResult` / `FileSearchPlaceStatus` | the answer by place: `status`, `phase`, `hits`, `count`, `belowCutCount`, `hasMore` / `onLoadMore` / `isLoadingMore`, `didYouMean`, `recognizedFilters` (`FileSearchRecognizedFilterView`), `familyCounts`, `periodCounts`, `unreadable` (`FileSearchUnreadableView`), `note` / `onRetry`, `durationMs`, `countIsAtLeast` (`40+`), `correctedQuery` / `originalQueryHadNoHits` ("Showing results for X · Search for Y instead"; `didYouMean` alone: "Did you mean Y?"), `isMeaningUncertain` (a quiet note), `orderedBy` (`MODIFIED`: "Newest first", no reason marks), `errorDetail` (the raw text of a failure, shown only behind "Details" with `showErrorDetails`; without it a failed place says a plain sentence and Try again, never `note` or a server class name), `bestMeaningSimilarity` / `meaningSimilarityAtRank5` (carried, not shown); null hides its counter, chip or line — a count the host skipped (`skippedStages`) is null, never the stale one, and a place without a result never spins |

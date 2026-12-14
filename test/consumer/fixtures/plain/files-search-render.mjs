@@ -241,6 +241,35 @@ const longEyes = [1, 2, 3].map(id => hit(id, `2026-12-13 anatomy poster eye fina
 const tile = render(h(FileSearch, searchProps({ q: 'auge' }, { places: { folder: done(longEyes, { count: 3 }) } })));
 checks.push(['search: a tile name is one line cut in the middle, its end visible', tile.includes('title="2026-12-13 anatomy poster eye final-1.png"') && tile.includes('whitespace-pre') && tile.includes('final-1.png<')]);
 
+// the source, space, uploaded-by, created and origin filters: off unless the host sets them; a source that did not
+// apply a filter is named above the list
+const sourcesView = { ownSpaces: [{ key: '1', label: 'Team' }, { key: '2', label: 'Sales' }], connectedDrives: [{ key: '10', label: 'Google Drive · Shared' }] };
+const filterOptions = { sources: { connectedDriveKeys: ['10'] }, spaces: true, uploadedByMe: true, created: true, origins: true };
+const unfiltered = render(h(FileSearch, { ...searchProps({ q: 'plan', place: 'all' }, { places: { all: done(docHits, { count: 4 }) } }), sources: sourcesView }));
+checks.push(['search: no source or further filter without the host option', !unfiltered.includes('data-slot="file-search-source-filter"') && !unfiltered.includes('data-slot="file-search-origin-filter"')]);
+const filtered = render(
+  h(FileSearch, {
+    ...searchProps({ q: 'plan', place: 'all', sources: 'own', spaces: '2', mine: '1', origins: 'AGENT' }, { places: { all: done(docHits, { count: 4 }) } }, { filters: filterOptions }),
+    sources: sourcesView,
+  })
+);
+checks.push([
+  'search: source, space, uploaded-by, created and origin filters with the chosen values',
+  filtered.includes('Source: Own drive') && filtered.includes('Spaces: Sales') && filtered.includes('Uploaded by: Me') && filtered.includes('data-slot="file-search-created-filter"') && filtered.includes('Origin: Agent')
+]);
+const drivesOnly = render(
+  h(FileSearch, {
+    ...searchProps(
+      { q: 'plan', place: 'drives', sources: '10', mine: '1' },
+      { places: { drives: done(docHits, { count: 4, unappliedFilters: [{ sourceLabel: 'Google Drive · Shared', filters: ['createdByMe', 'origin'] }] }) } },
+      { filters: filterOptions }
+    ),
+    sources: sourcesView,
+  })
+);
+checks.push(['search: one connected drive chosen, no space filter (it narrows our spaces only)', drivesOnly.includes('Source: Google Drive · Shared') && !drivesOnly.includes('data-slot="file-search-space-filter"')]);
+checks.push(['search: a drive that did not apply filters is named', drivesOnly.includes('data-slot="file-search-unapplied-filters"') && drivesOnly.includes('Google Drive · Shared: Uploaded by me, Origin not applied')]);
+
 checks.push(['no list child without a key in any rendered state', keyWarnings.length === 0]);
 if (keyWarnings.length > 0) consoleError(keyWarnings.join('\n'));
 

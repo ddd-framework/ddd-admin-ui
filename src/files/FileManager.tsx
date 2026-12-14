@@ -184,7 +184,7 @@ import { FolderCard, folderSizeLabel } from './FolderCard.tsx';
 import { FolderNameDialog } from './FolderNameDialog.tsx';
 import { type FileLocation, FolderTree, type FolderTreeActions, type FolderTreeNavigator, renderFileAreaIcon } from './FolderTree.tsx';
 import { type FileAreaSearchGroupView, type FileAreaSearchHitView, type FileAreaSearchOptions, FileAreaSearchResults, type FileAreaSearchValues, fileAreaSearchRequestOf } from './FileAreaSearchResults.tsx';
-import { FileSearch, type FileSearchOptions, type FileSearchPlaceView } from './FileSearch.tsx';
+import { FileSearch, type FileSearchOptions, type FileSearchPlaceView, type FileSearchSourcesView } from './FileSearch.tsx';
 import {
   type FileSearchHitView,
   type FileSearchOpenedEntry,
@@ -193,6 +193,7 @@ import {
   type FileSearchValues,
   fileSearchPlacesOf,
   fileSearchRequestOf,
+  fileSearchSourceSelectionOf,
   fileSearchRecognizedFilterPatchOf,
   fileSearchRecognizedFilterUndoOf,
   fileSearchValuesPatchOf,
@@ -256,10 +257,63 @@ const LIST_KEYS = [
   'speriod',
   'ssort',
   'sweaker',
+  // the file search's further filters (`search.filters`): source, space, uploaded by, by me, created, origin
+  'ssource',
+  'sspace',
+  'sby',
+  'smine',
+  'screated',
+  'scfrom',
+  'scto',
+  'sorigin',
 ] as const;
 const FILTER_KEYS = ['q', 'family', 'types', 'link', 'target', 'mine', 'by', 'from', 'to', 'ufrom', 'uto'] as const;
-const UNCOUNTED = ['area', 'folder', 'tab', 'view', 'q', 'order', 'sq', 'sscope', 'sfamily', 'sfrom', 'sto', 'ssize', 'scontent', 'speriod', 'ssort', 'sweaker'] as const;
-const CLEARED_AREA_SEARCH = { sq: '', sscope: '', sfamily: '', sfrom: '', sto: '', ssize: '', scontent: '', speriod: '', ssort: '', sweaker: '' } as const;
+const UNCOUNTED = [
+  'area',
+  'folder',
+  'tab',
+  'view',
+  'q',
+  'order',
+  'sq',
+  'sscope',
+  'sfamily',
+  'sfrom',
+  'sto',
+  'ssize',
+  'scontent',
+  'speriod',
+  'ssort',
+  'sweaker',
+  'ssource',
+  'sspace',
+  'sby',
+  'smine',
+  'screated',
+  'scfrom',
+  'scto',
+  'sorigin',
+] as const;
+const CLEARED_AREA_SEARCH = {
+  sq: '',
+  sscope: '',
+  sfamily: '',
+  sfrom: '',
+  sto: '',
+  ssize: '',
+  scontent: '',
+  speriod: '',
+  ssort: '',
+  sweaker: '',
+  ssource: '',
+  sspace: '',
+  sby: '',
+  smine: '',
+  screated: '',
+  scfrom: '',
+  scto: '',
+  sorigin: '',
+} as const;
 /** The URL keys of the file search's values (`search`). */
 const FILE_SEARCH_URL_KEYS: Readonly<Record<keyof FileSearchValues, (typeof LIST_KEYS)[number]>> = {
   q: 'sq',
@@ -270,6 +324,20 @@ const FILE_SEARCH_URL_KEYS: Readonly<Record<keyof FileSearchValues, (typeof LIST
   to: 'sto',
   sort: 'ssort',
   weaker: 'sweaker',
+  sources: 'ssource',
+  spaces: 'sspace',
+  uploadedBy: 'sby',
+  mine: 'smine',
+  created: 'screated',
+  createdFrom: 'scfrom',
+  createdTo: 'scto',
+  origins: 'sorigin',
+};
+/** The file search's values of the URL values. */
+const fileSearchValuesOfUrl = (url: Readonly<Record<(typeof LIST_KEYS)[number], string>>): FileSearchValues => {
+  const searchValues = {} as Record<keyof FileSearchValues, string>;
+  for (const [valueKey, urlKey] of Object.entries(FILE_SEARCH_URL_KEYS)) searchValues[valueKey as keyof FileSearchValues] = url[urlKey] ?? '';
+  return searchValues as FileSearchValues;
 };
 /** Keys that are a place: a change is a history entry (Back returns), filters are replaced. */
 const PLACE_KEYS = ['area', 'folder', 'tab'] as const;
@@ -923,15 +991,33 @@ const FileManagerBody = ({
   // "Search for X instead": the words as typed, until they change
   const [literalQueryFor, setLiteralQueryFor] = useState<string | null>(null);
   // a closed search (no words, no filter) forgets what was taken in or back
-  const fileSearchEmpty = values.sq.trim() === '' && values.sfamily === '' && values.speriod === '';
+  const fileSearchEmpty =
+    values.sq.trim() === '' && values.sfamily === '' && values.speriod === '' && values.sby === '' && values.smine === '' && values.screated === '' && values.sorigin === '';
   useEffect(() => {
     if (!fileSearchEmpty) return;
     setDeclinedRecognizedFilters([]);
     setAppliedRecognizedFilters([]);
   }, [fileSearchEmpty]);
-  const fileSearchValues = useMemo<FileSearchValues>(
-    () => ({ q: values.sq, place: values.sscope, families: values.sfamily, period: values.speriod, from: values.sfrom, to: values.sto, sort: values.ssort, weaker: values.sweaker }),
-    [values.sq, values.sscope, values.sfamily, values.speriod, values.sfrom, values.sto, values.ssort, values.sweaker]
+  const fileSearchValues = useMemo<FileSearchValues>(() => fileSearchValuesOfUrl(values), [values]);
+  // the choices of the source and space filter: the connected drives the host names, every other area is ours
+  const connectedDriveKeyList = search?.filters?.sources?.connectedDriveKeys;
+  const fileSearchSources = useMemo<FileSearchSourcesView>(() => {
+    const driveKeys = new Set((connectedDriveKeyList ?? []).map(String));
+    return {
+      ownSpaces: areas.filter(entry => !driveKeys.has(String(entry.key))).map(entry => ({ key: String(entry.key), label: entry.name })),
+      connectedDrives: areas.filter(entry => driveKeys.has(String(entry.key))).map(entry => ({ key: String(entry.key), label: entry.name })),
+    };
+  }, [areas, connectedDriveKeyList]);
+  const fileSearchSourcesInput = useMemo(
+    () => ({
+      ownSpaceKeys: search?.filters?.spaces || search?.filters?.sources ? fileSearchSources.ownSpaces.map(entry => entry.key) : [],
+      connectedDriveKeys: search?.filters?.sources ? fileSearchSources.connectedDrives.map(entry => entry.key) : [],
+    }),
+    [fileSearchSources, search?.filters?.spaces, search?.filters?.sources]
+  );
+  const fileSearchSourceSelection = useMemo(
+    () => fileSearchSourceSelectionOf({ sources: debounced.ssource, spaces: debounced.sspace }, fileSearchSourcesInput),
+    [debounced.ssource, debounced.sspace, fileSearchSourcesInput]
   );
   // a folder of the URL whose tree is still loading: the folder place (a reload searches where it searched before)
   const folderPending = requestedFolder !== null && knownFolderId === undefined && !foldersQuery.data;
@@ -941,24 +1027,23 @@ const FileManagerBody = ({
         hasOpenFolder: (currentFolderId !== null || folderPending) && !inTrash,
         hasSeveralAreas: areas.length > 1,
         hasConnectedDrives: Boolean(search?.connectedDrives),
+        sources: fileSearchSourceSelection,
       }),
-    [currentFolderId, folderPending, inTrash, areas.length, search?.connectedDrives]
+    [currentFolderId, folderPending, inTrash, areas.length, search?.connectedDrives, fileSearchSourceSelection]
   );
   const fileSearchRequest = useMemo(
     () =>
       fileSearchOn && !folderPending
-        ? fileSearchRequestOf(
-            { q: debounced.sq, place: debounced.sscope, families: debounced.sfamily, period: debounced.speriod, from: debounced.sfrom, to: debounced.sto, sort: debounced.ssort, weaker: debounced.sweaker },
-            {
+        ? fileSearchRequestOf(fileSearchValuesOfUrl(debounced), {
               places: fileSearchPlaces,
+              sources: fileSearchSourceSelection,
               areaKey: area ? areaKey : null,
               folderId: currentFolderId,
               declinedRecognizedFilters,
               literalQuery: literalQueryFor !== null && literalQueryFor.trim() === debounced.sq.trim(),
-            }
-          )
+            })
         : null,
-    [fileSearchOn, folderPending, debounced.sq, debounced.sscope, debounced.sfamily, debounced.speriod, debounced.sfrom, debounced.sto, debounced.ssort, debounced.sweaker, fileSearchPlaces, area, areaKey, currentFolderId, declinedRecognizedFilters, literalQueryFor]
+    [fileSearchOn, folderPending, debounced, fileSearchPlaces, fileSearchSourceSelection, area, areaKey, currentFolderId, declinedRecognizedFilters, literalQueryFor]
   );
   const useFileSearch = search?.useFileSearch ?? useNoFileSearch;
   const fileSearchState = useFileSearch(fileSearchRequest);
@@ -2719,6 +2804,7 @@ const FileManagerBody = ({
         appliedRecognizedFilters={appliedRecognizedFilters}
         onSearchLiteral={() => setLiteralQueryFor(values.sq)}
         onClose={closeFileSearch}
+        sources={fileSearchSources}
         placeholder={t('Search in “%name%”: name, content or meaning', { context: 'file-search', replacements: { name: fileSearchPlaceViews[0]?.label ?? rootLabel } })}
         autoFocus={fileSearchOpen}
         inputRef={fileSearchInputRef}

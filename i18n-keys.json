@@ -87,12 +87,39 @@
       "hint": "Row in the file manager's navigator below the first few entries of a section (e.g. the first Worlds); click to show the others. %count% is the number of hidden entries. Used when the host gives no own wording. German: „%count% weitere“."
     },
     {
+      "key": "%count% origins__file-search-origin",
+      "text": "%count% origins",
+      "context": "file-search-origin",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: label of the origin filter button when several origins are chosen; %count% is their number."
+    },
+    {
       "key": "%count% skipped",
       "text": "%count% skipped",
       "files": [
         "logic/pure/runSequential.ts"
       ],
       "hint": "Part of a bulk action summary toast: how many selected rows were left alone on purpose (e.g. already in that state)."
+    },
+    {
+      "key": "%count% sources__file-search-source",
+      "text": "%count% sources",
+      "context": "file-search-source",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: label of the source filter button when several sources (the own drive, connected drives) are chosen; %count% is their number."
+    },
+    {
+      "key": "%count% spaces__file-search-space",
+      "text": "%count% spaces",
+      "context": "file-search-space",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: label of the space filter button when several of the reader's own drive spaces are chosen; %count% is their number."
     },
     {
       "key": "%count% stuck",
@@ -587,6 +614,15 @@
         "files/QuotaPill.tsx"
       ],
       "hint": "File manager, storage pill (used storage of the file area). %size% is a file size like \"1.5 MB\"."
+    },
+    {
+      "key": "%source%: %filters% not applied__file-search",
+      "text": "%source%: %filters% not applied",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: note above the hits: a source (e.g. a connected drive) could not apply some filters; %source% is its name, %filters% a comma list of filter names."
     },
     {
       "key": "%stopped% of %asked% stopped",
@@ -1134,6 +1170,15 @@
       "hint": "Issues admin screen, one occurrence of an error in the details drawer: label: how long after dispatch a failed worker message ran."
     },
     {
+      "key": "Agent__file-search-origin",
+      "text": "Agent",
+      "context": "file-search-origin",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: origin filter choice: files an AI assistant created."
+    },
+    {
       "key": "Alive, waiting for messages__worker-process-state",
       "text": "Alive, waiting for messages",
       "context": "worker-process-state",
@@ -1198,6 +1243,24 @@
         "issues/IssuesScreen.tsx"
       ],
       "hint": "Issues admin screen (errors grouped by root cause): first entry of the section filter: no section filter."
+    },
+    {
+      "key": "All sources__file-search-source",
+      "text": "All sources",
+      "context": "file-search-source",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: source filter: search the own drive and every connected drive (the default)."
+    },
+    {
+      "key": "All spaces__file-search-space",
+      "text": "All spaces",
+      "context": "file-search-space",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: space filter: search every space of the own drive the reader can read (the default)."
     },
     {
       "key": "All statuses",
@@ -1349,7 +1412,8 @@
       "key": "Anyone",
       "text": "Anyone",
       "files": [
-        "files/FileManager.tsx"
+        "files/FileManager.tsx",
+        "files/FileSearch.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash)."
     },
@@ -2056,6 +2120,15 @@
       "hint": "Label of the date range filter of the search over all places: when a file was last changed. German: „Geändert“."
     },
     {
+      "key": "Changed__file-search-filter",
+      "text": "Changed",
+      "context": "file-search-filter",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: name of the changed-date filter in the note that a source did not apply it."
+    },
+    {
       "key": "Changed__schema-diff-drift",
       "text": "Changed",
       "context": "schema-diff-drift",
@@ -2507,7 +2580,8 @@
       "text": "Connected drives",
       "context": "file-search",
       "files": [
-        "files/FileManager.tsx"
+        "files/FileManager.tsx",
+        "files/FileSearch.tsx"
       ],
       "hint": "File search of the file manager: tab of the place bar: search the connected external drives (e.g. a cloud drive of an account)."
     },
@@ -2551,6 +2625,15 @@
         "files/FileTextEditor.tsx"
       ],
       "hint": "File viewer: accessible label of the text field that holds a file's content while it is edited. %name% is the file name."
+    },
+    {
+      "key": "Content__file-search-filter",
+      "text": "Content",
+      "context": "file-search-filter",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: name of the search in the file content in the note that a source did not apply it."
     },
     {
       "key": "Content__file-search-reason",
@@ -2800,6 +2883,15 @@
       "hint": "File manager, title of the dialog \"Copy to …\" for one file or folder; %name% is its name. German: „„%name%“ kopieren“."
     },
     {
+      "key": "Copy__file-search-origin",
+      "text": "Copy",
+      "context": "file-search-origin",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: origin filter choice: files copied from another place."
+    },
+    {
       "key": "Copying…__file-copy",
       "text": "Copying…",
       "context": "file-copy",
@@ -2957,6 +3049,7 @@
       "files": [
         "files/FileDrawer.tsx",
         "files/FileManager.tsx",
+        "files/FileSearch.tsx",
         "files/fileListPreferences.ts"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: file date."
@@ -2969,6 +3062,15 @@
         "files/fileEventLabels.ts"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity). Context: file event."
+    },
+    {
+      "key": "Created__file-search-filter",
+      "text": "Created",
+      "context": "file-search-filter",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: name of the created-date filter in the note that a source did not apply it."
     },
     {
       "key": "Creates or updates every configured row, matched by its key.",
@@ -5506,6 +5608,15 @@
       "hint": "Import of the configured languages or locales (maintenance action): button that starts the import (an action, verb)."
     },
     {
+      "key": "Import__file-search-origin",
+      "text": "Import",
+      "context": "file-search-origin",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: origin filter choice: files brought in by an import."
+    },
+    {
       "key": "Importing…",
       "text": "Importing…",
       "files": [
@@ -6453,6 +6564,15 @@
       "hint": "File manager, list card while the folder loads: line above the skeleton rows; %name% is the folder. German: „Lädt „%name%“ …“."
     },
     {
+      "key": "Loading …__file-search",
+      "text": "Loading …",
+      "context": "file-search",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: line in the uploaded-by menu while the list of people is loading."
+    },
+    {
       "key": "Loading…",
       "text": "Loading…",
       "files": [
@@ -6620,7 +6740,8 @@
       "text": "Me",
       "context": "file-uploader-filter",
       "files": [
-        "files/FileManager.tsx"
+        "files/FileManager.tsx",
+        "files/FileSearch.tsx"
       ],
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). Context: file uploader filter."
     },
@@ -6825,6 +6946,15 @@
         "issues/IssueEventDetails.tsx"
       ],
       "hint": "Issues admin screen, one occurrence of an error in the details drawer: heading of the meta data of the event (time, level, release, ids)."
+    },
+    {
+      "key": "Migrated__file-search-origin",
+      "text": "Migrated",
+      "context": "file-search-origin",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: origin filter choice: files taken over from an earlier system."
     },
     {
       "key": "Mixed and destructive diffs drop or rewrite data and cannot be undone.",
@@ -8572,6 +8702,15 @@
       "hint": "Heading of the section of the file details that says where a file comes from (provider, account, connection, shared drive or folder, path). German: „Herkunft“."
     },
     {
+      "key": "Origin__file-search-filter",
+      "text": "Origin",
+      "context": "file-search-filter",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: filter by where a file came from (upload, assistant, copy, import, migration); also its name in the note that a source did not apply it."
+    },
+    {
       "key": "Original location",
       "text": "Original location",
       "files": [
@@ -8690,6 +8829,15 @@
         "shell/ShellMenuSheetLevels.tsx"
       ],
       "hint": "Phone menu sheet, level of one menu group: the row that opens the group's own overview page (above the group's other pages)."
+    },
+    {
+      "key": "Own drive__file-search-source",
+      "text": "Own drive",
+      "context": "file-search-source",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: source filter choice: our own cloud drive (its spaces), without connected external drives."
     },
     {
       "key": "PDF",
@@ -10895,6 +11043,15 @@
       "hint": "App translations admin, drawer of one translation key: filter option: singular and plural values."
     },
     {
+      "key": "Size__file-search-filter",
+      "text": "Size",
+      "context": "file-search-filter",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: name of the size filter in the note that a source did not apply it."
+    },
+    {
       "key": "Size__file-size",
       "text": "Size",
       "context": "file-size",
@@ -11018,6 +11175,15 @@
       "hint": "File manager: the kind of a source-code file whose language has no own name, shown in the column \"Kind\" (Art) like the macOS Finder. German: „Quelltext“."
     },
     {
+      "key": "Source__file-search-source",
+      "text": "Source",
+      "context": "file-search-source",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: label of the filter button that chooses where to search: the own drive and/or single connected drives."
+    },
+    {
       "key": "Source__markdown-view",
       "text": "Source",
       "context": "markdown-view",
@@ -11025,6 +11191,15 @@
         "files/MarkdownFilePreview.tsx"
       ],
       "hint": "File preview of a Markdown file: the option that shows the Markdown source text as typed (the other option shows the formatted text)."
+    },
+    {
+      "key": "Spaces__file-search-space",
+      "text": "Spaces",
+      "context": "file-search-space",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: label of the filter button that narrows the search to some spaces of the own drive."
     },
     {
       "key": "Spreadsheet",
@@ -13484,6 +13659,15 @@
       "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A TypeScript source file (.ts). German: „TypeScript-Datei“."
     },
     {
+      "key": "Type__file-search-filter",
+      "text": "Type",
+      "context": "file-search-filter",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: name of the file type filter in the note that a source did not apply it."
+    },
+    {
       "key": "Type__file-type",
       "text": "Type",
       "context": "file-type",
@@ -13669,6 +13853,15 @@
       "hint": "File manager, page action next to \"Upload files\": opens the device's folder dialog and uploads the folder with all its subfolders into the open folder. German: „Ordner hochladen“."
     },
     {
+      "key": "Upload__file-search-origin",
+      "text": "Upload",
+      "context": "file-search-origin",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: origin filter choice: files a person uploaded."
+    },
+    {
       "key": "Upload__media-picker",
       "text": "Upload",
       "context": "media-picker",
@@ -13683,9 +13876,19 @@
       "files": [
         "files/FileDrawer.tsx",
         "files/FileManager.tsx",
+        "files/FileSearch.tsx",
         "files/fileListPreferences.ts"
       ],
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity)."
+    },
+    {
+      "key": "Uploaded by me__file-search-filter",
+      "text": "Uploaded by me",
+      "context": "file-search-filter",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: name of the uploaded-by-me filter in the note that a source did not apply it."
     },
     {
       "key": "Uploaded by: %name%",
@@ -13694,6 +13897,15 @@
         "files/FileManager.tsx"
       ],
       "hint": "File manager, active-filter chip of the \"uploaded by\" filter; %name% is the person. German: „Hochgeladen von: %name%“."
+    },
+    {
+      "key": "Uploaded by__file-search-filter",
+      "text": "Uploaded by",
+      "context": "file-search-filter",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager: name of the uploaded-by filter in the note that a source did not apply it."
     },
     {
       "key": "Uploaded to %target%",

@@ -1015,6 +1015,23 @@ drive's search answer (`rankClass`, `nameHighlights`, `passage`, `passageHighlig
 `meaningMatchText`, `furtherMatches`, `isBelowCut`); `FILE_SEARCH_PLACE_SCOPE_KINDS` and
 `fileSearchPlaceOfScopeKind` map the places to the drive's scope kinds. One hit outside the manager: `./search-hit`.
 
+The further filters of the search are off unless the host sets them in `search.filters` (`FileSearchFilterOptions`),
+because its hook must send what the reader chooses: **Source** (`sources: { connectedDriveKeys }`: "All sources" by
+default, "Own drive" = our spaces only, and each connected drive; several may be chosen), **Spaces** (`spaces: true`:
+one, several or all of our areas, `spaceIds`), **Uploaded by** (`uploadedByMe`, `useUploaders` for the people),
+**Created** (`created`: four periods or a chosen range, `createdFrom` / `createdTo`) and **Origin** (`origins`:
+`UPLOAD`, `AGENT`, `COPY`, `IMPORT`, `MIGRATED`). The manager offers its `areas` as the choices (the connected drives
+by key, every other area is ours) and keeps them in the URL (`ssource`, `sspace`, `sby`, `smine`, `screated`,
+`scfrom`, `scto`, `sorigin`). A choice without our spaces drops the "all areas" tab, a choice without a connected
+drive drops the drives tab, and the list moves to the tab of the choice. The hook reads `FileSearchRequest.sources`
+(`FileSearchSourceSelection`), `uploadedBy`, `createdByMe`, `createdFrom` / `createdTo`, `origins`; the pure
+`fileSearchSourcePlanOf(request, connectedDrives)` says which requests to send (`GET /search` with `spaceIds` on "all
+areas", one request per chosen connected drive on the drives tab, side by side) with their filter parameters
+(`fileSearchFilterParametersOf`); a filter a drive cannot apply (its `unsupportedFilters`) is not sent to it and comes
+back in `unappliedFilters`. The host answers those, and the service's own `unsupportedFilters`, as
+`FileSearchPlaceResult.unappliedFilters` (`FileSearchUnappliedFiltersView`): the search names them above the list
+("Google Drive: Uploaded by, Origin not applied"), never silently.
+
 ```tsx
 'use client';
 import { FileManager, type FileManagerAdapter } from '@mgamadeus/ddd-admin-ui/files';

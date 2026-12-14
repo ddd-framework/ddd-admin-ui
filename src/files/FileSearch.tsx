@@ -39,6 +39,15 @@ import { Skeleton } from '../primitives/skeleton.tsx';
 import {
   addFileSearchOpened,
   addFileSearchRecent,
+  CLEARED_FILE_SEARCH_FILTERS,
+  FILE_SEARCH_ORIGINS,
+  FILE_SEARCH_OWN_SOURCE,
+  type FileSearchFilterGroup,
+  type FileSearchOrigin,
+  fileSearchOriginsOf,
+  fileSearchSourcesPatchOf,
+  fileSearchUnappliedFilterGroupsOf,
+  hasFileSearchFilters,
   FILE_SEARCH_PERIODS,
   FILE_SEARCH_SORTS,
   type FileSearchHitView,
@@ -82,7 +91,55 @@ import {
 } from '../search-hit/FileSearchHit.tsx';
 import { FileFamilyIcon } from './FileFamilyIcon.tsx';
 import { useQueuedImage } from './useQueuedImage.tsx';
-import { FILE_FAMILIES, FILE_FAMILY_LABELS, type FileFamily, fileSizeLabelOf } from './fileView.ts';
+import { FILE_FAMILIES, FILE_FAMILY_LABELS, type FileAreaKey, type FileFamily, fileSizeLabelOf } from './fileView.ts';
+import type { FileQueryState, FileUploadersView } from './fileManagerAdapter.ts';
+
+/** What the "Uploaded by" choices of the search are asked for (the search's place, its area and folder, the chosen spaces). */
+export interface FileSearchUploadersQuery {
+  place: FileSearchPlace;
+  /** The open area (folder and area places). */
+  areaKey: FileAreaKey | null;
+  /** The open folder (folder place); `null` = the area's root. */
+  folderId: string | number | null;
+  /** The space filter (all-areas place); `null` = every area the reader reads. */
+  spaceKeys: readonly string[] | null;
+}
+
+/**
+ * The further filters of the search (`FileSearchOptions.filters`), each off unless set: the host's search hook must
+ * send what is chosen (`fileSearchSourcePlanOf`, `fileSearchFilterParametersOf`), else the screen would claim a filter
+ * that was never applied.
+ */
+export interface FileSearchFilterOptions {
+  /**
+   * The source filter: "All sources" (the default), "Own drive" (our spaces) and each connected drive; several may be
+   * chosen. `connectedDriveKeys` are the area keys of the connected drives among the manager's `areas`; the other
+   * areas are ours.
+   */
+  sources?: { connectedDriveKeys: readonly FileAreaKey[] };
+  /** The space filter: one, several or every one of our areas (`spaceIds`); offered with more than one of our areas. */
+  spaces?: boolean;
+  /** "Uploaded by: Me" (`createdByMe`). */
+  uploadedByMe?: boolean;
+  /** The choices of "Uploaded by" (`uploadedBy`, a principal key): asked only once the menu was opened or one is chosen. */
+  useUploaders?: (query: FileSearchUploadersQuery | null) => FileQueryState<FileUploadersView>;
+  /** The created range beside "Changed" (`createdFrom`, `createdTo`). */
+  created?: boolean;
+  /** The origin filter (`origin`): `true` = every `FILE_SEARCH_ORIGINS`, or the origins to offer. */
+  origins?: boolean | readonly FileSearchOrigin[];
+}
+
+/** One choice of the source or space filter: an area's key and its name. */
+export interface FileSearchSourceView {
+  key: string;
+  label: string;
+}
+
+/** The choices of the source and space filter: our areas (the reader reads them) and the connected drives. */
+export interface FileSearchSourcesView {
+  ownSpaces: readonly FileSearchSourceView[];
+  connectedDrives: readonly FileSearchSourceView[];
+}
 
 /** The search of `FileManager` (`FileManagerProps.search`): one field over names, content and meaning. */
 export interface FileSearchOptions {
@@ -112,6 +169,8 @@ export interface FileSearchOptions {
   onOpenAt?: (hit: FileSearchHitView, location: FileSearchLocation) => void;
   /** The local storage keys' prefix of recent searches and recently opened files; `null` keeps none. */
   storageKey?: string | null;
+  /** The source, space, uploaded-by, created and origin filters (each off unless set). */
+  filters?: FileSearchFilterOptions;
 }
 
 /** A tab of the place bar: the place and its name (the open folder's, the area's). */
@@ -143,6 +202,8 @@ export interface FileSearchProps {
   onSearchLiteral?: () => void;
   /** Esc in an empty field: back to the folder. */
   onClose: () => void;
+  /** The choices of the source and space filter (`FileManager` builds them from its areas and `filters.sources`). */
+  sources?: FileSearchSourcesView;
   placeholder: string;
   autoFocus?: boolean;
   inputRef?: Ref<HTMLInputElement>;
@@ -161,6 +222,25 @@ const SORT_LABELS: Readonly<Record<FileSearchSort, string>> = {
   name: m('Name A to Z', { context: 'file-search-sort' }),
   size: m('Largest first', { context: 'file-search-sort' }),
 };
+const ORIGIN_LABELS: Readonly<Record<FileSearchOrigin, string>> = {
+  UPLOAD: m('Upload', { context: 'file-search-origin' }),
+  AGENT: m('Agent', { context: 'file-search-origin' }),
+  COPY: m('Copy', { context: 'file-search-origin' }),
+  IMPORT: m('Import', { context: 'file-search-origin' }),
+  MIGRATED: m('Migrated', { context: 'file-search-origin' }),
+};
+const FILTER_GROUP_LABELS: Readonly<Record<FileSearchFilterGroup, string>> = {
+  uploadedBy: m('Uploaded by', { context: 'file-search-filter' }),
+  createdByMe: m('Uploaded by me', { context: 'file-search-filter' }),
+  created: m('Created', { context: 'file-search-filter' }),
+  origin: m('Origin', { context: 'file-search-filter' }),
+  type: m('Type', { context: 'file-search-filter' }),
+  changed: m('Changed', { context: 'file-search-filter' }),
+  size: m('Size', { context: 'file-search-filter' }),
+  content: m('Content', { context: 'file-search-filter' }),
+};
+const NO_UPLOADERS: FileQueryState<FileUploadersView> = { data: undefined, isLoading: false, isError: false };
+const useNoUploaders = (_query: FileSearchUploadersQuery | null): FileQueryState<FileUploadersView> => NO_UPLOADERS;
 const DEFAULT_STORAGE_KEY = 'ddd-admin-ui.file-search';
 const WIDE_QUERY = '(min-width: 1024px)';
 const RECENT_AFTER_MS = 1200;
@@ -270,6 +350,7 @@ export const FileSearch = ({
   appliedRecognizedFilters = [],
   onSearchLiteral,
   onClose,
+  sources,
   placeholder,
   autoFocus,
   inputRef,
@@ -298,9 +379,33 @@ export const FileSearch = ({
   const placeLabel = places.find(entry => entry.place === place)?.label ?? '';
   const result: FileSearchPlaceResult | undefined = request ? state.places[place] : undefined;
   // the start panel while nothing is asked; words typed but not yet sent (the debounce) already count as searching
-  const showStart = request === null && values.q.trim() === '' && values.families === '' && values.period === '';
+  const showStart =
+    request === null &&
+    values.q.trim() === '' &&
+    values.families === '' &&
+    values.period === '' &&
+    (values.uploadedBy ?? '') === '' &&
+    (values.mine ?? '') === '' &&
+    (values.created ?? '') === '' &&
+    (values.origins ?? '') === '';
   const status = request ? (result?.status ?? 'searching') : 'searching';
-  const requestKey = request ? JSON.stringify([request.q, request.place, request.families, request.changedFrom, request.changedTo, request.sort, request.declinedRecognizedFilters]) : '';
+  const requestKey = request
+    ? JSON.stringify([
+        request.q,
+        request.place,
+        request.families,
+        request.changedFrom,
+        request.changedTo,
+        request.sort,
+        request.declinedRecognizedFilters,
+        request.sources ?? null,
+        request.uploadedBy ?? null,
+        request.createdByMe ?? null,
+        request.createdFrom ?? null,
+        request.createdTo ?? null,
+        request.origins ?? null,
+      ])
+    : '';
   const orderRef = useRef<{ key: string; order: string[] }>({ key: '', order: [] });
   const hits = useMemo(() => {
     const answered = result?.hits ?? [];
@@ -326,7 +431,7 @@ export const FileSearch = ({
   const activeId = active ? `${listId}-${Math.min(activeIndex, listed.length - 1)}` : undefined;
   const widerPlace = widenFileSearchPlace(place, places.map(entry => entry.place));
   const families = fileSearchFamiliesOf(values.families);
-  const hasFilters = families.length > 0 || values.period !== '';
+  const hasFilters = hasFileSearchFilters(values);
   // an answer without words (filters only) lists the files newest first: no reason marks, the heading says so
   const isNewestFirst = request !== null && (result?.orderedBy === 'MODIFIED' || request.q === '');
   const isQuestion = options.onAsk !== undefined && request !== null && isFileSearchQuestion(request.q);
@@ -460,6 +565,48 @@ export const FileSearch = ({
     onChange({ families: next.join(',') });
   };
   const choosePeriod = (period: string) => onChange(period === 'custom' ? { period } : { period: values.period === period ? '' : period, from: '', to: '' });
+  const chooseCreated = (period: string) =>
+    onChange(period === 'custom' ? { created: period } : { created: values.created === period ? '' : period, createdFrom: '', createdTo: '' });
+
+  // ─── Source, space, uploaded by, origin ────────────────────────────────────────────────────────────────────────
+  const filterOptions = options.filters ?? {};
+  const ownSpaces = sources?.ownSpaces ?? [];
+  const connectedDrives = sources?.connectedDrives ?? [];
+  const sourcesInput = useMemo(
+    () => ({ ownSpaceKeys: ownSpaces.map(space => space.key), connectedDriveKeys: connectedDrives.map(drive => drive.key) }),
+    [ownSpaces, connectedDrives]
+  );
+  const chosenSources = (values.sources ?? '').split(',').filter(part => part === FILE_SEARCH_OWN_SOURCE || sourcesInput.connectedDriveKeys.includes(part));
+  const chosenSpaces = (values.spaces ?? '').split(',').filter(part => sourcesInput.ownSpaceKeys.includes(part));
+  const offersSources = filterOptions.sources !== undefined && connectedDrives.length > 0 && ownSpaces.length > 0;
+  const searchesOwn = chosenSources.length === 0 || chosenSources.includes(FILE_SEARCH_OWN_SOURCE);
+  const offersSpaces = filterOptions.spaces === true && ownSpaces.length > 1 && searchesOwn;
+  const changeSources = (patch: { sources?: string; spaces?: string }) => onChange(fileSearchSourcesPatchOf(patch, values, sourcesInput));
+  const toggleSource = (source: string) => {
+    const next = chosenSources.includes(source) ? chosenSources.filter(entry => entry !== source) : [...chosenSources, source];
+    // a choice without our spaces drops the space filter (it narrows our spaces only)
+    changeSources({ sources: next.join(','), ...(next.length > 0 && !next.includes(FILE_SEARCH_OWN_SOURCE) ? { spaces: '' } : {}) });
+  };
+  const toggleSpace = (spaceKey: string) => {
+    const next = chosenSpaces.includes(spaceKey) ? chosenSpaces.filter(entry => entry !== spaceKey) : [...chosenSpaces, spaceKey];
+    changeSources({ spaces: next.join(',') });
+  };
+  const offeredOrigins: readonly FileSearchOrigin[] =
+    filterOptions.origins === true ? FILE_SEARCH_ORIGINS : Array.isArray(filterOptions.origins) ? (filterOptions.origins as readonly FileSearchOrigin[]) : [];
+  const chosenOrigins = fileSearchOriginsOf(values.origins ?? '');
+  const toggleOrigin = (origin: FileSearchOrigin) => {
+    const next = chosenOrigins.includes(origin) ? chosenOrigins.filter(entry => entry !== origin) : [...chosenOrigins, origin];
+    onChange({ origins: next.join(',') });
+  };
+  const offersUploaders = filterOptions.useUploaders !== undefined;
+  const offersUploadedBy = offersUploaders || filterOptions.uploadedByMe === true;
+  const [uploadersWanted, setUploadersWanted] = useState(false);
+  const useUploaders = filterOptions.useUploaders ?? useNoUploaders;
+  const uploaders = useUploaders(
+    offersUploaders && (uploadersWanted || (values.uploadedBy ?? '') !== '')
+      ? { place, areaKey: request?.areaKey ?? null, folderId: request?.folderId ?? null, spaceKeys: place === 'all' ? (request?.sources?.spaceKeys ?? null) : null }
+      : null
+  );
 
   // ─── The field ─────────────────────────────────────────────────────────────────────────────────────────────────
   const appliedKeys = new Set(appliedRecognizedFilters.map(filter => `${filter.filterName}:${filter.value}`));
@@ -585,8 +732,93 @@ export const FileSearch = ({
   const sortValue: FileSearchSort = (FILE_SEARCH_SORTS as readonly string[]).includes(values.sort) ? (values.sort as FileSearchSort) : 'best';
   const hitCount = typeof result?.count === 'number' ? result.count : aboveHits.length;
   const seconds = typeof result?.durationMs === 'number' ? (result.durationMs / 1000).toFixed(1) : null;
+  const createdLabel =
+    values.created === 'custom'
+      ? t('Chosen period', { context: 'file-search-period' })
+      : (values.created ?? '') in PERIOD_LABELS
+        ? t(PERIOD_LABELS[values.created as FileSearchPeriod], { context: 'file-search-period' })
+        : null;
+  const sourceLabelOf = (source: string) =>
+    source === FILE_SEARCH_OWN_SOURCE ? t('Own drive', { context: 'file-search-source' }) : (connectedDrives.find(drive => drive.key === source)?.label ?? source);
+  const sourceButtonLabel =
+    chosenSources.length === 0
+      ? t('All sources', { context: 'file-search-source' })
+      : chosenSources.length === 1
+        ? sourceLabelOf(chosenSources[0]!)
+        : t('%count% sources', { context: 'file-search-source', replacements: { count: chosenSources.length } });
+  const spaceButtonLabel =
+    chosenSpaces.length === 0
+      ? t('All spaces', { context: 'file-search-space' })
+      : chosenSpaces.length === 1
+        ? (ownSpaces.find(space => space.key === chosenSpaces[0])?.label ?? chosenSpaces[0]!)
+        : t('%count% spaces', { context: 'file-search-space', replacements: { count: chosenSpaces.length } });
+  const uploaderChoices = uploaders.data?.uploaders ?? [];
+  const uploadedByLabel =
+    values.mine === '1'
+      ? t('Me', { context: 'file-uploader-filter' })
+      : (values.uploadedBy ?? '') !== ''
+        ? (uploaderChoices.find(uploader => uploader.key === values.uploadedBy)?.name ?? values.uploadedBy!)
+        : null;
+  const originLabel =
+    chosenOrigins.length === 1
+      ? t(ORIGIN_LABELS[chosenOrigins[0]!], { context: 'file-search-origin' })
+      : chosenOrigins.length > 1
+        ? t('%count% origins', { context: 'file-search-origin', replacements: { count: chosenOrigins.length } })
+        : null;
   const filterRow = !showStart && (
     <div data-slot="file-search-filters" className="flex min-w-0 shrink-0 flex-wrap items-center gap-2">
+      {offersSources && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" variant="secondary" size="sm" className={filterButtonClass(chosenSources.length > 0)} data-slot="file-search-source-filter">
+              <HardDrive aria-hidden />
+              {`${t('Source', { context: 'file-search-source' })}: ${sourceButtonLabel}`}
+              <ChevronDown aria-hidden className="size-3" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-64">
+            <DropdownMenuCheckboxItem checked={chosenSources.length === 0} onSelect={event => event.preventDefault()} onCheckedChange={() => changeSources({ sources: '' })}>
+              {t('All sources', { context: 'file-search-source' })}
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuCheckboxItem
+              checked={chosenSources.includes(FILE_SEARCH_OWN_SOURCE)}
+              onSelect={event => event.preventDefault()}
+              onCheckedChange={() => toggleSource(FILE_SEARCH_OWN_SOURCE)}
+            >
+              {t('Own drive', { context: 'file-search-source' })}
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuLabel>{t('Connected drives', { context: 'file-search' })}</DropdownMenuLabel>
+            {connectedDrives.map(drive => (
+              <DropdownMenuCheckboxItem key={drive.key} checked={chosenSources.includes(drive.key)} onSelect={event => event.preventDefault()} onCheckedChange={() => toggleSource(drive.key)}>
+                <span className="min-w-0 flex-1 truncate">{drive.label}</span>
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      {offersSpaces && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" variant="secondary" size="sm" className={filterButtonClass(chosenSpaces.length > 0)} data-slot="file-search-space-filter">
+              <Layers aria-hidden />
+              {`${t('Spaces', { context: 'file-search-space' })}: ${spaceButtonLabel}`}
+              <ChevronDown aria-hidden className="size-3" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="max-h-80 w-64 overflow-y-auto">
+            <DropdownMenuCheckboxItem checked={chosenSpaces.length === 0} onSelect={event => event.preventDefault()} onCheckedChange={() => changeSources({ spaces: '' })}>
+              {t('All spaces', { context: 'file-search-space' })}
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuSeparator />
+            {ownSpaces.map(space => (
+              <DropdownMenuCheckboxItem key={space.key} checked={chosenSpaces.includes(space.key)} onSelect={event => event.preventDefault()} onCheckedChange={() => toggleSpace(space.key)}>
+                <span className="min-w-0 flex-1 truncate">{space.label}</span>
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button type="button" variant="secondary" size="sm" className={filterButtonClass(families.length > 0)}>
@@ -639,8 +871,87 @@ export const FileSearch = ({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {filterOptions.created === true && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" variant="secondary" size="sm" className={filterButtonClass((values.created ?? '') !== '')} data-slot="file-search-created-filter">
+              <Calendar aria-hidden />
+              {createdLabel ? `${t('Created', { context: 'file-date' })}: ${createdLabel}` : t('Created', { context: 'file-date' })}
+              <ChevronDown aria-hidden className="size-3" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-60">
+            {FILE_SEARCH_PERIODS.map(period => (
+              <DropdownMenuCheckboxItem key={period} checked={values.created === period} onCheckedChange={() => chooseCreated(period)}>
+                {t(PERIOD_LABELS[period], { context: 'file-search-period' })}
+              </DropdownMenuCheckboxItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => chooseCreated('custom')}>
+              <ListFilter aria-hidden />
+              {t('Choose period …', { context: 'file-search-period' })}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      {offersUploadedBy && (
+        <DropdownMenu onOpenChange={open => open && setUploadersWanted(true)}>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" variant="secondary" size="sm" className={filterButtonClass(uploadedByLabel !== null)} data-slot="file-search-uploader-filter">
+              <Users aria-hidden />
+              {uploadedByLabel ? `${t('Uploaded by')}: ${uploadedByLabel}` : t('Uploaded by')}
+              <ChevronDown aria-hidden className="size-3" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="max-h-80 w-64 overflow-y-auto">
+            <DropdownMenuCheckboxItem checked={uploadedByLabel === null} onCheckedChange={() => onChange({ uploadedBy: '', mine: '' })}>
+              {t('Anyone')}
+            </DropdownMenuCheckboxItem>
+            {filterOptions.uploadedByMe === true && (
+              <DropdownMenuCheckboxItem checked={values.mine === '1'} onCheckedChange={() => onChange({ mine: values.mine === '1' ? '' : '1', uploadedBy: '' })}>
+                {t('Me', { context: 'file-uploader-filter' })}
+              </DropdownMenuCheckboxItem>
+            )}
+            {offersUploaders && <DropdownMenuSeparator />}
+            {offersUploaders && uploaders.isLoading && (
+              <div className="px-2 py-1.5 text-[12.5px] text-muted-foreground">
+                <Loader2 aria-hidden className="mr-1.5 inline size-3.5 animate-spin" />
+                {t('Loading …', { context: 'file-search' })}
+              </div>
+            )}
+            {uploaderChoices.map(uploader => (
+              <DropdownMenuCheckboxItem
+                key={uploader.key}
+                checked={values.uploadedBy === uploader.key}
+                onCheckedChange={() => onChange({ uploadedBy: values.uploadedBy === uploader.key ? '' : uploader.key, mine: '' })}
+              >
+                <span className="min-w-0 flex-1 truncate">{uploader.name}</span>
+                {typeof uploader.fileCount === 'number' && <span className="text-[12px] text-muted-foreground tabular-nums">{uploader.fileCount}</span>}
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      {offeredOrigins.length > 0 && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" variant="secondary" size="sm" className={filterButtonClass(chosenOrigins.length > 0)} data-slot="file-search-origin-filter">
+              <ListFilter aria-hidden />
+              {originLabel ? `${t('Origin', { context: 'file-search-filter' })}: ${originLabel}` : t('Origin', { context: 'file-search-filter' })}
+              <ChevronDown aria-hidden className="size-3" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-56">
+            {offeredOrigins.map(origin => (
+              <DropdownMenuCheckboxItem key={origin} checked={chosenOrigins.includes(origin)} onSelect={event => event.preventDefault()} onCheckedChange={() => toggleOrigin(origin)}>
+                {t(ORIGIN_LABELS[origin], { context: 'file-search-origin' })}
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
       {hasFilters && (
-        <Button type="button" variant="ghost" size="sm" onClick={() => onChange({ families: '', period: '', from: '', to: '' })}>
+        <Button type="button" variant="ghost" size="sm" onClick={() => onChange(CLEARED_FILE_SEARCH_FILTERS)}>
           <X aria-hidden />
           {t('Clear filters')}
         </Button>
@@ -683,15 +994,46 @@ export const FileSearch = ({
       </span>
     </div>
   );
-  const customRange = !showStart && values.period === 'custom' && (
+  const customRange = !showStart && (values.period === 'custom' || values.created === 'custom') && (
     <div className="flex flex-wrap items-end gap-2">
-      <FilterDateRange
-        label={t('Changed', { context: 'file-date' })}
-        from={values.from}
-        to={values.to}
-        onFromChange={from => onChange({ from })}
-        onToChange={to => onChange({ to })}
-      />
+      {values.period === 'custom' && (
+        <FilterDateRange
+          label={t('Changed', { context: 'file-date' })}
+          from={values.from}
+          to={values.to}
+          onFromChange={from => onChange({ from })}
+          onToChange={to => onChange({ to })}
+        />
+      )}
+      {values.created === 'custom' && (
+        <FilterDateRange
+          label={t('Created', { context: 'file-date' })}
+          from={values.createdFrom ?? ''}
+          to={values.createdTo ?? ''}
+          onFromChange={createdFrom => onChange({ createdFrom })}
+          onToChange={createdTo => onChange({ createdTo })}
+        />
+      )}
+    </div>
+  );
+  // sources that did not apply a filter: named, never dropped silently
+  const unappliedNotes = !showStart && (result?.unappliedFilters ?? []).filter(entry => entry.filters.length > 0);
+  const unappliedNote = unappliedNotes && unappliedNotes.length > 0 && (
+    <div className="flex shrink-0 flex-col gap-1 px-1" data-slot="file-search-unapplied-filters">
+      {unappliedNotes.map(entry => (
+        <p key={entry.sourceLabel} className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
+          <Info aria-hidden className="size-3.5 shrink-0" />
+          {t('%source%: %filters% not applied', {
+            context: 'file-search',
+            replacements: {
+              source: entry.sourceLabel,
+              filters: fileSearchUnappliedFilterGroupsOf(entry.filters)
+                .map(group => (group in FILTER_GROUP_LABELS ? t(FILTER_GROUP_LABELS[group as FileSearchFilterGroup], { context: 'file-search-filter' }) : group))
+                .join(', '),
+            },
+          })}
+        </p>
+      ))}
     </div>
   );
 
@@ -1026,7 +1368,7 @@ export const FileSearch = ({
             </Button>
           )}
           {hasFilters && (
-            <Button type="button" variant="secondary" size="sm" onClick={() => onChange({ families: '', period: '', from: '', to: '' })}>
+            <Button type="button" variant="secondary" size="sm" onClick={() => onChange(CLEARED_FILE_SEARCH_FILTERS)}>
               <X aria-hidden />
               {t('Clear filters')}
             </Button>
@@ -1231,6 +1573,7 @@ export const FileSearch = ({
           {uncertainNote}
           {filterRow}
           {customRange}
+          {unappliedNote}
           <div className="flex min-w-0 gap-4">
             <div className="surface flex min-w-0 flex-1 flex-col rounded-(--surface-radius,1.5rem) p-2.5" data-slot="file-search-results" data-view={isGrid ? 'grid' : 'list'}>
               {askBanner}
