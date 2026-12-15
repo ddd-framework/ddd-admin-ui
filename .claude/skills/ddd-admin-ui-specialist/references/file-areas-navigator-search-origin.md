@@ -70,6 +70,12 @@ lines; one longer than `FILE_SEARCH_DESCRIPTION_FOLDED_CHARACTERS` (280) starts 
 "Less" toggle (`isFileSearchDescriptionFoldable`; context `file-search-description`, `aria-expanded`). Plain text with
 its marks, never markup. The rows of the list keep two lines.
 
+In the preview column (0.25.0) the large picture and the file name open the file's details — the drawer in its folder
+(`onOpenHit(hit, 'open')`: the manager's URL with `file=<id>`), not a download and not the viewer — and the place path
+opens that folder (`onOpenHit(hit, 'folder')`). All three are real buttons, reached by Tab, with the focus ring
+`FILE_SEARCH_PREVIEW_LINK_CLASS` (`fileSearchPreviewLayout.ts`; labels `Open %name%`, `Show the folder %place%`,
+context `file-search-preview`).
+
 Name hits first, no jump: a place may answer `status: 'searching'` with its name hits (`phase: 'names'`); the list
 shows them with a progress line and keeps them on top when content and meaning arrive (`stableFileSearchOrderOf`).
 Connected drives are their own place and never hold up the list.

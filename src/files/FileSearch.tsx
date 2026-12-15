@@ -95,6 +95,7 @@ import {
   FileSearchPlacePath,
 } from '../search-hit/FileSearchHit.tsx';
 import { FileFamilyIcon } from './FileFamilyIcon.tsx';
+import { FILE_SEARCH_PREVIEW_LINK_CLASS } from './fileSearchPreviewLayout.ts';
 import { useQueuedImage } from './useQueuedImage.tsx';
 import { FILE_FAMILIES, FILE_FAMILY_LABELS, type FileAreaKey, type FileFamily, fileSizeLabelOf } from './fileView.ts';
 import type { FileQueryState, FileUploadersView } from './fileManagerAdapter.ts';
@@ -1494,20 +1495,42 @@ export const FileSearch = ({
     const picture = hit.file.previewUrl ?? hit.file.tileUrl ?? hit.file.thumbnailUrl ?? null;
     return (
       <div className="flex min-h-0 flex-1 flex-col gap-3" data-slot="file-search-preview" data-hit-key={fileSearchHitKeyOf(hit)}>
-        <div className="relative flex h-48 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-tint lg:h-58">
+        {/* the picture and the name open the file's details (its drawer in its folder), the path its folder: real buttons */}
+        <button
+          type="button"
+          onClick={() => openHit(hit, 'open')}
+          aria-label={t('Open %name%', { context: 'file-search-preview', replacements: { name: hit.file.name } })}
+          data-slot="file-search-preview-picture"
+          className={cn(FILE_SEARCH_PREVIEW_LINK_CLASS, 'relative flex h-48 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-tint lg:h-58')}
+        >
           {picture ? (
             <img src={picture} alt={t('Preview of %name%', { replacements: { name: hit.file.name } })} className={cn('size-full', isFileSearchPicture(hit.file) ? 'object-contain' : 'object-cover object-top')} />
           ) : hit.file.previewExcerpt ? (
-            <pre className="size-full overflow-hidden bg-surface-warm p-3 font-mono text-[11.5px] leading-[19px] whitespace-pre-wrap">{hit.file.previewExcerpt}</pre>
+            <pre className="size-full overflow-hidden bg-surface-warm p-3 text-left font-mono text-[11.5px] leading-[19px] whitespace-pre-wrap">{hit.file.previewExcerpt}</pre>
           ) : (
             <FileFamilyIcon family={hit.file.family} extension={hit.file.extension} size="lg" />
           )}
-        </div>
-        <h3 className="text-[15px] leading-[21px] font-bold break-words">{hit.file.name}</h3>
-        <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium text-muted-foreground">
+        </button>
+        <h3 className="text-[15px] leading-[21px] font-bold break-words">
+          <button
+            type="button"
+            onClick={() => openHit(hit, 'open')}
+            data-slot="file-search-preview-name"
+            className={cn(FILE_SEARCH_PREVIEW_LINK_CLASS, 'cursor-pointer rounded-md text-left break-words hover:underline hover:underline-offset-3')}
+          >
+            {hit.file.name}
+          </button>
+        </h3>
+        <button
+          type="button"
+          onClick={() => openHit(hit, 'folder')}
+          aria-label={t('Show the folder %place%', { context: 'file-search-preview', replacements: { place: placeTrail(hit).filter(part => part !== '').join(' › ') } })}
+          data-slot="file-search-preview-place"
+          className={cn(FILE_SEARCH_PREVIEW_LINK_CLASS, 'flex min-w-0 cursor-pointer items-center gap-1.5 self-start rounded-md text-left text-[12.5px] font-medium text-muted-foreground hover:text-foreground hover:underline hover:underline-offset-3')}
+        >
           <Folder aria-hidden className="size-3.5 shrink-0" />
           <FileSearchPlacePath parts={placeTrail(hit)} />
-        </span>
+        </button>
         {passages.length > 0 && (
           <div className={cn('flex shrink-0 flex-col gap-1.5 rounded-2xl p-3 text-[12.5px]', reason?.kind === 'meaning' ? 'bg-surface-brand' : 'bg-surface-highlight')}>
             <span className="flex items-center gap-1.5 font-bold">

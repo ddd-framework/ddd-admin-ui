@@ -8601,6 +8601,15 @@
       "hint": "Slider label in a colour picker: how opaque the colour is (0 to 100 %)."
     },
     {
+      "key": "Open %name%__file-search-preview",
+      "text": "Open %name%",
+      "context": "file-search-preview",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager, preview beside the hits: screen-reader label of the large picture, which opens the file's details (%name% = the file name). German: „%name% öffnen“."
+    },
+    {
       "key": "Open PDF",
       "text": "Open PDF",
       "files": [
@@ -10978,6 +10987,15 @@
         "files/FileViewer.tsx"
       ],
       "hint": "File viewer: link in the notice while an older version is shown; it switches back to the current version."
+    },
+    {
+      "key": "Show the folder %place%__file-search-preview",
+      "text": "Show the folder %place%",
+      "context": "file-search-preview",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager, preview beside the hits: screen-reader label of the place path under the file name, which opens the folder the file lies in (%place% = the path, e.g. „Team › cards“). German: „Ordner %place% anzeigen“."
     },
     {
       "key": "Show uploads",

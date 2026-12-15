@@ -114,6 +114,12 @@ checks.push(['search: the place of a hit as a path', list.includes('>Team<') && 
 checks.push(['search: weaker hits are folded with a count and Show', list.includes('9 weaker hits hidden') && list.includes('>Show<')]);
 checks.push(['search: the wider place with more hits is offered', list.includes('18 hits in “Team”')]);
 checks.push(['search: the preview with its matches and actions', list.includes('data-slot="file-search-preview"') && list.includes('1 match in this file') && list.includes('Show in folder')]);
+checks.push([
+  'search: the preview\'s picture, name and place are buttons (details, details, folder)',
+  /<button type="button"[^>]*data-slot="file-search-preview-picture"[^>]*focus-visible:ring-2/.test(list) &&
+    /<button type="button"[^>]*data-slot="file-search-preview-name"/.test(list) &&
+    /<button type="button" aria-label="Show the folder Team › cards › assets"[^>]*data-slot="file-search-preview-place"/.test(list),
+]);
 checks.push(['search: filters are buttons, not an open form', list.includes('data-slot="file-search-filters"') && !list.includes('type="date"')]);
 checks.push(['search: the summary names the place and the time', list.includes('in assets') && list.includes('0.8 s')]);
 checks.push([

@@ -28,6 +28,11 @@ is in 0.x.
   "Less" toggle (`isFileSearchDescriptionFoldable`). New text keys with hints: `More`, `Less` (context
   `file-search-description`). Host notes: ddd-clouddrive 2.22.0 passes `matchedPart`; a host with its own search hook
   passes the service's `matchedPart` (without it, only `DESCRIPTION_WORDS` hits count).
+- **Picture, name and place of the search preview are clickable** (`./files`): in the preview column beside the hits
+  the large picture and the file name open the file's details (the drawer in its folder, `file=<id>` in the URL, as
+  "Open" does), the place path opens the folder (as "Show in folder"). Real buttons with a focus ring
+  (`FILE_SEARCH_PREVIEW_LINK_CLASS`), reached by Tab. New text keys with hints: `Open %name%`, `Show the folder
+  %place%` (context `file-search-preview`, screen-reader labels).
 
 ## 0.24.0 (2026-12-14)
 
