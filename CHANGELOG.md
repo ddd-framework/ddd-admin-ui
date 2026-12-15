@@ -15,6 +15,12 @@ is in 0.x.
   `Description (AI)` and `AI-generated` (context `file-ai-description`). Host notes: ddd-clouddrive 2.22.0 fills it
   from drive service 3.17.0; translate the two keys (German proposals in the hints: „Beschreibung (KI)“,
   „KI-generiert“).
+- **The drawer's Download waits with a spinner** (`./files`): an adapter whose link is not ready yet (a connected
+  drive's file whose malware check still runs) calls `FileDownloadOptions.onWaiting` (`FileDownloadWaitingNotice`);
+  the manager then disables the drawer's Download with a spinner (`FileDrawer` `isDownloadWaiting`) until the download
+  starts or fails. New text key with a hint: `Being checked – the download starts by itself` (context
+  `file-download`). Host notes: ddd-clouddrive 2.22.0 reports the wait of a connected drive's file; an adapter that
+  does not call it is unchanged.
 
 ## 0.24.0 (2026-12-14)
 

@@ -1882,6 +1882,15 @@
       "hint": "Status badge of a worker transport (queue): jobs wait while every process works."
     },
     {
+      "key": "Being checked – the download starts by itself__file-download",
+      "text": "Being checked – the download starts by itself",
+      "context": "file-download",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Tooltip and screen-reader label of the disabled Download button in the file details while the file of a connected drive is still being checked for malware; the download starts on its own when the check ends. German: „Wird geprüft – der Download startet von selbst“."
+    },
+    {
       "key": "Being checked__file-scan-status",
       "text": "Being checked",
       "context": "file-scan-status",

@@ -98,6 +98,7 @@ import {
   useFileDropTarget,
 } from './fileDragAndDrop.tsx';
 import { startFileDownload } from './fileDownload.ts';
+import { fileDownloadWaitingIdsWith, isFileDownloadWaiting } from './fileDownloadWaiting.ts';
 import { FileDrawer } from './FileDrawer.tsx';
 import { FileViewer } from './FileViewer.tsx';
 import { FileFamilyIcon, FileTypeIcon } from './FileFamilyIcon.tsx';
@@ -1380,15 +1381,26 @@ const FileManagerBody = ({
     [notifySkipped]
   );
 
+  /** Downloads the adapter makes wait (`FileDownloadOptions.onWaiting`): the drawer's Download is off with a spinner. */
+  const [waitingDownloadIds, setWaitingDownloadIds] = useState<ReadonlySet<string>>(() => new Set());
   const download = useCallback(
     async (targets: readonly FileView[]) => {
       // One download after the other.
       for (const file of targets.filter(candidate => isFileReleased(candidate.scanStatus))) {
+        const markWaiting = (waiting: boolean) => setWaitingDownloadIds(current => fileDownloadWaitingIdsWith(current, file.id, waiting));
         try {
-          const result = await actions.getDownload(file.id, { disposition: 'attachment' });
+          const result = await actions.getDownload(file.id, {
+            disposition: 'attachment',
+            onWaiting: () => {
+              markWaiting(true);
+              return () => markWaiting(false);
+            },
+          });
           startFileDownload(result.url, result.fileName || file.name);
         } catch (error) {
           notify.error(normalizeDddError(error, t('%name% could not be downloaded', { replacements: { name: file.name } })).message);
+        } finally {
+          markWaiting(false);
         }
       }
     },
@@ -3797,6 +3809,7 @@ const FileManagerBody = ({
         activityTab={drawerTab}
         onActivityTabChange={setDrawerTab}
         onFileCheckFinished={() => list.refetch?.()}
+        isDownloadWaiting={isFileDownloadWaiting(waitingDownloadIds, drawer.editId)}
       />
       )}
       <MoveDialog

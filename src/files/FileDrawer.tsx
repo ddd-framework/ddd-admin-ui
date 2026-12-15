@@ -1,7 +1,7 @@
 'use client';
 
 import { normalizeDddError } from '@mgamadeus/ddd-web/contract';
-import { ArchiveRestore, Download, ExternalLink, FilePen, FileUp, FolderInput, History, Link2, RotateCcw, ShieldEllipsis, Sparkles, Trash2 } from 'lucide-react';
+import { ArchiveRestore, Download, ExternalLink, FilePen, FileUp, FolderInput, History, Link2, Loader2, RotateCcw, ShieldEllipsis, Sparkles, Trash2 } from 'lucide-react';
 import { type ChangeEvent, useEffect, useId, useRef, useState } from 'react';
 import { type FieldErrors, type Resolver, useForm } from 'react-hook-form';
 
@@ -557,6 +557,11 @@ export interface FileDrawerProps {
   onActivityTabChange?: (tab: 'changes' | 'accesses') => void;
   /** A version check the open drawer watched has finished: the manager refreshes the list row. */
   onFileCheckFinished?: () => void;
+  /**
+   * The file's download waits for the adapter (a connected drive's malware check, `FileDownloadOptions.onWaiting`):
+   * Download is disabled with a spinner until it starts.
+   */
+  isDownloadWaiting?: boolean;
 }
 
 /** A version's note in the reader's language: the system's note when known, else the stored free text. */
@@ -712,6 +717,7 @@ export const FileDrawer = ({
   activityTab = 'changes',
   onActivityTabChange,
   onFileCheckFinished,
+  isDownloadWaiting = false,
 }: FileDrawerProps) => {
   const { t } = useTranslate();
   const shownId = drawer.shown?.mode === 'edit' ? String(drawer.shown.id) : undefined;
@@ -770,11 +776,14 @@ export const FileDrawer = ({
           type="button"
           variant="outline"
           size="sm"
-          disabled={!isFileReleased(file.scanStatus)}
+          disabled={!isFileReleased(file.scanStatus) || isDownloadWaiting}
           onClick={() => handlers.onDownload(file)}
-          aria-label={t('Download', { context: 'action' })}
+          aria-label={isDownloadWaiting ? t('Being checked – the download starts by itself', { context: 'file-download' }) : t('Download', { context: 'action' })}
+          aria-busy={isDownloadWaiting || undefined}
+          title={isDownloadWaiting ? t('Being checked – the download starts by itself', { context: 'file-download' }) : undefined}
+          data-download-waiting={isDownloadWaiting ? '' : undefined}
         >
-          <Download />
+          {isDownloadWaiting ? <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" /> : <Download />}
           {/* a phone keeps the title readable: the icon alone */}
           <span className="hidden sm:inline">{t('Download', { context: 'action' })}</span>
         </Button>

@@ -267,3 +267,13 @@ the mark "AI-generated" (same context; the model as its tooltip) and the date (`
 output: rendered as one plain text node (line breaks kept, `lang` from `languageCode`), never as HTML or markdown.
 `fileAiDescriptionOf(detail)` answers the trimmed view or null; null or an empty text draws no block. An adapter
 without the field is unchanged.
+
+## A download that waits (0.25.0)
+
+`FileDownloadOptions.onWaiting(notice)` (`FileDownloadWaitingNotice`: `text`) is the adapter's way to say that the link
+does not exist yet (a connected drive's file whose malware check still runs: ddd-clouddrive answers `SCAN_PENDING` and
+asks again). The adapter calls it once when the wait starts and the function it returns when the wait ends; the
+manager also ends it when `getDownload` settles. Meanwhile the drawer's Download is disabled with a spinner, labelled
+"Being checked – the download starts by itself" (context `file-download`), until the download starts
+(`FileDrawer` `isDownloadWaiting`; the manager keeps the waiting files with `fileDownloadWaitingIdsWith()` /
+`isFileDownloadWaiting()`, `fileDownloadWaiting.ts`). An adapter that never calls it is unchanged.

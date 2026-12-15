@@ -19,6 +19,7 @@ export type {
   FileActivityCapability,
   FileBulkLinksInput,
   FileDownloadOptions,
+  FileDownloadWaitingNotice,
   FileArchiveView,
   FileEntriesInput,
   FileEntriesResult,

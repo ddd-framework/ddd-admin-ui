@@ -2002,5 +2002,6 @@
   "via translation__file-search-reason": "File search of the file manager: badge on a hit found through a translation of a query word, when the translated word is not known.",
   "Result sets of this place__file-search": "File search of the file manager: label (for screen readers) of the row of chips under the place tabs; each chip is one connected drive of the place \"connected drives\", whose hits are shown and browsed on their own.",
   "Description (AI)__file-ai-description": "Heading of the block in the file details that shows what an AI vision model saw in a picture (its generated description, kept apart from the description people write). German: „Beschreibung (KI)“.",
-  "AI-generated__file-ai-description": "Small mark beside the AI description of a picture in the file details: the text was written by an AI model, not by a person. German: „KI-generiert“."
+  "AI-generated__file-ai-description": "Small mark beside the AI description of a picture in the file details: the text was written by an AI model, not by a person. German: „KI-generiert“.",
+  "Being checked – the download starts by itself__file-download": "Tooltip and screen-reader label of the disabled Download button in the file details while the file of a connected drive is still being checked for malware; the download starts on its own when the check ends. German: „Wird geprüft – der Download startet von selbst“."
 }

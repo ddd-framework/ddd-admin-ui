@@ -596,6 +596,18 @@ export interface FileDownloadOptions {
    * download (recorded as "downloaded").
    */
   variant?: 'ORIGINAL' | 'PREVIEW' | 'THUMBNAIL' | 'PDF_RENDITION' | 'SANITIZED_IMAGE';
+  /**
+   * The adapter must wait before the link exists (a connected drive's file whose malware check still runs): it calls
+   * this once when the wait starts and the returned function when it ends (or the promise settles; the manager also
+   * ends it then). The manager disables the drawer's Download with a spinner meanwhile. Absent: nobody listens.
+   */
+  onWaiting?: (notice: FileDownloadWaitingNotice) => (() => void) | void;
+}
+
+/** Why a download waits (`FileDownloadOptions.onWaiting`): the line the adapter shows, already translated. */
+export interface FileDownloadWaitingNotice {
+  /** `Being checked – the download starts by itself`; null: the manager's own line. */
+  text?: string | null;
 }
 
 /** The text of a file, saved as a new version on top of the version it was read from. */
