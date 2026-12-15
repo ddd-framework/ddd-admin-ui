@@ -64,6 +64,11 @@ export interface FileSearchHitTextFields {
   meaningMatchText?: string | null;
   /** The query word as the service translated it (rank class `TRANSLATED_WORDS`: "via translation: eye"). */
   translatedTerm?: string | null;
+  /**
+   * Which part of the file matched: `PASSAGE` (its text) or `DESCRIPTION` (its description, tags or a picture's machine
+   * caption); null for a name hit or from a service that does not say.
+   */
+  matchedPart?: 'PASSAGE' | 'DESCRIPTION' | string | null;
 }
 
 /** One hit as a row or tile draws it: plain props, no store, no router. */

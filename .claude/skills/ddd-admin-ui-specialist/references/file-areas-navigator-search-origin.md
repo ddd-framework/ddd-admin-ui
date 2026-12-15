@@ -63,6 +63,13 @@ field is empty: the start panel (recent searches and recently opened files in lo
 Keys: ↑ ↓ (← → Home End in the grid / list), Enter preview (wide: the file opens; narrow: the sheet), ⌘/Ctrl+Enter
 the folder (or the assistant for a question), Esc clears, a second Esc closes.
 
+A description match (0.25.0) — the hit's one matched place is its description, tags or a picture's AI caption
+(`matchedPart` `DESCRIPTION` of `FileSearchHitTextFields`, or rank class `DESCRIPTION_WORDS`; no page or line:
+`isFileSearchDescriptionMatch`) — is the whole reason for the hit, so the preview shows it in full instead of two
+lines; one longer than `FILE_SEARCH_DESCRIPTION_FOLDED_CHARACTERS` (280) starts folded at six lines with a "More" /
+"Less" toggle (`isFileSearchDescriptionFoldable`; context `file-search-description`, `aria-expanded`). Plain text with
+its marks, never markup. The rows of the list keep two lines.
+
 Name hits first, no jump: a place may answer `status: 'searching'` with its name hits (`phase: 'names'`); the list
 shows them with a progress line and keeps them on top when content and meaning arrive (`stableFileSearchOrderOf`).
 Connected drives are their own place and never hold up the list.

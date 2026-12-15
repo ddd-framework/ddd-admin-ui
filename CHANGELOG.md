@@ -21,6 +21,13 @@ is in 0.x.
   starts or fails. New text key with a hint: `Being checked – the download starts by itself` (context
   `file-download`). Host notes: ddd-clouddrive 2.22.0 reports the wait of a connected drive's file; an adapter that
   does not call it is unchanged.
+- **A description match in full in the search preview** (`./files`, `./search-hit`): a hit whose one matched place is
+  its description, tags or a picture's AI caption (`FileSearchHitTextFields.matchedPart` `DESCRIPTION`, or rank class
+  `DESCRIPTION_WORDS`; `isFileSearchDescriptionMatch`) is shown in full in the preview instead of being cut after two
+  lines; one longer than `FILE_SEARCH_DESCRIPTION_FOLDED_CHARACTERS` (280) starts folded at six lines with a "More" /
+  "Less" toggle (`isFileSearchDescriptionFoldable`). New text keys with hints: `More`, `Less` (context
+  `file-search-description`). Host notes: ddd-clouddrive 2.22.0 passes `matchedPart`; a host with its own search hook
+  passes the service's `matchedPart` (without it, only `DESCRIPTION_WORDS` hits count).
 
 ## 0.24.0 (2026-12-14)
 

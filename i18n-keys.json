@@ -6251,6 +6251,15 @@
       "hint": "Languages admin screen: text direction option (e.g. English)."
     },
     {
+      "key": "Less__file-search-description",
+      "text": "Less",
+      "context": "file-search-description",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager, preview beside the hits: link under an unfolded long description that matched the search; it folds the text again. German: „Weniger“."
+    },
+    {
       "key": "Level",
       "text": "Level",
       "files": [
@@ -7065,6 +7074,15 @@
         "primitives/breadcrumb.tsx"
       ],
       "hint": "Screen reader only text next to the '...' icon in a shortened breadcrumb trail; announces that further, hidden path levels exist."
+    },
+    {
+      "key": "More__file-search-description",
+      "text": "More",
+      "context": "file-search-description",
+      "files": [
+        "files/FileSearch.tsx"
+      ],
+      "hint": "File search of the file manager, preview beside the hits: link under a long description (or a picture's AI description) that matched the search, shown folded; it unfolds the whole text. German: „Mehr“."
     },
     {
       "key": "More__file-viewer-menu",

@@ -122,6 +122,23 @@ checks.push([
 ]);
 const meaningPreview = render(h(FileSearch, searchProps({ q: 'spring prize' }, { places: { folder: done([docHits[3]], { count: 1 }) } })));
 checks.push(['search: a meaning hit lists its further matches, each jumpable', meaningPreview.includes('2 matches in this file') && meaningPreview.includes('Line 19')]);
+// a picture found by its AI caption: the caption is the whole reason, shown in full (a long one folded with "More")
+const shortCaption = 'A realistic watercolour shows a face in close-up, the eyes closed. Soft light falls from the left.';
+const longCaption = `${shortCaption} ${'Leaves blur in green and ochre behind it. '.repeat(8)}<b>not markup</b>`;
+const captionPreview = render(
+  h(FileSearch, searchProps({ q: 'face' }, { places: { folder: done([hit(31, 'IMG_0042.png', 'IMAGE', { rankClass: 'MEANING', matchedPart: 'DESCRIPTION', passage: shortCaption, meaningMatchText: 'A realistic watercolour shows a face in close-up, the eyes closed.' })], { count: 1 }) } }))
+);
+checks.push([
+  'search: a caption match is shown in full, not cut after two lines, and without "More" when short',
+  captionPreview.includes('data-slot="file-search-description-match"') && !captionPreview.includes('data-folded') && captionPreview.includes('Soft light falls from the left.') && !/aria-expanded="false"[^>]*>More</.test(captionPreview),
+]);
+const longCaptionPreview = render(
+  h(FileSearch, searchProps({ q: 'face' }, { places: { folder: done([hit(32, 'IMG_0043.png', 'IMAGE', { rankClass: 'DESCRIPTION_WORDS', passage: longCaption })], { count: 1 }) } }))
+);
+checks.push([
+  'search: a long description match starts folded with a "More" toggle; markup stays text',
+  longCaptionPreview.includes('data-folded=""') && longCaptionPreview.includes('line-clamp-6') && /aria-expanded="false"[^>]*>More</.test(longCaptionPreview) && longCaptionPreview.includes('&lt;b&gt;not markup&lt;/b&gt;'),
+]);
 
 // ─── Pictures, names first, states ──────────────────────────────────────────────────────────────────────────────────
 const eyes = [1, 2, 3, 4].map(id => hit(id, `body-eye-${id}.png`, 'IMAGE', { rankClass: 'MEANING', meaningMatchText: 'eye' }, { thumbnailUrl: `/thumb/${id}.webp` }));

@@ -75,6 +75,8 @@ import {
   fileSearchReasonOf,
   fileSearchResultOfSet,
   fileSearchSetsOf,
+  isFileSearchDescriptionFoldable,
+  isFileSearchDescriptionMatch,
   isFileSearchGridPreferred,
   isFileSearchPicture,
   isFileSearchQuestion,
@@ -427,6 +429,8 @@ export const FileSearch = ({
   const belowHits = useMemo(() => (values.weaker === '1' ? hits.filter(hit => hit.isBelowCut) : []), [hits, values.weaker]);
   const listed = useMemo(() => [...aboveHits, ...belowHits], [aboveHits, belowHits]);
   const [viewChoice, setViewChoice] = useState<'list' | 'grid' | null>(null);
+  /** The hit (its key) whose long description match the reader unfolded in the preview ("More"); one at a time. */
+  const [unfoldedDescriptionKey, setUnfoldedDescriptionKey] = useState<string | null>(null);
   const isGrid = (viewChoice ?? (isFileSearchGridPreferred(aboveHits) ? 'grid' : 'list')) === 'grid';
   const [activeIndex, setActiveIndex] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -1482,6 +1486,11 @@ export const FileSearch = ({
   const previewOf = (hit: FileSearchHitView) => {
     const passages = fileSearchPassagesOf(hit);
     const reason = fileSearchReasonOf(hit);
+    // a description, tags or caption match is the whole reason for the hit: shown in full, a long one folded with "More"
+    const descriptionMatch = isFileSearchDescriptionMatch(hit) ? (passages[0] ?? null) : null;
+    const hitKey = fileSearchHitKeyOf(hit);
+    const descriptionFoldable = descriptionMatch !== null && isFileSearchDescriptionFoldable(descriptionMatch.passage);
+    const descriptionUnfolded = unfoldedDescriptionKey === hitKey;
     const picture = hit.file.previewUrl ?? hit.file.tileUrl ?? hit.file.thumbnailUrl ?? null;
     return (
       <div className="flex min-h-0 flex-1 flex-col gap-3" data-slot="file-search-preview" data-hit-key={fileSearchHitKeyOf(hit)}>
@@ -1505,6 +1514,23 @@ export const FileSearch = ({
               {reason?.kind === 'meaning' ? <Sparkles aria-hidden className="size-3.5" /> : <FileText aria-hidden className="size-3.5" />}
               {t('{count, plural, one {# match in this file} other {# matches in this file}}', { count: passages.length, context: 'file-search' })}
             </span>
+            {descriptionMatch ? (
+              <div className="flex flex-col items-start gap-1 px-2 py-1" data-slot="file-search-description-match" data-folded={descriptionFoldable && !descriptionUnfolded ? '' : undefined}>
+                <p className={cn('min-w-0 break-words whitespace-pre-line text-muted-foreground', descriptionFoldable && !descriptionUnfolded && 'line-clamp-6')}>
+                  <FileSearchMarkedText text={descriptionMatch.passage} ranges={descriptionMatch.highlights} meaningText={hit.meaningMatchText} />
+                </p>
+                {descriptionFoldable && (
+                  <button
+                    type="button"
+                    aria-expanded={descriptionUnfolded}
+                    onClick={() => setUnfoldedDescriptionKey(descriptionUnfolded ? null : hitKey)}
+                    className="rounded-md font-semibold text-brand-ink underline underline-offset-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    {descriptionUnfolded ? t('Less', { context: 'file-search-description' }) : t('More', { context: 'file-search-description' })}
+                  </button>
+                )}
+              </div>
+            ) : (
             <ul className="flex flex-col gap-0.5">
               {passages.map((passage, index) => {
                 const where = locationLabel(fileSearchLocationOf(passage));
@@ -1525,6 +1551,7 @@ export const FileSearch = ({
                 );
               })}
             </ul>
+            )}
           </div>
         )}
         <p className="text-[12px] leading-[18px] text-muted-foreground">

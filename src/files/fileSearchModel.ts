@@ -2,7 +2,7 @@
 // choice (the open folder with its subfolders → the area → all areas → connected drives), every place answers its own
 // count; one list, best first, the reason and the marked words at each hit; weak hits folded below the cut. No React:
 // `FileSearch` draws it, a host's search hook fills `FileSearchState`, the tests read it directly.
-import type { FileSearchHitData, FileSearchHitTextFields, FileSearchPassageView } from '../search-hit/searchHitModel.ts';
+import { type FileSearchHitData, type FileSearchHitTextFields, type FileSearchPassageView, fileSearchLocationOf } from '../search-hit/searchHitModel.ts';
 import { FILE_FAMILIES, type FileAreaKey, type FileFamily, type FileView } from './fileView.ts';
 
 // the hit's reason and marks live in the standalone `./search-hit` entry; ./files offers them too
@@ -118,7 +118,27 @@ export const fileSearchHitDataOf = (hit: FileSearchHitView): FileSearchHitData =
   line: hit.line ?? null,
   meaningMatchText: hit.meaningMatchText ?? null,
   translatedTerm: hit.translatedTerm ?? null,
+  matchedPart: hit.matchedPart ?? null,
 });
+
+/**
+ * A description match: the hit's one matched place is its description, tags or a picture's machine caption (the service
+ * says `matchedPart` `DESCRIPTION`, or the rank class is `DESCRIPTION_WORDS`), without page, slide, sheet or line. That
+ * text is the whole reason for the hit, so the preview shows it in full (folded only past
+ * `FILE_SEARCH_DESCRIPTION_FOLDED_CHARACTERS`, with a "More" toggle) instead of two lines.
+ */
+export const isFileSearchDescriptionMatch = (hit: FileSearchHitView): boolean => {
+  const passages = fileSearchPassagesOf(hit);
+  const [only] = passages;
+  if (passages.length !== 1 || only === undefined || fileSearchLocationOf(only) !== null) return false;
+  return hit.matchedPart === 'DESCRIPTION' || hit.rankClass === 'DESCRIPTION_WORDS';
+};
+
+/** Up to this many characters a description match shows whole; a longer one starts folded (six lines) with "More". */
+export const FILE_SEARCH_DESCRIPTION_FOLDED_CHARACTERS = 280;
+
+/** Whether a description match is long enough to start folded with a "More" toggle. */
+export const isFileSearchDescriptionFoldable = (text: string): boolean => text.trim().length > FILE_SEARCH_DESCRIPTION_FOLDED_CHARACTERS;
 
 /** Every matched place of a hit: its own passage first, then the further ones (the preview's "N matches in this file"). */
 export const fileSearchPassagesOf = (hit: FileSearchHitView): FileSearchPassageView[] => {
