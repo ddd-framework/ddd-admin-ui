@@ -277,3 +277,10 @@ manager also ends it when `getDownload` settles. Meanwhile the drawer's Download
 "Being checked – the download starts by itself" (context `file-download`), until the download starts
 (`FileDrawer` `isDownloadWaiting`; the manager keeps the waiting files with `fileDownloadWaitingIdsWith()` /
 `isFileDownloadWaiting()`, `fileDownloadWaiting.ts`). An adapter that never calls it is unchanged.
+
+The preview box asks the same way (0.25.1): `FilePreview` passes `onWaiting` with every `getDownload` (the preview,
+`PDF_RENDITION`, `SANITIZED_IMAGE`). While the adapter waits it draws `FilePreviewWaiting` (`FilePreviewWaitingProps`:
+`file`, `text`, `layout`) — the file's icon, a turning spinner (`animate-spin`) and the adapter's line ("Being checked –
+the preview opens by itself"; null: "The preview is being prepared …") with `role="status"` — and shows the file as
+soon as `getDownload` answers; a refusal shows its reason. The adapter owns the polling and its limit; the box never
+says "try again" while it waits. A `pending` answer (a rendition the server converts) keeps the box's own poll.

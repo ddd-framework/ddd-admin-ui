@@ -3,6 +3,19 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Fixed
+
+- **The preview box waits for a link the adapter is still waiting for** (`./files`): `FilePreview` now passes
+  `FileDownloadOptions.onWaiting` with its `getDownload` calls (preview, `PDF_RENDITION`, `SANITIZED_IMAGE`). While the
+  adapter waits and asks again by itself (a connected drive's file whose malware check still runs) the box shows the
+  new `FilePreviewWaiting` (`FilePreviewWaitingProps`): the file's icon, a turning spinner and the adapter's line
+  ("Being checked – the preview opens by itself"), and opens the file by itself when the answer comes; before, the
+  preview of an Office file showed a static "Try again in a moment" and never opened. Additive: an adapter that never
+  calls `onWaiting` draws as before; no new text key (without a line from the adapter the box says "The preview is
+  being prepared …"). Host notes: ddd-clouddrive 2.22.1 reports the wait of a connected drive's preview.
+
 ## 0.25.0 (2026-12-15)
 
 ### Added

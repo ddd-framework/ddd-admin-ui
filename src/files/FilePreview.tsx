@@ -1,7 +1,7 @@
 'use client';
 
 import { normalizeDddError } from '@mgamadeus/ddd-web/contract';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Loader2 } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { type TranslateFn, useTranslate } from '../i18n/useTranslate.ts';
@@ -80,7 +80,37 @@ const Panel = ({ children, className }: { children: ReactNode; className?: strin
 const RENDITION_POLL_MS = 3000;
 const RENDITION_POLL_ATTEMPTS = 60;
 
-type PreviewUrlState = { key: string; url: string | null; error: string | null; pending: boolean; failed: boolean };
+export interface FilePreviewWaitingProps {
+  file: Pick<FileView, 'family' | 'extension'>;
+  /** The adapter's line, already translated (`FileDownloadWaitingNotice.text`); null: the preview's own line. */
+  text?: string | null;
+  layout?: 'drawer' | 'canvas';
+  className?: string;
+}
+
+/**
+ * The preview box while the adapter waits for the link and asks again by itself (`FileDownloadOptions.onWaiting`: a
+ * connected drive's file whose malware check still runs): the file's icon, a turning spinner and the line ("Being
+ * checked – the preview opens by itself"). No "try again": the preview opens by itself.
+ */
+export const FilePreviewWaiting = ({ file, text = null, layout = 'drawer', className }: FilePreviewWaitingProps) => {
+  const { t } = useTranslate();
+  return (
+    <Panel className={cn(layout === 'canvas' && 'min-h-56 flex-1 justify-center', className)}>
+      <FileFamilyIcon family={file.family} extension={file.extension} size="lg" />
+      <p data-slot="file-preview-waiting" className="flex max-w-sm items-center gap-2 text-[13px] text-muted-foreground" role="status" aria-live="polite">
+        <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
+        <span>{text ?? t('The preview is being prepared. This can take a moment for a large document.')}</span>
+      </p>
+    </Panel>
+  );
+};
+
+/**
+ * `waiting`: the adapter asked the preview to wait (`FileDownloadOptions.onWaiting`, a connected drive's file in its
+ * malware check) and asks again by itself; `waitingText` is its line (null: the preview's own).
+ */
+type PreviewUrlState = { key: string; url: string | null; error: string | null; pending: boolean; failed: boolean; waiting?: boolean; waitingText?: string | null };
 
 const usePreviewUrl = (
   file: FileView,
@@ -103,8 +133,17 @@ const usePreviewUrl = (
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const ask = (attempt: number) => {
+      // the adapter may have to wait before the link exists (a connected drive's malware check): the box shows that it
+      // waits and opens by itself; an adapter that never calls `onWaiting` leaves the preview as it was
+      const onWaiting: FileDownloadOptions['onWaiting'] = notice => {
+        if (cancelled) return;
+        setState({ key, url: null, error: null, pending: false, failed: false, waiting: true, waitingText: notice.text ?? null });
+        return () => {
+          if (!cancelled) setState(current => (current.key === key && current.waiting ? { ...current, waiting: false } : current));
+        };
+      };
       getDownloadRef
-        .current(file.id, { disposition, variant, ...(versionId === undefined ? {} : { versionId }) })
+        .current(file.id, { disposition, variant, onWaiting, ...(versionId === undefined ? {} : { versionId }) })
         .then(download => {
           if (cancelled) return;
           if (download.state === 'failed') {
@@ -193,6 +232,7 @@ export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter,
       </Panel>
     );
   }
+  if (preview.waiting) return <FilePreviewWaiting file={file} text={preview.waitingText} layout={layout} className={className} />;
   if (preview.pending) {
     return (
       <Panel className={cn(fills && 'min-h-56 flex-1 justify-center', className)}>

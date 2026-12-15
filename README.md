@@ -1160,6 +1160,11 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
   function it returns when it ends; meanwhile the drawer's Download is disabled with a spinner ("Being checked – the
   download starts by itself"). The manager also ends the wait when `getDownload` settles. An adapter that never calls
   it is unchanged.
+- **A preview that waits** (`FilePreview` passes `FileDownloadOptions.onWaiting` too; 0.25.1): while the adapter
+  waits for the link and asks again by itself, the preview box shows `FilePreviewWaiting` (`FilePreviewWaitingProps`:
+  the file's icon, a turning spinner and the adapter's line, e.g. "Being checked – the preview opens by itself"; no
+  line: the preview's own) and opens the file when `getDownload` answers. No "try again" while it waits. An adapter
+  that never calls it is unchanged.
 - **First lines of a text file** (`FileView.previewExcerpt`): a grid tile without a picture shows them as plain text
   in a monospace block (`fileTileExcerptOf()`), never as markup; a picture wins.
 - **Server-made pictures** (`FileView.tileUrl`, `FileView.previewUrl`): a grid tile shows `tileUrl` before

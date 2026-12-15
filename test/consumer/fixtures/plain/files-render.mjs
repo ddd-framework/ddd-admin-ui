@@ -4,7 +4,7 @@
 // upload with its reason; the upload tray's done line follows the scan state of the uploaded file's row.
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createStaticFileManagerAdapter, FileCard, FileManager, FilePreview, ImagePreview, UploadTray } from '@mgamadeus/ddd-admin-ui/files';
+import { createStaticFileManagerAdapter, FileCard, FileManager, FilePreview, FilePreviewWaiting, ImagePreview, UploadTray } from '@mgamadeus/ddd-admin-ui/files';
 import { WriteAccessProvider } from '@mgamadeus/ddd-admin-ui/logic';
 import { AdminUiProvider } from '@mgamadeus/ddd-admin-ui/provider';
 import { showcaseFilesData } from '@mgamadeus/ddd-admin-ui/showcase';
@@ -122,6 +122,14 @@ checks.push(['files: the tray says "check failed" once the check failed', trayFa
 // a text file's tile without a picture shows its first lines as text in a monospace block; a picture wins over them
 const excerptFile = { ...showcaseFilesData.files[0], id: 51, name: 'notes.md', extension: 'md', family: 'TEXT', tileUrl: null, thumbnailUrl: null, previewExcerpt: '# Notes\n<script>alert(1)</script>' };
 const cardOf = (file, onSelectClick) => render(h(FileCard, { file, handlers: {}, inTrash: false, canWrite: false, writesAllowed: false, ...(onSelectClick ? { onSelectClick } : {}) }));
+// the preview box while the adapter waits for a connected drive's malware check and asks again by itself: a turning
+// spinner and the adapter's line, never "try again"; without a line the preview's own
+const waitingBox = render(h(FilePreviewWaiting, { file: { family: 'DOCUMENT', extension: 'docx' }, text: 'Being checked – the preview opens by itself' }));
+const waitingBoxOwnLine = render(h(FilePreviewWaiting, { file: { family: 'DOCUMENT', extension: 'docx' }, layout: 'canvas' }));
+checks.push(['files: the waiting preview box turns a spinner', /<svg\b[^>]*animate-spin/.test(waitingBox) && waitingBox.includes('data-slot="file-preview-waiting"') && waitingBox.includes('role="status"')]);
+checks.push(['files: the waiting preview box shows the adapter line', waitingBox.includes('Being checked – the preview opens by itself') && !waitingBox.includes('Try again')]);
+checks.push(['files: the waiting preview box without a line shows its own', waitingBoxOwnLine.includes('The preview is being prepared') && /animate-spin/.test(waitingBoxOwnLine)]);
+
 const excerptCard = cardOf(excerptFile);
 const excerptTile = cardOf(excerptFile, () => {});
 const pictureTile = cardOf({ ...excerptFile, tileUrl: '/tile.webp' }, () => {});

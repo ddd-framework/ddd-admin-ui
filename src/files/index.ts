@@ -176,8 +176,8 @@ export type { FileLocationInput, FolderPathMatch, FolderPathSuggestion } from '.
 export type { FileItemActionsProps, FileItemHandlers } from './FileItemActions.tsx';
 export { FileLinkChips } from './FileLinkChips.tsx';
 export type { FileLinkChipsProps } from './FileLinkChips.tsx';
-export { FilePreview } from './FilePreview.tsx';
-export type { FilePreviewLoaders, FilePreviewProps } from './FilePreview.tsx';
+export { FilePreview, FilePreviewWaiting } from './FilePreview.tsx';
+export type { FilePreviewLoaders, FilePreviewProps, FilePreviewWaitingProps } from './FilePreview.tsx';
 export {
   initiallyShownPdfPages,
   pdfPageOfLocation,
