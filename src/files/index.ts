@@ -223,6 +223,7 @@ export {
   FILE_VERSION_NOTE_CODES,
   fileFamilyOfContentType,
   fileFamilyOfExtension,
+  fileAiDescriptionOf,
   fileNameStem,
   filePreviewDispositionOf,
   fileSizeLabelOf,
@@ -254,6 +255,7 @@ export {
 } from './fileView.ts';
 export type {
   AllowedFileTypeView,
+  FileAiDescriptionView,
   FileAreaGroupView,
   FileAreaIconKind,
   FileAreaKey,

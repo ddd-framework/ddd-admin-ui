@@ -3,6 +3,19 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Added
+
+- **The picture's AI description in the file drawer** (`./files`): `FileDetailView.aiDescription`
+  (`FileAiDescriptionView`: `text`, `generatedAt`, `model`, `languageCode`; pure `fileAiDescriptionOf`) is shown in
+  full as its own block under the preview, titled "Description (AI)", with an "AI-generated" mark (the model as its
+  tooltip) and the date. It comes with the file's detail, so it shows also when the file was not opened from a search.
+  Model output: one plain text node, never HTML or markdown. No description, no block. New text keys with hints:
+  `Description (AI)` and `AI-generated` (context `file-ai-description`). Host notes: ddd-clouddrive 2.22.0 fills it
+  from drive service 3.17.0; translate the two keys (German proposals in the hints: „Beschreibung (KI)“,
+  „KI-generiert“).
+
 ## 0.24.0 (2026-12-14)
 
 ### Added

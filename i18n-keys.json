@@ -981,6 +981,15 @@
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity)."
     },
     {
+      "key": "AI-generated__file-ai-description",
+      "text": "AI-generated",
+      "context": "file-ai-description",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Small mark beside the AI description of a picture in the file details: the text was written by an AI model, not by a person. German: „KI-generiert“."
+    },
+    {
       "key": "Accesses__file-history-tab",
       "text": "Accesses",
       "context": "file-history-tab",
@@ -3596,6 +3605,15 @@
         "crons/CronFormDrawer.tsx"
       ],
       "hint": "In the admin screen of the scheduled jobs (Crons): label of the description field of a job."
+    },
+    {
+      "key": "Description (AI)__file-ai-description",
+      "text": "Description (AI)",
+      "context": "file-ai-description",
+      "files": [
+        "files/FileDrawer.tsx"
+      ],
+      "hint": "Heading of the block in the file details that shows what an AI vision model saw in a picture (its generated description, kept apart from the description people write). German: „Beschreibung (KI)“."
     },
     {
       "key": "Description changed",

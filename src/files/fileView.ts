@@ -370,7 +370,32 @@ export interface FileDetailView extends FileView {
   sha256?: string | null;
   versions?: readonly FileVersionView[];
   events?: readonly FileEventView[];
+  /**
+   * What a vision model saw in the picture (a machine caption): the drawer shows it in full as the block "Description
+   * (AI)" with an "AI-generated" mark and its date, as plain text (never HTML or markdown). Absent / null: no block.
+   */
+  aiDescription?: FileAiDescriptionView | null;
 }
+
+/** A picture's AI description (model output: foreign text, shown as plain text only). */
+export interface FileAiDescriptionView {
+  /** The description; an empty text draws no block. */
+  text: string;
+  /** When it was made (an ISO or `Y-m-d H:i:s` date-time); null: no date shown. */
+  generatedAt?: string | null;
+  /** The model that wrote it (shown as a tooltip of the AI mark); null when unknown. */
+  model?: string | null;
+  /** The language of `text` (`de`, `en`), set as the block's `lang`; null when unknown. */
+  languageCode?: string | null;
+}
+
+/** The AI description the drawer shows: the detail's, trimmed, or null when there is none or it has no text. */
+export const fileAiDescriptionOf = (detail: Pick<FileDetailView, 'aiDescription'> | null | undefined): FileAiDescriptionView | null => {
+  const aiDescription = detail?.aiDescription;
+  if (!aiDescription || typeof aiDescription.text !== 'string') return null;
+  const text = aiDescription.text.trim();
+  return text === '' ? null : { ...aiDescription, text };
+};
 
 /** One folder (the tree is loaded flat). */
 export interface FolderView {

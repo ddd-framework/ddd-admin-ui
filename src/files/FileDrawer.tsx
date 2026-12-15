@@ -1,7 +1,7 @@
 'use client';
 
 import { normalizeDddError } from '@mgamadeus/ddd-web/contract';
-import { ArchiveRestore, Download, ExternalLink, FilePen, FileUp, FolderInput, History, Link2, RotateCcw, ShieldEllipsis, Trash2 } from 'lucide-react';
+import { ArchiveRestore, Download, ExternalLink, FilePen, FileUp, FolderInput, History, Link2, RotateCcw, ShieldEllipsis, Sparkles, Trash2 } from 'lucide-react';
 import { type ChangeEvent, useEffect, useId, useRef, useState } from 'react';
 import { type FieldErrors, type Resolver, useForm } from 'react-hook-form';
 
@@ -45,12 +45,14 @@ import { NewestVersionDetail } from './NewestVersionDetail.tsx';
 import {
   extensionOf,
   FILE_FAMILY_LABELS,
+  type FileAiDescriptionView,
   type FileDetailView,
   type FileEventView,
   type FileItemId,
   type FileVersionView,
   type FileView,
   type FolderView,
+  fileAiDescriptionOf,
   fileNameStem,
   formatBytes,
   isFileBeingChecked,
@@ -585,6 +587,38 @@ const fileIdOf = (shownId: string | undefined, listedFile: FileView | null): Fil
   return /^\d+$/.test(shownId) ? Number(shownId) : shownId;
 };
 
+/**
+ * The picture's AI description (`FileDetailView.aiDescription`): the whole text as its own block with the "AI-generated"
+ * mark and the date. Model output is foreign text: a plain text node (React escapes it), never HTML or markdown; its line
+ * breaks are kept.
+ */
+export const FileAiDescriptionCard = ({ aiDescription }: { aiDescription: FileAiDescriptionView }) => {
+  const { t } = useTranslate();
+  return (
+    <Card className="gap-3" data-slot="file-ai-description">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <CardTitle className="text-title-card leading-snug font-semibold">{t('Description (AI)', { context: 'file-ai-description' })}</CardTitle>
+        <span className="flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
+          <span
+            className="inline-flex h-5 items-center gap-1 rounded-full bg-brand/30 px-2 text-[11.5px] font-semibold text-foreground"
+            title={aiDescription.model ?? undefined}
+            data-slot="file-ai-mark"
+          >
+            <Sparkles aria-hidden className="size-3" />
+            {t('AI-generated', { context: 'file-ai-description' })}
+          </span>
+          {aiDescription.generatedAt && <span className="tabular-nums">{formatDateTime(aiDescription.generatedAt)}</span>}
+        </span>
+      </CardHeader>
+      <CardContent>
+        <p lang={aiDescription.languageCode ?? undefined} className="text-[13.5px] leading-[21px] break-words whitespace-pre-line" data-slot="file-ai-description-text">
+          {aiDescription.text}
+        </p>
+      </CardContent>
+    </Card>
+  );
+};
+
 /** Where a file comes from, what the reader may do with it and the path an agent reads it under (`FileView.origin`). */
 const FileOriginCard = ({ file }: { file: FileView }) => {
   const { t } = useTranslate();
@@ -698,6 +732,8 @@ export const FileDrawer = ({
   const detailQuery = adapter.useFile(fileId, { pollingIntervalMs });
   detailRefetchRef.current = detailQuery.refetch;
   const detail = detailQuery.data && sameFileId(detailQuery.data.id, fileId) ? detailQuery.data : null;
+  // the picture's AI description comes with the file's detail (also when it was not opened from a search)
+  const aiDescription = fileAiDescriptionOf(detail);
   const openFile: FileView | null = detail ?? (listedFile && sameFileId(listedFile.id, shownFileId) ? listedFile : null);
   const lastFileRef = useRef<FileView | null>(null);
   if (drawer.isOpen && openFile !== null) lastFileRef.current = openFile;
@@ -851,6 +887,7 @@ export const FileDrawer = ({
             loadCodeHighlighter={loadCodeHighlighter}
             renderMarkdown={renderMarkdown}
           />
+          {aiDescription && <FileAiDescriptionCard aiDescription={aiDescription} />}
           {(file.origin || file.accessNote || file.agentPath) && <FileOriginCard file={file} />}
           {/* a provider keeps the details of its files: they stand read only in the origin card (board DS-03) */}
           {!file.detailsReadOnly && <FileDetailsForm key={String(file.id)} file={file} actions={actions} editable={editable} onClose={drawer.close} />}

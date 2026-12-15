@@ -256,3 +256,14 @@ folder … move to the trash"). A missing count is never read as 0. An answer af
 adapter's request is not cancelled), and the count is asked anew on every delete, so nothing is cached between deletes.
 One folder delete runs at a time: a second delete while one counts, confirms or deletes is ignored, and a manager
 unmounted during the count opens no confirm.
+
+## AI description of a picture in the drawer (0.25.0)
+
+`FileDetailView.aiDescription` (`FileAiDescriptionView`: `text`, `generatedAt`, `model`, `languageCode`) is what a
+vision model saw in the picture (a machine caption, e.g. ddd-clouddrive 2.22.0 from drive service 3.17.0). The drawer
+reads it from the file's detail (`useFile`), so it shows also when the file was not opened from a search: a block of
+its own under the preview, titled "Description (AI)" (text key `Description (AI)`, context `file-ai-description`), with
+the mark "AI-generated" (same context; the model as its tooltip) and the date (`formatDateTime`). The text is model
+output: rendered as one plain text node (line breaks kept, `lang` from `languageCode`), never as HTML or markdown.
+`fileAiDescriptionOf(detail)` answers the trimmed view or null; null or an empty text draws no block. An adapter
+without the field is unchanged.
