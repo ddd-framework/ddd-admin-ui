@@ -563,3 +563,4 @@ export {
   transferCarriesFiles,
 } from './fileIntake.ts';
 export type { FileIntake, FileIntakeOptions, FileIntakeTransfer, IntakeFile } from './fileIntake.ts';
+export { FILE_SEARCH_PREVIEW_COLUMN_CLASS, FILE_SEARCH_PREVIEW_CSS_VARIABLES, FILE_SEARCH_PREVIEW_LINK_CLASS } from './fileSearchPreviewLayout.ts';

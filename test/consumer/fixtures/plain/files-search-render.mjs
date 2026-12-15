@@ -120,6 +120,7 @@ checks.push([
     /<button type="button"[^>]*data-slot="file-search-preview-name"/.test(list) &&
     /<button type="button" aria-label="Show the folder Team › cards › assets"[^>]*data-slot="file-search-preview-place"/.test(list),
 ]);
+checks.push(['search: the preview column is marked for its sticky rule (list view)', /<aside[^>]*data-file-search-preview-column=""/.test(list)]);
 checks.push(['search: filters are buttons, not an open form', list.includes('data-slot="file-search-filters"') && !list.includes('type="date"')]);
 checks.push(['search: the summary names the place and the time', list.includes('in assets') && list.includes('0.8 s')]);
 checks.push([
@@ -149,6 +150,7 @@ checks.push([
 // ─── Pictures, names first, states ──────────────────────────────────────────────────────────────────────────────────
 const eyes = [1, 2, 3, 4].map(id => hit(id, `body-eye-${id}.png`, 'IMAGE', { rankClass: 'MEANING', meaningMatchText: 'eye' }, { thumbnailUrl: `/thumb/${id}.webp` }));
 const grid = render(h(FileSearch, searchProps({ q: 'auge' }, { places: { folder: done([...eyes, docHits[0]], { count: 5 }) } })));
+checks.push(['search: the preview column is marked for its sticky rule (tile view)', /<aside[^>]*data-file-search-preview-column=""/.test(grid)]);
 checks.push(['search: most hits pictures: the grid by itself', grid.includes('data-view="grid"') && grid.includes('data-thumbnail-url="/thumb/1.webp"')]);
 checks.push(['search: the caption word marked by meaning in the name', /data-mark="meaning"[^>]*>eye</.test(grid)]);
 // one minimum tile width in every layout (the pane decides the columns, not the viewport): a narrow pane shows fewer tiles

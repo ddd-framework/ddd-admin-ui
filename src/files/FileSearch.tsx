@@ -95,7 +95,7 @@ import {
   FileSearchPlacePath,
 } from '../search-hit/FileSearchHit.tsx';
 import { FileFamilyIcon } from './FileFamilyIcon.tsx';
-import { FILE_SEARCH_PREVIEW_LINK_CLASS } from './fileSearchPreviewLayout.ts';
+import { FILE_SEARCH_PREVIEW_COLUMN_CLASS, FILE_SEARCH_PREVIEW_LINK_CLASS } from './fileSearchPreviewLayout.ts';
 import { useQueuedImage } from './useQueuedImage.tsx';
 import { FILE_FAMILIES, FILE_FAMILY_LABELS, type FileAreaKey, type FileFamily, fileSizeLabelOf } from './fileView.ts';
 import type { FileQueryState, FileUploadersView } from './fileManagerAdapter.ts';
@@ -1701,7 +1701,11 @@ export const FileSearch = ({
               </div>
               {footers}
             </div>
-            {active && <aside className="surface hidden w-[400px] shrink-0 flex-col rounded-(--surface-radius,1.5rem) p-4 lg:flex" aria-label={t('Preview', { context: 'file-search' })}>{previewOf(active)}</aside>}
+            {active && (
+              <aside className={FILE_SEARCH_PREVIEW_COLUMN_CLASS} data-file-search-preview-column="" aria-label={t('Preview', { context: 'file-search' })}>
+                {previewOf(active)}
+              </aside>
+            )}
           </div>
           <Sheet open={sheetOpen && active !== null} onOpenChange={setSheetOpen}>
             <SheetContent side="bottom" className="max-h-[85vh] rounded-t-[26px] p-4 pt-6 lg:hidden">

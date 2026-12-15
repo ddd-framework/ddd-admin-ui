@@ -777,3 +777,30 @@
     }
   }
 }
+
+/* FileSearch: the preview column beside the hits stays in view while a long list (list and tile view) scrolls. From `lg`
+   it sticks below the page chrome (`--file-search-preview-top`, default the top bar `--nav-h` + 1rem) and scrolls on its
+   own when it is taller than the window, and it ends above whatever the host keeps at the window's foot (an agent
+   bar, a dock): `--file-search-preview-bottom-inset`, default 1rem + the larger of `--floating-foot-inset` and the
+   composer band `--ddd-composer-band-height` + the safe area. A host whose bar sets neither sets the inset itself. */
+@layer components {
+  @media (width >= 64rem) {
+    [data-file-search-preview-column] {
+      --file-search-preview-top-resolved: var(--file-search-preview-top, calc(var(--nav-h, 0px) + 1rem));
+      --file-search-preview-bottom-inset-resolved: var(
+        --file-search-preview-bottom-inset,
+        calc(1rem + max(var(--floating-foot-inset, 0px), var(--ddd-composer-band-height, 0px)) + env(safe-area-inset-bottom, 0px))
+      );
+      position: sticky;
+      top: var(--file-search-preview-top-resolved);
+      align-self: flex-start;
+      max-height: calc(100dvh - var(--file-search-preview-top-resolved) - var(--file-search-preview-bottom-inset-resolved));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    /* a tall preview keeps its height and the column scrolls (it never squeezes the actions out of view) */
+    [data-file-search-preview-column] > [data-slot='file-search-preview'] {
+      flex-shrink: 0;
+    }
+  }
+}

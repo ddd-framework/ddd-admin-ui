@@ -34,6 +34,18 @@ is in 0.x.
   (`FILE_SEARCH_PREVIEW_LINK_CLASS`), reached by Tab. New text keys with hints: `Open %name%`, `Show the folder
   %place%` (context `file-search-preview`, screen-reader labels).
 
+### Fixed
+
+- **The search preview stays in view on a long list** (`./files`): with many hits (list and tile view) the preview
+  column scrolled away with the page, so a hit chosen further down had its preview out of the window. From `lg` the
+  column is now sticky below the page chrome and scrolls on its own when it is taller than the window
+  (`FILE_SEARCH_PREVIEW_COLUMN_CLASS`, rule `[data-file-search-preview-column]` in `components.css`), and it ends above
+  the host's bar at the window's foot, so "Show in folder" is no longer cut off by an agent bar. Host notes: two
+  optional custom properties (`FILE_SEARCH_PREVIEW_CSS_VARIABLES`): `--file-search-preview-top` (default `--nav-h` +
+  1rem) and `--file-search-preview-bottom-inset` (default 1rem + the larger of `--floating-foot-inset` and
+  `--ddd-composer-band-height` + the safe area). A host whose bottom bar sets neither of those sets
+  `--file-search-preview-bottom-inset` to the bar's height (e.g. `calc(5.5rem + env(safe-area-inset-bottom))`).
+
 ## 0.24.0 (2026-12-14)
 
 ### Added

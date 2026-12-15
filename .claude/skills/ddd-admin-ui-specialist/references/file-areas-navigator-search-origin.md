@@ -76,6 +76,17 @@ opens that folder (`onOpenHit(hit, 'folder')`). All three are real buttons, reac
 `FILE_SEARCH_PREVIEW_LINK_CLASS` (`fileSearchPreviewLayout.ts`; labels `Open %name%`, `Show the folder %place%`,
 context `file-search-preview`).
 
+The preview column stays in view (0.25.0): from `lg`, in list and tile view, it is sticky below the page chrome and
+scrolls on its own when it is taller than the window (`FILE_SEARCH_PREVIEW_COLUMN_CLASS` plus the rule
+`[data-file-search-preview-column]` in `components.css`). Two optional custom properties place it
+(`FILE_SEARCH_PREVIEW_CSS_VARIABLES`): `--file-search-preview-top` (default `--nav-h` + 1rem; a host whose search head
+or own top bar stays on screen sets its height here) and `--file-search-preview-bottom-inset` (default 1rem + the
+larger of `--floating-foot-inset` and `--ddd-composer-band-height` + `env(safe-area-inset-bottom)`): a host with a bar
+at the window's foot (an agent bar) that sets neither of those sets the bar's height here, so "Show in folder" never
+ends under it. Example: `:root { --file-search-preview-bottom-inset: calc(5.5rem + env(safe-area-inset-bottom)); }`.
+Manual check: a search with about 32 hits, list and tiles, choose a hit near the end: the column is beside it, its
+actions above the bar.
+
 Name hits first, no jump: a place may answer `status: 'searching'` with its name hits (`phase: 'names'`); the list
 shows them with a progress line and keeps them on top when content and meaning arrive (`stableFileSearchOrderOf`).
 Connected drives are their own place and never hold up the list.
