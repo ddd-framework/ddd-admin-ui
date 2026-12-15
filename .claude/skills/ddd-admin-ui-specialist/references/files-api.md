@@ -268,7 +268,7 @@ output: rendered as one plain text node (line breaks kept, `lang` from `language
 `fileAiDescriptionOf(detail)` answers the trimmed view or null; null or an empty text draws no block. An adapter
 without the field is unchanged.
 
-## A download that waits (0.25.0)
+## A download or preview that waits (0.25.0, 0.25.1)
 
 `FileDownloadOptions.onWaiting(notice)` (`FileDownloadWaitingNotice`: `text`) is the adapter's way to say that the link
 does not exist yet (a connected drive's file whose malware check still runs: ddd-clouddrive answers `SCAN_PENDING` and
@@ -284,3 +284,6 @@ The preview box asks the same way (0.25.1): `FilePreview` passes `onWaiting` wit
 the preview opens by itself"; null: "The preview is being prepared …") with `role="status"` — and shows the file as
 soon as `getDownload` answers; a refusal shows its reason. The adapter owns the polling and its limit; the box never
 says "try again" while it waits. A `pending` answer (a rendition the server converts) keeps the box's own poll.
+No new text key: the adapter's line comes translated, the box's own line existed before. Pairs with ddd-clouddrive
+2.22.1, whose adapter reports the wait of a connected drive's Office or native-document preview; with an older
+ddd-clouddrive that preview answers 400 `SCAN_PENDING` and the box shows the refusal's "Try again in a moment".
