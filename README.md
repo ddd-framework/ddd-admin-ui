@@ -1012,8 +1012,22 @@ local storage, quick filters, keys). The host's `useFileSearch(request)` answers
 `didYouMean`, `recognizedFilters`, `familyCounts`, `periodCounts`, `unreadable`, `note` / `onRetry`, `correctedQuery`,
 `isMeaningUncertain`, `orderedBy`, `errorDetail`); every field past `status` and `hits` is optional and its counter, chip or line stays hidden while it is null. The hit fields are the
 drive's search answer (`rankClass`, `nameHighlights`, `passage`, `passageHighlights`, `page`, `pageKind`, `line`,
-`meaningMatchText`, `furtherMatches`, `isBelowCut`); `FILE_SEARCH_PLACE_SCOPE_KINDS` and
+`meaningMatchText`, `translatedTerm`, `matchedPart`, `furtherMatches`, `isBelowCut`); `FILE_SEARCH_PLACE_SCOPE_KINDS` and
 `fileSearchPlaceOfScopeKind` map the places to the drive's scope kinds. One hit outside the manager: `./search-hit`.
+
+The preview column (0.25.0): a description match — the hit's one matched place is its description, tags or a
+picture's AI caption (`matchedPart` `DESCRIPTION`, or rank class `DESCRIPTION_WORDS`; `isFileSearchDescriptionMatch`)
+— shows in full instead of two lines; one longer than `FILE_SEARCH_DESCRIPTION_FOLDED_CHARACTERS` (280) starts folded
+at six lines with More / Less (`isFileSearchDescriptionFoldable`). A host with its own search hook passes the
+service's `matchedPart` (without it only `DESCRIPTION_WORDS` hits count). The large picture and the file name open the
+file's details (the drawer in its folder, `file=<id>`), the place path opens the folder; all three are buttons reached
+by Tab (`FILE_SEARCH_PREVIEW_LINK_CLASS`). From `lg` the column is sticky below the page chrome and scrolls on its own
+when taller than the window (`FILE_SEARCH_PREVIEW_COLUMN_CLASS`, `[data-file-search-preview-column]` in
+`components.css`). Two optional custom properties place it (`FILE_SEARCH_PREVIEW_CSS_VARIABLES`):
+`--file-search-preview-top` (default `--nav-h` + 1rem) and `--file-search-preview-bottom-inset` (default 1rem + the
+larger of `--floating-foot-inset` and `--ddd-composer-band-height` + the safe area). A host with its own bar at the
+window's foot that sets neither of those sets the inset to the bar's height, e.g.
+`:root { --file-search-preview-bottom-inset: calc(5.5rem + env(safe-area-inset-bottom)); }`.
 
 The further filters of the search are off unless the host sets them in `search.filters` (`FileSearchFilterOptions`),
 because its hook must send what the reader chooses: **Source** (`sources: { connectedDriveKeys }`: "All sources" by
@@ -1136,6 +1150,16 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
 - **Recorded accesses:** downloads ask `getDownload` with `variant: 'ORIGINAL'`, the drawer's preview with `PREVIEW`
   and list pictures come from `tileUrl` / `thumbnailUrl` (or `THUMBNAIL`), so a server that records views and downloads never
   records a scrolled list.
+- **A picture's AI description** (`FileDetailView.aiDescription`, `FileAiDescriptionView`: `text`, `generatedAt`,
+  `model`, `languageCode`; 0.25.0): the drawer shows it in full as its own block under the preview, "Description (AI)"
+  with an "AI-generated" mark (the model as tooltip) and the date, as one plain text node (model output: never HTML or
+  markdown). It comes with `useFile`, so it shows also outside a search; `fileAiDescriptionOf()` answers null for none
+  or an empty text (no block). ddd-clouddrive 2.22.0 fills it.
+- **A download that waits** (`FileDownloadOptions.onWaiting`, `FileDownloadWaitingNotice`; 0.25.0): an adapter whose
+  link is not ready yet (a connected drive's file in its malware check) calls `onWaiting` when the wait starts and the
+  function it returns when it ends; meanwhile the drawer's Download is disabled with a spinner ("Being checked – the
+  download starts by itself"). The manager also ends the wait when `getDownload` settles. An adapter that never calls
+  it is unchanged.
 - **First lines of a text file** (`FileView.previewExcerpt`): a grid tile without a picture shows them as plain text
   in a monospace block (`fileTileExcerptOf()`), never as markup; a picture wins.
 - **Server-made pictures** (`FileView.tileUrl`, `FileView.previewUrl`): a grid tile shows `tileUrl` before

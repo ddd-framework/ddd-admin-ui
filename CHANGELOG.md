@@ -32,7 +32,13 @@ is in 0.x.
   the large picture and the file name open the file's details (the drawer in its folder, `file=<id>` in the URL, as
   "Open" does), the place path opens the folder (as "Show in folder"). Real buttons with a focus ring
   (`FILE_SEARCH_PREVIEW_LINK_CLASS`), reached by Tab. New text keys with hints: `Open %name%`, `Show the folder
-  %place%` (context `file-search-preview`, screen-reader labels).
+  %place%` (context `file-search-preview`, screen-reader labels). Host notes: nothing to wire (the manager opens the
+  drawer and the folder itself).
+- **Text keys of this version** (host notes): seven new keys, each with a hint in `i18n/hints.json` — `Description
+  (AI)`, `AI-generated`, `Being checked – the download starts by itself`, `More`, `Less`, `Open %name%`, `Show the
+  folder %place%`; they go into the host's text export. The fields come with ddd-clouddrive 2.22.0 (on drive service
+  3.17.0); on an older ddd-clouddrive the drawer shows no AI block, Download does not wait visibly and only
+  `DESCRIPTION_WORDS` hits count as description matches — no error.
 
 ### Fixed
 

@@ -158,7 +158,8 @@ the page sideways.
 `FileSearchHitRow` and `FileSearchHitTile` (`FileSearchHitRowProps`, `FileSearchHitBlockProps`) draw one hit from
 plain props (`FileSearchHitData`: `name`, `placePath`, `thumbnailUrl`, `isPicture`, `isBelowCut` and the drive's
 answer fields of `FileSearchHitTextFields`: `rankClass`, `matchedBy`, `nameHighlights`, `passage`,
-`passageHighlights`, `page`, `pageKind`, `line`, `meaningMatchText`, `translatedTerm`). No store, no router, no provider, no other entry
+`passageHighlights`, `page`, `pageKind`, `line`, `meaningMatchText`, `translatedTerm`, `matchedPart`: `PASSAGE` or
+`DESCRIPTION`, null for a name hit). No store, no router, no provider, no other entry
 of the package: a chat widget or a canvas of the agents draws a drive's search answer exactly like the file manager.
 Texts come in as `labels` (`FileSearchHitLabels`, default `DEFAULT_FILE_SEARCH_HIT_LABELS` in English); `icon` /
 `badge` are the host's file icon, `picture` replaces the plain `<img>` (the manager passes its queued picture), `showReason={false}` hides the mark; the root takes any `div` attribute (`role="option"`, `onClick`). Parts:
