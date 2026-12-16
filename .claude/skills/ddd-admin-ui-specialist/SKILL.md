@@ -399,7 +399,9 @@ Work in the package repository (`src/<entry>/`).
 4. Texts through `t()` / `m()`; add the hint to `i18n/hints.json` and regenerate `i18n-keys.json` with
    `pnpm i18n:manifest`. The first argument is a plain string literal (`--check` fails on a template placeholder and on
    a condition `t(flag ? 'a' : 'b')`: write `flag ? t('a') : t('b')`); a call nested in another call's replacements is
-   read; comments and regular expressions are skipped. README › texts.
+   read; comments and regular expressions are skipped. A key holds at most 255 characters and no markup (`<id>`):
+   a host stores it as an app translation key (255 characters) and strips markup on import; `--check` fails on both,
+   write `ID` or a `%placeholder%`. README › texts.
 5. Check:
 
    ```sh

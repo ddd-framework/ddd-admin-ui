@@ -216,6 +216,20 @@ describe('build-i18n-manifest', () => {
     assert.match(output, /no hint: "Pear"/);
   });
 
+  it('--check fails on a key longer than 255 characters and on a key holding markup', () => {
+    const longText = `${'A long text. '.repeat(20)}End`;
+    const root = createPackage({
+      'src/a/A.ts': `m('Links of the form drive/<id> are not supported here.'); m('${longText}'); m('Links of the form drive/ID work.');`,
+      'i18n/hints.json': JSON.stringify({ 'Links of the form drive/<id> are not supported here.': 'Error.', [longText]: 'Long.', 'Links of the form drive/ID work.': 'Fine.' }),
+    });
+    assert.equal(generate(root).status, 0);
+    const { status, output } = generate(root, '--check');
+    assert.equal(status, 1);
+    assert.match(output, /markup in key \(write ID or a %placeholder%\): "Links of the form drive\/<id> are not supported here\."/);
+    assert.match(output, new RegExp(`key longer than 255 characters \\(${longText.length}\\)`));
+    assert.doesNotMatch(output, /drive\/ID work/);
+  });
+
   it('--built reads the built JS and dist/i18n-keys.json, naming files with the source extension', () => {
     const root = createPackage({
       'dist/a/A.js': "export const label = t('Apple');\n",

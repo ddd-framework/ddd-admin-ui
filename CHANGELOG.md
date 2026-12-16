@@ -3,6 +3,17 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **The "Ask the assistant" banner of the file search spans the whole row** (`./files`, `FileSearch` with `onAsk`): it
+  carries `col-span-full`, so a grid parent (the picture grid view, a host layout) gives it every column instead of one
+  tile cell.
+- **Text key without markup:** "Links of the form drive/<id> are not supported here." is now "Links of the form
+  drive/ID are not supported here." A host's import strips `<id>` as markup, so the stored key no longer matched the
+  text. A host that translated the old key translates the new one.
+- **`build-i18n-manifest --check` (`ddd-admin-ui-i18n-manifest`) fails on a key a host cannot store:** longer than 255
+  characters (the key column of a host's translations) or holding markup like `<id>`.
+
 ## 0.25.2 (2026-12-16)
 
 - **The preview box always shows that it waits** (`./files`, `FilePreview`): a rendition the server still converts

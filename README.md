@@ -1620,7 +1620,9 @@ The package ships its texts (all entries except `./showcase`) as [`i18n-keys.jso
 context, translator hint and the files that use it, sorted by key. A host's text export merges this manifest instead of
 scanning the package (one usage per key, the hints with the host's own hint precedence). `ddd-admin-ui-i18n-manifest
 --check` verifies that the installed package's manifest matches its built files (`--dir <package>` checks another
-copy).
+copy), and fails on a key a host cannot store as an app translation: longer than 255 characters (the key column of
+the translations) or holding markup such as `<id>` (stripped on import, the key would arrive changed; texts write
+`ID` or a `%placeholder%`).
 
 ## Agent skill
 

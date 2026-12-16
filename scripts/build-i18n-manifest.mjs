@@ -8,8 +8,10 @@
 //            the source is read and the manifest is i18n-keys.json; without one (an installed package, an extracted
 //            tarball) the built JS of dist is read and the manifest is dist/i18n-keys.json
 //   --built  read the built JS of dist even when a `src/` folder exists (check-package, rule 12)
-//   --check  exit 1 when the manifest on disk is missing, stale or unsorted, a key has no hint, or a text call cannot
-//            be read (see below)
+//   --check  exit 1 when the manifest on disk is missing, stale or unsorted, a key has no hint, a text call cannot
+//            be read (see below), or a key a host cannot store as an app translation: longer than 255 characters (the
+//            key column of a host's translations holds 255) or holding markup like `<id>` (stripped on the way into
+//            the translations: write `ID` or a `%placeholder%` instead)
 //
 // Scan rules (the same as the host export): string literals passed to `t()`, `translateText()` and `m()` with an
 // optional `{ context }`, and `<Translate context>…</Translate>` elements; a file containing the marker
@@ -57,6 +59,10 @@ const EMPTY_LITERAL = /^(?:''|""|\x60\x60)$/;
 const ELEMENT = /<Translate\b([^>]*)>([^<{}]+)<\/Translate>/g;
 const ELEMENT_CONTEXT = /context=(?:"([^"]*)"|'([^']*)'|\{\s*['"]([^'"]*)['"]\s*\})/;
 const IGNORE_MARKER = '@translations-ignore-file';
+/** The longest key a host's translation key column holds. */
+const MAX_KEY_LENGTH = 255;
+/** Markup in a key (`<id>`, `<b>`, `</p>`): a host's import strips it, the key arrives changed. */
+const MARKUP_IN_KEY = /<[A-Za-z!/][^<>]*>/;
 /** Entry folders whose texts are not UI texts of the blocks: the showcase is a development page. */
 const IGNORED_ENTRIES = ['showcase'];
 const inIgnoredEntry = name => IGNORED_ENTRIES.some(entry => name.startsWith(`${entry}/`));
@@ -391,6 +397,10 @@ if (check) {
   }
   for (const key of missingHints) problems.push(`no hint: ${JSON.stringify(key)}`);
   for (const call of unreadCalls) problems.push(`text call not read: ${call}`);
+  for (const entry of manifest.keys) {
+    if (entry.key.length > MAX_KEY_LENGTH) problems.push(`key longer than ${MAX_KEY_LENGTH} characters (${entry.key.length}): ${JSON.stringify(entry.key)}`);
+    if (MARKUP_IN_KEY.test(entry.key)) problems.push(`markup in key (write ID or a %placeholder%): ${JSON.stringify(entry.key)}`);
+  }
   if (problems.length > 0) {
     console.log(`build-i18n-manifest: ${problems.join('; ')} (${summary})`);
     process.exit(1);

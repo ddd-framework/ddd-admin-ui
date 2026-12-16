@@ -1172,7 +1172,7 @@ const FileManagerBody = ({
           return normalizeDddError(error, t('The location could not be opened.')).message;
         }
       }
-      if (parsed.kind === 'reference') return t('Links of the form drive/<id> are not supported here.');
+      if (parsed.kind === 'reference') return t('Links of the form drive/ID are not supported here.');
       const match = findFolderByPath(folders, parsed.segments);
       return missText(folderPathText(folders, match.deepestFolderId), match.missingSegment);
     },

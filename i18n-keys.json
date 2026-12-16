@@ -6327,12 +6327,12 @@
       "hint": "File manager (the admin's file area: folder tree, file list as grid or table, uploads, trash). Context: file link filter."
     },
     {
-      "key": "Links of the form drive/<id> are not supported here.",
-      "text": "Links of the form drive/<id> are not supported here.",
+      "key": "Links of the form drive/ID are not supported here.",
+      "text": "Links of the form drive/ID are not supported here.",
       "files": [
         "files/FileManager.tsx"
       ],
-      "hint": "Error under the path field when the user pasted a reference like drive/123 but this file area cannot look such references up. Keep 'drive/<id>' literally."
+      "hint": "Error under the path field when the user pasted a reference like drive/123 but this file area cannot look such references up. 'drive/ID' stands for drive/ followed by a number: keep 'drive/' literally, ID may be translated."
     },
     {
       "key": "Links__file-links",

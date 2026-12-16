@@ -1510,7 +1510,7 @@
   "Folders beside it": "Heading of the menu that lists the folders in the same parent folder as the breadcrumb's folder.",
   "Go to the path": "Screen reader label of the button next to the path field: opens the typed folder or file.",
   "Link copied": "Short toast after a link to a file or folder was copied to the clipboard.",
-  "Links of the form drive/<id> are not supported here.": "Error under the path field when the user pasted a reference like drive/123 but this file area cannot look such references up. Keep 'drive/<id>' literally.",
+  "Links of the form drive/ID are not supported here.": "Error under the path field when the user pasted a reference like drive/123 but this file area cannot look such references up. 'drive/ID' stands for drive/ followed by a number: keep 'drive/' literally, ID may be translated.",
   "Original__file-access-variant": "In a file's access history: the person downloaded the original file (as opposed to only viewing a preview).",
   "Partner__file-access-audience": "In a file's access history: the access was made through the partner area (an external partner user, not staff).",
   "Path": "Accessible label of the editable path field of the file manager (a folder path like /Templates/Typst).",
