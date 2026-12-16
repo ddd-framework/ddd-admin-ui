@@ -175,6 +175,9 @@ cut; a page keeps its top). The media box carries `data-slot="file-tile-media"` 
 `data-slot="file-tile-grid"`): a wider manager gets more tiles, never flat strips (a 1080 px manager 4 columns, 1440 px
 6, a 390 px phone 1). Left covering on purpose: the search rows' 52 px squares (a mark beside the name, not the
 picture to judge). The drive's TILE and THUMBNAIL keep the picture's own shape (scaled to the long edge, never cut).
+Since 0.26.0 this is the default (a visible change on update); a host that wants the cut pictures back passes
+`tileImageFit="cover"`. The box shape and the grid have no prop: a host that needs a fixed tile height or fixed column
+counts styles `[data-slot="file-tile-media"]` / `[data-slot="file-tile-grid"]` in its own CSS.
 
 **Several sizes of a tile picture.** `FileView.tileSources` (`FileTileSource`: `url`, `width`, `height`; optional)
 lists the sizes the server made of the same picture, e.g. its 320 px thumbnail and its 960 px tile picture. With two or

@@ -17,6 +17,12 @@ is in 0.x.
   `FILE_TILE_GRID_CLASS`, `FILE_TILE_MIN_WIDTH_PX`, `FILE_TILE_MEDIA_ASPECT_CLASS`; `FileSearchHitImageFit`,
   `FileSearchHitTileProps`. The media box carries `data-slot="file-tile-media"` and `data-image-fit`, the grids
   `data-slot="file-tile-grid"`. The search rows' 52 px squares keep covering.
+  **Visible default change, hence a minor in 0.x:** every host that updates sees whole pictures with a ground around
+  them, taller 4:3 tiles and a different column count, without changing code. **Keep the old look:** pass
+  `tileImageFit="cover"` to `FileManager` (it reaches the tiles, the trash cards and the file search; a host's own
+  `FileCard` / `FileSearch` take the same prop, `FileSearchHitTile` takes `imageFit="cover"`): the picture fills the box
+  and is cut again, a page keeps its top. The 4:3 box and the 220 px grid have no prop; a host that needs the former
+  fixed height or column counts styles `[data-slot="file-tile-media"]` / `[data-slot="file-tile-grid"]` in its own CSS.
 
 ## 0.25.4 (2026-12-16)
 

@@ -196,8 +196,8 @@ export interface FileView {
   tileUrl?: string | null;
   /**
    * The tile picture in several sizes, when the server made more than one (e.g. its thumbnail and its tile picture of
-   * the same version): the grid draws them as `srcset` and the browser takes the smallest that covers the tile at the
-   * screen's pixel density. Each names its pixel size. Absent or fewer than two: the tile draws {@link FileView.tileUrl}
+   * the same version): the grid draws them as `srcset` and the browser takes the smallest that fills the drawn picture
+   * at the screen's pixel density (`fileTileSizesOf`, by the tile's fit). Each names its pixel size. Absent or fewer than two: the tile draws {@link FileView.tileUrl}
    * (else the thumbnail) alone, as before.
    */
   tileSources?: readonly FileTileSource[] | null;
