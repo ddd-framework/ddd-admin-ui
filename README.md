@@ -1006,7 +1006,7 @@ first (a place answered in result sets: the list of the chosen set, below) with 
 words at each hit (yellow literal, turquoise meaning), weaker hits folded ("N weaker hits hidden", Show), the grid by
 itself when most hits are pictures, a preview column (a sheet on a phone) with every match of the file, filters as
 buttons with counts (type; four periods plus "Choose period"), "Did you mean", recognised filters as chips, a banner
-for a question (`onAsk`), and the start panel while the field is empty (recent searches and recently opened files in
+for a question (`onAsk`; it spans the whole row, also in a grid), and the start panel while the field is empty (recent searches and recently opened files in
 local storage, quick filters, keys). The host's `useFileSearch(request)` answers `FileSearchState` (one
 `FileSearchPlaceResult` per place: `status`, `phase`, `hits` of `FileSearchHitView`, `count`, `belowCutCount`,
 `didYouMean`, `recognizedFilters`, `familyCounts`, `periodCounts`, `unreadable`, `note` / `onRetry`, `correctedQuery`,

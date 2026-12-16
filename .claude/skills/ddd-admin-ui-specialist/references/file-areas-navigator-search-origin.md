@@ -59,7 +59,8 @@ in result sets (`FileSearchPlaceResult.sets`, below) the list of the chosen set,
 below `lg`) with every match of the file (each jumps through `onOpenAt`), Open and Show in folder. Empty states:
 nothing here but elsewhere (buttons to the places with hits), really nothing (Clear filters, the assistant). While the
 field is empty: the start panel (recent searches and recently opened files in local storage under
-`storageKey`, quick filters, keys). A question (`isFileSearchQuestion`) shows a banner when the host passes `onAsk`.
+`storageKey`, quick filters, keys). A question (`isFileSearchQuestion`) shows a banner when the host passes `onAsk`;
+the banner spans the whole row (`col-span-full`), also inside a grid parent (the picture grid, a host's grid layout).
 Keys: ↑ ↓ (← → Home End in the grid / list), Enter preview (wide: the file opens; narrow: the sheet), ⌘/Ctrl+Enter
 the folder (or the assistant for a question), Esc clears, a second Esc closes.
 

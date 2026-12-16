@@ -12,7 +12,8 @@ is in 0.x.
   drive/ID are not supported here." A host's import strips `<id>` as markup, so the stored key no longer matched the
   text. A host that translated the old key translates the new one.
 - **`build-i18n-manifest --check` (`ddd-admin-ui-i18n-manifest`) fails on a key a host cannot store:** longer than 255
-  characters (the key column of a host's translations) or holding markup like `<id>`.
+  characters (the key column of a host's translations) or holding markup like `<id>`. The same two limits as
+  `ddd-server-messages build --check` of `mgamadeus/ddd` 4.7.2 for the server messages of the PHP packages.
 
 ## 0.25.2 (2026-12-16)
 
