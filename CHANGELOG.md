@@ -12,9 +12,11 @@ is in 0.x.
   optional `--files-navigator-bottom-inset` (`FILES_NAVIGATOR_CSS_VARIABLES`; default 0.75rem + the larger of
   `--floating-foot-inset` and `--ddd-composer-band-height` + the safe area, the inset rule of the search preview
   column). The place list scrolls inside, so Trash and the navigator's foot stay reachable. A host with
-  `--floating-foot-inset` or the composer band needs no rule; a host rule on the column's `md:sticky` class no longer
-  matches (the classes are gone) and is replaced by the attribute or the inset property. Without a foot bar the height
-  is unchanged.
+  `--floating-foot-inset` or the composer band needs no rule. **Host action:** drop a host rule that targets the
+  column's `md:sticky` class (e.g. `aside.md\:sticky { … }`, a height fix above a foot bar): the class is gone, so the
+  rule no longer matches, and the package rule now does its work. A host with another foot bar sets
+  `--files-navigator-bottom-inset` instead; other styling goes through `[data-files-navigator]`. Without a foot bar the
+  height is unchanged.
 
 ## 0.25.3 (2026-12-16)
 
