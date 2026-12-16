@@ -3,7 +3,7 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
-## Unreleased
+## 0.25.3 (2026-12-16)
 
 - **The "Ask the assistant" banner of the file search spans the whole row** (`./files`, `FileSearch` with `onAsk`): it
   carries `col-span-full`, so a grid parent (the picture grid view, a host layout) gives it every column instead of one
