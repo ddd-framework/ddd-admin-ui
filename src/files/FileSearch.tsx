@@ -1612,8 +1612,9 @@ export const FileSearch = ({
     );
   };
 
+  // the banner spans the whole row in every layout: a grid parent (the picture grid, a host's grid) gives it every column
   const askBanner = isQuestion && request && (
-    <div className="mx-0.5 mb-2 flex shrink-0 flex-wrap items-center gap-3 rounded-2xl bg-card px-3 py-2.5 shadow-sm ring-2 ring-brand-emphasis" data-slot="file-search-ask">
+    <div className="col-span-full mx-0.5 mb-2 flex shrink-0 flex-wrap items-center gap-3 rounded-2xl bg-card px-3 py-2.5 shadow-sm ring-2 ring-brand-emphasis" data-slot="file-search-ask">
       <Sparkles aria-hidden className="size-5 shrink-0 text-brand-ink" />
       <span className="min-w-0 flex-1 text-[13px] text-muted-foreground">
         <b className="block text-[14px] text-foreground">{t('This is a question. Ask the assistant?', { context: 'file-search' })}</b>

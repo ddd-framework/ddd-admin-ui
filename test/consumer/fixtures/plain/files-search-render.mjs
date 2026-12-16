@@ -193,6 +193,18 @@ checks.push(['search: recognised filters as chips in the field', understood.incl
 const question = render(h(FileSearch, searchProps({ q: 'What can I win in spring?' }, { places: { folder: done(docHits, { count: 4 }) } }, { onAsk: () => {} })));
 checks.push(['search: a question offers the assistant', question.includes('data-slot="file-search-ask"') && question.includes('Matches the meaning')]);
 const questionWithoutAssistant = render(h(FileSearch, searchProps({ q: 'What can I win in spring?' }, { places: { folder: done(docHits, { count: 4 }) } })));
+// a question over pictures: the banner spans the whole row above the picture grid, never one tile cell of it
+const questionOverPictures = render(h(FileSearch, searchProps({ q: 'Which picture shows an eye?' }, { places: { folder: done(eyes, { count: 4 }) } }, { onAsk: () => {} })));
+const pictureGridStart = questionOverPictures.indexOf('data-slot="file-search-hit-grid"');
+const askBannerStart = questionOverPictures.indexOf('data-slot="file-search-ask"');
+checks.push([
+  'search: the assistant banner spans the whole row in the picture grid view',
+  questionOverPictures.includes('data-view="grid"') &&
+    pictureGridStart !== -1 &&
+    askBannerStart !== -1 &&
+    askBannerStart < pictureGridStart &&
+    /class="[^"]*\bcol-span-full\b[^"]*" data-slot="file-search-ask"/.test(questionOverPictures),
+]);
 checks.push(['search: no assistant, no banner', !questionWithoutAssistant.includes('data-slot="file-search-ask"')]);
 
 // ─── Stage-2 fields missing: nothing breaks, nothing is invented ────────────────────────────────────────────────────
