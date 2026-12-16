@@ -3,7 +3,7 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
-## Unreleased
+## 0.25.2 (2026-12-16)
 
 - **The preview box always shows that it waits** (`./files`, `FilePreview`): a rendition the server still converts
   (`pending`) now shows the waiting box of `FilePreviewWaiting` (the file's icon, a turning spinner, "The preview is
