@@ -3,7 +3,7 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
-## Unreleased
+## 0.26.1 (2026-12-16)
 
 - **Two file tiles fit a narrow file area again** (`./files`): the file grid's narrowest tile is the CSS custom
   property `--file-tile-min-width`, default 200 px (was a fixed 220 px): `FILE_TILE_GRID_CLASS` is
