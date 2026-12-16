@@ -647,6 +647,9 @@ try {
   {
     const page = await browser.newPage();
     await page.goto(`${baseUrl}/overlays/nested`, { waitUntil: 'networkidle' });
+    // the sheet is open; the dialog opens from its button, as a user opens it
+    await page.click('#nested-dialog-trigger', { timeout: 10_000 });
+    await page.locator('[data-slot="dialog-content"]').waitFor({ state: 'visible', timeout: 5_000 });
     await page.click('#nested-trigger', { timeout: 10_000 });
     const option = page.getByRole('option', { name: 'Beta' });
     await option.waitFor({ state: 'visible', timeout: 5_000 });

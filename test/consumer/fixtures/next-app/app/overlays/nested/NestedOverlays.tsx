@@ -1,12 +1,16 @@
 'use client';
 
-// T7: a package select inside a package dialog inside a package sheet.
+// T7: a package select inside a package dialog inside a package sheet. The dialog opens from a button in the open
+// sheet, as a user opens it: Radix portals (react-portal 1.3, radix-ui 1.9) mount in the commit that opens them, so a
+// sheet and a dialog opened in one commit (both defaultOpen) land in the body child first: the dialog under the sheet,
+// on the same layer. A user never opens both at once.
 import { useState } from 'react';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
+  DialogTrigger,
   Select,
   SelectContent,
   SelectItem,
@@ -23,7 +27,8 @@ export function NestedOverlays() {
     <Sheet defaultOpen>
       <SheetContent aria-describedby={undefined}>
         <SheetTitle>Sheet</SheetTitle>
-        <Dialog defaultOpen>
+        <Dialog>
+          <DialogTrigger id="nested-dialog-trigger">Open dialog</DialogTrigger>
           <DialogContent>
             <DialogTitle>Dialog</DialogTitle>
             <DialogDescription>Pick a value.</DialogDescription>
