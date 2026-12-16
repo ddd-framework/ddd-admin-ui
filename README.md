@@ -1015,6 +1015,17 @@ drive's search answer (`rankClass`, `nameHighlights`, `passage`, `passageHighlig
 `meaningMatchText`, `translatedTerm`, `matchedPart`, `furtherMatches`, `isBelowCut`); `FILE_SEARCH_PLACE_SCOPE_KINDS` and
 `fileSearchPlaceOfScopeKind` map the places to the drive's scope kinds. One hit outside the manager: `./search-hit`.
 
+The place navigator column (`navigator`, from `md`) carries `data-files-navigator`, a public styling hook: `sticky`
+on a page that scrolls, `fill` in a page-fill manager (`FILES_NAVIGATOR_PLACEMENTS`, type `FilesNavigatorPlacement`; classes `FILES_NAVIGATOR_COLUMN_CLASS`).
+Style it through that attribute, never through its breakpoint classes. Sticky, it sits below the page chrome (`--nav-h`
++ 0.75rem) and is as tall as the window below it less the optional `--files-navigator-bottom-inset`
+(`FILES_NAVIGATOR_CSS_VARIABLES`; default 0.75rem + the larger of `--floating-foot-inset` and
+`--ddd-composer-band-height` + the safe area; rule `[data-files-navigator='sticky']` in `components.css`), so a host
+whose foot bar sets either of those needs no rule of its own. Its place list scrolls inside the column; Trash and the
+navigator's `bottom` stay reachable at its foot. A host with another foot bar sets the inset, e.g.
+`:root { --files-navigator-bottom-inset: calc(5.5rem + env(safe-area-inset-bottom)); }`; one derived from
+`--ddd-composer-band-height` is declared on `body` (below).
+
 The preview column (0.25.0): a description match — the hit's one matched place is its description, tags or a
 picture's AI caption (`matchedPart` `DESCRIPTION`, or rank class `DESCRIPTION_WORDS`; `isFileSearchDescriptionMatch`)
 — shows in full instead of two lines; one longer than `FILE_SEARCH_DESCRIPTION_FOLDED_CHARACTERS` (280) starts folded

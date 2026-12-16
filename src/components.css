@@ -804,3 +804,24 @@
     }
   }
 }
+
+/* FileManager: the place navigator column (`data-files-navigator`) on a page that scrolls stays in view from `md`. It
+   sticks below the page chrome (`--nav-h` + 0.75rem) and is as tall as the window below it, less whatever the host
+   keeps at the window's foot (an agent bar, a dock): `--files-navigator-bottom-inset`, default 0.75rem + the larger of
+   `--floating-foot-inset` and the composer band `--ddd-composer-band-height` + the safe area. Its place list scrolls
+   inside, so Trash and the navigator's foot stay reachable. A host whose bar sets neither sets the inset itself. */
+@layer components {
+  @media (width >= 48rem) {
+    [data-files-navigator='sticky'] {
+      --files-navigator-top-resolved: calc(var(--nav-h, 0px) + 0.75rem);
+      --files-navigator-bottom-inset-resolved: var(
+        --files-navigator-bottom-inset,
+        calc(0.75rem + max(var(--floating-foot-inset, 0px), var(--ddd-composer-band-height, 0px)) + env(safe-area-inset-bottom, 0px))
+      );
+      position: sticky;
+      top: var(--files-navigator-top-resolved);
+      align-self: flex-start;
+      height: calc(100dvh - var(--files-navigator-top-resolved) - var(--files-navigator-bottom-inset-resolved));
+    }
+  }
+}

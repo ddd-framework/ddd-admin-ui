@@ -17,6 +17,16 @@ A `group` may name its own area (`FileAreaGroupView.areaKey`, one of its areas):
 row, the other areas list below it and the chevron shows only when there are any (`FileAreaTreeEntry.ownArea`,
 `isCollapsible`); `accessIconKind` / `accessLabel` add a small icon after the label that says who sees it.
 
+The navigator column carries `data-files-navigator` (public styling hook; `sticky` on a page that scrolls, `fill` in
+a page-fill manager — `FILES_NAVIGATOR_PLACEMENTS`). Sticky from `md`, it sits below the page chrome (`--nav-h` +
+0.75rem) and is as tall as the window below it less `--files-navigator-bottom-inset` (`FILES_NAVIGATOR_CSS_VARIABLES`,
+optional; default 0.75rem + the larger of `--floating-foot-inset` and `--ddd-composer-band-height` +
+`env(safe-area-inset-bottom)`; rule `[data-files-navigator='sticky']` in `components.css`, the same inset rule as the
+search preview column). A host whose agent bar sets `--floating-foot-inset` or the composer band needs no rule; another
+foot bar sets the inset (declared on `body` when derived from `--ddd-composer-band-height`). The place list scrolls
+inside the column, so Trash and `bottom` ("Show test spaces") stay reachable. Never target the column's Tailwind
+classes (`FILES_NAVIGATOR_COLUMN_CLASS` holds only width and corner); they are no contract.
+
 | Symbol | Role |
 |---|---|
 | `FileAreaNavigatorOptions` | the manager prop; a `Pick` of `FolderTreeNavigator` (`sections`, `groups`, `collapseAbove`, `footer`) |

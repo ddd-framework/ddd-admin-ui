@@ -3,6 +3,19 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **The file manager's place navigator ends above the host's foot bar** (`./files`, `FileManager` with `navigator`):
+  the column carries `data-files-navigator` (`sticky` on a page that scrolls, `fill` in a page-fill manager;
+  `FILES_NAVIGATOR_PLACEMENTS`), a public styling hook. From `md` its sticky place and height are the rule
+  `[data-files-navigator='sticky']` in `components.css`: below `--nav-h` + 0.75rem, as tall as the window less the
+  optional `--files-navigator-bottom-inset` (`FILES_NAVIGATOR_CSS_VARIABLES`; default 0.75rem + the larger of
+  `--floating-foot-inset` and `--ddd-composer-band-height` + the safe area, the inset rule of the search preview
+  column). The place list scrolls inside, so Trash and the navigator's foot stay reachable. A host with
+  `--floating-foot-inset` or the composer band needs no rule; a host rule on the column's `md:sticky` class no longer
+  matches (the classes are gone) and is replaced by the attribute or the inset property. Without a foot bar the height
+  is unchanged.
+
 ## 0.25.3 (2026-12-16)
 
 - **The "Ask the assistant" banner of the file search spans the whole row** (`./files`, `FileSearch` with `onAsk`): it

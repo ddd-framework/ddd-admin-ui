@@ -111,6 +111,7 @@ import { FilePathBar } from './FilePathBar.tsx';
 import { filePathText, findFolderByPath, folderIdOfParam, folderParamOf, folderPathText, parseLocationInput, pathSegments, siblingFolders } from './filePaths.ts';
 import { FileLinkChips } from './FileLinkChips.tsx';
 import { FILE_MANAGER_OVERLAY_SELECTOR, pasteReachesFileManager } from './fileManagerOverlays.ts';
+import { FILES_NAVIGATOR_COLUMN_CLASS, FILES_NAVIGATOR_PLACEMENTS } from './filesNavigatorLayout.ts';
 import { type FileUploadAction, fileUploadActionsOf } from './fileUploadActions.ts';
 import {
   defaultFileSortDirectionOf,
@@ -3351,11 +3352,11 @@ const FileManagerBody = ({
         <aside
           className={cn(
             'surface hidden shrink-0 overflow-hidden md:flex md:flex-col',
-            // the navigator card (board DS-11): 272 px, the surface corner, as tall as the window below the chrome
-            navigator
-              ? cn('w-[272px] rounded-(--surface-radius)', !pageFill && 'md:sticky md:top-[calc(var(--nav-h)+0.75rem)] md:h-[calc(100dvh-var(--nav-h)-1.5rem)] md:self-start')
-              : 'w-64 rounded-2xl'
+            // the navigator card (board DS-11): 272 px, the surface corner; its sticky place and height (the window
+            // below the chrome, less the host's foot bar) are the rule [data-files-navigator='sticky'] of components.css
+            navigator ? FILES_NAVIGATOR_COLUMN_CLASS : 'w-64 rounded-2xl'
           )}
+          data-files-navigator={navigator ? (pageFill ? FILES_NAVIGATOR_PLACEMENTS.fill : FILES_NAVIGATOR_PLACEMENTS.sticky) : undefined}
         >
           {tree}
         </aside>
@@ -3702,11 +3703,11 @@ const FileManagerBody = ({
         <aside
           className={cn(
             'surface hidden shrink-0 overflow-hidden md:flex md:flex-col',
-            // the navigator card (board DS-11): 272 px, the surface corner, as tall as the window below the chrome
-            navigator
-              ? cn('w-[272px] rounded-(--surface-radius)', !pageFill && 'md:sticky md:top-[calc(var(--nav-h)+0.75rem)] md:h-[calc(100dvh-var(--nav-h)-1.5rem)] md:self-start')
-              : 'w-64 rounded-2xl'
+            // the navigator card (board DS-11): 272 px, the surface corner; its sticky place and height (the window
+            // below the chrome, less the host's foot bar) are the rule [data-files-navigator='sticky'] of components.css
+            navigator ? FILES_NAVIGATOR_COLUMN_CLASS : 'w-64 rounded-2xl'
           )}
+          data-files-navigator={navigator ? (pageFill ? FILES_NAVIGATOR_PLACEMENTS.fill : FILES_NAVIGATOR_PLACEMENTS.sticky) : undefined}
         >
           {tree}
         </aside>

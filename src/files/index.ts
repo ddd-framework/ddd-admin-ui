@@ -564,3 +564,4 @@ export {
 } from './fileIntake.ts';
 export type { FileIntake, FileIntakeOptions, FileIntakeTransfer, IntakeFile } from './fileIntake.ts';
 export { FILE_SEARCH_PREVIEW_COLUMN_CLASS, FILE_SEARCH_PREVIEW_CSS_VARIABLES, FILE_SEARCH_PREVIEW_LINK_CLASS } from './fileSearchPreviewLayout.ts';
+export { FILES_NAVIGATOR_COLUMN_CLASS, FILES_NAVIGATOR_CSS_VARIABLES, FILES_NAVIGATOR_PLACEMENTS, type FilesNavigatorPlacement } from './filesNavigatorLayout.ts';
