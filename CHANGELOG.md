@@ -10,7 +10,9 @@ is in 0.x.
   being prepared …") instead of the plain line without a spinner; and a first `getDownload` still unanswered after
   about a second (a large file a connected drive fetches before it answers) switches from the empty Skeleton to that
   waiting box. The first moment keeps the Skeleton, so a fast preview does not flash a spinner. No new text key, no
-  API change.
+  API change. Pairs with ddd-clouddrive 2.24.0, whose rendition route answers the first preview of a large
+  connected-drive file at once as `pending` (`reasonCode` FETCH_PENDING): with it the box shows the waiting box from
+  that first answer; with an older ddd-clouddrive the slow first answer shows it after about a second.
 - **Docs: a custom property derived from `--ddd-composer-band-height` is declared on `body`, not `:root`.** The composer
   writes the band height on `body`; a value computed from it on `:root` reads its fallback (0px), so a bar it should
   lift stays behind the composer.

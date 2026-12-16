@@ -287,7 +287,10 @@ says "try again" while it waits. A `pending` answer (a rendition the server conv
 3 s) and shows the same waiting box with its own line. The first `getDownload` shows a Skeleton for its first moment;
 still unanswered after about a second (`FILE_PREVIEW_SLOW_REQUEST_MS` of `filePreviewLoading.ts`, internal) the box
 switches to the waiting box with its own line, so a slow first answer (a large file a connected drive fetches before
-it answers) never leaves an empty box, and a fast one never flashes a spinner.
+it answers) never leaves an empty box, and a fast one never flashes a spinner (0.25.2). With ddd-clouddrive 2.24.0
+the first preview of a large connected-drive file answers `pending` at once (`reasonCode` FETCH_PENDING on the route)
+while the server fetches the bytes: the box shows the waiting box and polls until the next answer (SCAN_PENDING with
+the adapter's line, the conversion, or the file).
 No new text key: the adapter's line comes translated, the box's own line existed before. Pairs with ddd-clouddrive
 2.22.1, whose adapter reports the wait of a connected drive's Office or native-document preview; with an older
 ddd-clouddrive that preview answers 400 `SCAN_PENDING` and the box shows the refusal's "Try again in a moment".
