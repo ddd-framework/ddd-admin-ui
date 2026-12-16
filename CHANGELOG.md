@@ -3,7 +3,7 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
-## Unreleased
+## 0.26.0 (2026-12-16)
 
 - **Tile pictures are never cropped** (`./files`, `./search-hit`; visual change): a file tile and a trash card draw
   their picture whole (`object-contain`), centred on the tile's ground, in a media box of a fixed 4:3 shape instead of a
