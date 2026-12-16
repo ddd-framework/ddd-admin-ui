@@ -149,13 +149,37 @@ export const FileSearchPlacePath = ({ parts, className }: { parts: readonly stri
   </span>
 );
 
-/** The small picture of a hit: its thumbnail (a non-picture keeps `badge` in the corner), else `icon`. */
-const HitPicture = ({ hit, icon, badge, tile, picture }: { hit: FileSearchHitData; icon?: ReactNode; badge?: ReactNode; tile: boolean; picture?: ReactNode }) => {
+/**
+ * How a hit tile draws its picture: `contain` (default) the whole picture (or page) centred on the tile's ground,
+ * never cut; `cover` fills the 4:3 box and cuts the rest. A row's 52 px square always covers.
+ */
+export type FileSearchHitImageFit = 'contain' | 'cover';
+
+/**
+ * The small picture of a hit: its thumbnail (a non-picture keeps `badge` in the corner), else `icon`. A tile draws it
+ * by `fit`; a row's 52 px square covers (a small mark of the file, not the picture to judge).
+ */
+const HitPicture = ({
+  hit,
+  icon,
+  badge,
+  tile,
+  picture,
+  fit = 'contain',
+}: {
+  hit: FileSearchHitData;
+  icon?: ReactNode;
+  badge?: ReactNode;
+  tile: boolean;
+  picture?: ReactNode;
+  fit?: FileSearchHitImageFit;
+}) => {
   const box = tile ? 'aspect-[4/3] w-full rounded-[10px]' : 'size-[52px] rounded-xl';
+  const imageFit = tile ? fit : 'cover';
   if (hit.thumbnailUrl) {
     return (
-      <span className={join('relative flex shrink-0 items-center justify-center overflow-hidden bg-tint', box)}>
-        {picture ?? <img src={hit.thumbnailUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" />}
+      <span data-image-fit={imageFit} className={join('relative flex shrink-0 items-center justify-center overflow-hidden bg-tint', box)}>
+        {picture ?? <img src={hit.thumbnailUrl} alt="" loading="lazy" decoding="async" className={join('size-full', imageFit === 'cover' ? 'object-cover' : 'object-contain')} />}
         {!hit.isPicture && badge && <span className="absolute right-0.5 bottom-0.5">{badge}</span>}
       </span>
     );
@@ -227,12 +251,16 @@ export const FileSearchHitRow = ({ hit, icon, badge, labels = DEFAULT_FILE_SEARC
   );
 };
 
+export interface FileSearchHitTileProps extends FileSearchHitBlockProps {
+  /** How the picture fills its 4:3 box: `contain` (default) whole, never cut; `cover` fills and cuts. */
+  imageFit?: FileSearchHitImageFit;
+}
+
 /**
- * One hit as a grid tile (pictures, boards SU-A1, SU-H1): the picture large, the name with its marks below on one line,
- * cut in the middle so its end stays visible. The same
- * contract as `FileSearchHitRow`.
+ * One hit as a grid tile (pictures, boards SU-A1, SU-H1): the picture large and whole (`imageFit`), the name with its
+ * marks below on one line, cut in the middle so its end stays visible. The same contract as `FileSearchHitRow`.
  */
-export const FileSearchHitTile = ({ hit, icon, badge, labels: _labels, selected, picture, showReason: _showReason, className, ...rest }: FileSearchHitBlockProps) => {
+export const FileSearchHitTile = ({ hit, icon, badge, labels: _labels, selected, picture, showReason: _showReason, imageFit = 'contain', className, ...rest }: FileSearchHitTileProps) => {
   const meaningInName = fileSearchReasonOf(hit)?.kind === 'meaning' ? hit.meaningMatchText : null;
   return (
     <div
@@ -241,7 +269,7 @@ export const FileSearchHitTile = ({ hit, icon, badge, labels: _labels, selected,
       className={join('flex min-w-0 flex-col gap-1.5 rounded-2xl p-1.5', selected && 'bg-file-selection ring-2 ring-brand-emphasis', className)}
       {...rest}
     >
-      <HitPicture hit={hit} icon={icon} badge={badge} tile picture={picture} />
+      <HitPicture hit={hit} icon={icon} badge={badge} tile picture={picture} fit={imageFit} />
       {/* one line cut in the middle: names with the same start keep their different ends */}
       <FileSearchMiddleTruncatedText text={hit.name} ranges={hit.nameHighlights} meaningText={meaningInName} className="text-[12px] leading-4 font-semibold" />
     </div>

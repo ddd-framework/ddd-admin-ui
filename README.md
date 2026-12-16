@@ -1186,14 +1186,23 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
 - **Server-made pictures** (`FileView.tileUrl`, `FileView.previewUrl`): a grid tile shows `tileUrl` before
   `thumbnailUrl` (`fileTileUrlOf()`; a picker row the thumbnail first, `fileThumbnailUrlOf()`); with
   `FileView.tileSources` (several sizes of the picture, each with its pixel size) the tile draws `srcset` / `sizes`
-  (`fileTileSrcSetOf()`, `fileTileSizesOf()` for the measured cell) and the browser loads the smallest size that
-  covers it, and the preview of a
+  (`fileTileSrcSetOf()`, `fileTileSizesOf()` for the measured cell and the drawn size) and the browser loads the
+  smallest size that fills the drawn picture, and the preview of a
   picture shows `previewUrl` instead of fetching the original (`filePreviewDirectUrlOf()`), also for HEIC and an SVG
   without a sanitised copy. Whether the browser may show the ORIGINAL stays a matter of its type: a thumbnail or
   preview URL never makes an unknown image type an inline picture (`filePreviewKind()`). `previewUrl` belongs to the
   current version: an older version shows its own content, so an older HEIC or SVG (without a sanitised copy) shows
   its icon, never its uploaded bytes. The adapter fills both URLs from the server's preview facts (only where the
   picture is ready); without them tiles and previews stay as before.
+- **Whole tile pictures** (`FileManagerProps.tileImageFit`, `FileTileImageFit`): a tile never shows its picture
+  cropped. Its media box has a fixed 4:3 shape (`FILE_TILE_MEDIA_ASPECT_CLASS`) and draws the whole picture centred on
+  the tile's ground (`contain`, the default); a PDF or Office file shows its whole first page. The grid fills the
+  manager's width with tiles of at least 220 px (`FILE_TILE_GRID_CLASS`, `repeat(auto-fill, minmax(min(100%, 220px),
+  1fr))`, `FILE_TILE_MIN_WIDTH_PX`), so a wider list gets more tiles instead of wider strips. `tileImageFit: 'cover'`
+  restores the earlier look (the picture fills the box and is cut, a page keeps its top) for the tiles, the trash cards
+  and the file search's picture tiles and preview column; `FileCard` and `FileSearch` take the same prop,
+  `FileSearchHitTile` (`./search-hit`) takes `imageFit`. The media box carries `data-image-fit` for host CSS. The
+  search rows' 52 px squares keep covering (a mark beside the name).
 - **A busy host** (`FileManagerProps.imageLoadConcurrency`, default 8, `null` = no cap): the grid loads at most that
   many pictures at once, each only once it comes near the viewport; a tile, a picker tile and the preview retry a
   failed load after 1 s, 2 s, 5 s and 10 s (`IMAGE_LOAD_RETRY_DELAYS_MS`) with the same URL, then show the icon. A drive that

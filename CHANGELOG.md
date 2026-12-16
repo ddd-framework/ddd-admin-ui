@@ -3,6 +3,21 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **Tile pictures are never cropped** (`./files`, `./search-hit`; visual change): a file tile and a trash card draw
+  their picture whole (`object-contain`), centred on the tile's ground, in a media box of a fixed 4:3 shape instead of a
+  fixed height; a PDF or Office file shows its whole first page, not its top strip. The tile grid fills the manager's
+  width with tiles of at least 220 px (`repeat(auto-fill, minmax(min(100%, 220px), 1fr))`) instead of 1 to 4 fixed
+  columns, so a wide list gets more tiles, never flat strips. The file search's picture tiles and its preview column
+  show the whole picture or page too. `fileTileSizesOf(file, cellWidth, cellHeight, fit)` takes the fit (default
+  `contain`) and sizes `srcset` by the drawn width, so a portrait or a page loads a smaller picture. **Switch:**
+  `tileImageFit: 'cover'` on `FileManager` (also `FileCard`, `FileSearch`; `FileSearchHitTile` `imageFit`) restores the
+  covering look. New exports: `FileTileImageFit`, `DEFAULT_FILE_TILE_IMAGE_FIT`, `fileTileImageClassOf`,
+  `FILE_TILE_GRID_CLASS`, `FILE_TILE_MIN_WIDTH_PX`, `FILE_TILE_MEDIA_ASPECT_CLASS`; `FileSearchHitImageFit`,
+  `FileSearchHitTileProps`. The media box carries `data-slot="file-tile-media"` and `data-image-fit`, the grids
+  `data-slot="file-tile-grid"`. The search rows' 52 px squares keep covering.
+
 ## 0.25.4 (2026-12-16)
 
 - **The file manager's place navigator ends above the host's foot bar** (`./files`, `FileManager` with `navigator`):

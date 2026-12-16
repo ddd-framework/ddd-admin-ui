@@ -159,6 +159,9 @@ import { FILE_NEWEST_VERSION_STATE, FILE_SCAN_STATUS } from './fileStatus.ts';
 import {
   FILE_FAMILIES,
   FILE_FAMILY_LABELS,
+  DEFAULT_FILE_TILE_IMAGE_FIT,
+  FILE_TILE_GRID_CLASS,
+  type FileTileImageFit,
   type FileAreaKey,
   type FileAreaRefView,
   type FileAreaView,
@@ -562,6 +565,12 @@ export interface FileManagerProps {
    * (`DEFAULT_IMAGE_LOAD_CONCURRENCY`); `null` = no cap.
    */
   imageLoadConcurrency?: number | null;
+  /**
+   * How the tiles of the grid (and the trash's cards and the file search's picture tiles) draw their pictures:
+   * `contain` (default) the whole picture centred on the tile's ground, never cut, also the whole first page of a PDF
+   * or Office file; `cover` the earlier look, the picture fills the 4:3 box and is cut (a page keeps its top).
+   */
+  tileImageFit?: FileTileImageFit;
   /** Default 8. */
   maxFolderDepth?: number;
   /** pdf.js from the host for the PDF preview. */
@@ -696,6 +705,7 @@ const FileManagerBody = ({
   defaultView: defaultViewProp = 'grid',
   preferencesStorageKey = DEFAULT_FILE_LIST_PREFERENCES_KEY,
   maxFolderDepth = MAX_FOLDER_DEPTH,
+  tileImageFit = DEFAULT_FILE_TILE_IMAGE_FIT,
   loadPdfJs,
   loadCodeHighlighter,
   renderMarkdown,
@@ -2508,6 +2518,7 @@ const FileManagerBody = ({
         selected={selection.isItemSelected(item)}
         onOpenMenu={button => openEntryMenu(item, button)}
         kindLabel={kindLabelOf(item)}
+        tileImageFit={tileImageFit}
         selection={
           canWriteHere
             ? {
@@ -2520,19 +2531,22 @@ const FileManagerBody = ({
         }
       />
     );
-  /** The tiles (board DS-13): folders in their grid, then the files under a heading; 4 columns from 1000 px. */
+  /**
+   * The tiles (board DS-13): folders in their grid, then the files under a heading; as many columns of at least 220 px
+   * as the manager's width holds (`FILE_TILE_GRID_CLASS`), so a wider list gets more tiles, never flat strips.
+   */
   const renderTiles = (items: FileManagerEntry[]) => {
     const folderTiles = items.filter(item => item.kind === 'folder');
     const fileTiles = items.filter(item => item.kind === 'file');
-    const gridClass = 'grid grid-cols-1 gap-3 @min-[480px]:grid-cols-2 @min-[740px]:grid-cols-3 @min-[1000px]:grid-cols-4';
+    const gridClass = FILE_TILE_GRID_CLASS;
     return (
       <div className="@container flex flex-col gap-3">
-        {folderTiles.length > 0 && <div className={gridClass}>{folderTiles.map(item => <Fragment key={getKey(item)}>{renderCard({ item })}</Fragment>)}</div>}
+        {folderTiles.length > 0 && <div data-slot="file-tile-grid" className={gridClass}>{folderTiles.map(item => <Fragment key={getKey(item)}>{renderCard({ item })}</Fragment>)}</div>}
         {folderTiles.length > 0 && fileTiles.length > 0 && (
           <h3 className="px-0.5 pt-1 text-xs font-bold tracking-[0.1em] text-muted-foreground uppercase">{t('Files', { context: 'files-label' })}</h3>
         )}
         {fileTiles.length > 0 && (
-          <div className={gridClass}>
+          <div data-slot="file-tile-grid" className={gridClass}>
             {fileTiles.map(item => (
               <Fragment key={getKey(item)}>{renderCard({ item, onActivate: rowAction(item) })}</Fragment>
             ))}
@@ -2821,6 +2835,7 @@ const FileManagerBody = ({
         placeholder={t('Search in “%name%”: name, content or meaning', { context: 'file-search', replacements: { name: fileSearchPlaceViews[0]?.label ?? rootLabel } })}
         autoFocus={fileSearchOpen}
         inputRef={fileSearchInputRef}
+        tileImageFit={tileImageFit}
       />
     ) : null;
   /** The resting field of the file search (in the toolbar or the page header): focusing it opens the search. */

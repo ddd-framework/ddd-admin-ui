@@ -10,7 +10,7 @@ export {
   FileSearchPlacePath,
   FileSearchReasonMark,
 } from './FileSearchHit.tsx';
-export type { FileSearchHitBlockProps, FileSearchHitLabels, FileSearchHitRowProps } from './FileSearchHit.tsx';
+export type { FileSearchHitBlockProps, FileSearchHitImageFit, FileSearchHitLabels, FileSearchHitRowProps, FileSearchHitTileProps } from './FileSearchHit.tsx';
 export {
   FILE_SEARCH_RANK_CLASSES,
   fileSearchLocationOf,

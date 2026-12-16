@@ -21,7 +21,21 @@ import { FileOriginMark } from './FileOriginMark.tsx';
 import { FILE_TILE_SELECTED_CLASS } from './FolderCard.tsx';
 import type { FileLinkKind } from './fileManagerAdapter.ts';
 import { FILE_NEWEST_VERSION_STATE, FILE_SCAN_STATUS } from './fileStatus.ts';
-import { FILE_FAMILY_LABELS, type FileView, fileSizeLabelOf, fileTileSizesOf, fileTileExcerptOf, fileTileSrcSetOf, fileTileUrlOf, isPageThumbnail, newestVersionStateOf, personWithOnBehalfOf } from './fileView.ts';
+import {
+  DEFAULT_FILE_TILE_IMAGE_FIT,
+  FILE_FAMILY_LABELS,
+  FILE_TILE_MEDIA_ASPECT_CLASS,
+  type FileTileImageFit,
+  type FileView,
+  fileSizeLabelOf,
+  fileTileExcerptOf,
+  fileTileImageClassOf,
+  fileTileSizesOf,
+  fileTileSrcSetOf,
+  fileTileUrlOf,
+  newestVersionStateOf,
+  personWithOnBehalfOf,
+} from './fileView.ts';
 import { useQueuedImage } from './useQueuedImage.tsx';
 
 export interface FileCardSelection {
@@ -66,6 +80,11 @@ export interface FileCardProps {
   onOpenMenu?: (button: HTMLElement) => void;
   /** The "Kind" text under the name (the list's Kind column); default the type label or the family. */
   kindLabel?: string;
+  /**
+   * How the picture fills the media box (4:3): `contain` (default) the whole picture centred on the tile's ground, never
+   * cut; `cover` fills the box and cuts the rest (a page thumbnail keeps its top). The box carries it as `data-image-fit`.
+   */
+  tileImageFit?: FileTileImageFit;
 }
 
 /** A click outside the tile's own buttons. */
@@ -90,9 +109,10 @@ const FileExcerptTile = ({ excerpt }: { excerpt: string }) => (
  * tile's 56 px). The picture waits for a slot of the grid's queue
  * once it comes near the viewport and retries a failed load (`useQueuedImage`); after the last retry the icon. With
  * several sizes of the picture ({@link FileView.tileSources}) the `<img>` carries `srcset` and `sizes` for the tile as
- * the placeholder measured it, so the browser loads the smallest size that covers it at the screen's pixel density.
+ * the placeholder measured it and `fit` draws it (`fileTileSizesOf`), so the browser loads the smallest size that fills
+ * the drawn picture at the screen's pixel density. `fit` `contain` shows the whole picture, `cover` fills the box.
  */
-const FilePreviewTile = ({ file, iconSize = 'lg' }: { file: FileView; iconSize?: 'lg' | 'preview' }) => {
+const FilePreviewTile = ({ file, iconSize = 'lg', fit = DEFAULT_FILE_TILE_IMAGE_FIT }: { file: FileView; iconSize?: 'lg' | 'preview'; fit?: FileTileImageFit }) => {
   const tileUrl = file.isFolder ? null : fileTileUrlOf(file);
   const image = useQueuedImage(tileUrl);
   const [cellSize, setCellSize] = useState<{ width: number; height: number } | null>(null);
@@ -114,7 +134,7 @@ const FilePreviewTile = ({ file, iconSize = 'lg' }: { file: FileView; iconSize?:
   if (image.phase === 'failed') return <FileFamilyIcon family={file.family} extension={file.extension} size={iconSize} />;
   if (image.src) {
     const srcSet = fileTileSrcSetOf(file);
-    const sizes = srcSet !== null && cellSize !== null ? fileTileSizesOf(file, cellSize.width, cellSize.height) : null;
+    const sizes = srcSet !== null && cellSize !== null ? fileTileSizesOf(file, cellSize.width, cellSize.height, fit) : null;
     return (
       <img
         key={image.attempt}
@@ -123,7 +143,7 @@ const FilePreviewTile = ({ file, iconSize = 'lg' }: { file: FileView; iconSize?:
         src={image.src}
         alt=""
         draggable={false}
-        className={cn('size-full object-cover', isPageThumbnail(file) && 'object-top')}
+        className={cn('size-full', fileTileImageClassOf(file, fit))}
         onLoad={image.onLoad}
         onError={image.onError}
       />
@@ -154,6 +174,7 @@ export const FileCard = ({
   selected = false,
   onOpenMenu,
   kindLabel,
+  tileImageFit = DEFAULT_FILE_TILE_IMAGE_FIT,
 }: FileCardProps) => {
   const { t } = useTranslate();
   const activation = useRowActivation(onSelectClick ? undefined : onActivate);
@@ -185,8 +206,12 @@ export const FileCard = ({
         onDoubleClick={event => outsideControls(event) && onActivate?.()}
         {...drag.dragProps}
       >
-        <div className="relative mx-2 mt-2 flex h-[132px] items-center justify-center overflow-hidden rounded-[14px] bg-surface-warm">
-          <FilePreviewTile file={file} iconSize="preview" />
+        <div
+          data-slot="file-tile-media"
+          data-image-fit={tileImageFit}
+          className={cn('relative mx-2 mt-2 flex items-center justify-center overflow-hidden rounded-[14px] bg-surface-warm', FILE_TILE_MEDIA_ASPECT_CLASS)}
+        >
+          <FilePreviewTile file={file} iconSize="preview" fit={tileImageFit} />
           {statusBadges}
           {/* the kind in the corner, also over a thumbnail */}
           <FileTypeIcon family={file.family} extension={file.extension} size="corner" className="absolute bottom-2.5 left-2.5" />
@@ -234,8 +259,12 @@ export const FileCard = ({
       {...activation}
       {...drag.dragProps}
     >
-      <div className="relative flex h-36 items-center justify-center overflow-hidden bg-tint">
-        <FilePreviewTile file={file} />
+      <div
+        data-slot="file-tile-media"
+        data-image-fit={tileImageFit}
+        className={cn('relative flex items-center justify-center overflow-hidden bg-tint', FILE_TILE_MEDIA_ASPECT_CLASS)}
+      >
+        <FilePreviewTile file={file} fit={tileImageFit} />
         {selection && (
           <div
             data-row-action-ignore

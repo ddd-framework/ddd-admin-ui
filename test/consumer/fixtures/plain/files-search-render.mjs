@@ -158,6 +158,18 @@ checks.push([
   'search: the picture grid fills its pane with tiles of one minimum width, no viewport column counts',
   /data-slot="file-search-hit-grid" class="[^"]*grid-cols-\[repeat\(auto-fill,minmax\(108px,1fr\)\)\]/.test(grid) && !/data-slot="file-search-hit-grid" class="[^"]*\b(sm|md|lg|xl):grid-cols-/.test(grid),
 ]);
+// the picture grid's tiles draw the whole picture by default; the rows' 52 px squares cover; `tileImageFit: 'cover'` switches the tiles
+const fitBoxes = (html, fit) => (html.match(new RegExp(`data-image-fit="${fit}"[^>]*aspect-\\[4/3\\]`, 'g')) ?? []).length;
+const coverSearchGrid = render(h(FileSearch, { ...searchProps({ q: 'auge' }, { places: { folder: done([...eyes, docHits[0]], { count: 5 }) } }), tileImageFit: 'cover' }));
+checks.push(['search: the picture tiles show the whole picture by default', fitBoxes(grid, 'contain') === 4 && fitBoxes(grid, 'cover') === 0]);
+checks.push(['search: tileImageFit cover switches the picture tiles', fitBoxes(coverSearchGrid, 'cover') === 4 && fitBoxes(coverSearchGrid, 'contain') === 0]);
+const plainTile = render(h(FileSearchHitTile, { hit: { name: 'a.png', thumbnailUrl: '/t.webp', isPicture: true, placePath: [] } }));
+const plainRow = render(h(FileSearchHitRow, { hit: { name: 'a.png', thumbnailUrl: '/t.webp', isPicture: true, placePath: [] } }));
+const coverPlainTile = render(h(FileSearchHitTile, { hit: { name: 'a.png', thumbnailUrl: '/t.webp', isPicture: true, placePath: [] }, imageFit: 'cover' }));
+checks.push([
+  'search-hit: a tile contains its picture by default, covers with imageFit; a row covers',
+  /<img[^>]*class="size-full object-contain"/.test(plainTile) && /<img[^>]*class="size-full object-cover"/.test(coverPlainTile) && /<img[^>]*class="size-full object-cover"/.test(plainRow),
+]);
 const names = render(h(FileSearch, searchProps({ q: 'cards' }, { places: { folder: { status: 'searching', phase: 'names', hits: [docHits[2]] } } })));
 checks.push(['search: name hits first, content and meaning still coming', names.includes('In the name') && names.includes('Content and meaning') && names.includes('aria-busy="true"')]);
 const elsewhere = render(h(FileSearch, searchProps({ q: 'invoice' }, { places: { folder: done([], { count: 0 }), area: done([], { count: 6 }), all: done([], { count: 11 }), drives: done([], { count: 23 }) } })));

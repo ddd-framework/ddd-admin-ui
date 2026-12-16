@@ -14,6 +14,11 @@ import {
   filePreviewKind,
   fileThumbnailUrlOf,
   fileTileSizesOf,
+  fileTileImageClassOf,
+  DEFAULT_FILE_TILE_IMAGE_FIT,
+  FILE_TILE_GRID_CLASS,
+  FILE_TILE_MEDIA_ASPECT_CLASS,
+  FILE_TILE_MIN_WIDTH_PX,
   fileTileSrcSetOf,
   fileTileUrlOf,
   fileTileExcerptOf,
@@ -238,16 +243,49 @@ describe('tile picture sizes', () => {
 
   it('sizes a covering picture by the width it is drawn at', () => {
     // a 401 x 132 cell: a 4:3 picture is drawn 401 px wide (its height overflows and is cut)
-    assert.equal(fileTileSizesOf({ tileSources: landscape }, 401, 132), '401px');
+    assert.equal(fileTileSizesOf({ tileSources: landscape }, 401, 132, 'cover'), '401px');
     // a panorama is drawn as high as the cell, wider than it
-    assert.equal(fileTileSizesOf({ tileSources: [{ url: '/p', width: 960, height: 240 }] }, 401, 132), '528px');
+    assert.equal(fileTileSizesOf({ tileSources: [{ url: '/p', width: 960, height: 240 }] }, 401, 132, 'cover'), '528px');
     // a portrait picture fills the width
-    assert.equal(fileTileSizesOf({ tileSources: [{ url: '/p', width: 540, height: 960 }] }, 240.4, 132), '241px');
+    assert.equal(fileTileSizesOf({ tileSources: [{ url: '/p', width: 540, height: 960 }] }, 240.4, 132, 'cover'), '241px');
+  });
+
+  it('sizes a contained picture (the default) by the width it is drawn at inside the cell', () => {
+    // a 240 x 180 cell (4:3): a 4:3 picture fills it
+    assert.equal(fileTileSizesOf({ tileSources: landscape }, 240, 180), '240px');
+    // a panorama fills the width, its height is smaller than the cell
+    assert.equal(fileTileSizesOf({ tileSources: [{ url: '/p', width: 960, height: 240 }] }, 240, 180), '240px');
+    // a portrait picture (or a page) is as high as the cell and narrower than it: 180 * 540 / 960
+    assert.equal(fileTileSizesOf({ tileSources: [{ url: '/p', width: 540, height: 960 }] }, 240, 180), '102px');
+    // never wider than what cover would draw
+    assert.equal(fileTileSizesOf({ tileSources: [{ url: '/p', width: 540, height: 960 }] }, 240, 180, 'contain'), '102px');
+    assert.equal(fileTileSizesOf({ tileSources: [{ url: '/p', width: 540, height: 960 }] }, 240, 180, 'cover'), '240px');
   });
 
   it('has no sizes before the cell is measured', () => {
     assert.equal(fileTileSizesOf({ tileSources: landscape }, 0, 132), null);
     assert.equal(fileTileSizesOf({ tileSources: [] }, 401, 132), null);
+  });
+});
+
+describe('tile picture fit', () => {
+  it('shows the whole picture by default, also a PDF or Office first page', () => {
+    assert.equal(DEFAULT_FILE_TILE_IMAGE_FIT, 'contain');
+    assert.equal(fileTileImageClassOf({ family: 'IMAGE', extension: 'jpg' }), 'object-contain');
+    assert.equal(fileTileImageClassOf({ family: 'PDF', extension: 'pdf' }), 'object-contain');
+    assert.equal(fileTileImageClassOf({ family: 'DOCUMENT', extension: 'docx' }, 'contain'), 'object-contain');
+  });
+
+  it('covers with the switch; a page keeps its top', () => {
+    assert.equal(fileTileImageClassOf({ family: 'IMAGE', extension: 'jpg' }, 'cover'), 'object-cover');
+    assert.equal(fileTileImageClassOf({ family: 'PDF', extension: 'pdf' }, 'cover'), 'object-cover object-top');
+  });
+
+  it('fills the grid by a minimum tile width, in a fixed media shape', () => {
+    assert.equal(FILE_TILE_MIN_WIDTH_PX, 220);
+    assert.match(FILE_TILE_GRID_CLASS, /grid-cols-\[repeat\(auto-fill,minmax\(min\(100%,220px\),1fr\)\)\]/);
+    assert.doesNotMatch(FILE_TILE_GRID_CLASS, /grid-cols-\d/);
+    assert.equal(FILE_TILE_MEDIA_ASPECT_CLASS, 'aspect-[4/3]');
   });
 });
 

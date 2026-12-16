@@ -834,15 +834,48 @@ export const fileTileSrcSetOf = (file: Pick<FileView, 'isFolder' | 'tileSources'
 };
 
 /**
- * The `sizes` of a grid tile of `cellWidth` x `cellHeight` CSS pixels whose picture covers it (`object-cover`): the
- * width the picture is drawn at, which is wider than the cell for a picture wider than the cell's shape (its height
- * fills the cell); e.g. `"401px"`. Null while the cell is not measured or the file has no usable sizes.
+ * How a grid tile draws its picture: `contain` (default) shows the whole picture, centred on the tile's ground, never
+ * cut; `cover` fills the tile and cuts what does not fit (a page thumbnail keeps its top). FileManager `tileImageFit`,
+ * FileCard `tileImageFit`, FileSearch `tileImageFit`; the media box carries it as `data-image-fit`.
  */
-export const fileTileSizesOf = (file: Pick<FileView, 'tileSources'>, cellWidth: number, cellHeight: number): string | null => {
+export type FileTileImageFit = 'contain' | 'cover';
+
+/** The default of {@link FileTileImageFit}: the whole picture, never cropped. */
+export const DEFAULT_FILE_TILE_IMAGE_FIT: FileTileImageFit = 'contain';
+
+/** The narrowest tile of the file grid in CSS pixels: the grid fills its width with as many tiles as fit. */
+export const FILE_TILE_MIN_WIDTH_PX = 220;
+
+/**
+ * The file grid (folders and files): as many columns of at least {@link FILE_TILE_MIN_WIDTH_PX} as the manager's own
+ * width holds (`auto-fill`), never a tile wider than the grid; a wider list gets more tiles, not wider ones.
+ */
+export const FILE_TILE_GRID_CLASS = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-3';
+
+/** The shape of a tile's media box: a fixed aspect ratio (4:3), so a tile never turns into a flat strip. */
+export const FILE_TILE_MEDIA_ASPECT_CLASS = 'aspect-[4/3]';
+
+/** The `object-fit` classes of a tile picture for `fit`: `object-contain`, or `object-cover` (a page thumbnail `object-top`). */
+export const fileTileImageClassOf = (file: Pick<FileView, 'family' | 'extension'>, fit: FileTileImageFit = DEFAULT_FILE_TILE_IMAGE_FIT): string =>
+  fit === 'cover' ? (isPageThumbnail(file) ? 'object-cover object-top' : 'object-cover') : 'object-contain';
+
+/**
+ * The `sizes` of a grid tile of `cellWidth` x `cellHeight` CSS pixels: the width its picture is drawn at, e.g.
+ * `"401px"`. `contain` (default): the picture fits the cell, so a picture taller than the cell's shape is drawn narrower
+ * than the cell (its height fills the cell); `cover`: a picture wider than the cell's shape overflows it (its height
+ * fills the cell). Null while the cell is not measured or the file has no usable sizes.
+ */
+export const fileTileSizesOf = (
+  file: Pick<FileView, 'tileSources'>,
+  cellWidth: number,
+  cellHeight: number,
+  fit: FileTileImageFit = DEFAULT_FILE_TILE_IMAGE_FIT
+): string | null => {
   if (!(cellWidth > 0) || !(cellHeight > 0)) return null;
   const largest = usableTileSourcesOf(file.tileSources).reduce<FileTileSource | null>((found, source) => (found === null || source.width > found.width ? source : found), null);
   if (largest === null) return null;
-  const drawnWidth = Math.max(cellWidth, cellHeight * (largest.width / largest.height));
+  const widthAtCellHeight = cellHeight * (largest.width / largest.height);
+  const drawnWidth = fit === 'cover' ? Math.max(cellWidth, widthAtCellHeight) : Math.min(cellWidth, widthAtCellHeight);
   return `${String(Math.ceil(drawnWidth))}px`;
 };
 

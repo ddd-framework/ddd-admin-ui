@@ -97,7 +97,7 @@ import {
 import { FileFamilyIcon } from './FileFamilyIcon.tsx';
 import { FILE_SEARCH_PREVIEW_COLUMN_CLASS, FILE_SEARCH_PREVIEW_LINK_CLASS } from './fileSearchPreviewLayout.ts';
 import { useQueuedImage } from './useQueuedImage.tsx';
-import { FILE_FAMILIES, FILE_FAMILY_LABELS, type FileAreaKey, type FileFamily, fileSizeLabelOf } from './fileView.ts';
+import { DEFAULT_FILE_TILE_IMAGE_FIT, FILE_FAMILIES, FILE_FAMILY_LABELS, type FileAreaKey, type FileFamily, type FileTileImageFit, fileSizeLabelOf } from './fileView.ts';
 import type { FileQueryState, FileUploadersView } from './fileManagerAdapter.ts';
 
 /** What the "Uploaded by" choices of the search are asked for (the search's place, its area and folder, the chosen spaces). */
@@ -213,6 +213,11 @@ export interface FileSearchProps {
   placeholder: string;
   autoFocus?: boolean;
   inputRef?: Ref<HTMLInputElement>;
+  /**
+   * How the picture grid's tiles and the preview column draw a picture or a first page: `contain` (default) whole,
+   * never cut; `cover` fills the box (a page keeps its top). The rows' 52 px squares always cover.
+   */
+  tileImageFit?: FileTileImageFit;
 }
 
 const PLACE_ICONS: Readonly<Record<FileSearchPlace, typeof Folder>> = { folder: Folder, area: Users, all: Layers, drives: HardDrive };
@@ -293,11 +298,21 @@ const placeTrail = (hit: FileSearchHitView) => [hit.areaName, ...hit.folderNames
  * viewport, a busy host's refusal (429 / 503) retried after 1, 2, 5 and 10 s; the family icon stands while it waits and
  * after the last try, never a broken picture.
  */
-const QueuedHitPicture = ({ hit, fallback }: { hit: FileSearchHitView; fallback: ReactNode }) => {
+const QueuedHitPicture = ({ hit, fallback, fit }: { hit: FileSearchHitView; fallback: ReactNode; fit: FileTileImageFit }) => {
   const url = hit.file.thumbnailUrl ?? hit.file.tileUrl ?? null;
   const image = useQueuedImage(url);
   if (image.src) {
-    return <img key={image.attempt} src={image.src} alt="" decoding="async" className="size-full object-cover" onLoad={image.onLoad} onError={image.onError} />;
+    return (
+      <img
+        key={image.attempt}
+        src={image.src}
+        alt=""
+        decoding="async"
+        className={cn('size-full', fit === 'cover' ? 'object-cover' : 'object-contain')}
+        onLoad={image.onLoad}
+        onError={image.onError}
+      />
+    );
   }
   return (
     <span ref={image.placeholderRef} data-thumbnail-url={url ?? undefined} data-phase={image.phase} className="flex size-full items-center justify-center">
@@ -360,6 +375,7 @@ export const FileSearch = ({
   placeholder,
   autoFocus,
   inputRef,
+  tileImageFit = DEFAULT_FILE_TILE_IMAGE_FIT,
 }: FileSearchProps) => {
   const { t } = useTranslate();
   const hitLabels = useHitLabels();
@@ -1229,7 +1245,7 @@ export const FileSearch = ({
       showReason={!isNewestFirst}
       icon={<FileFamilyIcon family={hit.file.family} extension={hit.file.extension} size="md" />}
       badge={<FileFamilyIcon family={hit.file.family} extension={hit.file.extension} size="xs" />}
-      picture={<QueuedHitPicture hit={hit} fallback={<FileFamilyIcon family={hit.file.family} extension={hit.file.extension} size="md" />} />}
+      picture={<QueuedHitPicture hit={hit} fit="cover" fallback={<FileFamilyIcon family={hit.file.family} extension={hit.file.extension} size="md" />} />}
       meta={
         <>
           <DateCell value={hit.file.updatedAt ?? hit.file.createdAt ?? null} format="date" />
@@ -1248,7 +1264,8 @@ export const FileSearch = ({
       labels={hitLabels}
       selected={active === hit}
       icon={<FileFamilyIcon family={hit.file.family} extension={hit.file.extension} size="preview" />}
-      picture={<QueuedHitPicture hit={hit} fallback={<FileFamilyIcon family={hit.file.family} extension={hit.file.extension} size="preview" />} />}
+      imageFit={tileImageFit}
+      picture={<QueuedHitPicture hit={hit} fit={tileImageFit} fallback={<FileFamilyIcon family={hit.file.family} extension={hit.file.extension} size="preview" />} />}
       className="cursor-pointer hover:bg-foreground/5"
     />
   );
@@ -1504,7 +1521,7 @@ export const FileSearch = ({
           className={cn(FILE_SEARCH_PREVIEW_LINK_CLASS, 'relative flex h-48 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-tint lg:h-58')}
         >
           {picture ? (
-            <img src={picture} alt={t('Preview of %name%', { replacements: { name: hit.file.name } })} className={cn('size-full', isFileSearchPicture(hit.file) ? 'object-contain' : 'object-cover object-top')} />
+            <img src={picture} alt={t('Preview of %name%', { replacements: { name: hit.file.name } })} className={cn('size-full', tileImageFit === 'contain' || isFileSearchPicture(hit.file) ? 'object-contain' : 'object-cover object-top')} />
           ) : hit.file.previewExcerpt ? (
             <pre className="size-full overflow-hidden bg-surface-warm p-3 text-left font-mono text-[11.5px] leading-[19px] whitespace-pre-wrap">{hit.file.previewExcerpt}</pre>
           ) : (

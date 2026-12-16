@@ -139,6 +139,27 @@ checks.push(['files: a card shows the excerpt as escaped text', excerptCard.incl
 checks.push(['files: a picture wins over the excerpt', !pictureTile.includes('file-tile-excerpt')]);
 checks.push(['files: without an excerpt the tile shows its icon', !iconTile.includes('file-tile-excerpt')]);
 
+// tile pictures are never cropped by default: a 4:3 media box drawing the whole picture (`data-image-fit="contain"`);
+// `tileImageFit: 'cover'` restores the covering look; the grid fills by a minimum tile width, not column counts
+const coverTile = render(h(FileCard, { file: { ...excerptFile, tileUrl: '/tile.webp' }, handlers: {}, inTrash: false, canWrite: false, writesAllowed: false, onSelectClick: () => {}, tileImageFit: 'cover' }));
+const mediaBoxes = html => html.match(/<div[^>]*data-slot="file-tile-media"[^>]*>/g) ?? [];
+checks.push([
+  'files: a tile draws its picture whole by default, in a 4:3 box',
+  mediaBoxes(pictureTile).length === 1 && mediaBoxes(pictureTile).every(box => box.includes('data-image-fit="contain"') && box.includes('aspect-[4/3]')) && !pictureTile.includes('h-[132px]'),
+]);
+checks.push(['files: the card (trash) draws its picture whole by default, in a 4:3 box', mediaBoxes(excerptCard).every(box => box.includes('data-image-fit="contain"') && box.includes('aspect-[4/3]')) && !excerptCard.includes(' h-36 ')]);
+checks.push(['files: tileImageFit cover restores the covering tile', mediaBoxes(coverTile).length === 1 && mediaBoxes(coverTile)[0].includes('data-image-fit="cover"')]);
+const coverGrid = render(h(FileManager, { adapter: full, areas, variant: 'embedded', defaultView: 'grid', tileImageFit: 'cover' }));
+checks.push([
+  'files: the manager passes tileImageFit to its tiles (contain by default)',
+  mediaBoxes(grid).length > 0 && mediaBoxes(grid).every(box => box.includes('data-image-fit="contain"')) && mediaBoxes(coverGrid).length > 0 && mediaBoxes(coverGrid).every(box => box.includes('data-image-fit="cover"')),
+]);
+const tileGrids = grid.match(/<div[^>]*data-slot="file-tile-grid"[^>]*>/g) ?? [];
+checks.push([
+  'files: the tile grid fills by a minimum tile width (auto-fill), no fixed column counts',
+  tileGrids.length > 0 && tileGrids.every(tag => tag.includes('grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))]') && !/grid-cols-\d/.test(tag)),
+]);
+
 let failed = false;
 for (const [label, passed] of checks) {
   console.log(`${passed ? 'ok     ' : 'FAILED '} ${label}`);

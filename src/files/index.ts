@@ -237,6 +237,11 @@ export {
   FILE_TILE_EXCERPT_MAX_CHARACTERS,
   fileTileSrcSetOf,
   fileTileSizesOf,
+  DEFAULT_FILE_TILE_IMAGE_FIT,
+  FILE_TILE_GRID_CLASS,
+  FILE_TILE_MEDIA_ASPECT_CLASS,
+  FILE_TILE_MIN_WIDTH_PX,
+  fileTileImageClassOf,
   filePreviewVariantOf,
   folderDepth,
   folderPath,
@@ -255,6 +260,7 @@ export {
   sameFileId,
 } from './fileView.ts';
 export type {
+  FileTileImageFit,
   AllowedFileTypeView,
   FileAiDescriptionView,
   FileAreaGroupView,

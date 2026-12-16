@@ -163,12 +163,26 @@ clipped, type badge kept), never as markup or Markdown; a picture wins. `fileTil
 draws (null for a folder, a file with a tile picture or a blank excerpt; cut to `FILE_TILE_EXCERPT_MAX_LINES` and
 `FILE_TILE_EXCERPT_MAX_CHARACTERS`). Office documents with a first-page picture (`tileUrl`) show it like a PDF.
 
+**Whole pictures, never cropped.** A tile (and a trash card) draws its picture in a media box of a fixed
+4:3 shape (`FILE_TILE_MEDIA_ASPECT_CLASS`) with `object-contain`, centred on the tile's ground: the whole picture, no
+side cut off; a PDF or Office file shows its whole first page, not its top strip. `FileTileImageFit` (`contain`
+default, `DEFAULT_FILE_TILE_IMAGE_FIT`; `cover`) is the one switch: `FileManager tileImageFit` passes it to its tiles,
+the trash cards and the file search (`FileSearch tileImageFit`: the picture grid's tiles and the preview column);
+`FileCard tileImageFit` for a host's own tile. `cover` restores the earlier look (the picture fills the box and is
+cut; a page keeps its top). The media box carries `data-slot="file-tile-media"` and `data-image-fit` (a CSS hook);
+`fileTileImageClassOf(file, fit)` answers the `<img>`'s classes. The grid fills by width, not by column counts
+(`FILE_TILE_GRID_CLASS`: `repeat(auto-fill, minmax(min(100%, 220px), 1fr))`, `FILE_TILE_MIN_WIDTH_PX`, grids marked
+`data-slot="file-tile-grid"`): a wider manager gets more tiles, never flat strips (a 1080 px manager 4 columns, 1440 px
+6, a 390 px phone 1). Left covering on purpose: the search rows' 52 px squares (a mark beside the name, not the
+picture to judge). The drive's TILE and THUMBNAIL keep the picture's own shape (scaled to the long edge, never cut).
+
 **Several sizes of a tile picture.** `FileView.tileSources` (`FileTileSource`: `url`, `width`, `height`; optional)
 lists the sizes the server made of the same picture, e.g. its 320 px thumbnail and its 960 px tile picture. With two or
 more, the grid tile draws `srcset` (`fileTileSrcSetOf(file)`: smallest first, one URL per width) and `sizes`
-(`fileTileSizesOf(file, cellWidth, cellHeight)`: the width the covering picture is drawn at in the cell its
-placeholder measured), so the browser loads the smallest size that covers the tile at the screen's pixel density; a
-wide picture in a flat cell counts its overflowing width. `src` stays `fileTileUrlOf(file)`. A URL with white space or
+(`fileTileSizesOf(file, cellWidth, cellHeight, fit)`: the width the picture is drawn at in the cell its placeholder
+measured), so the browser loads the smallest size that fills the drawn picture at the screen's pixel density. `contain`
+(default): a picture taller than the cell's shape (a portrait, a page) is drawn narrower than the cell and counts only
+that width; `cover`: a wide picture in a flat cell counts its overflowing width. `src` stays `fileTileUrlOf(file)`. A URL with white space or
 a comma, or a size without pixels, is left out; fewer than two sizes, or an unmeasured cell: `src` alone, as before.
 The adapter fills `tileSources` only with pictures it knows the size of (never an original of unknown size).
 
