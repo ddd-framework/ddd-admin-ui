@@ -283,7 +283,11 @@ The preview box asks the same way (0.25.1): `FilePreview` passes `onWaiting` wit
 `file`, `text`, `layout`) — the file's icon, a turning spinner (`animate-spin`) and the adapter's line ("Being checked –
 the preview opens by itself"; null: "The preview is being prepared …") with `role="status"` — and shows the file as
 soon as `getDownload` answers; a refusal shows its reason. The adapter owns the polling and its limit; the box never
-says "try again" while it waits. A `pending` answer (a rendition the server converts) keeps the box's own poll.
+says "try again" while it waits. A `pending` answer (a rendition the server converts) keeps the box's own poll (every
+3 s) and shows the same waiting box with its own line. The first `getDownload` shows a Skeleton for its first moment;
+still unanswered after about a second (`FILE_PREVIEW_SLOW_REQUEST_MS` of `filePreviewLoading.ts`, internal) the box
+switches to the waiting box with its own line, so a slow first answer (a large file a connected drive fetches before
+it answers) never leaves an empty box, and a fast one never flashes a spinner.
 No new text key: the adapter's line comes translated, the box's own line existed before. Pairs with ddd-clouddrive
 2.22.1, whose adapter reports the wait of a connected drive's Office or native-document preview; with an older
 ddd-clouddrive that preview answers 400 `SCAN_PENDING` and the box shows the refusal's "Try again in a moment".

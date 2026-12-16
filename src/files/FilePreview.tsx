@@ -14,6 +14,7 @@ import type { FileDownloadOptions } from './fileManagerAdapter.ts';
 import { FILE_SCAN_STATUS, SCAN_STATUS_EXPLANATION } from './fileStatus.ts';
 import type { CodeHighlighterLoader } from './codeHighlighting.ts';
 import { CodePreview } from './CodePreview.tsx';
+import { FILE_PREVIEW_SLOW_REQUEST_MS, filePreviewLoadingBoxOf, filePreviewStateWhenSlow } from './filePreviewLoading.ts';
 import { type FilePreviewLocation, pdfPageOfLocation, textLineOfLocation } from './filePreviewLocation.ts';
 import {
   codeLanguageOfExtension,
@@ -89,9 +90,11 @@ export interface FilePreviewWaitingProps {
 }
 
 /**
- * The preview box while the adapter waits for the link and asks again by itself (`FileDownloadOptions.onWaiting`: a
- * connected drive's file whose malware check still runs): the file's icon, a turning spinner and the line ("Being
- * checked – the preview opens by itself"). No "try again": the preview opens by itself.
+ * The preview box while the link is not there yet and the preview opens by itself: the adapter waits for the link and
+ * asks again (`FileDownloadOptions.onWaiting`: a connected drive's file whose malware check still runs), the server
+ * converts a rendition (`pending`), or the first request takes longer than a moment (`FILE_PREVIEW_SLOW_REQUEST_MS`: a
+ * large file fetched from a connected drive). The file's icon, a turning spinner and the line ("Being checked – the
+ * preview opens by itself"; null: "The preview is being prepared …"). No "try again": the preview opens by itself.
  */
 export const FilePreviewWaiting = ({ file, text = null, layout = 'drawer', className }: FilePreviewWaitingProps) => {
   const { t } = useTranslate();
@@ -108,9 +111,21 @@ export const FilePreviewWaiting = ({ file, text = null, layout = 'drawer', class
 
 /**
  * `waiting`: the adapter asked the preview to wait (`FileDownloadOptions.onWaiting`, a connected drive's file in its
- * malware check) and asks again by itself; `waitingText` is its line (null: the preview's own).
+ * malware check) and asks again by itself; `waitingText` is its line (null: the preview's own). `slow`: the first
+ * request is still out after `FILE_PREVIEW_SLOW_REQUEST_MS`.
  */
-type PreviewUrlState = { key: string; url: string | null; error: string | null; pending: boolean; failed: boolean; waiting?: boolean; waitingText?: string | null };
+type PreviewUrlState = {
+  key: string;
+  url: string | null;
+  error: string | null;
+  pending: boolean;
+  failed: boolean;
+  waiting?: boolean;
+  waitingText?: string | null;
+  slow?: boolean;
+};
+
+const emptyPreviewUrlState = (key: string): PreviewUrlState => ({ key, url: null, error: null, pending: false, failed: false });
 
 const usePreviewUrl = (
   file: FileView,
@@ -132,20 +147,32 @@ const usePreviewUrl = (
     if (!enabled) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    // the first request that takes longer than a moment shows the waiting box instead of the Skeleton (a large file
+    // a connected drive fetches before it answers); a fast answer never shows it
+    let slowTimer: ReturnType<typeof setTimeout> | undefined = setTimeout(() => {
+      slowTimer = undefined;
+      if (!cancelled) setState(current => filePreviewStateWhenSlow(current, key, emptyPreviewUrlState(key)));
+    }, FILE_PREVIEW_SLOW_REQUEST_MS);
+    const stopSlowTimer = () => {
+      if (slowTimer !== undefined) clearTimeout(slowTimer);
+      slowTimer = undefined;
+    };
     const ask = (attempt: number) => {
       // the adapter may have to wait before the link exists (a connected drive's malware check): the box shows that it
       // waits and opens by itself; an adapter that never calls `onWaiting` leaves the preview as it was
       const onWaiting: FileDownloadOptions['onWaiting'] = notice => {
         if (cancelled) return;
         setState({ key, url: null, error: null, pending: false, failed: false, waiting: true, waitingText: notice.text ?? null });
+        // the wait took its time: until the answer comes the box keeps the waiting box (no Skeleton flash)
         return () => {
-          if (!cancelled) setState(current => (current.key === key && current.waiting ? { ...current, waiting: false } : current));
+          if (!cancelled) setState(current => (current.key === key && current.waiting ? { ...current, waiting: false, slow: true } : current));
         };
       };
       getDownloadRef
         .current(file.id, { disposition, variant, onWaiting, ...(versionId === undefined ? {} : { versionId }) })
         .then(download => {
           if (cancelled) return;
+          stopSlowTimer();
           if (download.state === 'failed') {
             setState({ key, url: null, error: download.message ?? null, pending: false, failed: true });
           } else if (download.state === 'pending') {
@@ -158,17 +185,19 @@ const usePreviewUrl = (
           }
         })
         .catch((error: unknown) => {
+          stopSlowTimer();
           if (!cancelled) setState({ key, url: null, error: normalizeDddError(error).message, pending: false, failed: false });
         });
     };
     ask(1);
     return () => {
       cancelled = true;
+      stopSlowTimer();
       if (timer !== undefined) clearTimeout(timer);
     };
   }, [enabled, file.id, disposition, key, versionId, variant]);
 
-  return state.key === key ? state : { key, url: null, error: null, pending: false, failed: false };
+  return state.key === key ? state : emptyPreviewUrlState(key);
 };
 
 /**
@@ -232,17 +261,9 @@ export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter,
       </Panel>
     );
   }
-  if (preview.waiting) return <FilePreviewWaiting file={file} text={preview.waitingText} layout={layout} className={className} />;
-  if (preview.pending) {
-    return (
-      <Panel className={cn(fills && 'min-h-56 flex-1 justify-center', className)}>
-        <FileFamilyIcon family={file.family} extension={file.extension} size="lg" />
-        <p className="max-w-sm text-[13px] text-muted-foreground" role="status">
-          {t('The preview is being prepared. This can take a moment for a large document.')}
-        </p>
-      </Panel>
-    );
-  }
+  // the adapter waits (its line), the server converts (`pending`) or the first request takes long: the waiting box
+  const loadingBox = filePreviewLoadingBoxOf(preview);
+  if (loadingBox === 'waiting') return <FilePreviewWaiting file={file} text={preview.waiting ? preview.waitingText : null} layout={layout} className={className} />;
   if (preview.error) {
     return (
       <Panel className={className}>
@@ -251,7 +272,7 @@ export const FilePreview = ({ file, getDownload, loadPdfJs, loadCodeHighlighter,
       </Panel>
     );
   }
-  if (!preview.url) return <Skeleton className={cn('w-full rounded-xl', fills ? 'min-h-56 flex-1' : 'h-56', className)} />;
+  if (loadingBox === 'skeleton' || !preview.url) return <Skeleton className={cn('w-full rounded-xl', fills ? 'min-h-56 flex-1' : 'h-56', className)} />;
 
   return (
     <div

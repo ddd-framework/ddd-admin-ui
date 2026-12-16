@@ -600,7 +600,9 @@ export interface FileDownloadOptions {
    * The adapter must wait before the link exists (a connected drive's file whose malware check still runs): it calls
    * this once when the wait starts and the returned function when it ends (or the promise settles; the manager also
    * ends it then). The manager disables the drawer's Download with a spinner meanwhile; for a preview (0.25.1)
-   * `FilePreview` shows `FilePreviewWaiting` with the notice's line instead. Absent: nobody listens.
+   * `FilePreview` shows `FilePreviewWaiting` with the notice's line instead. Absent: nobody listens. The preview box
+   * also shows `FilePreviewWaiting` (its own line) for a `pending` answer and once the first `getDownload` has been out
+   * for about a second, whether or not the adapter calls this.
    */
   onWaiting?: (notice: FileDownloadWaitingNotice) => (() => void) | void;
 }

@@ -5,6 +5,12 @@ is in 0.x.
 
 ## Unreleased
 
+- **The preview box always shows that it waits** (`./files`, `FilePreview`): a rendition the server still converts
+  (`pending`) now shows the waiting box of `FilePreviewWaiting` (the file's icon, a turning spinner, "The preview is
+  being prepared …") instead of the plain line without a spinner; and a first `getDownload` still unanswered after
+  about a second (a large file a connected drive fetches before it answers) switches from the empty Skeleton to that
+  waiting box. The first moment keeps the Skeleton, so a fast preview does not flash a spinner. No new text key, no
+  API change.
 - **Docs: a custom property derived from `--ddd-composer-band-height` is declared on `body`, not `:root`.** The composer
   writes the band height on `body`; a value computed from it on `:root` reads its fallback (0px), so a bar it should
   lift stays behind the composer.
