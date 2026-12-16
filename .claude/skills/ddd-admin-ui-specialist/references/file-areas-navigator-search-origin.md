@@ -84,6 +84,9 @@ or own top bar stays on screen sets its height here) and `--file-search-preview-
 larger of `--floating-foot-inset` and `--ddd-composer-band-height` + `env(safe-area-inset-bottom)`): a host with a bar
 at the window's foot (an agent bar) that sets neither of those sets the bar's height here, so "Show in folder" never
 ends under it. Example: `:root { --file-search-preview-bottom-inset: calc(5.5rem + env(safe-area-inset-bottom)); }`.
+A value derived from `--ddd-composer-band-height` (e.g. `--file-selection-bar-offset` or `--floating-foot-inset`
+computed from it) is declared on `body`, where the composer writes that property, not on `:root`: declared on
+`:root`, its `var()` finds no band height there and reads the fallback (0px).
 Manual check: a search with about 32 hits, list and tiles, choose a hit near the end: the column is beside it, its
 actions above the bar.
 

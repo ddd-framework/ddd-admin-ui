@@ -1028,6 +1028,9 @@ when taller than the window (`FILE_SEARCH_PREVIEW_COLUMN_CLASS`, `[data-file-sea
 larger of `--floating-foot-inset` and `--ddd-composer-band-height` + the safe area). A host with its own bar at the
 window's foot that sets neither of those sets the inset to the bar's height, e.g.
 `:root { --file-search-preview-bottom-inset: calc(5.5rem + env(safe-area-inset-bottom)); }`.
+A value derived from `--ddd-composer-band-height` (e.g. `--file-selection-bar-offset` or `--floating-foot-inset`
+computed from it) is declared on `body`, where the composer writes that property, not on `:root`: declared on
+`:root`, its `var()` finds no band height there and reads the fallback (0px).
 
 The further filters of the search are off unless the host sets them in `search.filters` (`FileSearchFilterOptions`),
 because its hook must send what the reader chooses: **Source** (`sources: { connectedDriveKeys }`: "All sources" by

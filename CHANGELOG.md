@@ -3,6 +3,12 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **Docs: a custom property derived from `--ddd-composer-band-height` is declared on `body`, not `:root`.** The composer
+  writes the band height on `body`; a value computed from it on `:root` reads its fallback (0px), so a bar it should
+  lift stays behind the composer.
+
 ## 0.25.1 (2026-12-15)
 
 ### Fixed
