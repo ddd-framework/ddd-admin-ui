@@ -1197,8 +1197,11 @@ keep the mounted body (selection, upload tray, open dialogs). Adapters without a
 - **Whole tile pictures** (`FileManagerProps.tileImageFit`, `FileTileImageFit`): a tile never shows its picture
   cropped. Its media box has a fixed 4:3 shape (`FILE_TILE_MEDIA_ASPECT_CLASS`) and draws the whole picture centred on
   the tile's ground (`contain`, the default); a PDF or Office file shows its whole first page. The grid fills the
-  manager's width with tiles of at least 220 px (`FILE_TILE_GRID_CLASS`, `repeat(auto-fill, minmax(min(100%, 220px),
-  1fr))`, `FILE_TILE_MIN_WIDTH_PX`), so a wider list gets more tiles instead of wider strips. `tileImageFit: 'cover'`
+  manager's width with tiles of at least `--file-tile-min-width` (default 200 px; `FILE_TILE_GRID_CLASS`,
+  `repeat(auto-fill, minmax(min(100%, var(--file-tile-min-width, 200px)), 1fr))`, `FILE_TILE_MIN_WIDTH_PX`,
+  `FILE_TILE_MIN_WIDTH_VARIABLE`), so a wider list gets more tiles instead of wider strips; a 444 px file area holds two
+  tiles. A host whose file area is narrow (a side menu and a navigator beside it) or wide sets the variable on the
+  manager or an ancestor (`--file-tile-min-width: 180px`) instead of its own grid rule. `tileImageFit: 'cover'`
   restores the earlier look (the picture fills the box and is cut, a page keeps its top) for the tiles, the trash cards
   and the file search's picture tiles and preview column; `FileCard` and `FileSearch` take the same prop,
   `FileSearchHitTile` (`./search-hit`) takes `imageFit`. The media box carries `data-image-fit` for host CSS. The

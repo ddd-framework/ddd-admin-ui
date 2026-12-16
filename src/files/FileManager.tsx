@@ -2532,7 +2532,7 @@ const FileManagerBody = ({
       />
     );
   /**
-   * The tiles (board DS-13): folders in their grid, then the files under a heading; as many columns of at least 220 px
+   * The tiles (board DS-13): folders in their grid, then the files under a heading; as many columns of at least `--file-tile-min-width` (default 200 px)
    * as the manager's width holds (`FILE_TILE_GRID_CLASS`), so a wider list gets more tiles, never flat strips.
    */
   const renderTiles = (items: FileManagerEntry[]) => {

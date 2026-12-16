@@ -3,6 +3,18 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **Two file tiles fit a narrow file area again** (`./files`): the file grid's narrowest tile is the CSS custom
+  property `--file-tile-min-width`, default 200 px (was a fixed 220 px): `FILE_TILE_GRID_CLASS` is
+  `repeat(auto-fill, minmax(min(100%, var(--file-tile-min-width, 200px)), 1fr))`. With a side menu and a place
+  navigator beside the manager, a laptop window leaves a file area of about 440–455 px; two 220 px tiles and the 12 px
+  gap needed 452 px, so 0.26.0 showed one tile there. Two tiles now fit from 412 px. A host sets the variable on the
+  manager or an ancestor to choose its own minimum (listed in `tokens.json`). `FILE_TILE_MIN_WIDTH_PX` is 200, the
+  variable's fallback; new export `FILE_TILE_MIN_WIDTH_VARIABLE`. **Host action:** a host that copied the grid formula
+  into its own `[data-slot="file-tile-grid"]` rule to change the minimum can drop that rule and set
+  `--file-tile-min-width` instead. Wider managers may show one column more than in 0.26.0.
+
 ## 0.26.0 (2026-12-16)
 
 - **Tile pictures are never cropped** (`./files`, `./search-hit`; visual change): a file tile and a trash card draw

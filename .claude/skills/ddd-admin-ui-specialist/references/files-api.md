@@ -171,13 +171,17 @@ the trash cards and the file search (`FileSearch tileImageFit`: the picture grid
 `FileCard tileImageFit` for a host's own tile. `cover` restores the earlier look (the picture fills the box and is
 cut; a page keeps its top). The media box carries `data-slot="file-tile-media"` and `data-image-fit` (a CSS hook);
 `fileTileImageClassOf(file, fit)` answers the `<img>`'s classes. The grid fills by width, not by column counts
-(`FILE_TILE_GRID_CLASS`: `repeat(auto-fill, minmax(min(100%, 220px), 1fr))`, `FILE_TILE_MIN_WIDTH_PX`, grids marked
-`data-slot="file-tile-grid"`): a wider manager gets more tiles, never flat strips (a 1080 px manager 4 columns, 1440 px
-6, a 390 px phone 1). Left covering on purpose: the search rows' 52 px squares (a mark beside the name, not the
+(`FILE_TILE_GRID_CLASS`: `repeat(auto-fill, minmax(min(100%, var(--file-tile-min-width, 200px)), 1fr))`, grids marked
+`data-slot="file-tile-grid"`): a wider manager gets more tiles, never flat strips (columns = floor((width + 12) / (min +
+12)) with the 12 px gap: at the 200 px default a 390 px phone 1, a 444 px file area 2, a 1080 px manager 5, 1440 px 6).
+The minimum is the CSS custom property `--file-tile-min-width` (`FILE_TILE_MIN_WIDTH_VARIABLE`; unset 200 px,
+`FILE_TILE_MIN_WIDTH_PX`, listed in `tokens.json`): a host sets it on the manager or an ancestor, e.g. lower where a
+side menu and a place navigator leave a narrow file area. `fileTileSizesOf` needs no change for it: it sizes `srcset`
+by the measured cell, whatever the minimum. Left covering on purpose: the search rows' 52 px squares (a mark beside the name, not the
 picture to judge). The drive's TILE and THUMBNAIL keep the picture's own shape (scaled to the long edge, never cut).
 Since 0.26.0 this is the default (a visible change on update); a host that wants the cut pictures back passes
-`tileImageFit="cover"`. The box shape and the grid have no prop: a host that needs a fixed tile height or fixed column
-counts styles `[data-slot="file-tile-media"]` / `[data-slot="file-tile-grid"]` in its own CSS.
+`tileImageFit="cover"`. The box shape and the grid have no prop: the tile minimum is `--file-tile-min-width`; a host that
+needs a fixed tile height or fixed column counts styles `[data-slot="file-tile-media"]` / `[data-slot="file-tile-grid"]` in its own CSS.
 
 **Several sizes of a tile picture.** `FileView.tileSources` (`FileTileSource`: `url`, `width`, `height`; optional)
 lists the sizes the server made of the same picture, e.g. its 320 px thumbnail and its 960 px tile picture. With two or

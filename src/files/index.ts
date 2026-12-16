@@ -241,6 +241,7 @@ export {
   FILE_TILE_GRID_CLASS,
   FILE_TILE_MEDIA_ASPECT_CLASS,
   FILE_TILE_MIN_WIDTH_PX,
+  FILE_TILE_MIN_WIDTH_VARIABLE,
   fileTileImageClassOf,
   filePreviewVariantOf,
   folderDepth,

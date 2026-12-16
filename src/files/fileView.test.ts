@@ -19,6 +19,7 @@ import {
   FILE_TILE_GRID_CLASS,
   FILE_TILE_MEDIA_ASPECT_CLASS,
   FILE_TILE_MIN_WIDTH_PX,
+  FILE_TILE_MIN_WIDTH_VARIABLE,
   fileTileSrcSetOf,
   fileTileUrlOf,
   fileTileExcerptOf,
@@ -282,8 +283,10 @@ describe('tile picture fit', () => {
   });
 
   it('fills the grid by a minimum tile width, in a fixed media shape', () => {
-    assert.equal(FILE_TILE_MIN_WIDTH_PX, 220);
-    assert.match(FILE_TILE_GRID_CLASS, /grid-cols-\[repeat\(auto-fill,minmax\(min\(100%,220px\),1fr\)\)\]/);
+    assert.equal(FILE_TILE_MIN_WIDTH_PX, 200);
+    assert.equal(FILE_TILE_MIN_WIDTH_VARIABLE, '--file-tile-min-width');
+    assert.match(FILE_TILE_GRID_CLASS, /grid-cols-\[repeat\(auto-fill,minmax\(min\(100%,var\(--file-tile-min-width,200px\)\),1fr\)\)\]/);
+    assert.ok(FILE_TILE_GRID_CLASS.includes(`var(${FILE_TILE_MIN_WIDTH_VARIABLE},${String(FILE_TILE_MIN_WIDTH_PX)}px)`));
     assert.doesNotMatch(FILE_TILE_GRID_CLASS, /grid-cols-\d/);
     assert.equal(FILE_TILE_MEDIA_ASPECT_CLASS, 'aspect-[4/3]');
   });

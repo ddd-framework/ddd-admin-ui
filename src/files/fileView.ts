@@ -843,14 +843,24 @@ export type FileTileImageFit = 'contain' | 'cover';
 /** The default of {@link FileTileImageFit}: the whole picture, never cropped. */
 export const DEFAULT_FILE_TILE_IMAGE_FIT: FileTileImageFit = 'contain';
 
-/** The narrowest tile of the file grid in CSS pixels: the grid fills its width with as many tiles as fit. */
-export const FILE_TILE_MIN_WIDTH_PX = 220;
+/**
+ * The CSS custom property that sets the narrowest tile of the file grid ({@link FILE_TILE_GRID_CLASS}): a host beside
+ * a wide side menu or navigator sets it lower (or higher) on the manager or any ancestor, e.g.
+ * `--file-tile-min-width: 180px`; unset: {@link FILE_TILE_MIN_WIDTH_PX}.
+ */
+export const FILE_TILE_MIN_WIDTH_VARIABLE = '--file-tile-min-width';
 
 /**
- * The file grid (folders and files): as many columns of at least {@link FILE_TILE_MIN_WIDTH_PX} as the manager's own
- * width holds (`auto-fill`), never a tile wider than the grid; a wider list gets more tiles, not wider ones.
+ * The default narrowest tile of the file grid in CSS pixels, the fallback of {@link FILE_TILE_MIN_WIDTH_VARIABLE}: the
+ * grid fills its width with as many tiles as fit (two tiles from 412 px with the 12 px gap).
  */
-export const FILE_TILE_GRID_CLASS = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-3';
+export const FILE_TILE_MIN_WIDTH_PX = 200;
+
+/**
+ * The file grid (folders and files): as many columns of at least `var(--file-tile-min-width, 200px)` as the manager's
+ * own width holds (`auto-fill`), never a tile wider than the grid; a wider list gets more tiles, not wider ones.
+ */
+export const FILE_TILE_GRID_CLASS = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,var(--file-tile-min-width,200px)),1fr))] gap-3';
 
 /** The shape of a tile's media box: a fixed aspect ratio (4:3), so a tile never turns into a flat strip. */
 export const FILE_TILE_MEDIA_ASPECT_CLASS = 'aspect-[4/3]';

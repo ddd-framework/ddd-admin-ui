@@ -156,8 +156,8 @@ checks.push([
 ]);
 const tileGrids = grid.match(/<div[^>]*data-slot="file-tile-grid"[^>]*>/g) ?? [];
 checks.push([
-  'files: the tile grid fills by a minimum tile width (auto-fill), no fixed column counts',
-  tileGrids.length > 0 && tileGrids.every(tag => tag.includes('grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))]') && !/grid-cols-\d/.test(tag)),
+  'files: the tile grid fills by a minimum tile width (--file-tile-min-width, default 200px; auto-fill), no fixed column counts',
+  tileGrids.length > 0 && tileGrids.every(tag => tag.includes('grid-cols-[repeat(auto-fill,minmax(min(100%,var(--file-tile-min-width,200px)),1fr))]') && !/grid-cols-\d/.test(tag)),
 ]);
 
 let failed = false;
