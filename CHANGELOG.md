@@ -3,7 +3,7 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
-## Unreleased
+## 0.25.4 (2026-12-16)
 
 - **The file manager's place navigator ends above the host's foot bar** (`./files`, `FileManager` with `navigator`):
   the column carries `data-files-navigator` (`sticky` on a page that scrolls, `fill` in a page-fill manager;
