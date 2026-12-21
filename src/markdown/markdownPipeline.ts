@@ -132,24 +132,34 @@ export const rehypeOutsideLinks = () => (tree: unknown) => {
   openLinksOutside(tree as HastNode);
 };
 
-/** The origin of an absolute `http(s):` address, null for any other (a relative one, an anchor, another scheme). */
-const httpOriginOf = (href: string): string | null => {
-  if (!/^https?:\/\/[^/]/i.test(href)) return null;
+/** Stands for the page's origin when it is unknown (no window): an origin no link can have. */
+const UNKNOWN_PAGE_ORIGIN = 'http://page-origin.invalid';
+
+/**
+ * The `http(s):` origin an address leads to, resolved as the browser resolves it against the page (so `//host`
+ * and its backslash spellings lead to `host`); null for another scheme (`mailto:`, `tel:`) or an address that does not parse.
+ */
+const httpOriginOf = (href: string, pageOrigin: string): string | null => {
   try {
-    return new URL(href).origin;
+    const url = new URL(href, pageOrigin);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.origin : null;
   } catch {
     return null;
   }
 };
 
 /**
- * Whether a link of the trusted preview leaves the page: an absolute `http(s):` address of another origin than
- * `currentOrigin` (every absolute one when the origin is unknown). Relative addresses, anchors and `mailto:` stay.
+ * Whether a link of the trusted preview leaves the page: an `http(s):` address of another origin than `currentOrigin`,
+ * also written protocol-relative (`//host/x`); with the origin unknown, every address that names a host. Relative
+ * addresses, anchors and other schemes (`mailto:`) stay.
  */
 export const isOutsideMarkdownLink = (href: string, currentOrigin?: string | null): boolean => {
-  const origin = httpOriginOf(href.trim());
+  const trimmed = href.trim();
+  if (trimmed === '') return false;
+  const pageOrigin = currentOrigin || UNKNOWN_PAGE_ORIGIN;
+  const origin = httpOriginOf(trimmed, pageOrigin);
   if (origin === null) return false;
-  return !currentOrigin || origin !== currentOrigin;
+  return origin !== httpOriginOf('/', pageOrigin);
 };
 
 const openOtherOriginLinksOutside = (node: HastNode, currentOrigin: string | null | undefined): void => {

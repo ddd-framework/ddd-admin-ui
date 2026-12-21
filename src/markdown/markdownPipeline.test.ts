@@ -184,6 +184,25 @@ describe('rehypeOtherOriginLinks', () => {
     assert.equal(isOutsideMarkdownLink('HTTP://www.example.org', null), true);
   });
 
+  it('counts protocol-relative links and their backslash spellings as the host they name', () => {
+    const page = 'https://admin.example.com';
+    assert.equal(isOutsideMarkdownLink('//www.example.org/x', page), true);
+    assert.equal(isOutsideMarkdownLink('/\\www.example.org', page), true);
+    assert.equal(isOutsideMarkdownLink('\\\\www.example.org', page), true);
+    assert.equal(isOutsideMarkdownLink('//admin.example.com/posts/1', page), false);
+    assert.equal(isOutsideMarkdownLink('//www.example.org/x', null), true);
+    assert.equal(isOutsideMarkdownLink('/posts/1', null), false);
+    assert.equal(isOutsideMarkdownLink('?page=2', page), false);
+    assert.equal(isOutsideMarkdownLink('', page), false);
+    assert.equal(isOutsideMarkdownLink('tel:+49301234', page), false);
+  });
+
+  it('marks a protocol-relative link to another origin for a new tab', () => {
+    const tree = { type: 'root', children: [element('a', { href: '//www.example.org/x' })] };
+    rehypeOtherOriginLinks('https://admin.example.com')(tree);
+    assert.equal((tree.children[0]?.properties as Record<string, unknown>).target, '_blank');
+  });
+
   it('opens a link to another origin in a new tab without opener and referrer, leaves the others', () => {
     const tree = {
       type: 'root',

@@ -12,7 +12,8 @@ is in 0.x.
     after the sanitiser, independent of the remark plugins: a host plugin that wraps `remark-directive` for this can go.
   - Links of the editor's preview and of a trusted `MarkdownPreview` to another origin open in a new tab with
     `rel="noopener noreferrer"` (`rehypeOtherOriginLinks`, `isOutsideMarkdownLink()`); before, a click left the editor
-    and lost unsaved input. Same-origin and relative links stay in the tab.
+    and lost unsaved input. A protocol-relative `//host/…` link counts as the host it names. Same-origin and relative
+    links, anchors and `mailto:` stay in the tab.
   - The focus stays in the text after a host command answered, also when a package dialog was open in between: a
     package dialog (`DialogContent`, `FormDialog`, `useConfirm`) returns the focus on close only while nobody else holds
     it, and the editor puts it back for a short while when a dialog returns it to the toolbar or the body
@@ -22,8 +23,12 @@ is in 0.x.
     package's texts (new key `Heading %level%`, context `markdown-toolbar`); before, large English texts that wrapped the
     toolbar. New `MarkdownEditor headingLevels` (`MarkdownHeadingLevel[]`, default `DEFAULT_MARKDOWN_HEADING_LEVELS`,
     `[]` for none; `normalizeMarkdownHeadingLevels()`).
-  - `MarkdownLibrary.toolbars.full` no longer holds the heading commands; they are `MarkdownLibrary.toolbars.headings`
-    (levels 1 to 6). A host that renders `toolbars.full` itself adds the headings it wants from there.
+  - **Breaking:** `MarkdownLibrary.toolbars.full` no longer holds the heading commands; they are
+    `MarkdownLibrary.toolbars.headings` (levels 1 to 6, index 0 = level 1). **Host action:** a host that passes
+    `toolbars.full` (from `loadMarkdownLibrary()` or `useMarkdownLibrary()`) to its own editor appends the levels it wants,
+    for the old toolbar `[...library.toolbars.full, ...library.toolbars.headings.slice(0, 3)]`. A host that uses
+    `MarkdownEditor` / `renderMarkdownEditor` changes nothing: the `full` toolbar still offers levels 1 to 3, now as the
+    compact `H1` to `H3` buttons (`headingLevels` to choose others).
 
 ## 0.27.0 (2026-12-21)
 

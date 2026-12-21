@@ -93,6 +93,9 @@ interface EditorExecuteState {
 const isDialogOnPage = (document: Document): boolean =>
   document.querySelector('[data-slot="dialog-content"], [role="dialog"], [role="alertdialog"]') !== null;
 
+/** The running focus watch of each text field: a newer command's watch replaces the older one. */
+const focusWatchOf = new WeakMap<HTMLTextAreaElement, object>();
+
 /**
  * Keeps the focus in the text after a host command inserted its answer: a dialog the command opened returns the focus
  * to the toolbar button after its close animation, after the editor focused the text. For a short while every fall of
@@ -103,13 +106,16 @@ const keepFocusInTextAfterCommand = (textArea: HTMLTextAreaElement) => {
   const document = textArea.ownerDocument;
   const view = document?.defaultView;
   if (!document || !view) return;
-  const selectionStart = textArea.selectionStart;
-  const selectionEnd = textArea.selectionEnd;
+  const watch = {};
+  focusWatchOf.set(textArea, watch);
+  let selectionStart = textArea.selectionStart;
+  let selectionEnd = textArea.selectionEnd;
   const editor = textArea.closest('[data-slot="markdown-editor"]');
   const deadline = Date.now() + MARKDOWN_FOCUS_WATCH_MS;
   let quietLooks = 0;
   const look = () => {
-    if (!textArea.isConnected || Date.now() > deadline) return;
+    // an unmounted editor, the end of the window or a newer command's watch end this one (no timer is left behind)
+    if (!textArea.isConnected || Date.now() > deadline || focusWatchOf.get(textArea) !== watch) return;
     const active = document.activeElement;
     const dialogOpen = isDialogOnPage(document);
     const decision = decideMarkdownFocusAfterCommand({
@@ -119,6 +125,11 @@ const keepFocusInTextAfterCommand = (textArea: HTMLTextAreaElement) => {
       dialogOpen,
     });
     if (decision === 'stop') return;
+    if (active === textArea) {
+      // the user may type or select meanwhile: a later restore keeps the selection the text field had last
+      selectionStart = textArea.selectionStart;
+      selectionEnd = textArea.selectionEnd;
+    }
     if (decision === 'restore') {
       quietLooks = 0;
       textArea.focus({ preventScroll: true });

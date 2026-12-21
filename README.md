@@ -325,7 +325,9 @@ editorRef.current?.revealRange(120, 134);                     // "go to the spot
   text layout, else `estimateMarkdownLineTop()` by line breaks); `focus()`. Both do nothing while the editor loads.
 - **Links** of the editor's preview and of a trusted `MarkdownPreview` to another origin open in a new tab with
   `rel="noopener noreferrer"` (`rehypeOtherOriginLinks`, `isOutsideMarkdownLink()`), so a click never leaves an editor
-  with unsaved input; relative links, anchors and links of the page's own origin stay in the tab.
+  with unsaved input; a protocol-relative `//host/…` link counts as the host it names (also its backslash spellings, as
+  the browser reads them); relative links, anchors, `mailto:` / `tel:` and links of the page's own origin stay in the
+  tab. Untrusted previews keep `rehypeOutsideLinks` (every link in a new tab).
 - **Focus after a command**: after `run()` answered, the text keeps the focus, also when a dialog opened in between. A
   package dialog (`FormDialog`, `useConfirm`, any `DialogContent`) gives the focus back on close only while nobody else
   holds it; for a short while (`MARKDOWN_FOCUS_WATCH_MS`) the editor also puts it back into the text, with the
