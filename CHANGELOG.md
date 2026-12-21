@@ -3,6 +3,26 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **The host's own markdown notation in `./markdown`** (additive). Nothing changes for a host that passes none of the
+  new props; `untrusted` previews ignore all of them.
+  - `MarkdownEditor toolbarCommands` (`MarkdownEditorCommand`: `id`, `icon`, `label`, `run`): host buttons after the
+    editor's own, in both toolbars. `run` gets a `MarkdownEditorSelection` and answers a `MarkdownEditorCommandResult`
+    (or null to cancel), also async, so the host can open a dialog in between; if the text changed meanwhile, the
+    range is re-validated (`resolveMarkdownCommandRange()`, `executeMarkdownEditorCommand()`).
+  - `resolveUrl` (`MarkdownUrlResolver` → `MarkdownResolvedUrl`) on `MarkdownPreview` and the editor's preview: the
+    addresses of pictures, links and definitions with a scheme of their own are resolved to a web or relative URL
+    with an optional title. Any other answer leaves the address to the sanitiser as before
+    (`isPermittedResolvedMarkdownUrl()`, `remarkResolveMarkdownUrls`).
+  - `directives` (`MarkdownDirectiveComponents`, `MarkdownDirectiveProps`): inline directives `:name[content]{…}`
+    drawn by host components through the new **optional peer `remark-directive` (`^4.0.0`)**. Their attributes are
+    strings, never HTML. Unknown names, block directives and every directive without the peer stay their source
+    text.
+  - `<MarkdownEditor ref>` → `MarkdownEditorHandle` with `revealRange(from, to)` (select, focus, scroll into view) and
+    `focus()`.
+  - `useMarkdownPreviewPipeline()` exposes the combined pipeline. README "Markdown: the host's extensions".
+
 ## 0.26.1 (2026-12-16)
 
 - **Two file tiles fit a narrow file area again** (`./files`): the file grid's narrowest tile is the CSS custom

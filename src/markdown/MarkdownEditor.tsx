@@ -1,10 +1,32 @@
 'use client';
 
-import { type DragEvent, type KeyboardEvent, useRef } from 'react';
+import { type DragEvent, type KeyboardEvent, type Ref, useImperativeHandle, useMemo, useRef } from 'react';
 
 import { useTranslate } from '../i18n/index.ts';
 import { cn, FIELD_FOCUS_WITHIN_CLASS, Skeleton, Textarea } from '../primitives/index.ts';
+import type { MarkdownToolbarCommand } from './loadMarkdownLibrary.ts';
+import {
+  clampMarkdownRange,
+  computeMarkdownRevealScrollTop,
+  estimateMarkdownLineTop,
+  executeMarkdownEditorCommand,
+  type MarkdownDirectiveComponents,
+  type MarkdownEditorCommand,
+  type MarkdownEditorSelection,
+  type MarkdownUrlResolver,
+} from './markdownExtensions.ts';
 import { type MarkdownColorMode, useMarkdownColorMode, useMarkdownLibrary } from './useMarkdownLibrary.ts';
+import { useMarkdownPreviewPipeline } from './useMarkdownPreviewPipeline.tsx';
+
+/** What a host reaches through `<MarkdownEditor ref={…} />`. */
+export interface MarkdownEditorHandle {
+  /**
+   * Selects `from`..`to` (offsets of the text, clamped to it), focuses the field and scrolls the range into view (a
+   * third from the top). Does nothing while the editor is still loading.
+   */
+  revealRange: (from: number, to: number) => void;
+  focus: () => void;
+}
 
 /** Height of one text row in px: `rows × 24` gives the editor height of a content field. */
 export const MARKDOWN_ROW_HEIGHT = 24;
@@ -30,8 +52,129 @@ export interface MarkdownEditorProps {
   onKeyDown?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
   /** The editor's own colours: from the nearest `.dark` ancestor (`auto`, default) or fixed. */
   colorMode?: MarkdownColorMode;
+  /**
+   * The host's own toolbar commands, after the editor's (both toolbars): each gets the selection and returns the text
+   * that replaces it, null to cancel, also async. Not shown in the plain-textarea fallback.
+   */
+  toolbarCommands?: readonly MarkdownEditorCommand[];
+  /** The preview's resolver of the host's address schemes (`MarkdownPreview resolveUrl`). */
+  resolveUrl?: MarkdownUrlResolver;
+  /** The preview's components of inline directives (`MarkdownPreview directives`). */
+  directives?: MarkdownDirectiveComponents;
+  /** `revealRange(from, to)` and `focus()`. */
+  ref?: Ref<MarkdownEditorHandle>;
   className?: string;
 }
+
+interface EditorTextApi {
+  textArea: HTMLTextAreaElement;
+  setSelectionRange: (selection: { start: number; end: number }) => unknown;
+  replaceSelection: (text: string) => unknown;
+}
+
+interface EditorExecuteState {
+  text: string;
+  selectedText: string;
+  selection: { start: number; end: number };
+}
+
+const warnCommandFailure = (error: unknown) => {
+  if (process.env.NODE_ENV !== 'production') console.warn('[ddd-admin-ui] a markdown toolbar command failed', error);
+};
+
+/** The editor's command for a host command: runs it, then replaces the (re-validated) range on the live textarea. */
+const toEditorCommand = (command: MarkdownEditorCommand): MarkdownToolbarCommand => ({
+  name: `host:${command.id}`,
+  keyCommand: `host:${command.id}`,
+  icon: (
+    <span aria-hidden="true" data-markdown-command={command.id} className="inline-flex size-3 items-center justify-center [&_svg]:size-3">
+      {command.icon}
+    </span>
+  ),
+  buttonProps: { 'aria-label': command.label, title: command.label },
+  execute: (state: EditorExecuteState, api: EditorTextApi) => {
+    const textArea = api.textArea;
+    const selection: MarkdownEditorSelection = {
+      from: state.selection.start,
+      to: state.selection.end,
+      selectedText: state.selectedText,
+      value: state.text,
+    };
+    void executeMarkdownEditorCommand(
+      command,
+      selection,
+      () =>
+        textArea.isConnected
+          ? { value: textArea.value, selectionStart: textArea.selectionStart, selectionEnd: textArea.selectionEnd }
+          : null,
+      warnCommandFailure
+    ).then(edit => {
+      if (!edit || !textArea.isConnected) return;
+      textArea.focus();
+      api.setSelectionRange({ start: edit.from, end: edit.to });
+      api.replaceSelection(edit.text);
+      if (edit.selectInsertedText) api.setSelectionRange({ start: edit.from, end: edit.from + edit.text.length });
+    });
+  },
+});
+
+const isScrollable = (element: HTMLElement): boolean => {
+  const overflowY = getComputedStyle(element).overflowY;
+  return (overflowY === 'auto' || overflowY === 'scroll') && element.scrollHeight > element.clientHeight;
+};
+
+/** The top of the line holding `index` inside the textarea's content, measured on a copy with the same text layout. */
+const measureTextareaLineTop = (textArea: HTMLTextAreaElement, index: number): number => {
+  const style = getComputedStyle(textArea);
+  const lineHeight = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.5 || 20;
+  const estimate = estimateMarkdownLineTop(textArea.value, index, lineHeight, Number.parseFloat(style.paddingTop) || 0);
+  const document = textArea.ownerDocument;
+  if (!document?.body || textArea.clientWidth === 0) return estimate;
+  const mirror = document.createElement('div');
+  for (const property of [
+    'boxSizing', 'width', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth',
+    'borderBottomWidth', 'borderLeftWidth', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight',
+    'tabSize', 'textTransform', 'wordSpacing', 'textIndent',
+  ] as const) {
+    mirror.style[property] = style[property];
+  }
+  mirror.style.position = 'absolute';
+  mirror.style.visibility = 'hidden';
+  mirror.style.top = '0';
+  mirror.style.left = '-9999px';
+  mirror.style.whiteSpace = 'pre-wrap';
+  mirror.style.overflowWrap = 'break-word';
+  mirror.style.width = `${textArea.offsetWidth}px`;
+  mirror.textContent = textArea.value.slice(0, index);
+  const marker = document.createElement('span');
+  marker.textContent = '\u200b';
+  mirror.appendChild(marker);
+  document.body.appendChild(mirror);
+  const top = marker.offsetTop;
+  mirror.remove();
+  return Number.isFinite(top) ? top : estimate;
+};
+
+const revealTextareaRange = (frame: HTMLElement | null, from: number, to: number) => {
+  const textArea = frame?.querySelector('textarea');
+  if (!textArea) return;
+  const range = clampMarkdownRange(textArea.value, from, to);
+  textArea.focus({ preventScroll: true });
+  textArea.setSelectionRange(range.from, range.to);
+  const lineTop = measureTextareaLineTop(textArea, range.from);
+  if (isScrollable(textArea)) {
+    textArea.scrollTop = computeMarkdownRevealScrollTop(lineTop, textArea.clientHeight);
+  } else {
+    // the editor grows its textarea and scrolls an ancestor inside the frame
+    for (let ancestor = textArea.parentElement; ancestor && frame?.contains(ancestor); ancestor = ancestor.parentElement) {
+      if (!isScrollable(ancestor)) continue;
+      const offset = textArea.getBoundingClientRect().top - ancestor.getBoundingClientRect().top + ancestor.scrollTop;
+      ancestor.scrollTop = computeMarkdownRevealScrollTop(offset + lineTop, ancestor.clientHeight);
+      break;
+    }
+  }
+  frame?.scrollIntoView?.({ block: 'nearest' });
+};
 
 const preventDrop = (event: DragEvent<HTMLDivElement>) => event.preventDefault();
 
@@ -59,16 +202,36 @@ export const MarkdownEditor = ({
   ignoreDrops = false,
   onKeyDown,
   colorMode = 'auto',
+  toolbarCommands,
+  resolveUrl,
+  directives,
+  ref,
   className,
 }: MarkdownEditorProps) => {
   const { t } = useTranslate();
   const frameRef = useRef<HTMLDivElement>(null);
   const resolvedColorMode = useMarkdownColorMode(frameRef, colorMode);
   const state = useMarkdownLibrary();
+  const library = state.status === 'ready' ? state.library : null;
+  const pipeline = useMarkdownPreviewPipeline(library, resolveUrl, directives);
+  useImperativeHandle(
+    ref,
+    () => ({
+      revealRange: (from: number, to: number) => revealTextareaRange(frameRef.current, from, to),
+      focus: () => frameRef.current?.querySelector('textarea')?.focus(),
+    }),
+    []
+  );
+  const commands = useMemo(() => {
+    if (!library) return [];
+    const own = toolbar === 'minimal' ? library.toolbars.minimal : library.toolbars.full;
+    if (!toolbarCommands || toolbarCommands.length === 0) return own;
+    return [...own, ...toolbarCommands.map(toEditorCommand)];
+  }, [library, toolbar, toolbarCommands]);
 
   if (state.status === 'failed') {
     return (
-      <div data-slot="markdown-editor" data-markdown-fallback="" className={cn('space-y-1', className)}>
+      <div ref={frameRef} data-slot="markdown-editor" data-markdown-fallback="" className={cn('space-y-1', className)}>
         <Textarea
           id={id}
           value={value}
@@ -109,9 +272,13 @@ export const MarkdownEditor = ({
           onChange={(next: string | undefined) => onChange(next ?? '')}
           height={height}
           preview="edit"
-          commands={toolbar === 'minimal' ? state.library.toolbars.minimal : state.library.toolbars.full}
+          commands={commands}
           extraCommands={toolbar === 'minimal' ? state.library.toolbars.minimalExtra : state.library.toolbars.fullExtra}
-          previewOptions={{ rehypePlugins: state.library.rehypePlugins, remarkPlugins: state.library.remarkPlugins }}
+          previewOptions={{
+            rehypePlugins: pipeline?.rehypePlugins ?? state.library.rehypePlugins,
+            remarkPlugins: pipeline?.remarkPlugins ?? state.library.remarkPlugins,
+            components: pipeline?.components,
+          }}
           textareaProps={{
             id,
             placeholder,

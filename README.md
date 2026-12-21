@@ -45,7 +45,7 @@ pnpm add @mgamadeus/ddd-web radix-ui react react-dom lucide-react react-hook-for
 | `./notify-sonner` | `sonnerNotifications` (the notification adapter on `sonner`) and its `Toaster` | logic; the only entry importing `sonner` |
 | `./showcase` | `Showcase`: a development page drawing every block in the host theme, light and dark, one section per entry, the host's sections appended; `SHOWCASE_COVERAGE`; the sample payloads of the screens (`showcaseWorkersData`, `showcaseTranslationsData`, `showcaseIssuesData`, `showcaseDatabaseData`, `showcaseFilesData`, `showcaseCronsData`) | logic, i18n, primitives, list, page, form, translations, media, glass, data, workers, issues, database, files, crons, shell, shell-background; never `./next`, `./notify-sonner` or `./markdown` (its section loads through `loadMarkdown`) |
 | `./data` | key figures: `MetricTile` (label, value, delta, hint, sparkline slot, skeleton, `tone` for a tinted tile), `MetricTileSkeleton`, `MetricGrid`, `DeltaText`, `NoteList`, the delta helpers `resolveDelta`, `relativeChange`, `deltaDirectionOf`, `deltaToneOf` | logic, i18n, primitives |
-| `./markdown` | `MarkdownEditor`, `MarkdownPreview` (sanitised; `untrusted` for a text of unknown origin: no raw HTML, no pictures, web and mail links only), `renderMarkdownEditor` (the `renderEditor` slot of `./translations` and `AdminUiProvider.renderMarkdownEditor`); loads `@uiw/react-md-editor` and `rehype-sanitize` after hydration | logic, i18n, primitives; translations type-only; the only entry reaching its optional peers |
+| `./markdown` | `MarkdownEditor`, `MarkdownPreview` (sanitised; `untrusted` for a text of unknown origin: no raw HTML, no pictures, web and mail links only), `renderMarkdownEditor` (the `renderEditor` slot of `./translations` and `AdminUiProvider.renderMarkdownEditor`); the host's toolbar commands, address resolver, inline directives and `revealRange` (see "Markdown: the host's extensions"); loads `@uiw/react-md-editor`, `rehype-sanitize` and, when installed, `remark-directive` after hydration | logic, i18n, primitives; translations type-only; the only entry reaching its optional peers |
 | `./design-studio` | `designStudioComponents`: the `components` of `@mgamadeus/ddd-design-studio`'s provider, every slot mapped to the block of the same name; the slot types (`DesignStudioComponentsContract`, structural copy) | primitives, list, page, glass; never imports the studio |
 | `./theme.css`, `./components.css` | the Tailwind theme binding and the structural CSS of the blocks | — |
 | `./tokens.json`, `./i18n-keys.json` | the host contract (colour roles, properties, layers, data attributes) and the text manifest | — |
@@ -69,6 +69,7 @@ from the entry that owns it.
 | `tailwindcss` | optional peer | `^4.1.0` — the host's build compiles the CSS |
 | `@uiw/react-md-editor` | optional peer | `^4.1.0` — needed by `./markdown` only |
 | `rehype-sanitize` | optional peer | `^6.0.0` — needed by `./markdown` only |
+| `remark-directive` | optional peer | `^4.0.0` — the host's inline directives of `./markdown` only; without it they stay text |
 | `radix-ui` | peer | `^1.8.1` — one copy per app, as with React (see below) |
 | `class-variance-authority`, `cmdk`, `clsx`, `tailwind-merge` | dependencies | imported inside `./primitives` only |
 
@@ -270,6 +271,56 @@ It reads the host's `node_modules` (npm and pnpm layouts) and the folders above 
    with the library's module, and a bundler that cannot import CSS from `node_modules` adds
    `@import '@uiw/react-md-editor/markdown-editor.css'`. If the editor cannot be loaded at run time, the field is a plain
    text area.
+
+## Markdown: the host's extensions
+
+A host with a notation of its own (pictures of its file store, links between its documents, inline building blocks)
+plugs it into `MarkdownEditor` and `MarkdownPreview` of `./markdown`. Nothing of it is on by default; `untrusted`
+previews ignore all of it.
+
+```tsx
+const editorRef = useRef<MarkdownEditorHandle>(null);
+<MarkdownEditor
+  ref={editorRef}
+  value={text}
+  onChange={setText}
+  toolbarCommands={[{ id: 'asset', icon: <ImageIcon />, label: 'Insert picture', run: async ({ selectedText }) => {
+    const key = await openAssetPicker();                      // the host's own dialog; null = cancelled
+    return key ? { text: `![${selectedText}](asset:${key})` } : null;
+  } }]}
+  resolveUrl={(url, kind) => url.startsWith('asset:') ? { url: `/files/${url.slice(6)}`, title: 'Picture' } : null}
+  directives={{ note: ({ attributes, children }) => <mark data-level={attributes.level}>{children}</mark> }}
+/>;
+editorRef.current?.revealRange(120, 134);                     // "go to the spot" of a findings list
+```
+
+- **`toolbarCommands`** (`MarkdownEditorCommand[]`: `id`, `icon`, `label`, `run`): buttons after the editor's own
+  commands, in the `full` and the `minimal` toolbar, named by `label` (`aria-label` and tooltip). `run` gets a
+  `MarkdownEditorSelection` (`from`, `to`, `selectedText`, `value`) and answers a `MarkdownEditorCommandResult`
+  (`text` replaces `from`..`to`; `selectInsertedText` selects it afterwards) or null to cancel, also as a promise. When
+  the text changed while the command ran, the range of the start is used if it still holds the same text, else the
+  current selection (`resolveMarkdownCommandRange()`, `executeMarkdownEditorCommand()` with `MarkdownEditorCurrentState`
+  and `MarkdownEditorCommandEdit`). The text is inserted as an edit of the field (undo works). A command that throws
+  edits nothing. The plain-textarea fallback has no toolbar.
+- **`resolveUrl`** (`MarkdownUrlResolver`, on the editor's preview and on `MarkdownPreview`): every picture, link and
+  link definition whose address has a scheme other than `http(s):` (`hasOwnMarkdownUrlScheme()`) goes to the resolver
+  with its kind, `image` or `link`. A `MarkdownResolvedUrl` answer (`url`, optional `title`, set when the source has
+  none) replaces the address only when it is `http(s):` or relative (`isPermittedResolvedMarkdownUrl()`: no other
+  scheme, no `//host`); the sanitiser still runs after it. Null, a refused answer or a throwing resolver leave the
+  address to the sanitiser, which drops it as before. The remark plugin is `remarkResolveMarkdownUrls`.
+- **`directives`** (`MarkdownDirectiveComponents`: name → component of `MarkdownDirectiveProps` `name`, `attributes`,
+  `children`): inline directives `:name[content]{key="value"}` through the optional peer `remark-directive` (loaded
+  with the other peers, `MarkdownLibrary.remarkDirective`). A known name becomes the element
+  `MARKDOWN_DIRECTIVE_TAG_NAME` with `MARKDOWN_DIRECTIVE_PROPERTIES` (`remarkMarkdownDirectives`; the sanitiser allows
+  it through `extendMarkdownSanitizeSchemaForDirectives()`, `MarkdownLibrary.rehypePluginsWithDirectives`), drawn by
+  the host's component; its content stays markdown, its attributes are strings (`parseMarkdownDirectiveAttributes()`),
+  never HTML. Unknown names, leaf and container directives (`::x`, `:::x`) and every directive without the peer stay
+  their source text, so `10:30` or `note:x` read as written. Only a host that passes `directives` parses them.
+- **`ref`** (`MarkdownEditorHandle`): `revealRange(from, to)` selects the range (clamped, `clampMarkdownRange()`),
+  focuses the field and scrolls it a third from the top (`computeMarkdownRevealScrollTop()`, measured on a copy of the
+  text layout, else `estimateMarkdownLineTop()` by line breaks); `focus()`. Both do nothing while the editor loads.
+- A host drawing markdown with its own renderer reuses the pipeline: `useMarkdownPreviewPipeline(library, resolveUrl,
+  directives)` answers a `MarkdownPreviewPipeline` (`remarkPlugins`, `rehypePlugins`, `components`).
 
 ## List tables
 

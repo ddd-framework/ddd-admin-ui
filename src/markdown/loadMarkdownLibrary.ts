@@ -1,9 +1,10 @@
-// Loads the optional peers of ./markdown (`@uiw/react-md-editor`, `rehype-sanitize`) once per page, only when a
-// markdown block mounts: the dynamic imports keep them out of the module graph of every other entry, out of the
-// server render and out of a host bundle that never renders a markdown block. The editor's own stylesheet comes with
+// Loads the optional peers of ./markdown (`@uiw/react-md-editor`, `rehype-sanitize`, and `remark-directive` when
+// installed) once per page, only when a markdown block mounts: the dynamic imports keep them out of the module graph
+// of every other entry, out of the server render and out of a host bundle that never renders a markdown block. The editor's own stylesheet comes with
 // its module (the library imports it).
 import type { ComponentType } from 'react';
 
+import { extendMarkdownSanitizeSchemaForDirectives } from './markdownExtensions.ts';
 import {
   extendMarkdownSanitizeSchema,
   type MarkdownSanitizeSchema,
@@ -34,6 +35,13 @@ export interface MarkdownLibrary {
   remarkPlugins: readonly unknown[];
   sanitizeSchema: MarkdownSanitizeSchema;
   /**
+   * The directive syntax (`remark-directive`, an optional peer of its own), null when it is not installed: then the
+   * host's directives stay their source text.
+   */
+  remarkDirective: unknown | null;
+  /** `rehypePlugins` with the directive element allowed (used only while the host draws directives). */
+  rehypePluginsWithDirectives: readonly unknown[];
+  /**
    * The pipeline for markdown of unknown origin (`MarkdownPreview untrusted`): raw HTML stays text, pictures become
    * their description, no element that loads a resource survives, links keep `http(s):` / `mailto:` only and open
    * outside.
@@ -53,8 +61,16 @@ let pending: Promise<MarkdownLibrary> | null = null;
  */
 export const loadMarkdownLibrary = (): Promise<MarkdownLibrary> => {
   if (!pending) {
-    pending = Promise.all([import('@uiw/react-md-editor'), import('rehype-sanitize')]).then(
-      ([editorModule, sanitizeModule]) => {
+    pending = Promise.all([
+      import('@uiw/react-md-editor'),
+      import('rehype-sanitize'),
+      // optional: a missing peer only switches the directives off
+      import('remark-directive').then(
+        directiveModule => directiveModule.default as unknown,
+        () => null
+      ),
+    ]).then(
+      ([editorModule, sanitizeModule, remarkDirective]) => {
         const editor = editorModule.default;
         const { commands } = editorModule;
         const sanitizeSchema = extendMarkdownSanitizeSchema(sanitizeModule.defaultSchema as MarkdownSanitizeSchema);
@@ -75,6 +91,8 @@ export const loadMarkdownLibrary = (): Promise<MarkdownLibrary> => {
             minimalExtra: [commands.codeEdit, commands.codePreview],
           },
           rehypePlugins: [[sanitizeModule.default, sanitizeSchema]],
+          rehypePluginsWithDirectives: [[sanitizeModule.default, extendMarkdownSanitizeSchemaForDirectives(sanitizeSchema)]],
+          remarkDirective,
           remarkPlugins: [remarkLineBreaks],
           sanitizeSchema,
           untrusted: {

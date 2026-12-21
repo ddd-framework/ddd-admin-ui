@@ -3,6 +3,8 @@
 import { useRef } from 'react';
 
 import { cn, Skeleton } from '../primitives/index.ts';
+import type { MarkdownDirectiveComponents, MarkdownUrlResolver } from './markdownExtensions.ts';
+import { useMarkdownPreviewPipeline } from './useMarkdownPreviewPipeline.tsx';
 import { type MarkdownColorMode, useMarkdownColorMode, useMarkdownLibrary } from './useMarkdownLibrary.ts';
 
 export interface MarkdownPreviewProps {
@@ -16,6 +18,19 @@ export interface MarkdownPreviewProps {
    * break (the text is a document, not a content field). Drawing it never contacts another host.
    */
   untrusted?: boolean;
+  /**
+   * Resolves addresses of the host's own schemes (`![Logo](asset:logo)`, `[Setup](doc:guides/setup)`) to a web or
+   * relative URL, with an optional title; only addresses with a scheme other than `http(s):` reach it, its answer must
+   * be `http(s):` or relative (anything else, and null, leave the address to the sanitiser, which drops it). Ignored
+   * with `untrusted`.
+   */
+  resolveUrl?: MarkdownUrlResolver;
+  /**
+   * Components of inline directives by name (`:note[content]{level="high"}`; needs the optional peer
+   * `remark-directive`): the content stays markdown, the attributes are strings. Unknown names, block directives and
+   * every directive without the peer stay their source text. Ignored with `untrusted`.
+   */
+  directives?: MarkdownDirectiveComponents;
   className?: string;
 }
 
@@ -25,10 +40,18 @@ export interface MarkdownPreviewProps {
  * when the library cannot be loaded it shows the source as plain text (escaped by React, never as HTML). `untrusted`
  * is the pipeline for a text of unknown origin (see the prop).
  */
-export const MarkdownPreview = ({ source, colorMode = 'auto', untrusted = false, className }: MarkdownPreviewProps) => {
+export const MarkdownPreview = ({
+  source,
+  colorMode = 'auto',
+  untrusted = false,
+  resolveUrl,
+  directives,
+  className,
+}: MarkdownPreviewProps) => {
   const frameRef = useRef<HTMLDivElement>(null);
   const resolvedColorMode = useMarkdownColorMode(frameRef, colorMode);
   const state = useMarkdownLibrary();
+  const pipeline = useMarkdownPreviewPipeline(state.status === 'ready' ? state.library : null, resolveUrl, directives);
   return (
     <div
       ref={frameRef}
@@ -52,11 +75,12 @@ export const MarkdownPreview = ({ source, colorMode = 'auto', untrusted = false,
           style={{ background: 'transparent', color: 'inherit', fontSize: 'inherit' }}
         />
       )}
-      {state.status === 'ready' && !untrusted && (
+      {state.status === 'ready' && !untrusted && pipeline && (
         <state.library.Preview
           source={source}
-          rehypePlugins={state.library.rehypePlugins}
-          remarkPlugins={state.library.remarkPlugins}
+          rehypePlugins={pipeline.rehypePlugins}
+          remarkPlugins={pipeline.remarkPlugins}
+          components={pipeline.components}
           style={{ background: 'transparent', color: 'inherit', fontSize: 'inherit' }}
         />
       )}
