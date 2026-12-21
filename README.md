@@ -307,7 +307,9 @@ editorRef.current?.revealRange(120, 134);                     // "go to the spot
   with its kind, `image` or `link`. A `MarkdownResolvedUrl` answer (`url`, optional `title`, set when the source has
   none) replaces the address only when it is `http(s):` or relative (`isPermittedResolvedMarkdownUrl()`: no other
   scheme, no `//host`); the sanitiser still runs after it. Null, a refused answer or a throwing resolver leave the
-  address to the sanitiser, which drops it as before. The remark plugin is `remarkResolveMarkdownUrls`.
+  address to the sanitiser, which drops it; a picture left without an address shows its description as a muted
+  placeholder (`rehypePicturesWithoutSource`, `MARKDOWN_IMAGE_PLACEHOLDER_CLASS`; nothing without a description), never
+  a broken image, whatever the order of the remark plugins. The remark plugin is `remarkResolveMarkdownUrls`.
 - **`directives`** (`MarkdownDirectiveComponents`: name → component of `MarkdownDirectiveProps` `name`, `attributes`,
   `children`): inline directives `:name[content]{key="value"}`, parsed by the `remark-directive` plugin (`^4`) the host
   imports and passes as `remarkDirective` (no peer of the package: a bundler resolves even a dynamic import at build
@@ -321,6 +323,19 @@ editorRef.current?.revealRange(120, 134);                     // "go to the spot
 - **`ref`** (`MarkdownEditorHandle`): `revealRange(from, to)` selects the range (clamped, `clampMarkdownRange()`),
   focuses the field and scrolls it a third from the top (`computeMarkdownRevealScrollTop()`, measured on a copy of the
   text layout, else `estimateMarkdownLineTop()` by line breaks); `focus()`. Both do nothing while the editor loads.
+- **Links** of the editor's preview and of a trusted `MarkdownPreview` to another origin open in a new tab with
+  `rel="noopener noreferrer"` (`rehypeOtherOriginLinks`, `isOutsideMarkdownLink()`), so a click never leaves an editor
+  with unsaved input; relative links, anchors and links of the page's own origin stay in the tab.
+- **Focus after a command**: after `run()` answered, the text keeps the focus, also when a dialog opened in between. A
+  package dialog (`FormDialog`, `useConfirm`, any `DialogContent`) gives the focus back on close only while nobody else
+  holds it; for a short while (`MARKDOWN_FOCUS_WATCH_MS`) the editor also puts it back into the text, with the
+  selection the answer left, when a dialog of the host returns it to the toolbar or the body
+  (`decideMarkdownFocusAfterCommand()`, `MarkdownFocusWatchState`, `MARKDOWN_FOCUS_WATCH_INTERVAL_MS`). No deferred
+  focus is needed in the host.
+- **`headingLevels`** (`MarkdownHeadingLevel[]`, default `DEFAULT_MARKDOWN_HEADING_LEVELS`, `[1, 2, 3]`): the heading
+  buttons of the `full` toolbar, `H1` … `H6` the size of the other icons, labelled through the package's texts
+  (`Heading %level%`), ⌘ / Ctrl + the level; `[]` offers none (`normalizeMarkdownHeadingLevels()`). The library's heading
+  commands are `MarkdownLibrary.toolbars.headings`; `toolbars.full` holds no heading.
 - A host drawing markdown with its own renderer reuses the pipeline: `useMarkdownPreviewPipeline(library, resolveUrl,
   directives, remarkDirective)` answers a `MarkdownPreviewPipeline` (`remarkPlugins`, `rehypePlugins`, `components`).
 

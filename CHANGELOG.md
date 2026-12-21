@@ -3,6 +3,28 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **Markdown editor and preview fixes from the first host integration** (`./markdown`).
+  - A picture left without an address (the host's `resolveUrl` answered null, the sanitiser dropped the address) is
+    drawn as its description in a muted placeholder (`rehypePicturesWithoutSource`,
+    `MARKDOWN_IMAGE_PLACEHOLDER_CLASS`), or not at all without one; before, a broken `<img>` without `src`. It runs
+    after the sanitiser, independent of the remark plugins: a host plugin that wraps `remark-directive` for this can go.
+  - Links of the editor's preview and of a trusted `MarkdownPreview` to another origin open in a new tab with
+    `rel="noopener noreferrer"` (`rehypeOtherOriginLinks`, `isOutsideMarkdownLink()`); before, a click left the editor
+    and lost unsaved input. Same-origin and relative links stay in the tab.
+  - The focus stays in the text after a host command answered, also when a package dialog was open in between: a
+    package dialog (`DialogContent`, `FormDialog`, `useConfirm`) returns the focus on close only while nobody else holds
+    it, and the editor puts it back for a short while when a dialog returns it to the toolbar or the body
+    (`decideMarkdownFocusAfterCommand()`, `MarkdownFocusWatchState`, `MARKDOWN_FOCUS_WATCH_MS`,
+    `MARKDOWN_FOCUS_WATCH_INTERVAL_MS`). A host's deferred focus is no longer needed.
+  - The heading buttons of the `full` toolbar are `H1`, `H2`, `H3` the size of the other icons, labelled through the
+    package's texts (new key `Heading %level%`, context `markdown-toolbar`); before, large English texts that wrapped the
+    toolbar. New `MarkdownEditor headingLevels` (`MarkdownHeadingLevel[]`, default `DEFAULT_MARKDOWN_HEADING_LEVELS`,
+    `[]` for none; `normalizeMarkdownHeadingLevels()`).
+  - `MarkdownLibrary.toolbars.full` no longer holds the heading commands; they are `MarkdownLibrary.toolbars.headings`
+    (levels 1 to 6). A host that renders `toolbars.full` itself adds the headings it wants from there.
+
 ## 0.27.0 (2026-12-21)
 
 - **The host's own markdown notation in `./markdown`** (additive). Nothing changes for a host that passes none of the
