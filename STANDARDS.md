@@ -800,6 +800,10 @@ focusFirstOverLimitTranslation(formElement);
 - **Markdown fields**: `renderEditor={renderMarkdownEditor({ rows: 12 })}` from `./markdown` (or once as
   `AdminUiProvider.renderMarkdownEditor`); read-only text: `MarkdownPreview`, the same sanitising (raw HTML parsed, then
   GitHub's rules plus images; a single newline is a line break). Never `dangerouslySetInnerHTML` for user markdown.
+  A host notation of its own (toolbar buttons that open its dialogs, addresses like `asset:` resolved in the preview,
+  inline directives drawn by its components, "go to the spot") goes through the props `toolbarCommands`, `resolveUrl`,
+  `directives` + `remarkDirective` and the editor's `ref` (README "Markdown: the host's extensions"), never a
+  second renderer or a wider sanitise schema.
 - **Route states**: Next `error.tsx` renders `<RouteError onRetry={reset} onReport={host report} />` inside the shell;
   `loading.tsx` renders `<RouteLoading variant="list" | "detail" | "form" />`. Layouts above them stay mounted.
 - **Image crop**: a picked image goes through `ImageCropDialog` (aspect options from the host, `allowSkip` for "Use

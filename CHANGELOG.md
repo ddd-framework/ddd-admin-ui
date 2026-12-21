@@ -3,7 +3,7 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
-## Unreleased
+## 0.27.0 (2026-12-21)
 
 - **The host's own markdown notation in `./markdown`** (additive). Nothing changes for a host that passes none of the
   new props; `untrusted` previews ignore all of them.

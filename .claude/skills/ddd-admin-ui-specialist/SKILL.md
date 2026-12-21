@@ -1,9 +1,9 @@
 ---
 name: ddd-admin-ui-specialist
-description: "Build admin screens with @mgamadeus/ddd-admin-ui and extend it: entries, host setup (AdminUiProvider, theme.css), the shell (adaptive desktop/tablet/phone menu, two levels, phone bottom bar and sheet), list pages with URL filters, form drawers, dialogs, useConfirm, write access, locale::style translations, image crop, markdown, design-language roles, screens ./workers, ./translations, ./issues, ./database, ./crons, ./files (file manager: picker, uploads, imports, exports, navigator, file search, tiles, previews), ./search-hit, ./agent-ui, ./design-studio. Use when building a list, form, file manager or admin screen, search hits in a chat, a phone menu button next to the agent input, sidebar collapse or ⌘B, an upload hits a taken name, one trash for all areas, a file picker, import, many areas need a navigator, a FileViewer head in a pane row, HEIC tiles stay blank, a version too large for the scan, wiring agent screen tools, a save drops a background translation, a confirm answers false, lost URL filters."
+description: "Build admin screens with @mgamadeus/ddd-admin-ui and extend it: entries, host setup (AdminUiProvider, theme.css), the shell (adaptive menu, two levels, phone bottom bar, sheet), list pages, form drawers, dialogs, useConfirm, write access, locale::style translations, image crop, design-language roles, markdown (custom toolbar commands, own URL schemes in the preview, inline directives, revealRange), screens ./workers, ./translations, ./issues, ./database, ./crons, ./files (file manager, picker, uploads, imports, exports, navigator, search, tiles, previews), ./search-hit, ./agent-ui, ./design-studio. Use when building a list, form or admin screen, chat search hits, a phone menu button by the agent input, sidebar collapse or ⌘B, an upload hits a taken name, one trash or a navigator for many areas, a FileViewer head in a pane row, HEIC tiles stay blank, a version too large for the scan, agent screen tools, a save drops a background translation, a confirm answers false, lost URL filters, a markdown host dialog."
 metadata:
   author: mgamadeus
-  version: 0.26.1
+  version: 0.27.0
 ---
 
 # ddd-admin-ui specialist

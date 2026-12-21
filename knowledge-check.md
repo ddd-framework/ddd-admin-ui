@@ -1,39 +1,75 @@
-# Knowledge check 0.26.1
+# Knowledge check 0.27.0
 
-Version: 0.26.1
-Since: v0.26.0
+Version: 0.27.0
+Since: v0.26.1
 
 ## Changelog entries
 
-- **Two file tiles fit a narrow file area again** (`./files`): the file grid's narrowest tile is the CSS custom property `--file-tile-min-width`, default 200 px (was a fixed 220 px): `FILE_TILE_GRID_CLASS` is `repeat(auto-fill, minmax(min(100%, var(--file-tile-min-width, 200px)), 1fr))`. With a side menu and a place navigator beside the manager, a laptop window leaves a file area of about 440–455 px; two 220 px tiles and the 12 px gap needed 452 px, so 0.26.0 showed one tile there. Two tiles now fit from 412 px. A host sets the variable on the manager or an ancestor to choose its own minimum (listed in `tokens.json`). `FILE_TILE_MIN_WIDTH_PX` is 200, the variable's fallback; new export `FILE_TILE_MIN_WIDTH_VARIABLE`. **Host action:** a host that copied the grid formula into its own `[data-slot="file-tile-grid"]` rule to change the minimum can drop that rule and set `--file-tile-min-width` instead. Wider managers may show one column more than in 0.26.0. — SKILL.md › task table row "server-made pictures in tiles" (the grid `FILE_TILE_GRID_CLASS`, minimum `--file-tile-min-width`, default `FILE_TILE_MIN_WIDTH_PX` 200, `FILE_TILE_MIN_WIDTH_VARIABLE`); references/files-api.md › "Whole pictures, never cropped" (the formula with the variable, the column rule floor((width + 12) / (min + 12)) with worked counts at 200 px, where a host sets the variable, `fileTileSizesOf` unaffected, the grid's only knob besides host CSS); README › file manager › "Whole tile pictures" (variable, default, a 444 px file area holds two tiles, example `--file-tile-min-width: 180px`); `tokens.json` › `--file-tile-min-width` (optional, not themed); checked against `fileView.ts` (constant, fallback in the class string), `src/files/index.ts` (export), `FileManager.tsx` (doc comment), `fileView.test.ts` and the render fixture `files-render.mjs`
+- **The host's own markdown notation in `./markdown`** (additive). Nothing changes for a host that passes none of the new props; `untrusted` previews ignore all of them. - `MarkdownEditor toolbarCommands` (`MarkdownEditorCommand`: `id`, `icon`, `label`, `run`): host buttons after the editor's own, in both toolbars. `run` gets a `MarkdownEditorSelection` and answers a `MarkdownEditorCommandResult` (or null to cancel), also async, so the host can open a dialog in between; if the text changed meanwhile, the range is re-validated (`resolveMarkdownCommandRange()`, `executeMarkdownEditorCommand()`). - `resolveUrl` (`MarkdownUrlResolver` → `MarkdownResolvedUrl`) on `MarkdownPreview` and the editor's preview: the addresses of pictures, links and definitions with a scheme of their own are resolved to a web or relative URL with an optional title. Any other answer leaves the address to the sanitiser as before (`isPermittedResolvedMarkdownUrl()`, `remarkResolveMarkdownUrls`). - `directives` (`MarkdownDirectiveComponents`, `MarkdownDirectiveProps`): inline directives `:name[content]{…}` drawn by host components. The host imports `remark-directive` (`^4`) itself and passes it as `remarkDirective` (no new peer: a bundler resolves even a dynamic import of an absent package at build time). Their attributes are strings, never HTML. Unknown names, block directives and every directive without `remarkDirective` stay their source text. - `<MarkdownEditor ref>` → `MarkdownEditorHandle` with `revealRange(from, to)` (select, focus, scroll into view) and `focus()`. - `useMarkdownPreviewPipeline()` exposes the combined pipeline. README "Markdown: the host's extensions". — README › "Markdown: the host's extensions" (one example with all four extensions, then one bullet each: `toolbarCommands` with `MarkdownEditorSelection` / `MarkdownEditorCommandResult`, the re-validated range `resolveMarkdownCommandRange()` / `executeMarkdownEditorCommand()` / `MarkdownEditorCurrentState` / `MarkdownEditorCommandEdit`; `resolveUrl` with `hasOwnMarkdownUrlScheme()`, `isPermittedResolvedMarkdownUrl()`, `remarkResolveMarkdownUrls`; `directives` + `remarkDirective` with `MARKDOWN_DIRECTIVE_TAG_NAME`, `MARKDOWN_DIRECTIVE_PROPERTIES`, `remarkMarkdownDirectives`, `extendMarkdownSanitizeSchemaForDirectives()`, `parseMarkdownDirectiveAttributes()`; `ref` → `MarkdownEditorHandle` with `clampMarkdownRange()`, `computeMarkdownRevealScrollTop()`, `estimateMarkdownLineTop()`; `useMarkdownPreviewPipeline()` → `MarkdownPreviewPipeline`); README entry table row `./markdown`; SKILL.md › task table row "the host's own markdown notation" and the description (custom toolbar commands, own URL schemes in the preview, inline directives, revealRange); STANDARDS.md § 19 › Markdown fields (the host notation goes through these props, never a second renderer or a wider sanitise schema; added by this pass); checked against `markdownExtensions.ts`, `MarkdownEditor.tsx`, `MarkdownPreview.tsx`, `useMarkdownPreviewPipeline.tsx`, `loadMarkdownLibrary.ts` and `markdownExtensions.test.ts`
 
 ## New symbols
 
 | Symbol | Declared in | Knowledge |
 |---|---|---|
-| `FILE_TILE_MIN_WIDTH_VARIABLE` | src/files/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `MARKDOWN_DIRECTIVE_PROPERTIES` | src/markdown/index.ts | README.md |
+| `MARKDOWN_DIRECTIVE_TAG_NAME` | src/markdown/index.ts | README.md |
+| `MarkdownDirectiveComponents` | src/markdown/index.ts | README.md |
+| `MarkdownDirectiveProps` | src/markdown/index.ts | README.md |
+| `MarkdownEditorCommand` | src/markdown/index.ts | README.md |
+| `MarkdownEditorCommandEdit` | src/markdown/index.ts | README.md |
+| `MarkdownEditorCommandResult` | src/markdown/index.ts | README.md |
+| `MarkdownEditorCurrentState` | src/markdown/index.ts | README.md |
+| `MarkdownEditorHandle` | src/markdown/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `MarkdownEditorSelection` | src/markdown/index.ts | README.md |
+| `MarkdownPreviewPipeline` | src/markdown/index.ts | README.md |
+| `MarkdownResolvedUrl` | src/markdown/index.ts | README.md |
+| `MarkdownUrlResolver` | src/markdown/index.ts | README.md |
+| `clampMarkdownRange` | src/markdown/index.ts | README.md |
+| `computeMarkdownRevealScrollTop` | src/markdown/index.ts | README.md |
+| `estimateMarkdownLineTop` | src/markdown/index.ts | README.md |
+| `executeMarkdownEditorCommand` | src/markdown/index.ts | README.md |
+| `extendMarkdownSanitizeSchemaForDirectives` | src/markdown/index.ts | README.md |
+| `hasOwnMarkdownUrlScheme` | src/markdown/index.ts | README.md |
+| `isPermittedResolvedMarkdownUrl` | src/markdown/index.ts | README.md |
+| `parseMarkdownDirectiveAttributes` | src/markdown/index.ts | README.md |
+| `remarkMarkdownDirectives` | src/markdown/index.ts | README.md |
+| `remarkResolveMarkdownUrls` | src/markdown/index.ts | README.md |
+| `resolveMarkdownCommandRange` | src/markdown/index.ts | README.md |
+| `useMarkdownPreviewPipeline` | src/markdown/index.ts | README.md |
 
 ## Knowledge pass (a fresh session, not the one that built the change)
 
-- Checked by: a fresh session that did not build the change. `git log v0.26.0..HEAD`: `734f291` fix(files) tile
-  minimum from --file-tile-min-width, default 200 px. Read the `## Unreleased` entry and the net diff (fileView and its
-  test, the files index, FileManager, tokens.json, the render fixture, README, SKILL.md, references/files-api.md).
+- Checked by: a fresh session that did not build the change. `git log v0.26.1..HEAD`: `d70aad1` feat(markdown) host
+  toolbar commands, address resolver, inline directives and revealRange; `f9242c5` fix(markdown) the host passes
+  `remark-directive` instead of a new optional peer. Read the `## Unreleased` entry and the net diff (the markdown
+  entry's index, editor, preview, pipeline hook, library loader, the pure extensions and their test, README, SKILL.md).
 - Skills new or updated, their `description` triggers: `ddd-admin-ui-specialist` updated by the change (task table
-  row, files-api reference). No new skill. The description already names `./files` with "tiles, previews" and routes
-  both questions below; it is at its length limit, so the variable lives in the task table row, not the description.
-- References and READMEs updated: README › file manager, references/files-api.md, `tokens.json` (all by the change).
-  Worked column counts in files-api.md recomputed at 200 px with the 12 px gap: 390 px 1, 444 px 2, 1080 px 5,
-  1440 px 6 (correct); "two tiles from 412 px" (2 × 200 + 12) correct. No gap left for this pass to fix.
-- Stale knowledge removed (renamed or removed symbols, contradictions, packages that link here): searched README,
-  STANDARDS.md, SKILL.md, references, tokens and `src/` for 220 px, `220px`, "4 columns" and the 0.26.0 counts at
-  220 px (1080 px manager 4): none left outside earlier changelog entries and the 0.26.0 knowledge history (kept);
-  `minmax(220px, 1fr)` in `FileCompactList.tsx` is the compact list's name column, not the tile grid (unrelated).
-  No other package's docs name the tile grid or its minimum. No removed or renamed public symbol;
-  `FILE_TILE_MIN_WIDTH_PX` keeps its name, value now 200.
-- Standards (`ddd-standards`): no token, signed link, secret, setting or env variable added; the minimum is a CSS
-  custom property of the host contract (`tokens.json`), not a setting.
-- Checked: `pnpm typecheck` clean; `pnpm test` all pass; `ddd-knowledge-check release` on a temporary 0.26.1 bump
-  (package.json, i18n-keys.json, skill `metadata.version`) green (bump reverted).
+  row); no new skill. Its description did not name the extensions (only "markdown") and sat at 1,020 characters, so
+  this pass rewrote it to 1,021 characters (limit 1,024; double-quoted, it holds colon-space; no hash character)
+  naming "markdown (custom toolbar commands, own URL schemes in the preview, inline directives, revealRange)". To make
+  room, wording that repeated a capability already named was folded (the shell's "desktop/tablet/phone", "list pages
+  with URL filters" stays as the trigger "lost URL filters", "file manager" stays in `./files (file manager, …)`, "one
+  trash for all areas" and "many areas need a navigator" became "one trash or a navigator for many areas", "a file
+  picker, import" are in the `./files` list); no capability left the description.
+- References and READMEs updated: README › "Markdown: the host's extensions" and the `./markdown` row of the entry
+  table (by the change); STANDARDS.md § 19 one paragraph (by this pass). README claims checked against the code: the
+  resolver sees only non-`http(s):` addresses and a definition counts as a picture when a picture reference uses it;
+  an answer stands only if `http(s):` or relative and the sanitiser still runs; a throwing resolver or command edits
+  nothing; unknown names, leaf and container directives stay their source text; directive attributes are strings;
+  `revealRange` does nothing before the textarea exists; `untrusted` previews take none of it (the untrusted branch
+  does not use the pipeline). `remark-directive` is in no `package.json` field (not a peer, as the fix commit says).
+- Stale knowledge removed (renamed or removed symbols, contradictions, packages that link here): no public symbol
+  removed or renamed (`MarkdownLibrary` gains `rehypePluginsWithDirectives`, a field of the loader's result; the
+  existing exports keep their shapes). README setup step 5 ("Markdown (optional)") and STANDARDS § 19 still hold (the
+  optional peers are still the two named; the default sanitising is unchanged). No other package's docs describe the
+  editor's props.
+- Standards (`ddd-standards`): no token, signed link, secret, setting or env variable added. Untrusted input: foreign
+  markdown keeps the `untrusted` pipeline, which ignores every new prop; on the trusted path the resolver's answer is
+  filtered (`isPermittedResolvedMarkdownUrl()`: no other scheme, no `//host`, no control characters or backslash)
+  before the sanitiser, and the sanitise schema is widened only by the one directive element with its two data
+  attributes, and only when the host passes `directives` with `remarkDirective`. No own variant of a standard concern.
+- Checked: `pnpm typecheck` clean; the markdown tests (`src/markdown/*.test.ts`) all pass; `ddd-knowledge-check
+  release` on a scratch copy with the version 0.27.0 green.
 
 ## Trigger questions
 
@@ -41,5 +77,7 @@ A session given only the skill descriptions; the skill it picked:
 
 | Question | Picked | Expected |
 |---|---|---|
-| Our file manager sits beside a side menu and a folder navigator, and on a laptop it shows only one file tile per row; how do we get two tiles or set a smaller tile width? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
-| We overrode the `[data-slot="file-tile-grid"]` columns in our own CSS to make the admin file tiles narrower; is there a supported way to set the tile minimum instead? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
+| Our admin markdown editor needs a toolbar button that opens our own file picker dialog and inserts a picture reference; how do we add it? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
+| We write pictures as `asset:logo` in markdown; how do we make the admin markdown preview show them from our file store? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
+| Can our markdown fields draw inline blocks like `:note[text]{level="high"}` with our own React component? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
+| A findings list beside the markdown editor should jump to and select the text a finding is about; is there an API? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
