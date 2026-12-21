@@ -26,11 +26,16 @@ export interface MarkdownPreviewProps {
    */
   resolveUrl?: MarkdownUrlResolver;
   /**
-   * Components of inline directives by name (`:note[content]{level="high"}`; needs the optional peer
-   * `remark-directive`): the content stays markdown, the attributes are strings. Unknown names, block directives and
-   * every directive without the peer stay their source text. Ignored with `untrusted`.
+   * Components of inline directives by name (`:note[content]{level="high"}`, parsed by `remarkDirective`): the
+   * content stays markdown, the attributes are strings. Unknown names, block directives and every directive without
+   * `remarkDirective` stay their source text. Ignored with `untrusted`.
    */
   directives?: MarkdownDirectiveComponents;
+  /**
+   * The directive syntax: the default export of `remark-directive` (`^4`), imported by the host (`import remarkDirective
+   * from 'remark-directive'`), so a host without directives never bundles it. Used only with `directives`.
+   */
+  remarkDirective?: unknown;
   className?: string;
 }
 
@@ -46,12 +51,18 @@ export const MarkdownPreview = ({
   untrusted = false,
   resolveUrl,
   directives,
+  remarkDirective,
   className,
 }: MarkdownPreviewProps) => {
   const frameRef = useRef<HTMLDivElement>(null);
   const resolvedColorMode = useMarkdownColorMode(frameRef, colorMode);
   const state = useMarkdownLibrary();
-  const pipeline = useMarkdownPreviewPipeline(state.status === 'ready' ? state.library : null, resolveUrl, directives);
+  const pipeline = useMarkdownPreviewPipeline(
+    state.status === 'ready' ? state.library : null,
+    resolveUrl,
+    directives,
+    remarkDirective
+  );
   return (
     <div
       ref={frameRef}

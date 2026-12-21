@@ -16,9 +16,10 @@ is in 0.x.
     with an optional title. Any other answer leaves the address to the sanitiser as before
     (`isPermittedResolvedMarkdownUrl()`, `remarkResolveMarkdownUrls`).
   - `directives` (`MarkdownDirectiveComponents`, `MarkdownDirectiveProps`): inline directives `:name[content]{…}`
-    drawn by host components through the new **optional peer `remark-directive` (`^4.0.0`)**. Their attributes are
-    strings, never HTML. Unknown names, block directives and every directive without the peer stay their source
-    text.
+    drawn by host components. The host imports `remark-directive` (`^4`) itself and passes it as `remarkDirective`
+    (no new peer: a bundler resolves even a dynamic import of an absent package at build time). Their attributes are
+    strings, never HTML. Unknown names, block directives and every directive without `remarkDirective` stay their
+    source text.
   - `<MarkdownEditor ref>` → `MarkdownEditorHandle` with `revealRange(from, to)` (select, focus, scroll into view) and
     `focus()`.
   - `useMarkdownPreviewPipeline()` exposes the combined pipeline. README "Markdown: the host's extensions".

@@ -354,7 +354,7 @@ export function checkPackage(packageDirectory, options = {}) {
       { test: name => name === 'next' || name.startsWith('next/'), only: ['next'], label: 'next/*' },
       { test: name => name === 'sonner', only: ['notify-sonner'], label: 'sonner' },
       { test: name => name === 'recharts', only: [], label: 'recharts' },
-      { test: name => name.startsWith('@uiw/') || name === 'rehype-sanitize' || name === 'remark-directive', only: ['markdown'], label: 'markdown editor peers' },
+      { test: name => name.startsWith('@uiw/') || name === 'rehype-sanitize', only: ['markdown'], label: 'markdown editor peers' },
       { test: name => name.startsWith('@reduxjs/') || name.startsWith('@mgamadeus/ddd-web/api'), only: [], label: 'Redux / ddd-web/api' },
     ];
     const UI_ONLY = name => /^(radix-ui|@radix-ui\/|class-variance-authority$|cmdk$|clsx$|tailwind-merge$|lucide-react$)/.test(name);

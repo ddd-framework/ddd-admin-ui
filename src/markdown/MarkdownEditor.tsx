@@ -61,6 +61,8 @@ export interface MarkdownEditorProps {
   resolveUrl?: MarkdownUrlResolver;
   /** The preview's components of inline directives (`MarkdownPreview directives`). */
   directives?: MarkdownDirectiveComponents;
+  /** The directive syntax for them (`MarkdownPreview remarkDirective`: the host's import of `remark-directive`). */
+  remarkDirective?: unknown;
   /** `revealRange(from, to)` and `focus()`. */
   ref?: Ref<MarkdownEditorHandle>;
   className?: string;
@@ -205,6 +207,7 @@ export const MarkdownEditor = ({
   toolbarCommands,
   resolveUrl,
   directives,
+  remarkDirective,
   ref,
   className,
 }: MarkdownEditorProps) => {
@@ -213,7 +216,7 @@ export const MarkdownEditor = ({
   const resolvedColorMode = useMarkdownColorMode(frameRef, colorMode);
   const state = useMarkdownLibrary();
   const library = state.status === 'ready' ? state.library : null;
-  const pipeline = useMarkdownPreviewPipeline(library, resolveUrl, directives);
+  const pipeline = useMarkdownPreviewPipeline(library, resolveUrl, directives, remarkDirective);
   useImperativeHandle(
     ref,
     () => ({

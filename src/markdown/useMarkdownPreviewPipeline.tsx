@@ -25,22 +25,24 @@ interface DirectiveElementProps {
 }
 
 /**
- * The trusted preview's pipeline: the library's own plugins, then the host's URL resolver and its directives. Without
- * either it is the library's pipeline unchanged. A text of unknown origin never uses this (see `MarkdownPreview`).
+ * The trusted preview's pipeline: the library's own plugins, then the host's URL resolver and its directives (parsed by
+ * the `remark-directive` plugin the host passes; without it the directives stay text). Without either it is the
+ * library's pipeline unchanged. A text of unknown origin never uses this (see `MarkdownPreview`).
  */
 export const useMarkdownPreviewPipeline = (
   library: MarkdownLibrary | null,
   resolveUrl: MarkdownUrlResolver | undefined,
-  directives: MarkdownDirectiveComponents | undefined
+  directives: MarkdownDirectiveComponents | undefined,
+  remarkDirective?: unknown
 ): MarkdownPreviewPipeline | null => {
   const directiveNames = useMemo(() => Object.keys(directives ?? {}).sort(), [directives]);
   const directiveKey = directiveNames.join('\u0000');
   // biome-ignore lint/correctness/useExhaustiveDependencies: the names, not the object identity, change the plugins
   return useMemo(() => {
     if (!library) return null;
-    const withDirectives = directiveNames.length > 0 && library.remarkDirective !== null;
+    const withDirectives = directiveNames.length > 0 && typeof remarkDirective === 'function';
     const remarkPlugins: unknown[] = [...library.remarkPlugins];
-    if (withDirectives) remarkPlugins.push(library.remarkDirective, [remarkMarkdownDirectives, directiveNames]);
+    if (withDirectives) remarkPlugins.push(remarkDirective, [remarkMarkdownDirectives, directiveNames]);
     if (resolveUrl) remarkPlugins.push([remarkResolveMarkdownUrls, resolveUrl]);
     const components = withDirectives
       ? {
@@ -61,5 +63,5 @@ export const useMarkdownPreviewPipeline = (
       rehypePlugins: withDirectives ? library.rehypePluginsWithDirectives : library.rehypePlugins,
       components,
     };
-  }, [library, resolveUrl, directiveKey, directives]);
+  }, [library, resolveUrl, directiveKey, directives, remarkDirective]);
 };

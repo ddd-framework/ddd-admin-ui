@@ -1,6 +1,5 @@
-// The markdown entry: a default editor and preview on the optional peers `@uiw/react-md-editor` and `rehype-sanitize`
-// (`remark-directive` for the host's directives), loaded after hydration through a dynamic import (no `next/*`); the
-// `renderEditor` slot of ./translations stays.
+// The markdown entry: a default editor and preview on the optional peers `@uiw/react-md-editor` and `rehype-sanitize`,
+// loaded after hydration through a dynamic import (no `next/*`); the `renderEditor` slot of ./translations stays.
 export { MARKDOWN_ROW_HEIGHT, MarkdownEditor, type MarkdownEditorHandle, type MarkdownEditorProps } from './MarkdownEditor.tsx';
 export {
   clampMarkdownRange,
