@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
+
 import {
   extendMarkdownSanitizeSchema,
+  isOutsideMarkdownLink,
+  MARKDOWN_IMAGE_PLACEHOLDER_CLASS,
   type MarkdownSanitizeSchema,
+  rehypeOtherOriginLinks,
   rehypeOutsideLinks,
+  rehypePicturesWithoutSource,
   remarkLineBreaks,
   remarkUntrustedContent,
   restrictMarkdownSanitizeSchema,
@@ -123,5 +129,76 @@ describe('markdown of unknown origin', () => {
     assert.deepEqual(tree.children[2].properties, {});
     assert.deepEqual(tree.children[0].properties, { href: 'https://example.org', target: '_blank', rel: ['noopener', 'noreferrer', 'nofollow'] });
     assert.deepEqual(tree.children[1].children?.[0]?.properties, { href: '#top' });
+  });
+});
+
+const element = (tagName: string, properties: Record<string, unknown>, children: unknown[] = []) => ({
+  type: 'element',
+  tagName,
+  properties,
+  children,
+});
+
+describe('rehypePicturesWithoutSource', () => {
+  it('turns a picture whose address the sanitiser dropped into its description, never a broken image', () => {
+    const schema = extendMarkdownSanitizeSchema(defaultSchema as MarkdownSanitizeSchema);
+    const tree = {
+      type: 'root',
+      children: [element('p', {}, [element('img', { src: 'intern:posts/X', alt: 'Picture without source' })])],
+    };
+    // biome-ignore lint/suspicious/noExplicitAny: the sanitiser's own tree type
+    const sanitized = (rehypeSanitize(schema as any) as unknown as (tree: unknown) => any)(tree);
+    rehypePicturesWithoutSource()(sanitized);
+    const paragraph = sanitized.children[0];
+    assert.equal(paragraph.children.length, 1);
+    assert.equal(paragraph.children[0].tagName, 'span');
+    assert.deepEqual(paragraph.children[0].properties.className, MARKDOWN_IMAGE_PLACEHOLDER_CLASS.split(' '));
+    assert.deepEqual(paragraph.children[0].children, [{ type: 'text', value: 'Picture without source' }]);
+  });
+
+  it('keeps pictures with an address, drops one without address and description, works at any depth', () => {
+    const tree = {
+      type: 'root',
+      children: [
+        element('img', { src: 'https://example.com/a.png', alt: 'kept' }),
+        element('blockquote', {}, [element('p', {}, [element('img', { alt: '  ' }), element('img', { src: ' ', alt: 'deep' })])]),
+      ],
+    };
+    rehypePicturesWithoutSource()(tree);
+    assert.equal(tree.children[0]?.tagName, 'img');
+    const paragraph = (tree.children[1] as { children: { children: { tagName: string }[] }[] }).children[0];
+    assert.deepEqual(
+      paragraph?.children.map(child => child.tagName),
+      ['span']
+    );
+  });
+});
+
+describe('rehypeOtherOriginLinks', () => {
+  it('tells links to another origin from the page own ones', () => {
+    assert.equal(isOutsideMarkdownLink('https://www.example.org/x', 'https://admin.example.com'), true);
+    assert.equal(isOutsideMarkdownLink('https://admin.example.com/posts/1', 'https://admin.example.com'), false);
+    assert.equal(isOutsideMarkdownLink('/posts/1', 'https://admin.example.com'), false);
+    assert.equal(isOutsideMarkdownLink('#section', 'https://admin.example.com'), false);
+    assert.equal(isOutsideMarkdownLink('mailto:team@example.com', 'https://admin.example.com'), false);
+    assert.equal(isOutsideMarkdownLink('HTTP://www.example.org', null), true);
+  });
+
+  it('opens a link to another origin in a new tab without opener and referrer, leaves the others', () => {
+    const tree = {
+      type: 'root',
+      children: [
+        element('p', {}, [
+          element('a', { href: 'https://www.example.org' }),
+          element('a', { href: 'https://admin.example.com/a' }),
+          element('a', { href: '/relative' }),
+        ]),
+      ],
+    };
+    rehypeOtherOriginLinks('https://admin.example.com')(tree);
+    const links = (tree.children[0] as { children: { properties: Record<string, unknown> }[] }).children;
+    assert.deepEqual(links[0]?.properties, { href: 'https://www.example.org', target: '_blank', rel: ['noopener', 'noreferrer'] });
+    assert.deepEqual(links[1]?.properties, { href: 'https://admin.example.com/a' });
+    assert.deepEqual(links[2]?.properties, { href: '/relative' });
   });
 });

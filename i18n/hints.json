@@ -148,6 +148,7 @@
   "None__color-value": "Colour field without a colour: shown on the swatch and as the choice that removes the colour.",
   "Opacity": "Slider label in a colour picker: how opaque the colour is (0 to 100 %).",
   "Presets": "Accessible name of a row of preset colours in a colour picker.",
+  "Heading %level%__markdown-toolbar": "Markdown editor toolbar: tooltip and screen-reader label of the button that turns the current line into a heading; %level% is its level (1 = largest, then 2, 3 …). German: „Überschrift %level%“.",
   "The editor could not be loaded; edit the Markdown text directly.": "Small note under a plain text box that replaces the Markdown editor when the editor could not be loaded. The user can still type Markdown (formatting syntax) directly.",
   "Increase": "Screen-reader word before a signed change under a key figure (e.g. \"Increase +12 %\"): the value went up.",
   "Decrease": "Screen-reader word before a signed change under a key figure: the value went down.",

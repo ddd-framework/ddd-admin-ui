@@ -7,6 +7,7 @@ import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "./button.tsx"
+import { isFocusFreeAfterDialogClose } from "./dialogFocus.ts"
 import { OverlayPresenceMarker, type OverlayPresenceKind } from "./overlayPresence.ts"
 import { usePortalContainer } from "./portal.tsx"
 
@@ -57,6 +58,7 @@ function DialogContent({
   showCloseButton = true,
   overlayProps,
   overlayKind = "dialog",
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
@@ -79,6 +81,13 @@ function DialogContent({
           className
         )}
         {...props}
+        onCloseAutoFocus={event => {
+          onCloseAutoFocus?.(event)
+          // focus another element took while the dialog closed (an editor inserting the dialog's answer) stays there
+          if (!event.defaultPrevented && !isFocusFreeAfterDialogClose(typeof document === "undefined" ? null : document)) {
+            event.preventDefault()
+          }
+        }}
       >
         <OverlayPresenceMarker kind={props.forceMount ? null : overlayKind} />
         {children}

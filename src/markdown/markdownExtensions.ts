@@ -123,7 +123,8 @@ export interface MarkdownResolvedUrl {
 
 /**
  * Resolves an address of the host's own scheme (`asset:logo`, `doc:guides/setup`) in the preview, for a picture
- * (`image`) or a link (`link`); null leaves it to the sanitiser, which drops it as before.
+ * (`image`) or a link (`link`); null leaves it to the sanitiser, which drops it (a picture then shows its
+ * description, `rehypePicturesWithoutSource`).
  */
 export type MarkdownUrlResolver = (url: string, kind: 'image' | 'link') => MarkdownResolvedUrl | null;
 
@@ -299,4 +300,46 @@ export const extendMarkdownSanitizeSchemaForDirectives = <TSchema extends Direct
     tagNames: tagNames.includes(MARKDOWN_DIRECTIVE_TAG_NAME) ? [...tagNames] : [...tagNames, MARKDOWN_DIRECTIVE_TAG_NAME],
     attributes: { ...attributes, [MARKDOWN_DIRECTIVE_TAG_NAME]: [...MARKDOWN_DIRECTIVE_PROPERTIES] },
   };
+};
+
+/** Where the focus stands while the editor watches it after a host command inserted its answer. */
+export interface MarkdownFocusWatchState {
+  /** The editor's text field holds the focus. */
+  inTextArea: boolean;
+  /** Nobody holds it: the body, or an element no longer in the page. */
+  isFree: boolean;
+  /** An element of the editor other than its text field holds it (the toolbar button that started the command). */
+  inEditor: boolean;
+  /** A dialog is still on the page (it may return the focus when it unmounts). */
+  dialogOpen: boolean;
+}
+
+/**
+ * What the editor does on one look at the focus after a host command inserted its answer: `restore` (the focus fell
+ * back to the body or the editor's toolbar, typically a dialog returning it after its close animation: put it back into
+ * the text), `wait` (a dialog is still closing, or the text holds the focus for now) or `stop` (the user moved the focus
+ * elsewhere on purpose).
+ */
+export const decideMarkdownFocusAfterCommand = (state: MarkdownFocusWatchState): 'restore' | 'wait' | 'stop' => {
+  if (state.inTextArea) return 'wait';
+  if (state.isFree || state.inEditor) return 'restore';
+  return state.dialogOpen ? 'wait' : 'stop';
+};
+
+/** How long the editor watches the focus after a host command (ms) and how often it looks. */
+export const MARKDOWN_FOCUS_WATCH_MS = 1500;
+export const MARKDOWN_FOCUS_WATCH_INTERVAL_MS = 50;
+
+/** A heading level the editor's toolbar can offer (`MarkdownEditor headingLevels`). */
+export type MarkdownHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+
+/** The heading levels of the `full` toolbar when the host names none. */
+export const DEFAULT_MARKDOWN_HEADING_LEVELS: readonly MarkdownHeadingLevel[] = [1, 2, 3];
+
+/** The levels a host asked for, each once, in ascending order; anything that is no level 1–6 is left out. */
+export const normalizeMarkdownHeadingLevels = (levels: readonly number[] | undefined): MarkdownHeadingLevel[] => {
+  const source = levels ?? DEFAULT_MARKDOWN_HEADING_LEVELS;
+  const valid = new Set<MarkdownHeadingLevel>();
+  for (const level of source) if (Number.isInteger(level) && level >= 1 && level <= 6) valid.add(level as MarkdownHeadingLevel);
+  return [...valid].sort((left, right) => left - right);
 };

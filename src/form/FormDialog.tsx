@@ -30,6 +30,7 @@ import {
   DialogTitle,
 } from '../primitives/index.ts';
 import { isInlineDescription } from '../primitives/descriptionContent.ts';
+import { isFocusFreeAfterDialogClose } from '../primitives/dialogFocus.ts';
 import { cn } from '../primitives/cn.ts';
 import { DrawerFooterSlotContext, DrawerSurfaceContext } from './drawerSlots.ts';
 import { type FormFieldLabels, FormFieldLabelsContext } from './fieldLabels.ts';
@@ -287,7 +288,8 @@ export const FormDialog = <TFieldValues extends FieldValues = FieldValues, TTran
           onInteractOutside={event => busy && event.preventDefault()}
           onCloseAutoFocus={event => {
             event.preventDefault();
-            if (focusTarget?.isConnected) focusTarget.focus();
+            // focus another element took while the dialog closed (an editor inserting the answer) is not taken back
+            if (focusTarget?.isConnected && isFocusFreeAfterDialogClose(document)) focusTarget.focus();
           }}
           {...(description ? {} : { 'aria-describedby': undefined })}
         >

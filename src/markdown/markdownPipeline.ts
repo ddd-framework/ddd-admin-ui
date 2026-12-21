@@ -115,6 +115,7 @@ interface HastNode {
   type: string;
   tagName?: string;
   properties?: Record<string, unknown>;
+  value?: string;
   children?: HastNode[];
 }
 
@@ -129,4 +130,80 @@ const openLinksOutside = (node: HastNode): void => {
 /** A rehype plugin: every link that leaves the text opens in a new tab without an opener and without a referrer. */
 export const rehypeOutsideLinks = () => (tree: unknown) => {
   openLinksOutside(tree as HastNode);
+};
+
+/** The origin of an absolute `http(s):` address, null for any other (a relative one, an anchor, another scheme). */
+const httpOriginOf = (href: string): string | null => {
+  if (!/^https?:\/\/[^/]/i.test(href)) return null;
+  try {
+    return new URL(href).origin;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Whether a link of the trusted preview leaves the page: an absolute `http(s):` address of another origin than
+ * `currentOrigin` (every absolute one when the origin is unknown). Relative addresses, anchors and `mailto:` stay.
+ */
+export const isOutsideMarkdownLink = (href: string, currentOrigin?: string | null): boolean => {
+  const origin = httpOriginOf(href.trim());
+  if (origin === null) return false;
+  return !currentOrigin || origin !== currentOrigin;
+};
+
+const openOtherOriginLinksOutside = (node: HastNode, currentOrigin: string | null | undefined): void => {
+  if (node.type === 'element' && node.tagName === 'a') {
+    const href = typeof node.properties?.href === 'string' ? node.properties.href : '';
+    if (isOutsideMarkdownLink(href, currentOrigin)) node.properties = { ...node.properties, target: '_blank', rel: ['noopener', 'noreferrer'] };
+  }
+  for (const child of node.children ?? []) openOtherOriginLinksOutside(child, currentOrigin);
+};
+
+/**
+ * A rehype plugin of the trusted preview (`[rehypeOtherOriginLinks, origin]`, after the sanitiser): a link to another
+ * origin opens in a new tab without an opener and a referrer, so a click never leaves an editor with unsaved input.
+ * Without an origin it reads the page's (`window.location.origin`).
+ */
+export const rehypeOtherOriginLinks = (currentOrigin?: string | null) => (tree: unknown) => {
+  const origin =
+    currentOrigin ?? (typeof window !== 'undefined' && typeof window.location?.origin === 'string' ? window.location.origin : null);
+  openOtherOriginLinksOutside(tree as HastNode, origin);
+};
+
+/** The class of the placeholder that stands for a picture without an address (muted, like a caption). */
+export const MARKDOWN_IMAGE_PLACEHOLDER_CLASS = 'text-muted-foreground italic';
+
+const isPictureWithoutSource = (node: HastNode): boolean => {
+  if (node.type !== 'element' || node.tagName !== 'img') return false;
+  const source = node.properties?.src;
+  return typeof source !== 'string' || source.trim() === '';
+};
+
+const replacePicturesWithoutSource = (node: HastNode): void => {
+  if (!node.children) return;
+  node.children = node.children.flatMap(child => {
+    if (!isPictureWithoutSource(child)) {
+      replacePicturesWithoutSource(child);
+      return [child];
+    }
+    const alt = typeof child.properties?.alt === 'string' ? child.properties.alt.trim() : '';
+    if (alt === '') return [];
+    const placeholder: HastNode = {
+      type: 'element',
+      tagName: 'span',
+      properties: { className: MARKDOWN_IMAGE_PLACEHOLDER_CLASS.split(' '), dataMarkdownImagePlaceholder: '' },
+      children: [{ type: 'text', value: alt }],
+    };
+    return [placeholder];
+  });
+};
+
+/**
+ * A rehype plugin of the trusted preview (after the sanitiser): a picture left without an address — one the host's
+ * resolver did not resolve, an address the sanitiser dropped — becomes its description as a muted placeholder, or
+ * nothing without one; never a broken image. Independent of the remark plugins and their order.
+ */
+export const rehypePicturesWithoutSource = () => (tree: unknown) => {
+  replacePicturesWithoutSource(tree as HastNode);
 };

@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   clampMarkdownRange,
   computeMarkdownRevealScrollTop,
+  decideMarkdownFocusAfterCommand,
   estimateMarkdownLineTop,
   executeMarkdownEditorCommand,
   extendMarkdownSanitizeSchemaForDirectives,
@@ -11,6 +12,7 @@ import {
   MARKDOWN_DIRECTIVE_TAG_NAME,
   type MarkdownEditorCommand,
   type MarkdownEditorSelection,
+  normalizeMarkdownHeadingLevels,
   parseMarkdownDirectiveAttributes,
   remarkMarkdownDirectives,
   remarkResolveMarkdownUrls,
@@ -240,5 +242,31 @@ describe('directives of the host', () => {
     assert.deepEqual(schema.attributes?.[MARKDOWN_DIRECTIVE_TAG_NAME], ['dataDirectiveName', 'dataDirectiveAttributes']);
     assert.deepEqual(base.tagNames, ['p']);
     assert.deepEqual(extendMarkdownSanitizeSchemaForDirectives(schema).tagNames, ['p', MARKDOWN_DIRECTIVE_TAG_NAME]);
+  });
+});
+
+describe('focus after a host command', () => {
+  const state = { inTextArea: false, isFree: false, inEditor: false, dialogOpen: false };
+
+  it('puts the focus back into the text when a closing dialog returned it to the toolbar or the body', () => {
+    assert.equal(decideMarkdownFocusAfterCommand({ ...state, inEditor: true }), 'restore');
+    assert.equal(decideMarkdownFocusAfterCommand({ ...state, isFree: true }), 'restore');
+    assert.equal(decideMarkdownFocusAfterCommand({ ...state, inEditor: true, dialogOpen: true }), 'restore');
+  });
+
+  it('waits while the text holds the focus or a dialog still holds it, stops when the user moved elsewhere', () => {
+    assert.equal(decideMarkdownFocusAfterCommand({ ...state, inTextArea: true, dialogOpen: true }), 'wait');
+    assert.equal(decideMarkdownFocusAfterCommand({ ...state, inTextArea: true }), 'wait');
+    assert.equal(decideMarkdownFocusAfterCommand({ ...state, dialogOpen: true }), 'wait');
+    assert.equal(decideMarkdownFocusAfterCommand(state), 'stop');
+  });
+});
+
+describe('heading levels of the toolbar', () => {
+  it('defaults to 1–3, keeps each valid level once in ascending order', () => {
+    assert.deepEqual(normalizeMarkdownHeadingLevels(undefined), [1, 2, 3]);
+    assert.deepEqual(normalizeMarkdownHeadingLevels([3, 2, 2]), [2, 3]);
+    assert.deepEqual(normalizeMarkdownHeadingLevels([0, 7, 2.5, 6]), [6]);
+    assert.deepEqual(normalizeMarkdownHeadingLevels([]), []);
   });
 });

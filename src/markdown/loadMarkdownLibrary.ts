@@ -8,7 +8,9 @@ import { extendMarkdownSanitizeSchemaForDirectives } from './markdownExtensions.
 import {
   extendMarkdownSanitizeSchema,
   type MarkdownSanitizeSchema,
+  rehypeOtherOriginLinks,
   rehypeOutsideLinks,
+  rehypePicturesWithoutSource,
   remarkLineBreaks,
   remarkUntrustedContent,
   restrictMarkdownSanitizeSchema,
@@ -29,8 +31,14 @@ export interface MarkdownLibrary {
     minimal: readonly MarkdownToolbarCommand[];
     fullExtra: readonly MarkdownToolbarCommand[];
     minimalExtra: readonly MarkdownToolbarCommand[];
+    /** The heading commands of levels 1 to 6 (index 0 = level 1); the editor adds the levels it offers to `full`. */
+    headings: readonly MarkdownToolbarCommand[];
   };
-  /** Sanitising after the raw HTML is parsed (the preview parses raw HTML first). */
+  /**
+   * Sanitising after the raw HTML is parsed (the preview parses raw HTML first), then a picture without an address
+   * becomes its description (`rehypePicturesWithoutSource`) and a link to another origin opens in a new tab
+   * (`rehypeOtherOriginLinks`).
+   */
   rehypePlugins: readonly unknown[];
   remarkPlugins: readonly unknown[];
   sanitizeSchema: MarkdownSanitizeSchema;
@@ -68,8 +76,9 @@ export const loadMarkdownLibrary = (): Promise<MarkdownLibrary> => {
             full: [
               commands.bold, commands.italic, commands.strikethrough, commands.link, commands.image,
               commands.unorderedListCommand, commands.orderedListCommand, commands.checkedListCommand, commands.code,
-              commands.codeBlock, commands.quote, commands.hr, commands.title1, commands.title2, commands.title3,
+              commands.codeBlock, commands.quote, commands.hr,
             ],
+            headings: [commands.heading1, commands.heading2, commands.heading3, commands.heading4, commands.heading5, commands.heading6],
             minimal: [
               commands.bold, commands.italic, commands.strikethrough, commands.link, commands.unorderedListCommand,
               commands.orderedListCommand, commands.code,
@@ -77,8 +86,12 @@ export const loadMarkdownLibrary = (): Promise<MarkdownLibrary> => {
             fullExtra: [commands.codeEdit, commands.codeLive, commands.codePreview],
             minimalExtra: [commands.codeEdit, commands.codePreview],
           },
-          rehypePlugins: [[sanitizeModule.default, sanitizeSchema]],
-          rehypePluginsWithDirectives: [[sanitizeModule.default, extendMarkdownSanitizeSchemaForDirectives(sanitizeSchema)]],
+          rehypePlugins: [[sanitizeModule.default, sanitizeSchema], rehypePicturesWithoutSource, rehypeOtherOriginLinks],
+          rehypePluginsWithDirectives: [
+            [sanitizeModule.default, extendMarkdownSanitizeSchemaForDirectives(sanitizeSchema)],
+            rehypePicturesWithoutSource,
+            rehypeOtherOriginLinks,
+          ],
           remarkPlugins: [remarkLineBreaks],
           sanitizeSchema,
           untrusted: {

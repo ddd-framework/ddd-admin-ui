@@ -5395,6 +5395,15 @@
       "hint": "Label of a multi-select filter of the translation keys list: show only keys that have a translation in at least one of the chosen languages."
     },
     {
+      "key": "Heading %level%__markdown-toolbar",
+      "text": "Heading %level%",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that turns the current line into a heading; %level% is its level (1 = largest, then 2, 3 …). German: „Überschrift %level%“."
+    },
+    {
       "key": "Here__file-search-scope",
       "text": "Here",
       "context": "file-search-scope",

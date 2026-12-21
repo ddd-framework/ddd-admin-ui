@@ -6,6 +6,7 @@ import { useTranslate } from '../i18n/index.ts';
 import { Button } from './button.tsx';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './dialog.tsx';
 import { isInlineDescription } from './descriptionContent.ts';
+import { isFocusFreeAfterDialogClose } from './dialogFocus.ts';
 import { Input } from './input.tsx';
 import { Label } from './label.tsx';
 
@@ -143,7 +144,8 @@ export const ConfirmDialogView = ({ entry, onSettle }: ConfirmDialogViewProps) =
         className="sm:max-w-md"
         onCloseAutoFocus={event => {
           event.preventDefault();
-          if (focusTarget?.isConnected) focusTarget.focus();
+          // focus another element took while the dialog closed (an editor inserting the answer) is not taken back
+          if (focusTarget?.isConnected && isFocusFreeAfterDialogClose(document)) focusTarget.focus();
         }}
       >
         {shown && (

@@ -8,12 +8,17 @@ import type { MarkdownToolbarCommand } from './loadMarkdownLibrary.ts';
 import {
   clampMarkdownRange,
   computeMarkdownRevealScrollTop,
+  decideMarkdownFocusAfterCommand,
   estimateMarkdownLineTop,
   executeMarkdownEditorCommand,
+  MARKDOWN_FOCUS_WATCH_INTERVAL_MS,
+  MARKDOWN_FOCUS_WATCH_MS,
   type MarkdownDirectiveComponents,
   type MarkdownEditorCommand,
   type MarkdownEditorSelection,
+  type MarkdownHeadingLevel,
   type MarkdownUrlResolver,
+  normalizeMarkdownHeadingLevels,
 } from './markdownExtensions.ts';
 import { type MarkdownColorMode, useMarkdownColorMode, useMarkdownLibrary } from './useMarkdownLibrary.ts';
 import { useMarkdownPreviewPipeline } from './useMarkdownPreviewPipeline.tsx';
@@ -46,6 +51,11 @@ export interface MarkdownEditorProps {
   'aria-invalid'?: boolean;
   /** `full` (default): content fields; `minimal`: short messages (no headings, images, quotes; edit ↔ preview only). */
   toolbar?: 'full' | 'minimal';
+  /**
+   * The heading levels the `full` toolbar offers, one button each (`H1` … `H6`, ⌘ / Ctrl + the level); default
+   * `[1, 2, 3]`, `[]` offers none. Ignored by the `minimal` toolbar.
+   */
+  headingLevels?: readonly MarkdownHeadingLevel[];
   /** Swallow file drops (the surrounding block uploads them); without it the editor inserts nothing either way. */
   ignoreDrops?: boolean;
   /** Key handler of the textarea (for example ⌘ / Ctrl + Enter to send). */
@@ -79,6 +89,49 @@ interface EditorExecuteState {
   selectedText: string;
   selection: { start: number; end: number };
 }
+
+const isDialogOnPage = (document: Document): boolean =>
+  document.querySelector('[data-slot="dialog-content"], [role="dialog"], [role="alertdialog"]') !== null;
+
+/**
+ * Keeps the focus in the text after a host command inserted its answer: a dialog the command opened returns the focus
+ * to the toolbar button after its close animation, after the editor focused the text. For a short while every fall of
+ * the focus back to the body or the editor's toolbar puts it back, with the selection the answer left; a focus the
+ * user moves elsewhere ends the watch.
+ */
+const keepFocusInTextAfterCommand = (textArea: HTMLTextAreaElement) => {
+  const document = textArea.ownerDocument;
+  const view = document?.defaultView;
+  if (!document || !view) return;
+  const selectionStart = textArea.selectionStart;
+  const selectionEnd = textArea.selectionEnd;
+  const editor = textArea.closest('[data-slot="markdown-editor"]');
+  const deadline = Date.now() + MARKDOWN_FOCUS_WATCH_MS;
+  let quietLooks = 0;
+  const look = () => {
+    if (!textArea.isConnected || Date.now() > deadline) return;
+    const active = document.activeElement;
+    const dialogOpen = isDialogOnPage(document);
+    const decision = decideMarkdownFocusAfterCommand({
+      inTextArea: active === textArea,
+      isFree: !active || active === document.body || !active.isConnected,
+      inEditor: active !== null && active !== textArea && editor?.contains(active) === true,
+      dialogOpen,
+    });
+    if (decision === 'stop') return;
+    if (decision === 'restore') {
+      quietLooks = 0;
+      textArea.focus({ preventScroll: true });
+      textArea.setSelectionRange(selectionStart, selectionEnd);
+    } else if (!dialogOpen) {
+      quietLooks += 1;
+      // a dialog returns the focus one task after it unmounted: a few quiet looks after the last one is gone suffice
+      if (quietLooks >= 3) return;
+    }
+    view.setTimeout(look, MARKDOWN_FOCUS_WATCH_INTERVAL_MS);
+  };
+  view.setTimeout(look, 0);
+};
 
 const warnCommandFailure = (error: unknown) => {
   if (process.env.NODE_ENV !== 'production') console.warn('[ddd-admin-ui] a markdown toolbar command failed', error);
@@ -116,8 +169,20 @@ const toEditorCommand = (command: MarkdownEditorCommand): MarkdownToolbarCommand
       api.setSelectionRange({ start: edit.from, end: edit.to });
       api.replaceSelection(edit.text);
       if (edit.selectInsertedText) api.setSelectionRange({ start: edit.from, end: edit.from + edit.text.length });
+      keepFocusInTextAfterCommand(textArea);
     });
   },
+});
+
+/** The editor's heading command of a level with an icon the size of the other buttons and a translated label. */
+const toHeadingCommand = (command: MarkdownToolbarCommand, level: MarkdownHeadingLevel, label: string): MarkdownToolbarCommand => ({
+  ...command,
+  icon: (
+    <span aria-hidden="true" data-markdown-heading={level} className="inline-flex h-3 items-center text-[11px] leading-none font-semibold">
+      H{level}
+    </span>
+  ),
+  buttonProps: { 'aria-label': label, title: label },
 });
 
 const isScrollable = (element: HTMLElement): boolean => {
@@ -201,6 +266,7 @@ export const MarkdownEditor = ({
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
   toolbar = 'full',
+  headingLevels,
   ignoreDrops = false,
   onKeyDown,
   colorMode = 'auto',
@@ -225,12 +291,27 @@ export const MarkdownEditor = ({
     }),
     []
   );
+  const headingLevelsKey = normalizeMarkdownHeadingLevels(headingLevels).join(',');
   const commands = useMemo(() => {
     if (!library) return [];
-    const own = toolbar === 'minimal' ? library.toolbars.minimal : library.toolbars.full;
+    const own: MarkdownToolbarCommand[] = [];
+    if (toolbar === 'minimal') {
+      own.push(...library.toolbars.minimal);
+    } else {
+      own.push(...library.toolbars.full);
+      for (const level of headingLevelsKey === '' ? [] : headingLevelsKey.split(',').map(Number)) {
+        const command = library.toolbars.headings[level - 1];
+        const headingLevel = level as MarkdownHeadingLevel;
+        if (command) {
+          own.push(
+            toHeadingCommand(command, headingLevel, t('Heading %level%', { context: 'markdown-toolbar', replacements: { level: String(level) } }))
+          );
+        }
+      }
+    }
     if (!toolbarCommands || toolbarCommands.length === 0) return own;
     return [...own, ...toolbarCommands.map(toEditorCommand)];
-  }, [library, toolbar, toolbarCommands]);
+  }, [library, toolbar, headingLevelsKey, toolbarCommands, t]);
 
   if (state.status === 'failed') {
     return (
