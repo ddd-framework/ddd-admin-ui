@@ -3,7 +3,7 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
-## Unreleased
+## 0.28.0 (2026-12-21)
 
 - **Markdown editor and preview fixes from the first host integration** (`./markdown`).
   - A picture left without an address (the host's `resolveUrl` answered null, the sanitiser dropped the address) is

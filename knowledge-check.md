@@ -1,75 +1,68 @@
-# Knowledge check 0.27.0
+# Knowledge check 0.28.0
 
-Version: 0.27.0
-Since: v0.26.1
+Version: 0.28.0
+Since: v0.27.0
 
 ## Changelog entries
 
-- **The host's own markdown notation in `./markdown`** (additive). Nothing changes for a host that passes none of the new props; `untrusted` previews ignore all of them. - `MarkdownEditor toolbarCommands` (`MarkdownEditorCommand`: `id`, `icon`, `label`, `run`): host buttons after the editor's own, in both toolbars. `run` gets a `MarkdownEditorSelection` and answers a `MarkdownEditorCommandResult` (or null to cancel), also async, so the host can open a dialog in between; if the text changed meanwhile, the range is re-validated (`resolveMarkdownCommandRange()`, `executeMarkdownEditorCommand()`). - `resolveUrl` (`MarkdownUrlResolver` → `MarkdownResolvedUrl`) on `MarkdownPreview` and the editor's preview: the addresses of pictures, links and definitions with a scheme of their own are resolved to a web or relative URL with an optional title. Any other answer leaves the address to the sanitiser as before (`isPermittedResolvedMarkdownUrl()`, `remarkResolveMarkdownUrls`). - `directives` (`MarkdownDirectiveComponents`, `MarkdownDirectiveProps`): inline directives `:name[content]{…}` drawn by host components. The host imports `remark-directive` (`^4`) itself and passes it as `remarkDirective` (no new peer: a bundler resolves even a dynamic import of an absent package at build time). Their attributes are strings, never HTML. Unknown names, block directives and every directive without `remarkDirective` stay their source text. - `<MarkdownEditor ref>` → `MarkdownEditorHandle` with `revealRange(from, to)` (select, focus, scroll into view) and `focus()`. - `useMarkdownPreviewPipeline()` exposes the combined pipeline. README "Markdown: the host's extensions". — README › "Markdown: the host's extensions" (one example with all four extensions, then one bullet each: `toolbarCommands` with `MarkdownEditorSelection` / `MarkdownEditorCommandResult`, the re-validated range `resolveMarkdownCommandRange()` / `executeMarkdownEditorCommand()` / `MarkdownEditorCurrentState` / `MarkdownEditorCommandEdit`; `resolveUrl` with `hasOwnMarkdownUrlScheme()`, `isPermittedResolvedMarkdownUrl()`, `remarkResolveMarkdownUrls`; `directives` + `remarkDirective` with `MARKDOWN_DIRECTIVE_TAG_NAME`, `MARKDOWN_DIRECTIVE_PROPERTIES`, `remarkMarkdownDirectives`, `extendMarkdownSanitizeSchemaForDirectives()`, `parseMarkdownDirectiveAttributes()`; `ref` → `MarkdownEditorHandle` with `clampMarkdownRange()`, `computeMarkdownRevealScrollTop()`, `estimateMarkdownLineTop()`; `useMarkdownPreviewPipeline()` → `MarkdownPreviewPipeline`); README entry table row `./markdown`; SKILL.md › task table row "the host's own markdown notation" and the description (custom toolbar commands, own URL schemes in the preview, inline directives, revealRange); STANDARDS.md § 19 › Markdown fields (the host notation goes through these props, never a second renderer or a wider sanitise schema; added by this pass); checked against `markdownExtensions.ts`, `MarkdownEditor.tsx`, `MarkdownPreview.tsx`, `useMarkdownPreviewPipeline.tsx`, `loadMarkdownLibrary.ts` and `markdownExtensions.test.ts`
+- **Markdown editor and preview fixes from the first host integration** (`./markdown`). - A picture left without an address (the host's `resolveUrl` answered null, the sanitiser dropped the address) is drawn as its description in a muted placeholder (`rehypePicturesWithoutSource`, `MARKDOWN_IMAGE_PLACEHOLDER_CLASS`), or not at all without one; before, a broken `<img>` without `src`. It runs after the sanitiser, independent of the remark plugins: a host plugin that wraps `remark-directive` for this can go. - Links of the editor's preview and of a trusted `MarkdownPreview` to another origin open in a new tab with `rel="noopener noreferrer"` (`rehypeOtherOriginLinks`, `isOutsideMarkdownLink()`); before, a click left the editor and lost unsaved input. A protocol-relative `//host/…` link counts as the host it names. Same-origin and relative links, anchors and `mailto:` stay in the tab. - The focus stays in the text after a host command answered, also when a package dialog was open in between: a package dialog (`DialogContent`, `FormDialog`, `useConfirm`) returns the focus on close only while nobody else holds it, and the editor puts it back for a short while when a dialog returns it to the toolbar or the body (`decideMarkdownFocusAfterCommand()`, `MarkdownFocusWatchState`, `MARKDOWN_FOCUS_WATCH_MS`, `MARKDOWN_FOCUS_WATCH_INTERVAL_MS`). A host's deferred focus is no longer needed. - The heading buttons of the `full` toolbar are `H1`, `H2`, `H3` the size of the other icons, labelled through the package's texts (new key `Heading %level%`, context `markdown-toolbar`); before, large English texts that wrapped the toolbar. New `MarkdownEditor headingLevels` (`MarkdownHeadingLevel[]`, default `DEFAULT_MARKDOWN_HEADING_LEVELS`, `[]` for none; `normalizeMarkdownHeadingLevels()`). - **Breaking:** `MarkdownLibrary.toolbars.full` no longer holds the heading commands; they are `MarkdownLibrary.toolbars.headings` (levels 1 to 6, index 0 = level 1). **Host action:** a host that passes `toolbars.full` (from `loadMarkdownLibrary()` or `useMarkdownLibrary()`) to its own editor appends the levels it wants, for the old toolbar `[...library.toolbars.full, ...library.toolbars.headings.slice(0, 3)]`. A host that uses `MarkdownEditor` / `renderMarkdownEditor` changes nothing: the `full` toolbar still offers levels 1 to 3, now as the compact `H1` to `H3` buttons (`headingLevels` to choose others). — README › "Markdown: the host's extensions" (the `resolveUrl` bullet: a picture left without an address shows its description, `rehypePicturesWithoutSource`, `MARKDOWN_IMAGE_PLACEHOLDER_CLASS`; new bullets **Links** (`rehypeOtherOriginLinks`, `isOutsideMarkdownLink()`, protocol-relative and backslash spellings, untrusted previews keep `rehypeOutsideLinks`), **Focus after a command** (`decideMarkdownFocusAfterCommand()`, `MarkdownFocusWatchState`, `MARKDOWN_FOCUS_WATCH_MS`, `MARKDOWN_FOCUS_WATCH_INTERVAL_MS`, package dialogs return the focus only while it is free), **`headingLevels`** (`MarkdownHeadingLevel`, `DEFAULT_MARKDOWN_HEADING_LEVELS`, `normalizeMarkdownHeadingLevels()`, `MarkdownLibrary.toolbars.headings`, `toolbars.full` holds no heading)); SKILL.md › task table row "which heading buttons the markdown toolbar offers; an unresolved picture, outside links, focus after a command's dialog" and the description ("heading buttons" in the markdown list, "a markdown host dialog" trigger); STANDARDS.md § 19 › Markdown fields (the package draws unresolved pictures, opens other-origin links in a new tab, keeps the focus; `headingLevels` chooses the buttons); the breaking change has its host action in CHANGELOG; checked against `markdownPipeline.ts`, `MarkdownEditor.tsx`, `loadMarkdownLibrary.ts`, `markdownExtensions.ts`, `dialog.tsx`, `dialogFocus.ts`, `FormDialog.tsx`, `confirmDialogView.tsx` and their tests
 
 ## New symbols
 
 | Symbol | Declared in | Knowledge |
 |---|---|---|
-| `MARKDOWN_DIRECTIVE_PROPERTIES` | src/markdown/index.ts | README.md |
-| `MARKDOWN_DIRECTIVE_TAG_NAME` | src/markdown/index.ts | README.md |
-| `MarkdownDirectiveComponents` | src/markdown/index.ts | README.md |
-| `MarkdownDirectiveProps` | src/markdown/index.ts | README.md |
-| `MarkdownEditorCommand` | src/markdown/index.ts | README.md |
-| `MarkdownEditorCommandEdit` | src/markdown/index.ts | README.md |
-| `MarkdownEditorCommandResult` | src/markdown/index.ts | README.md |
-| `MarkdownEditorCurrentState` | src/markdown/index.ts | README.md |
-| `MarkdownEditorHandle` | src/markdown/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
-| `MarkdownEditorSelection` | src/markdown/index.ts | README.md |
-| `MarkdownPreviewPipeline` | src/markdown/index.ts | README.md |
-| `MarkdownResolvedUrl` | src/markdown/index.ts | README.md |
-| `MarkdownUrlResolver` | src/markdown/index.ts | README.md |
-| `clampMarkdownRange` | src/markdown/index.ts | README.md |
-| `computeMarkdownRevealScrollTop` | src/markdown/index.ts | README.md |
-| `estimateMarkdownLineTop` | src/markdown/index.ts | README.md |
-| `executeMarkdownEditorCommand` | src/markdown/index.ts | README.md |
-| `extendMarkdownSanitizeSchemaForDirectives` | src/markdown/index.ts | README.md |
-| `hasOwnMarkdownUrlScheme` | src/markdown/index.ts | README.md |
-| `isPermittedResolvedMarkdownUrl` | src/markdown/index.ts | README.md |
-| `parseMarkdownDirectiveAttributes` | src/markdown/index.ts | README.md |
-| `remarkMarkdownDirectives` | src/markdown/index.ts | README.md |
-| `remarkResolveMarkdownUrls` | src/markdown/index.ts | README.md |
-| `resolveMarkdownCommandRange` | src/markdown/index.ts | README.md |
-| `useMarkdownPreviewPipeline` | src/markdown/index.ts | README.md |
+| `DEFAULT_MARKDOWN_HEADING_LEVELS` | src/markdown/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `MARKDOWN_FOCUS_WATCH_INTERVAL_MS` | src/markdown/index.ts | README.md |
+| `MARKDOWN_FOCUS_WATCH_MS` | src/markdown/index.ts | README.md |
+| `MARKDOWN_IMAGE_PLACEHOLDER_CLASS` | src/markdown/index.ts | README.md |
+| `MarkdownFocusWatchState` | src/markdown/index.ts | README.md |
+| `MarkdownHeadingLevel` | src/markdown/index.ts | README.md |
+| `decideMarkdownFocusAfterCommand` | src/markdown/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `isOutsideMarkdownLink` | src/markdown/index.ts | README.md |
+| `normalizeMarkdownHeadingLevels` | src/markdown/index.ts | README.md |
+| `rehypeOtherOriginLinks` | src/markdown/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
+| `rehypePicturesWithoutSource` | src/markdown/index.ts | .claude/skills/ddd-admin-ui-specialist/SKILL.md |
 
 ## Knowledge pass (a fresh session, not the one that built the change)
 
-- Checked by: a fresh session that did not build the change. `git log v0.26.1..HEAD`: `d70aad1` feat(markdown) host
-  toolbar commands, address resolver, inline directives and revealRange; `f9242c5` fix(markdown) the host passes
-  `remark-directive` instead of a new optional peer. Read the `## Unreleased` entry and the net diff (the markdown
-  entry's index, editor, preview, pipeline hook, library loader, the pure extensions and their test, README, SKILL.md).
+- Checked by: a fresh session that did not build the change. `git log v0.27.0..HEAD`: `9630eeb` fix(markdown)
+  unresolved pictures, outside links, focus after a command dialog, compact heading buttons; `e27071f` docs(markdown).
+  Read the `## Unreleased` entry and the net diff (markdown pipeline, editor, library loader, extensions, the dialog
+  focus rule in `DialogContent`, `FormDialog` and the confirm dialog, i18n key and hint, tests, README, SKILL.md,
+  STANDARDS.md).
 - Skills new or updated, their `description` triggers: `ddd-admin-ui-specialist` updated by the change (task table
-  row); no new skill. Its description did not name the extensions (only "markdown") and sat at 1,020 characters, so
-  this pass rewrote it to 1,021 characters (limit 1,024; double-quoted, it holds colon-space; no hash character)
-  naming "markdown (custom toolbar commands, own URL schemes in the preview, inline directives, revealRange)". To make
-  room, wording that repeated a capability already named was folded (the shell's "desktop/tablet/phone", "list pages
-  with URL filters" stays as the trigger "lost URL filters", "file manager" stays in `./files (file manager, …)`, "one
-  trash for all areas" and "many areas need a navigator" became "one trash or a navigator for many areas", "a file
-  picker, import" are in the `./files` list); no capability left the description.
-- References and READMEs updated: README › "Markdown: the host's extensions" and the `./markdown` row of the entry
-  table (by the change); STANDARDS.md § 19 one paragraph (by this pass). README claims checked against the code: the
-  resolver sees only non-`http(s):` addresses and a definition counts as a picture when a picture reference uses it;
-  an answer stands only if `http(s):` or relative and the sanitiser still runs; a throwing resolver or command edits
-  nothing; unknown names, leaf and container directives stay their source text; directive attributes are strings;
-  `revealRange` does nothing before the textarea exists; `untrusted` previews take none of it (the untrusted branch
-  does not use the pipeline). `remark-directive` is in no `package.json` field (not a peer, as the fix commit says).
+  row); no new skill. The description did not name the heading buttons; this pass changed the markdown list to
+  "markdown (toolbar commands, heading buttons, own URL schemes, inline directives, revealRange)", 1,016 characters
+  (limit 1,024; double-quoted, it holds colon-space; no hash character). The trigger "a markdown host dialog" covers the
+  focus fix.
+- References and READMEs updated: README › "Markdown: the host's extensions" (by the change; this pass added to the
+  **Links** bullet that a protocol-relative `//host/…` link and its backslash spellings count as the host they name,
+  that `mailto:` / `tel:` stay, and that untrusted previews keep `rehypeOutsideLinks`); STANDARDS.md § 19 (by the
+  change); CHANGELOG entry: the breaking change is marked **Breaking** with a **Host action** line (append
+  `toolbars.headings` to an own `toolbars.full`, `MarkdownEditor` hosts change nothing) by this pass. README claims
+  checked against the code: the placeholder runs after the sanitiser in both trusted rehype lists, a whitespace-only
+  description draws nothing; other-origin links get `target="_blank"` and `rel="noopener noreferrer"`; `DialogContent`
+  prevents Radix' focus return when something else holds the focus, `FormDialog` and the confirm dialog use the same
+  rule; the watch ends after `MARKDOWN_FOCUS_WATCH_MS`, on a focus moved elsewhere, and on unmount; `headingLevels`
+  is ignored by the `minimal` toolbar; the heading shortcuts are the library's `ctrlcmd+<level>`.
 - Stale knowledge removed (renamed or removed symbols, contradictions, packages that link here): no public symbol
-  removed or renamed (`MarkdownLibrary` gains `rehypePluginsWithDirectives`, a field of the loader's result; the
-  existing exports keep their shapes). README setup step 5 ("Markdown (optional)") and STANDARDS § 19 still hold (the
-  optional peers are still the two named; the default sanitising is unchanged). No other package's docs describe the
-  editor's props.
-- Standards (`ddd-standards`): no token, signed link, secret, setting or env variable added. Untrusted input: foreign
-  markdown keeps the `untrusted` pipeline, which ignores every new prop; on the trusted path the resolver's answer is
-  filtered (`isPermittedResolvedMarkdownUrl()`: no other scheme, no `//host`, no control characters or backslash)
-  before the sanitiser, and the sanitise schema is widened only by the one directive element with its two data
-  attributes, and only when the host passes `directives` with `remarkDirective`. No own variant of a standard concern.
-- Checked: `pnpm typecheck` clean; the markdown tests (`src/markdown/*.test.ts`) all pass; `ddd-knowledge-check
-  release` on a scratch copy with the version 0.27.0 green.
+  removed or renamed; `MarkdownLibrary.toolbars.full` lost the heading commands (named in the CHANGELOG as breaking,
+  README says "`toolbars.full` holds no heading"). No doc of this repository said the headings are part of `full`
+  (searched README, STANDARDS.md, the skill and its references for `title1`, `toolbars.full`, heading mentions). The
+  `MarkdownPreview resolveUrl` and `MarkdownUrlResolver` docblocks name the placeholder. No other package's docs
+  describe the editor's toolbar.
+- Bugs found by this pass and fixed with tests: `isOutsideMarkdownLink()` let a protocol-relative link
+  (`//www.example.org/x`, also `/\host` and `\\host`, which the browser reads the same) stay in the tab although it
+  leaves the page, because only `http(s)://` addresses were looked at; it now resolves the address against the page
+  origin as the browser does (tests in `markdownPipeline.test.ts`). The focus watch kept no handle per text field: a
+  second command within the window ran a second watch that could restore the first command's selection; a newer watch
+  now ends the older one, and the selection a restore puts back follows the text field while it holds the focus.
+- Standards (`ddd-standards`): no token, signed link, secret, setting or env variable added. Untrusted input: the
+  untrusted pipeline is unchanged (`rehypeOutsideLinks`, no picture); the two new rehype plugins run after the
+  sanitiser on the trusted path and only add `target` / `rel` or replace an `img` by a text span (the description
+  as a text node, never HTML).
+- Checked: `pnpm typecheck` clean; `pnpm test` all pass; `pnpm build`, the i18n manifest check and `check-package`
+  ok; `ddd-knowledge-check check` and `release` on a scratch copy with the version 0.28.0 green.
 
 ## Trigger questions
 
@@ -77,7 +70,8 @@ A session given only the skill descriptions; the skill it picked:
 
 | Question | Picked | Expected |
 |---|---|---|
-| Our admin markdown editor needs a toolbar button that opens our own file picker dialog and inserts a picture reference; how do we add it? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
-| We write pictures as `asset:logo` in markdown; how do we make the admin markdown preview show them from our file store? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
-| Can our markdown fields draw inline blocks like `:note[text]{level="high"}` with our own React component? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
-| A findings list beside the markdown editor should jump to and select the text a finding is about; is there an API? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
+| In our admin markdown preview, pictures whose `asset:` address we cannot resolve show as a broken image icon; how do we show their alt text instead? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
+| A link in the markdown editor's preview navigates the admin away and the unsaved text is lost; how do we make outside links open in a new tab? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
+| After our toolbar button's picker dialog closes, the cursor is no longer in the markdown text; the focus lands on the toolbar button. How do we fix that? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
+| The markdown editor toolbar shows huge "Heading 1/2/3" texts that wrap; we only want H2 and H3 buttons. How? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
+| We build our own editor from `loadMarkdownLibrary().toolbars.full` and after updating the heading buttons are gone; what changed? | ddd-admin-ui-specialist | ddd-admin-ui-specialist |
