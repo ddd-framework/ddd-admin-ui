@@ -1,5 +1,5 @@
 'use client';
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, useMemo, useRef } from 'react';
 import type { MarkdownLibrary } from './loadMarkdownLibrary.ts';
 import {
   MARKDOWN_DIRECTIVE_TAG_NAME,
@@ -35,20 +35,29 @@ export const useMarkdownPreviewPipeline = (
   directives: MarkdownDirectiveComponents | undefined,
   remarkDirective?: unknown
 ): MarkdownPreviewPipeline | null => {
-  const directiveNames = useMemo(() => Object.keys(directives ?? {}).sort(), [directives]);
-  const directiveKey = directiveNames.join('\u0000');
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the names, not the object identity, change the plugins
+  // The latest resolver and components are read through refs: an inline `directives={{…}}` or `resolveUrl={…}` gives a
+  // new identity on every render, which must neither rebuild the plugins nor remount the host's directive components.
+  const resolveUrlRef = useRef(resolveUrl);
+  resolveUrlRef.current = resolveUrl;
+  const directivesRef = useRef(directives);
+  directivesRef.current = directives;
+  const directiveKey = Object.keys(directives ?? {}).sort().join('\u0000');
+  const hasResolveUrl = resolveUrl !== undefined;
   return useMemo(() => {
     if (!library) return null;
+    const directiveNames = directiveKey === '' ? [] : directiveKey.split('\u0000');
     const withDirectives = directiveNames.length > 0 && typeof remarkDirective === 'function';
     const remarkPlugins: unknown[] = [...library.remarkPlugins];
     if (withDirectives) remarkPlugins.push(remarkDirective, [remarkMarkdownDirectives, directiveNames]);
-    if (resolveUrl) remarkPlugins.push([remarkResolveMarkdownUrls, resolveUrl]);
+    if (hasResolveUrl) {
+      const resolveLatestUrl: MarkdownUrlResolver = (url, kind) => resolveUrlRef.current?.(url, kind) ?? null;
+      remarkPlugins.push([remarkResolveMarkdownUrls, resolveLatestUrl]);
+    }
     const components = withDirectives
       ? {
           [MARKDOWN_DIRECTIVE_TAG_NAME]: (props: DirectiveElementProps) => {
             const name = typeof props['data-directive-name'] === 'string' ? props['data-directive-name'] : '';
-            const Directive = directives?.[name];
+            const Directive = directivesRef.current?.[name];
             if (!Directive) return <>{props.children}</>;
             return (
               <Directive name={name} attributes={parseMarkdownDirectiveAttributes(props['data-directive-attributes'])}>
@@ -63,5 +72,5 @@ export const useMarkdownPreviewPipeline = (
       rehypePlugins: withDirectives ? library.rehypePluginsWithDirectives : library.rehypePlugins,
       components,
     };
-  }, [library, resolveUrl, directiveKey, directives, remarkDirective]);
+  }, [library, hasResolveUrl, directiveKey, remarkDirective]);
 };
