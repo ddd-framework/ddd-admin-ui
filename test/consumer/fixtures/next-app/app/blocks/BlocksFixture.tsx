@@ -157,7 +157,7 @@ export const BlocksFixture = () => {
           renderEditor={renderMarkdownEditor({ rows: 6 })}
         />
         <div id="preview">
-          <MarkdownPreview source={'Hello <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" onerror="window.__xss = 1"><script>window.__xss = 2</script>'} />
+          <MarkdownPreview source={'Hello <img src="/pixel.gif" alt="pixel" onerror="window.__xss = 1"><script>window.__xss = 2</script>'} />
         </div>
       </section>
 
