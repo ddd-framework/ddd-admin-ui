@@ -3,6 +3,23 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **Markdown editor: four findings of the first host integration** (`./markdown`, no host change needed).
+  - A picture left without an address and without a description (`![](medium:x "Text")` whose `resolveUrl` answered
+    null) shows a muted placeholder with its title, else the translated word `[Image]` (key `Image`, context
+    `markdown-image-placeholder`); before, nothing. `rehypePicturesWithoutSource` takes the word as an option
+    (`[rehypePicturesWithoutSource, 'Bild']`, default `MARKDOWN_IMAGE_PLACEHOLDER_FALLBACK`); new
+    `describePictureWithoutSource()`. A host wrapper for this can go.
+  - The lists of the editor's preview keep their bullets and numbers under Tailwind's preflight (as `MarkdownPreview`
+    already did).
+  - The tooltips and accessible names of the editor's own toolbar buttons are package texts (context
+    `markdown-toolbar`: `Bold`, `Italic`, `Strikethrough`, `Link`, `Image`, `Bulleted list`, `Numbered list`,
+    `Checklist`, `Code`, `Code block`, `Quote`, `Horizontal line`, `Edit`, `Edit and preview`, `Preview`) followed by
+    the shortcut (`MARKDOWN_TOOLBAR_SHORTCUTS`); before, fixed English (`Add bold text (ctrl + b)`).
+  - A host command that cancels (null) or fails gives the focus back to the text with the selection of the start;
+    before, it stayed on the toolbar button. A host's own focus before opening its dialog can go.
+
 ## 0.28.0 (2026-12-21)
 
 - **Markdown editor and preview fixes from the first host integration** (`./markdown`).

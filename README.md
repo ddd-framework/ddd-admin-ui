@@ -307,9 +307,11 @@ editorRef.current?.revealRange(120, 134);                     // "go to the spot
   with its kind, `image` or `link`. A `MarkdownResolvedUrl` answer (`url`, optional `title`, set when the source has
   none) replaces the address only when it is `http(s):` or relative (`isPermittedResolvedMarkdownUrl()`: no other
   scheme, no `//host`); the sanitiser still runs after it. Null, a refused answer or a throwing resolver leave the
-  address to the sanitiser, which drops it; a picture left without an address shows its description as a muted
-  placeholder (`rehypePicturesWithoutSource`, `MARKDOWN_IMAGE_PLACEHOLDER_CLASS`; nothing without a description), never
-  a broken image, whatever the order of the remark plugins. The remark plugin is `remarkResolveMarkdownUrls`.
+  address to the sanitiser, which drops it; a picture left without an address shows a muted placeholder
+  (`rehypePicturesWithoutSource`, `MARKDOWN_IMAGE_PLACEHOLDER_CLASS`): its description, else its title, else the
+  translated word `[Image]` (`describePictureWithoutSource()`, `MARKDOWN_IMAGE_PLACEHOLDER_FALLBACK`, key `Image` in
+  context `markdown-image-placeholder`), never a broken image and never nothing, whatever the order of the remark
+  plugins. The remark plugin is `remarkResolveMarkdownUrls`.
 - **`directives`** (`MarkdownDirectiveComponents`: name → component of `MarkdownDirectiveProps` `name`, `attributes`,
   `children`): inline directives `:name[content]{key="value"}`, parsed by the `remark-directive` plugin (`^4`) the host
   imports and passes as `remarkDirective` (no peer of the package: a bundler resolves even a dynamic import at build
@@ -328,7 +330,9 @@ editorRef.current?.revealRange(120, 134);                     // "go to the spot
   with unsaved input; a protocol-relative `//host/…` link counts as the host it names (also its backslash spellings, as
   the browser reads them); relative links, anchors, `mailto:` / `tel:` and links of the page's own origin stay in the
   tab. Untrusted previews keep `rehypeOutsideLinks` (every link in a new tab).
-- **Focus after a command**: after `run()` answered, the text keeps the focus, also when a dialog opened in between. A
+- **Focus after a command**: after `run()` answered, the text keeps the focus, also when a dialog opened in between,
+  and also when the command cancelled (null) or failed: the text then gets the focus back with the selection of the
+  start. A
   package dialog (`FormDialog`, `useConfirm`, any `DialogContent`) gives the focus back on close only while nobody else
   holds it; for a short while (`MARKDOWN_FOCUS_WATCH_MS`) the editor also puts it back into the text, with the
   selection the answer left, when a dialog of the host returns it to the toolbar or the body
@@ -338,6 +342,12 @@ editorRef.current?.revealRange(120, 134);                     // "go to the spot
   buttons of the `full` toolbar, `H1` … `H6` the size of the other icons, labelled through the package's texts
   (`Heading %level%`), ⌘ / Ctrl + the level; `[]` offers none (`normalizeMarkdownHeadingLevels()`). The library's heading
   commands are `MarkdownLibrary.toolbars.headings`; `toolbars.full` holds no heading.
+- **Toolbar texts**: the tooltips and accessible names of the editor's own buttons come from the package's texts
+  (context `markdown-toolbar`: `Bold`, `Italic`, `Strikethrough`, `Link`, `Image`, `Bulleted list`, `Numbered list`,
+  `Checklist`, `Code`, `Code block`, `Quote`, `Horizontal line`, `Edit`, `Edit and preview`, `Preview`), followed by
+  the shortcut (`MARKDOWN_TOOLBAR_SHORTCUTS`; ⌘ on a Mac): a host translates them like every other text.
+- **Lists** of the editor's preview and of `MarkdownPreview` keep their bullets and numbers under a CSS reset that
+  removes them (Tailwind's preflight); task lists stay without markers.
 - A host drawing markdown with its own renderer reuses the pipeline: `useMarkdownPreviewPipeline(library, resolveUrl,
   directives, remarkDirective)` answers a `MarkdownPreviewPipeline` (`remarkPlugins`, `rehypePlugins`, `components`).
 

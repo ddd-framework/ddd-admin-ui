@@ -1,6 +1,8 @@
 'use client';
 import { type ReactNode, useMemo, useRef } from 'react';
+import { useTranslate } from '../i18n/index.ts';
 import type { MarkdownLibrary } from './loadMarkdownLibrary.ts';
+import { rehypePicturesWithoutSource } from './markdownPipeline.ts';
 import {
   MARKDOWN_DIRECTIVE_TAG_NAME,
   type MarkdownDirectiveComponents,
@@ -24,10 +26,14 @@ interface DirectiveElementProps {
   'data-directive-attributes'?: unknown;
 }
 
+/** The library's rehype plugins with the placeholder of a picture without an address in the active language. */
+const withPicturePlaceholderWord = (plugins: readonly unknown[], word: string): unknown[] =>
+  plugins.map(plugin => (plugin === rehypePicturesWithoutSource ? [rehypePicturesWithoutSource, word] : plugin));
+
 /**
  * The trusted preview's pipeline: the library's own plugins, then the host's URL resolver and its directives (parsed by
  * the `remark-directive` plugin the host passes; without it the directives stay text). Without either it is the
- * library's pipeline unchanged. A text of unknown origin never uses this (see `MarkdownPreview`).
+ * library's pipeline, only the placeholder of a picture without an address speaks the active language. A text of unknown origin never uses this (see `MarkdownPreview`).
  */
 export const useMarkdownPreviewPipeline = (
   library: MarkdownLibrary | null,
@@ -43,6 +49,8 @@ export const useMarkdownPreviewPipeline = (
   directivesRef.current = directives;
   const directiveKey = Object.keys(directives ?? {}).sort().join('\u0000');
   const hasResolveUrl = resolveUrl !== undefined;
+  const { t } = useTranslate();
+  const pictureWord = t('Image', { context: 'markdown-image-placeholder' });
   return useMemo(() => {
     if (!library) return null;
     const directiveNames = directiveKey === '' ? [] : directiveKey.split('\u0000');
@@ -69,8 +77,8 @@ export const useMarkdownPreviewPipeline = (
       : undefined;
     return {
       remarkPlugins,
-      rehypePlugins: withDirectives ? library.rehypePluginsWithDirectives : library.rehypePlugins,
+      rehypePlugins: withPicturePlaceholderWord(withDirectives ? library.rehypePluginsWithDirectives : library.rehypePlugins, pictureWord),
       components,
     };
-  }, [library, hasResolveUrl, directiveKey, remarkDirective]);
+  }, [library, hasResolveUrl, directiveKey, remarkDirective, pictureWord]);
 };

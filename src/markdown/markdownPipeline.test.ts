@@ -11,6 +11,8 @@ import {
   rehypeOtherOriginLinks,
   rehypeOutsideLinks,
   rehypePicturesWithoutSource,
+  describePictureWithoutSource,
+  MARKDOWN_IMAGE_PLACEHOLDER_FALLBACK,
   remarkLineBreaks,
   remarkUntrustedContent,
   restrictMarkdownSanitizeSchema,
@@ -156,7 +158,7 @@ describe('rehypePicturesWithoutSource', () => {
     assert.deepEqual(paragraph.children[0].children, [{ type: 'text', value: 'Picture without source' }]);
   });
 
-  it('keeps pictures with an address, drops one without address and description, works at any depth', () => {
+  it('keeps pictures with an address, gives one without address and description a fallback, works at any depth', () => {
     const tree = {
       type: 'root',
       children: [
@@ -169,8 +171,29 @@ describe('rehypePicturesWithoutSource', () => {
     const paragraph = (tree.children[1] as { children: { children: { tagName: string }[] }[] }).children[0];
     assert.deepEqual(
       paragraph?.children.map(child => child.tagName),
-      ['span']
+      ['span', 'span']
     );
+  });
+
+  it('describes a picture by its description, else its title, else the fallback word in brackets', () => {
+    assert.equal(describePictureWithoutSource({ properties: { alt: ' Logo ', title: 'Text' } }), 'Logo');
+    assert.equal(describePictureWithoutSource({ properties: { alt: '', title: ' Text ' } }), 'Text');
+    assert.equal(describePictureWithoutSource({ properties: {} }), `[${MARKDOWN_IMAGE_PLACEHOLDER_FALLBACK}]`);
+    assert.equal(describePictureWithoutSource({ properties: {} }, 'Bild'), '[Bild]');
+    assert.equal(describePictureWithoutSource({ properties: {} }, '  '), '');
+  });
+
+  it('shows the title of a picture without description and the given fallback word (a title-only picture stays visible)', () => {
+    const schema = extendMarkdownSanitizeSchema(defaultSchema as MarkdownSanitizeSchema);
+    const tree = {
+      type: 'root',
+      children: [element('p', {}, [element('img', { src: 'medium:x', alt: '', title: 'Text' }), element('img', { src: 'medium:y' })])],
+    };
+    // biome-ignore lint/suspicious/noExplicitAny: the sanitiser's own tree type
+    const sanitized = (rehypeSanitize(schema as any) as unknown as (tree: unknown) => any)(tree);
+    rehypePicturesWithoutSource('Bild')(sanitized);
+    const texts = sanitized.children[0].children.map((child: { children: { value: string }[] }) => child.children[0]?.value);
+    assert.deepEqual(texts, ['Text', '[Bild]']);
   });
 });
 

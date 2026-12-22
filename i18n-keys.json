@@ -1917,6 +1917,15 @@
       "hint": "File manager, file details drawer (preview, name and description, facts, links, versions, activity)."
     },
     {
+      "key": "Bold__markdown-toolbar",
+      "text": "Bold",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that makes the selected text bold. The shortcut is appended by the editor. German: „Fett“."
+    },
+    {
       "key": "Breadcrumbs",
       "text": "Breadcrumbs",
       "files": [
@@ -1947,6 +1956,15 @@
         "list/EntityListBulkBar.tsx"
       ],
       "hint": "Accessible name (screen-reader label) of the toolbar that appears above a list when rows are selected, holding actions that apply to all selected rows."
+    },
+    {
+      "key": "Bulleted list__markdown-toolbar",
+      "text": "Bulleted list",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that turns the lines into a list with bullet points. German: „Aufzählung“."
     },
     {
       "key": "Busy__worker-process-state",
@@ -2223,6 +2241,15 @@
       "hint": "In the admin screen of the scheduled jobs (Crons): shown under the schedule field while the server checks the expression."
     },
     {
+      "key": "Checklist__markdown-toolbar",
+      "text": "Checklist",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that turns the lines into a list of checkboxes. German: „Checkliste“."
+    },
+    {
       "key": "Choose a hit__file-search",
       "text": "Choose a hit",
       "context": "file-search",
@@ -2440,6 +2467,15 @@
       "hint": "Languages admin screen: column header and filter label: the two-letter language code (ISO 639-1, e.g. de)."
     },
     {
+      "key": "Code block__markdown-toolbar",
+      "text": "Code block",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that inserts a block of program code. German: „Codeblock“."
+    },
+    {
       "key": "Code__file-family",
       "text": "Code",
       "context": "file-family",
@@ -2456,6 +2492,15 @@
         "files/fileAreaHead.ts"
       ],
       "hint": "File manager, toolbar menu \"Kind\" (filter by file type, several choices): name of the choice for source code files. German: „Code“."
+    },
+    {
+      "key": "Code__markdown-toolbar",
+      "text": "Code",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that marks the selected text as inline code. German: „Code“."
     },
     {
       "key": "Collapse %label%",
@@ -4030,6 +4075,15 @@
       "hint": "In the admin screen of the scheduled jobs (Crons): accessible name of the edit button and title of the edit drawer of a job."
     },
     {
+      "key": "Edit and preview__markdown-toolbar",
+      "text": "Edit and preview",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that shows the text and its preview side by side. German: „Bearbeiten und Vorschau“."
+    },
+    {
       "key": "Edit links",
       "text": "Edit links",
       "files": [
@@ -4090,6 +4144,15 @@
         "page/EditableCard.tsx"
       ],
       "hint": "Default accessible name and tooltip of the small pencil icon button in the top-right corner of a settings card; clicking it opens the edit form for that card. Imperative verb."
+    },
+    {
+      "key": "Edit__markdown-toolbar",
+      "text": "Edit",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that switches to editing the text only. German: „Bearbeiten“."
     },
     {
       "key": "Edit__markdown-view",
@@ -5465,6 +5528,15 @@
       "hint": "File search of the file manager: accessible name of the list of hits; %place% is the searched place (folder or area name)."
     },
     {
+      "key": "Horizontal line__markdown-toolbar",
+      "text": "Horizontal line",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that inserts a horizontal dividing line. German: „Trennlinie“."
+    },
+    {
       "key": "Host · PID",
       "text": "Host · PID",
       "files": [
@@ -5567,6 +5639,24 @@
         "files/fileKinds.ts"
       ],
       "hint": "File manager (folder tree, file list as grid, table or compact list): the kind of a file as Finder names it, shown in the column 'Kind' and the details. A picture whose format is unknown. German: „Bild“."
+    },
+    {
+      "key": "Image__markdown-image-placeholder",
+      "text": "Image",
+      "context": "markdown-image-placeholder",
+      "files": [
+        "markdown/useMarkdownPreviewPipeline.tsx"
+      ],
+      "hint": "Markdown preview: placeholder word, shown in brackets, for a picture that cannot be shown and has neither description nor title. German: „Bild“."
+    },
+    {
+      "key": "Image__markdown-toolbar",
+      "text": "Image",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that inserts a picture (image reference). German: „Bild“."
     },
     {
       "key": "Images__file-type-filter",
@@ -5832,6 +5922,15 @@
         "issues/IssueEventDetails.tsx"
       ],
       "hint": "Issues admin screen, one occurrence of an error in the details drawer: what happens to a failed worker message that is retried."
+    },
+    {
+      "key": "Italic__markdown-toolbar",
+      "text": "Italic",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that makes the selected text italic. German: „Kursiv“."
     },
     {
       "key": "Its %files% and those of %folders% move to the trash; the folders are removed.",
@@ -6300,6 +6399,15 @@
         "files/FileManager.tsx"
       ],
       "hint": "Short toast after a link to a file or folder was copied to the clipboard."
+    },
+    {
+      "key": "Link__markdown-toolbar",
+      "text": "Link",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that inserts a link. German: „Link“."
     },
     {
       "key": "Linked to",
@@ -8454,6 +8562,15 @@
       "hint": "Workers admin screen (monitoring of the background workers that process queued jobs, grouped by transport = queue): process timeline tooltip: the job class the process is working on right now."
     },
     {
+      "key": "Numbered list__markdown-toolbar",
+      "text": "Numbered list",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that turns the lines into a numbered list. German: „Nummerierte Liste“."
+    },
+    {
       "key": "Numbers spreadsheet__file-kind",
       "text": "Numbers spreadsheet",
       "context": "file-kind",
@@ -9292,6 +9409,15 @@
       "hint": "File search of the file manager: keyboard legend (Enter opens the preview) and accessible name of the preview column."
     },
     {
+      "key": "Preview__markdown-toolbar",
+      "text": "Preview",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that shows only the formatted preview. German: „Vorschau“."
+    },
+    {
       "key": "Preview__markdown-view",
       "text": "Preview",
       "context": "markdown-view",
@@ -9450,6 +9576,15 @@
         "crons/parts.tsx"
       ],
       "hint": "In the admin screen of the scheduled jobs (Crons): next-run cell after 'Run now': the run is queued."
+    },
+    {
+      "key": "Quote__markdown-toolbar",
+      "text": "Quote",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that turns the lines into a quotation. German: „Zitat“."
     },
     {
       "key": "Raw stack trace",
@@ -11439,6 +11574,15 @@
         "translations/ConfigImportCards.tsx"
       ],
       "hint": "Import of the configured languages or locales (maintenance action): confirmation description: what the import changes."
+    },
+    {
+      "key": "Strikethrough__markdown-toolbar",
+      "text": "Strikethrough",
+      "context": "markdown-toolbar",
+      "files": [
+        "markdown/MarkdownEditor.tsx"
+      ],
+      "hint": "Markdown editor toolbar: tooltip and screen-reader label of the button that strikes the selected text through. German: „Durchgestrichen“."
     },
     {
       "key": "Stuck since %time%",

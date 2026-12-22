@@ -805,7 +805,9 @@ focusFirstOverLimitTranslation(formElement);
   `directives` + `remarkDirective` and the editor's `ref` (README "Markdown: the host's extensions"), never a
   second renderer or a wider sanitise schema. The package already draws an unresolved picture as its description,
   opens links to another origin in a new tab and keeps the focus in the text after a command's dialog: no host plugin
-  around `remark-directive` and no deferred focus for these. The heading buttons are chosen with `headingLevels`.
+  around `remark-directive`, no own placeholder for a picture without alt text, no deferred focus (also not for a
+  cancelled command) and no own list styles for these. The toolbar's tooltips are package texts (context
+  `markdown-toolbar`). The heading buttons are chosen with `headingLevels`.
 - **Route states**: Next `error.tsx` renders `<RouteError onRetry={reset} onReport={host report} />` inside the shell;
   `loading.tsx` renders `<RouteLoading variant="list" | "detail" | "form" />`. Layouts above them stay mounted.
 - **Image crop**: a picked image goes through `ImageCropDialog` (aspect options from the host, `allowSkip` for "Use

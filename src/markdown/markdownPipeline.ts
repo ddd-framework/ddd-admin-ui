@@ -190,30 +190,59 @@ const isPictureWithoutSource = (node: HastNode): boolean => {
   return typeof source !== 'string' || source.trim() === '';
 };
 
-const replacePicturesWithoutSource = (node: HastNode): void => {
+const replacePicturesWithoutSource = (node: HastNode, fallbackDescription: string): void => {
   if (!node.children) return;
   node.children = node.children.flatMap(child => {
     if (!isPictureWithoutSource(child)) {
-      replacePicturesWithoutSource(child);
+      replacePicturesWithoutSource(child, fallbackDescription);
       return [child];
     }
-    const alt = typeof child.properties?.alt === 'string' ? child.properties.alt.trim() : '';
-    if (alt === '') return [];
+    const description = describePictureWithoutSource(child, fallbackDescription);
+    if (description === '') return [];
     const placeholder: HastNode = {
       type: 'element',
       tagName: 'span',
       properties: { className: MARKDOWN_IMAGE_PLACEHOLDER_CLASS.split(' '), dataMarkdownImagePlaceholder: '' },
-      children: [{ type: 'text', value: alt }],
+      children: [{ type: 'text', value: description }],
     };
     return [placeholder];
   });
 };
 
-/**
- * A rehype plugin of the trusted preview (after the sanitiser): a picture left without an address — one the host's
- * resolver did not resolve, an address the sanitiser dropped — becomes its description as a muted placeholder, or
- * nothing without one; never a broken image. Independent of the remark plugins and their order.
- */
-export const rehypePicturesWithoutSource = () => (tree: unknown) => {
-  replacePicturesWithoutSource(tree as HastNode);
+/** The description a picture without an address shows when it has neither a description nor a title. */
+export const MARKDOWN_IMAGE_PLACEHOLDER_FALLBACK = 'Image';
+
+const textProperty = (node: HastNode, name: string): string => {
+  const value = node.properties?.[name];
+  return typeof value === 'string' ? value.trim() : '';
 };
+
+/**
+ * What the placeholder of a picture without an address says: its description (`alt`), else its title, else
+ * `fallbackDescription` in brackets (`[Image]`); empty only when the fallback is empty.
+ */
+export const describePictureWithoutSource = (
+  node: { properties?: Record<string, unknown> },
+  fallbackDescription: string = MARKDOWN_IMAGE_PLACEHOLDER_FALLBACK
+): string => {
+  const picture = node as HastNode;
+  const alt = textProperty(picture, 'alt');
+  if (alt !== '') return alt;
+  const title = textProperty(picture, 'title');
+  if (title !== '') return title;
+  const fallback = fallbackDescription.trim();
+  return fallback === '' ? '' : `[${fallback}]`;
+};
+
+/**
+ * A rehype plugin of the trusted preview (after the sanitiser; `[rehypePicturesWithoutSource, fallbackDescription]`):
+ * a picture left without an address — one the host's resolver did not resolve, an address the sanitiser dropped —
+ * becomes a muted placeholder with its description, else its title, else `[fallbackDescription]` (default `[Image]`;
+ * the editor and `MarkdownPreview` pass the translated word); never a broken image and never nothing. Independent of
+ * the remark plugins and their order.
+ */
+export const rehypePicturesWithoutSource =
+  (fallbackDescription: string = MARKDOWN_IMAGE_PLACEHOLDER_FALLBACK) =>
+  (tree: unknown) => {
+    replacePicturesWithoutSource(tree as HastNode, typeof fallbackDescription === 'string' ? fallbackDescription : MARKDOWN_IMAGE_PLACEHOLDER_FALLBACK);
+  };

@@ -343,3 +343,25 @@ export const normalizeMarkdownHeadingLevels = (levels: readonly number[] | undef
   for (const level of source) if (Number.isInteger(level) && level >= 1 && level <= 6) valid.add(level as MarkdownHeadingLevel);
   return [...valid].sort((left, right) => left - right);
 };
+
+/**
+ * The keyboard shortcuts of the editor's own toolbar commands by command name, appended to their translated tooltips
+ * (`Bold (Ctrl + B)`); the editor takes ⌘ on a Mac for Ctrl.
+ */
+export const MARKDOWN_TOOLBAR_SHORTCUTS: Readonly<Record<string, string>> = {
+  bold: 'Ctrl + B',
+  italic: 'Ctrl + I',
+  strikethrough: 'Ctrl + Shift + X',
+  link: 'Ctrl + L',
+  image: 'Ctrl + K',
+  'unordered-list': 'Ctrl + Shift + U',
+  'ordered-list': 'Ctrl + Shift + O',
+  'checked-list': 'Ctrl + Shift + C',
+  code: 'Ctrl + J',
+  codeBlock: 'Ctrl + Shift + J',
+  quote: 'Ctrl + Q',
+  hr: 'Ctrl + H',
+  edit: 'Ctrl + 7',
+  live: 'Ctrl + 8',
+  preview: 'Ctrl + 9',
+};

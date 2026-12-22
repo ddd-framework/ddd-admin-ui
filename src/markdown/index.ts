@@ -15,6 +15,7 @@ export {
   MARKDOWN_DIRECTIVE_TAG_NAME,
   MARKDOWN_FOCUS_WATCH_INTERVAL_MS,
   MARKDOWN_FOCUS_WATCH_MS,
+  MARKDOWN_TOOLBAR_SHORTCUTS,
   type MarkdownDirectiveComponents,
   type MarkdownDirectiveProps,
   type MarkdownEditorCommand,
@@ -37,10 +38,12 @@ export { MarkdownPreview, type MarkdownPreviewProps } from './MarkdownPreview.ts
 export { renderMarkdownEditor, type RenderMarkdownEditorOptions } from './renderMarkdownEditor.tsx';
 export { loadMarkdownLibrary, type MarkdownLibrary, type MarkdownToolbarCommand } from './loadMarkdownLibrary.ts';
 export {
+  describePictureWithoutSource,
   extendMarkdownSanitizeSchema,
   isOutsideMarkdownLink,
   MARKDOWN_IMAGE_ATTRIBUTES,
   MARKDOWN_IMAGE_PLACEHOLDER_CLASS,
+  MARKDOWN_IMAGE_PLACEHOLDER_FALLBACK,
   type MarkdownSanitizeSchema,
   rehypeOtherOriginLinks,
   rehypeOutsideLinks,

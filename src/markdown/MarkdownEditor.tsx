@@ -2,7 +2,7 @@
 
 import { type DragEvent, type KeyboardEvent, type Ref, useImperativeHandle, useMemo, useRef } from 'react';
 
-import { useTranslate } from '../i18n/index.ts';
+import { type TranslateFn, useTranslate } from '../i18n/index.ts';
 import { cn, FIELD_FOCUS_WITHIN_CLASS, Skeleton, Textarea } from '../primitives/index.ts';
 import type { MarkdownToolbarCommand } from './loadMarkdownLibrary.ts';
 import {
@@ -13,6 +13,7 @@ import {
   executeMarkdownEditorCommand,
   MARKDOWN_FOCUS_WATCH_INTERVAL_MS,
   MARKDOWN_FOCUS_WATCH_MS,
+  MARKDOWN_TOOLBAR_SHORTCUTS,
   type MarkdownDirectiveComponents,
   type MarkdownEditorCommand,
   type MarkdownEditorSelection,
@@ -148,6 +149,31 @@ const warnCommandFailure = (error: unknown) => {
   if (process.env.NODE_ENV !== 'production') console.warn('[ddd-admin-ui] a markdown toolbar command failed', error);
 };
 
+/**
+ * The label of one of the editor's own commands in the host's language (null: a command this package does not name,
+ * which keeps the library's text). Literal calls: the text manifest reads them.
+ */
+const translateToolbarLabel = (name: string | undefined, t: TranslateFn): string | null => {
+  switch (name) {
+    case 'bold': return t('Bold', { context: 'markdown-toolbar' });
+    case 'italic': return t('Italic', { context: 'markdown-toolbar' });
+    case 'strikethrough': return t('Strikethrough', { context: 'markdown-toolbar' });
+    case 'link': return t('Link', { context: 'markdown-toolbar' });
+    case 'image': return t('Image', { context: 'markdown-toolbar' });
+    case 'unordered-list': return t('Bulleted list', { context: 'markdown-toolbar' });
+    case 'ordered-list': return t('Numbered list', { context: 'markdown-toolbar' });
+    case 'checked-list': return t('Checklist', { context: 'markdown-toolbar' });
+    case 'code': return t('Code', { context: 'markdown-toolbar' });
+    case 'codeBlock': return t('Code block', { context: 'markdown-toolbar' });
+    case 'quote': return t('Quote', { context: 'markdown-toolbar' });
+    case 'hr': return t('Horizontal line', { context: 'markdown-toolbar' });
+    case 'edit': return t('Edit', { context: 'markdown-toolbar' });
+    case 'live': return t('Edit and preview', { context: 'markdown-toolbar' });
+    case 'preview': return t('Preview', { context: 'markdown-toolbar' });
+    default: return null;
+  }
+};
+
 /** The editor's command for a host command: runs it, then replaces the (re-validated) range on the live textarea. */
 const toEditorCommand = (command: MarkdownEditorCommand): MarkdownToolbarCommand => ({
   name: `host:${command.id}`,
@@ -175,7 +201,14 @@ const toEditorCommand = (command: MarkdownEditorCommand): MarkdownToolbarCommand
           : null,
       warnCommandFailure
     ).then(edit => {
-      if (!edit || !textArea.isConnected) return;
+      if (!textArea.isConnected) return;
+      if (!edit) {
+        // cancelled or failed: the text keeps the selection of the start, the focus goes back from the button
+        textArea.focus({ preventScroll: true });
+        textArea.setSelectionRange(selection.from, selection.to);
+        keepFocusInTextAfterCommand(textArea);
+        return;
+      }
       textArea.focus();
       api.setSelectionRange({ start: edit.from, end: edit.to });
       api.replaceSelection(edit.text);
@@ -195,6 +228,15 @@ const toHeadingCommand = (command: MarkdownToolbarCommand, level: MarkdownHeadin
   ),
   buttonProps: { 'aria-label': label, title: label },
 });
+
+/** The editor's own command with its tooltip and accessible name in the host's language (`label`, then the shortcut). */
+const toTranslatedCommand = (command: MarkdownToolbarCommand, label: string | null): MarkdownToolbarCommand => {
+  if (label === null) return command;
+  const shortcut = MARKDOWN_TOOLBAR_SHORTCUTS[command.name ?? ''];
+  const text = shortcut ? `${label} (${shortcut})` : label;
+  const buttonProps = typeof command.buttonProps === 'object' && command.buttonProps !== null ? command.buttonProps : {};
+  return { ...command, buttonProps: { ...buttonProps, 'aria-label': text, title: text } };
+};
 
 const isScrollable = (element: HTMLElement): boolean => {
   const overflowY = getComputedStyle(element).overflowY;
@@ -256,8 +298,10 @@ const revealTextareaRange = (frame: HTMLElement | null, from: number, to: number
 
 const preventDrop = (event: DragEvent<HTMLDivElement>) => event.preventDefault();
 
+// a host's CSS reset takes the list markers of the preview away (Tailwind's preflight): its lists get them back, task
+// lists stay bare; scoped to the preview (the toolbar is a list too)
 const FRAME_CLASS =
-  'overflow-hidden rounded-(--control-radius-multiline) border control-field transition-[background-color,border-color,box-shadow] hover:control-field-hover';
+  'overflow-hidden rounded-(--control-radius-multiline) border control-field transition-[background-color,border-color,box-shadow] hover:control-field-hover [&_.wmde-markdown_ol]:list-decimal [&_.wmde-markdown_ul]:list-disc [&_.wmde-markdown_ul.contains-task-list]:list-none';
 
 /**
  * A markdown field: `@uiw/react-md-editor` (optional peer) in edit mode with a preview toggle, its preview sanitised
@@ -306,10 +350,11 @@ export const MarkdownEditor = ({
   const commands = useMemo(() => {
     if (!library) return [];
     const own: MarkdownToolbarCommand[] = [];
+    const translate = (command: MarkdownToolbarCommand) => toTranslatedCommand(command, translateToolbarLabel(command.name, t));
     if (toolbar === 'minimal') {
-      own.push(...library.toolbars.minimal);
+      own.push(...library.toolbars.minimal.map(translate));
     } else {
-      own.push(...library.toolbars.full);
+      own.push(...library.toolbars.full.map(translate));
       for (const level of headingLevelsKey === '' ? [] : headingLevelsKey.split(',').map(Number)) {
         const command = library.toolbars.headings[level - 1];
         const headingLevel = level as MarkdownHeadingLevel;
@@ -323,6 +368,12 @@ export const MarkdownEditor = ({
     if (!toolbarCommands || toolbarCommands.length === 0) return own;
     return [...own, ...toolbarCommands.map(toEditorCommand)];
   }, [library, toolbar, headingLevelsKey, toolbarCommands, t]);
+
+  const extraCommands = useMemo(() => {
+    if (!library) return [];
+    const extra = toolbar === 'minimal' ? library.toolbars.minimalExtra : library.toolbars.fullExtra;
+    return extra.map(command => toTranslatedCommand(command, translateToolbarLabel(command.name, t)));
+  }, [library, toolbar, t]);
 
   if (state.status === 'failed') {
     return (
@@ -368,7 +419,7 @@ export const MarkdownEditor = ({
           height={height}
           preview="edit"
           commands={commands}
-          extraCommands={toolbar === 'minimal' ? state.library.toolbars.minimalExtra : state.library.toolbars.fullExtra}
+          extraCommands={extraCommands}
           previewOptions={{
             rehypePlugins: pipeline?.rehypePlugins ?? state.library.rehypePlugins,
             remarkPlugins: pipeline?.remarkPlugins ?? state.library.remarkPlugins,
