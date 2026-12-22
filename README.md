@@ -229,7 +229,7 @@ It reads the host's `node_modules` (npm and pnpm layouts) and the folders above 
    );
    ```
 
-   Toasts stay usable while a modal dialog or sheet is open: the `Toaster` turns its pointer events back on (Radix turns
+   Toasts stay clickable with a mouse or touch while a modal dialog or sheet is open (keyboard focus stays in the dialog): the `Toaster` turns its pointer events back on (Radix turns
    them off on the body), and `DialogContent` / `SheetContent` stay open on a press inside a toast region
    (`[data-sonner-toaster]`, or a host's own toaster marked `data-toast-region`, which then also needs
    `pointer-events: auto`). A host `onInteractOutside` still runs first.
