@@ -47,6 +47,13 @@ export const savedQueryOf = (query: string, keys: ReadonlySet<string> | readonly
   return saved.toString();
 };
 
+/**
+ * The address a write goes to: the path, the query (none when empty) and the live hash (`#section`), which a filter
+ * change keeps on both the shallow and the router path.
+ */
+export const searchParamsWriteUrl = (pathname: string, query: string, hash: string): string =>
+  `${pathname}${query ? `?${query}` : ''}${hash && hash !== '#' ? (hash.startsWith('#') ? hash : `#${hash}`) : ''}`;
+
 const mergedQuery = (write: PendingWrite): string => {
   const params = new URLSearchParams(window.location.search);
   for (const [key, value] of Object.entries(write.updates)) {
@@ -68,12 +75,13 @@ export const flushSearchParamsWrites = (): void => {
   for (const [storageKey, keys] of write.saveAs) writeStored('session', storageKey, savedQueryOf(query, keys));
   if (write.shallow || !write.router || write.pathname === null) {
     // Shallow: the live path (base path included), only the query changes; Next keeps `useSearchParams` in step.
-    const url = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
+    const url = searchParamsWriteUrl(window.location.pathname, query, window.location.hash);
     if (write.push) window.history.pushState(null, '', url);
     else window.history.replaceState(null, '', url);
     return;
   }
-  const target = query ? `${write.pathname}?${query}` : write.pathname;
+  // the anchor of the page (`#section`) stays, as on the shallow path
+  const target = searchParamsWriteUrl(write.pathname, query, window.location.hash);
   if (write.push) write.router.push(target, { scroll: false });
   else write.router.replace(target, { scroll: false });
 };

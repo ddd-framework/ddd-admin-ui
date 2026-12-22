@@ -8,6 +8,7 @@ import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { OverlayPresenceMarker, type OverlayPresenceKind } from "./overlayPresence.ts"
 import { usePortalContainer } from "./portal.tsx"
+import { keepOpenOnToastInteraction } from "./toastRegion.ts"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -55,6 +56,7 @@ function SheetContent({
   showCloseButton = true,
   overlayClassName,
   overlayKind = "sheet",
+  onInteractOutside,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
@@ -86,6 +88,8 @@ function SheetContent({
           className
         )}
         {...props}
+        // a press on a toast (its action) leaves the sheet open
+        onInteractOutside={keepOpenOnToastInteraction(onInteractOutside)}
       >
         <OverlayPresenceMarker kind={props.forceMount ? null : overlayKind} />
         {children}

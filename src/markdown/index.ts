@@ -15,6 +15,7 @@ export {
   MARKDOWN_DIRECTIVE_TAG_NAME,
   MARKDOWN_FOCUS_WATCH_INTERVAL_MS,
   MARKDOWN_FOCUS_WATCH_MS,
+  MARKDOWN_TOOLBAR_COMMAND_NAMES,
   MARKDOWN_TOOLBAR_SHORTCUTS,
   type MarkdownDirectiveComponents,
   type MarkdownDirectiveProps,
@@ -26,12 +27,14 @@ export {
   type MarkdownFocusWatchState,
   type MarkdownHeadingLevel,
   type MarkdownResolvedUrl,
+  type MarkdownToolbarCommandName,
   type MarkdownUrlResolver,
   normalizeMarkdownHeadingLevels,
   parseMarkdownDirectiveAttributes,
   remarkMarkdownDirectives,
   remarkResolveMarkdownUrls,
   resolveMarkdownCommandRange,
+  withoutHiddenMarkdownCommands,
 } from './markdownExtensions.ts';
 export { type MarkdownPreviewPipeline, useMarkdownPreviewPipeline } from './useMarkdownPreviewPipeline.tsx';
 export { MarkdownPreview, type MarkdownPreviewProps } from './MarkdownPreview.tsx';

@@ -142,6 +142,32 @@ export const computeListTracks = (tracks: readonly ListTrack[], availableWidth: 
 export const listTrackLayoutTemplate = (tracks: readonly ListTrack[], widths: readonly number[]): string =>
   tracks.map((track, index) => (isContentTrack(track) ? 'max-content' : `${widths[index] ?? 0}px`)).join(' ');
 
+/** The `grid-template-columns` of the two tables of a page-sticky header (`stickyHeader="page"`). */
+export interface ListSplitHeaderTemplates {
+  header: string;
+  body: string;
+}
+
+/**
+ * The templates of a table whose header sits in a table of its own (`stickyHeader="page"`): `max-content` would size a
+ * `'content'` track by each table's own cells (an actions column: 40 px for its screen-reader label in the header,
+ * 72 px for its buttons in the body). The body's content track is at least as wide as the header's content
+ * (`minmax(<headerContentWidths[i]>px, max-content)`) and the header takes the body's measured width (`widths[i]`, px),
+ * so both tables share one width. Other tracks are `widths[i]` px in both.
+ */
+export const listSplitHeaderTrackTemplates = (
+  tracks: readonly ListTrack[],
+  widths: readonly number[],
+  headerContentWidths: readonly number[]
+): ListSplitHeaderTemplates => ({
+  header: tracks.map((_track, index) => `${widths[index] ?? 0}px`).join(' '),
+  body: tracks
+    .map((track, index) =>
+      isContentTrack(track) ? `minmax(${Math.ceil(Math.max(0, headerContentWidths[index] ?? 0))}px, max-content)` : `${widths[index] ?? 0}px`
+    )
+    .join(' '),
+});
+
 /** One column as the pin layout sees it. */
 export interface ListPinRequest {
   pin?: ListColumnPin;

@@ -32,6 +32,9 @@ function Toaster({ ...props }: ToasterProps) {
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius)",
+          // an open modal dialog or sheet turns the body's pointer events off: the toasts' actions stay clickable
+          // (sonner keeps hidden toasts at `pointer-events: none`; the dialog stays open on a press on a toast)
+          pointerEvents: "auto",
         } as React.CSSProperties
       }
       toastOptions={{ classNames: { description: "!text-muted-foreground" } }}

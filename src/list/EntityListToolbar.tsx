@@ -42,6 +42,14 @@ export interface EntityListToolbarProps {
   bulkBar?: ReactNode;
 }
 
+/** Below `sm`: the toolbar never grows past its container (a wide trailing control would push the page sideways). */
+const TOOLBAR_PHONE_BOUND_CLASS = 'max-sm:min-w-0 max-sm:max-w-full';
+/**
+ * Below `sm`: the trailing controls wrap within the screen width, and each one may shrink to it (`min-w-0`,
+ * `max-w-full` on the direct children); from `sm` on the row is as before.
+ */
+const TRAILING_PHONE_BOUND_CLASS = 'max-sm:min-w-0 max-sm:max-w-full max-sm:*:min-w-0 max-sm:*:max-w-full';
+
 /** The toolbar's control voice: `--control-bar-height` (default 32 px), 13 px semibold. */
 const CONTROL_TEXT = 'h-(--control-bar-height) shrink-0 text-[13px] font-semibold';
 
@@ -189,7 +197,7 @@ export const EntityListToolbar = ({
   const clearButton = showClear && <ClearFiltersButton onClear={onClearFilters} className="self-start sm:self-auto" />;
 
   return (
-    <div>
+    <div className={TOOLBAR_PHONE_BOUND_CLASS}>
       <div className="flex w-full flex-col flex-wrap items-stretch gap-2 sm:flex-row sm:items-center">
         {(search || filterToggle) && (
           <div className="flex w-full items-center gap-2 sm:max-w-md sm:min-w-60 sm:flex-1">
@@ -209,7 +217,7 @@ export const EntityListToolbar = ({
         )}
         {clearButton}
         {(trailing || viewToggle) && (
-          <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <div className={cn('flex flex-wrap items-center gap-2 sm:ml-auto', TRAILING_PHONE_BOUND_CLASS)}>
             {trailing}
             {viewToggle}
           </div>

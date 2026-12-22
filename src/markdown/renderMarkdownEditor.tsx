@@ -4,7 +4,7 @@ import type { MarkdownEditorRenderArgs } from '../translations/TranslatableMarkd
 import { MARKDOWN_ROW_HEIGHT, MarkdownEditor, type MarkdownEditorProps } from './MarkdownEditor.tsx';
 
 export interface RenderMarkdownEditorOptions
-  extends Pick<MarkdownEditorProps, 'placeholder' | 'toolbar' | 'colorMode' | 'className' | 'ignoreDrops'> {
+  extends Pick<MarkdownEditorProps, 'placeholder' | 'toolbar' | 'colorMode' | 'className' | 'ignoreDrops' | 'hiddenCommands'> {
   /** Height in text rows (24 px each; default 8). `height` wins. */
   rows?: number;
   /** Height in px. */

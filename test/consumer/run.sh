@@ -15,6 +15,7 @@
 #         the optional props of 0.3.9 render on the server (options-039-render.mjs)
 #         the agent attributes and list state of 0.3.10 render on the server (options-0310-render.mjs)
 #         delta saves, background translation controls and locale markers of 0.3.12 (options-0312-render.mjs)
+#         table selection padding, grid card width, toolbar on a phone, hidden editor commands (layout-options-render.mjs)
 #         ./logic/pure loads from CommonJS through its require condition without any dependency (pure-require.cjs)
 #     T4  Node imports of every entry but ./next and ./notify-sonner (those two fail on the missing peer) and a
 #         strict tsc (skipLibCheck false) with moduleResolution bundler and nodenext
@@ -62,6 +63,8 @@
 #         collapse (button, `[`, stored and restored after hydration), rail flyout, mobile menu, folding breadcrumbs, RTL;
 #         the adaptive shell at 1440 / 900 / 390 (rail overlay, bottom bar and menu pill, sheet levels, body contract)
 #         (browser) delta saves (0.3.12): a background write while a form is open survives its save; rebase
+#         (browser) a toast's action over a modal sheet, the actions column under a page-sticky header, the grid's card
+#         width, the toolbar at 390 px (browser-layout-fixes.mjs)
 #     T7  (browser) a select inside a dialog inside a sheet, and inside a host overlay at z-index 10000 with
 #         --layer-popover: 10001, is clickable (with a negative control at the default layer)
 #   link-skills  `ddd-admin-ui link-skills` links the shipped skill
@@ -184,6 +187,8 @@ echo "── the additions of 0.3.12 on the server: delta saves of translatable 
 node options-0312-render.mjs
 echo "── the controls concept and the page scroll on the server: PageFrame fill, flowing list card, control classes"
 node controls-page-scroll-render.mjs
+echo "── layout options on the server: table selection padding, grid card width, toolbar on a phone, hidden editor commands"
+node layout-options-render.mjs
 echo "── shipped i18n manifest"
 if [ "$PM" = npm ]; then npx --no-install ddd-admin-ui-i18n-manifest --check; else pnpm exec ddd-admin-ui-i18n-manifest --check; fi
 
@@ -249,6 +254,8 @@ else
   node browser-translation-delta.mjs "http://127.0.0.1:$PORT"
   echo "── ./files: the folder bar sticks below the host top bar; no sideways scroll at 360 / 390 px (headless browser, measured)"
   node browser-files.mjs "http://127.0.0.1:$PORT"
+  echo "── layout fixes: toast action over a modal sheet, actions column width under a page-sticky header, grid card width, toolbar at 390 px (headless browser)"
+  node browser-layout-fixes.mjs "http://127.0.0.1:$PORT"
   kill $SERVER_PID 2>/dev/null || true
 fi
 

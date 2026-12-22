@@ -58,6 +58,8 @@ export interface EntityListBodyProps<TItem, TExtra extends string = never>
   renderGridItems?: (items: TItem[]) => ReactNode;
   skeletonRows?: number;
   skeletonCards?: number;
+  /** The grid view's minimum card width (`EntityListGrid minCardWidth`): px or a CSS length; default 320 px. */
+  minCardWidth?: number | string;
   /** Row selection of the table view (`useRowSelection()`); the grid has no checkboxes. */
   selection?: EntityListSelection<TItem>;
   /**
@@ -107,6 +109,7 @@ export const EntityListBody = <TItem, TExtra extends string = never>({
   renderGridItems,
   skeletonRows,
   skeletonCards,
+  minCardWidth,
   selection,
   renderExtraView,
   extraViewOnGround = false,
@@ -227,7 +230,15 @@ export const EntityListBody = <TItem, TExtra extends string = never>({
   }
   if (displayMode === 'grid') {
     return (
-      <EntityListGrid {...data} renderCard={renderCard} renderItems={renderGridItems} skeletonCards={skeletonCards} scroll={scroll} className={className} />
+      <EntityListGrid
+        {...data}
+        renderCard={renderCard}
+        renderItems={renderGridItems}
+        skeletonCards={skeletonCards}
+        minCardWidth={minCardWidth}
+        scroll={scroll}
+        className={className}
+      />
     );
   }
   return (

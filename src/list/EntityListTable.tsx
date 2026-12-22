@@ -40,6 +40,7 @@ import {
   type ListPinPlacement,
   type ListPinRequest,
   type ListTrack,
+  listSplitHeaderTrackTemplates,
   listTrackLayoutTemplate,
   listTrackTemplate,
   minimumListWidth,
@@ -587,14 +588,25 @@ interface TableMeasure {
   visibleWidth: number;
   scrollWidth: number;
   cellWidths: number[];
+  /**
+   * Page-sticky header (two tables): the header cells' own widths (their tracks at `max-content`); a `'content'` track
+   * of `cellWidths` is then the body's. Empty otherwise.
+   */
+  headerContentWidths: number[];
 }
+
+/** The rendered width of a cell (px). */
+const widthOf = (cell: Element) => cell.getBoundingClientRect().width;
+
+const sameWidths = (previous: readonly number[], next: readonly number[]) =>
+  previous.length === next.length && previous.every((width, index) => Math.abs(width - (next[index] ?? 0)) < 0.5);
 
 const sameMeasure = (previous: TableMeasure | null, next: TableMeasure) =>
   previous !== null &&
   previous.visibleWidth === next.visibleWidth &&
   previous.scrollWidth === next.scrollWidth &&
-  previous.cellWidths.length === next.cellWidths.length &&
-  previous.cellWidths.every((width, index) => Math.abs(width - (next.cellWidths[index] ?? 0)) < 0.5);
+  sameWidths(previous.cellWidths, next.cellWidths) &&
+  sameWidths(previous.headerContentWidths, next.headerContentWidths);
 
 /**
  * Table view of an entity list: one scroll container that fills its card, sticky header, skeleton rows on the
@@ -830,10 +842,23 @@ export const EntityListTable = <TItem,>({
         setMeasure(previous => (previous === null ? previous : null));
         return;
       }
-      const cellWidths = measuresCells
-        ? Array.from(headerRowRef.current?.children ?? [], cell => cell.getBoundingClientRect().width)
-        : [];
-      const next = { visibleWidth, scrollWidth: scroller.scrollWidth, cellWidths };
+      const headerCells = Array.from(headerRowRef.current?.children ?? []);
+      let cellWidths = measuresCells ? headerCells.map(widthOf) : [];
+      let headerContentWidths: number[] = [];
+      const headerTable = pageHeader && measuresCells ? headerScrollRef.current?.querySelector('table') : null;
+      if (headerTable) {
+        // two tables: a `'content'` track is sized by the body's cells, at least as wide as the header's own content
+        // (read with the header's tracks at `max-content` for a moment; the template is put back before any paint)
+        const template = headerTable.style.gridTemplateColumns;
+        headerTable.style.gridTemplateColumns = listTrackTemplate(tracks);
+        headerContentWidths = headerCells.map(widthOf);
+        headerTable.style.gridTemplateColumns = template;
+        const bodyRow = scroller.querySelector(':scope > table > tbody > tr');
+        const bodyCells = bodyRow && bodyRow.children.length === headerCells.length ? Array.from(bodyRow.children) : null;
+        cellWidths = bodyCells ? bodyCells.map(widthOf) : headerContentWidths;
+        for (const cell of bodyCells ?? []) observer.observe(cell);
+      }
+      const next = { visibleWidth, scrollWidth: scroller.scrollWidth, cellWidths, headerContentWidths };
       setMeasure(previous => (sameMeasure(previous, next) ? previous : next));
       syncScrollEdges();
     };
@@ -852,7 +877,7 @@ export const EntityListTable = <TItem,>({
         element?.removeAttribute('data-list-overflow-end');
       }
     };
-  }, [usesLayout, sized, measuresCells, trackSignature, pageHeader, positionEdgeOverlays]);
+  }, [usesLayout, sized, measuresCells, trackSignature, pageHeader, positionEdgeOverlays, pageHeader ? items : null]);
   // `stickyHeader="page"`: mark the header while it is held below the chrome (`data-list-header-stuck`: its shadow) and,
   // in a content-sized table, move it down with the page scroll inside the table (never past the last row)
   useLayoutEffect(() => {
@@ -904,6 +929,8 @@ export const EntityListTable = <TItem,>({
   });
 
   let gridStyle: CSSProperties | undefined;
+  /** The header table's style when it differs from the body's (page-sticky header with `'content'` tracks). */
+  let headerGridStyle: CSSProperties | undefined;
   let placements: (ListPinPlacement | null)[] | null = null;
   if (usesLayout) {
     const columnPins: ListPinRequest[] = columns.map(column => ({ pin: column.pin }));
@@ -924,6 +951,12 @@ export const EntityListTable = <TItem,>({
       gridStyle = computed
         ? { gridTemplateColumns: listTrackLayoutTemplate(measuredTracks, computed.widths), minWidth: computed.scrollWidth }
         : { gridTemplateColumns: listTrackTemplate(tracks), minWidth: minimumListWidth(tracks) };
+      if (pageHeader && computed && measure && measure.headerContentWidths.length === tracks.length && tracks.some(isContentTrack)) {
+        // two tables: the header's content tracks take the body's width, the body's are at least the header's content
+        const templates = listSplitHeaderTrackTemplates(measuredTracks, computed.widths, measure.headerContentWidths);
+        headerGridStyle = { gridTemplateColumns: templates.header, minWidth: computed.scrollWidth };
+        gridStyle = { gridTemplateColumns: templates.body, minWidth: computed.scrollWidth };
+      }
     } else {
       const measured = measure && measure.cellWidths.length === tracks.length ? measure : null;
       placements = resolveListPins(pinRequests, {
@@ -1212,7 +1245,7 @@ export const EntityListTable = <TItem,>({
           className="sticky z-(--layer-raised) overflow-hidden"
           style={{ top: stickyHeaderTop ?? '0px' }}
         >
-          <table className={tableClass} data-list-tracks="" role="presentation" style={gridStyle}>
+          <table className={tableClass} data-list-tracks="" role="presentation" style={headerGridStyle ?? gridStyle}>
             {header}
           </table>
         </div>

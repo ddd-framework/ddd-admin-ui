@@ -18,8 +18,10 @@ import {
   type MarkdownEditorCommand,
   type MarkdownEditorSelection,
   type MarkdownHeadingLevel,
+  type MarkdownToolbarCommandName,
   type MarkdownUrlResolver,
   normalizeMarkdownHeadingLevels,
+  withoutHiddenMarkdownCommands,
 } from './markdownExtensions.ts';
 import { type MarkdownColorMode, useMarkdownColorMode, useMarkdownLibrary } from './useMarkdownLibrary.ts';
 import { useMarkdownPreviewPipeline } from './useMarkdownPreviewPipeline.tsx';
@@ -68,6 +70,12 @@ export interface MarkdownEditorProps {
    * that replaces it, null to cancel, also async. Not shown in the plain-textarea fallback.
    */
   toolbarCommands?: readonly MarkdownEditorCommand[];
+  /**
+   * The editor's own commands to leave out, by name (`MARKDOWN_TOOLBAR_COMMAND_NAMES`: `'image'`, `'link'`, `'quote'`,
+   * `'edit'` / `'live'` / `'preview'` of the mode switch, …), in both toolbars; their keyboard shortcuts go with them.
+   * Default: none, every command shows. Headings: `headingLevels`.
+   */
+  hiddenCommands?: readonly MarkdownToolbarCommandName[];
   /** The preview's resolver of the host's address schemes (`MarkdownPreview resolveUrl`). */
   resolveUrl?: MarkdownUrlResolver;
   /** The preview's components of inline directives (`MarkdownPreview directives`). */
@@ -326,6 +334,7 @@ export const MarkdownEditor = ({
   onKeyDown,
   colorMode = 'auto',
   toolbarCommands,
+  hiddenCommands,
   resolveUrl,
   directives,
   remarkDirective,
@@ -347,14 +356,17 @@ export const MarkdownEditor = ({
     []
   );
   const headingLevelsKey = normalizeMarkdownHeadingLevels(headingLevels).join(',');
+  // one key while the host passes the same names (a new array each render does not rebuild the toolbar)
+  const hiddenCommandsKey = hiddenCommands ? [...hiddenCommands].sort().join(',') : '';
   const commands = useMemo(() => {
     if (!library) return [];
     const own: MarkdownToolbarCommand[] = [];
     const translate = (command: MarkdownToolbarCommand) => toTranslatedCommand(command, translateToolbarLabel(command.name, t));
+    const hidden = hiddenCommandsKey === '' ? undefined : hiddenCommandsKey.split(',');
     if (toolbar === 'minimal') {
-      own.push(...library.toolbars.minimal.map(translate));
+      own.push(...withoutHiddenMarkdownCommands(library.toolbars.minimal, hidden).map(translate));
     } else {
-      own.push(...library.toolbars.full.map(translate));
+      own.push(...withoutHiddenMarkdownCommands(library.toolbars.full, hidden).map(translate));
       for (const level of headingLevelsKey === '' ? [] : headingLevelsKey.split(',').map(Number)) {
         const command = library.toolbars.headings[level - 1];
         const headingLevel = level as MarkdownHeadingLevel;
@@ -367,13 +379,14 @@ export const MarkdownEditor = ({
     }
     if (!toolbarCommands || toolbarCommands.length === 0) return own;
     return [...own, ...toolbarCommands.map(toEditorCommand)];
-  }, [library, toolbar, headingLevelsKey, toolbarCommands, t]);
+  }, [library, toolbar, headingLevelsKey, hiddenCommandsKey, toolbarCommands, t]);
 
   const extraCommands = useMemo(() => {
     if (!library) return [];
     const extra = toolbar === 'minimal' ? library.toolbars.minimalExtra : library.toolbars.fullExtra;
-    return extra.map(command => toTranslatedCommand(command, translateToolbarLabel(command.name, t)));
-  }, [library, toolbar, t]);
+    const hidden = hiddenCommandsKey === '' ? undefined : hiddenCommandsKey.split(',');
+    return withoutHiddenMarkdownCommands(extra, hidden).map(command => toTranslatedCommand(command, translateToolbarLabel(command.name, t)));
+  }, [library, toolbar, hiddenCommandsKey, t]);
 
   if (state.status === 'failed') {
     return (

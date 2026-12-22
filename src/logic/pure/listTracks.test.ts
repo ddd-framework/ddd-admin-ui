@@ -10,6 +10,7 @@ import {
   minimumListWidth,
   resolveListPins,
   shouldHonourStartPins,
+  listSplitHeaderTrackTemplates,
   listTrackLayoutTemplate,
   isSortIconFirst,
   LIST_CELL_PADDING,
@@ -212,5 +213,26 @@ describe('cell padding and sort arrow (0.3.9)', () => {
     assert.equal(isSortIconFirst('auto', 'start'), false);
     assert.equal(isSortIconFirst('end', 'end'), false);
     assert.equal(isSortIconFirst('start', undefined), true);
+  });
+});
+
+describe('content tracks under a page-sticky header (two tables)', () => {
+  it('the header takes the body width, the body is at least as wide as the header content', () => {
+    const tracks = [{ width: '1fr' }, { width: 'content', contentWidth: 72 }];
+    const layout = computeListTracks(tracks, 500);
+    assert.deepEqual(layout.widths, [428, 72]);
+    assert.deepEqual(listSplitHeaderTrackTemplates(tracks, layout.widths, [60, 40]), {
+      header: '428px 72px',
+      body: '428px minmax(40px, max-content)',
+    });
+  });
+
+  it('a header label wider than the cells widens the body track (whole pixels, never negative)', () => {
+    const tracks = [{ width: '120px' }, { width: 'content', contentWidth: 90.4 }];
+    assert.deepEqual(listSplitHeaderTrackTemplates(tracks, [120, 90.4], [0, 90.4]), {
+      header: '120px 90.4px',
+      body: '120px minmax(91px, max-content)',
+    });
+    assert.equal(listSplitHeaderTrackTemplates(tracks, [120, 10], [0, -5]).body, '120px minmax(0px, max-content)');
   });
 });

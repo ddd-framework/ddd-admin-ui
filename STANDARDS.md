@@ -63,7 +63,9 @@ localStorage, the filters in this tab's sessionStorage.
 ## 2. Toolbar and filters
 
 Search left, Filters toggle with count, one "Clear filters", scope pickers in `trailing`, view toggle last, bulk bar
-below. Filters go **only** in the panel (never in `trailing`, never as an inline header row).
+below. Filters go **only** in the panel (never in `trailing`, never as an inline header row). On a phone the trailing
+controls wrap and shrink to the screen width; a scope picker truncates its label (`min-w-0 truncate`) instead of a
+fixed width that cannot shrink.
 
 ```tsx
 <EntityListToolbar
@@ -700,7 +702,8 @@ const columns = [
   textColumn<Order>({ id: 'customer', header: 'Customer', value: o => o.customer?.name, sortKey: 'customer.name', width: '2fr' }),
   moneyColumn<Order>({ id: 'total', header: 'Total', value: o => o.total, currency: o => o.currency, width: '120px' }),
   dateColumn<Order>({ id: 'created', header: 'Created', value: o => o.changeHistory?.createdTime, sortKey: 'created', sortStart: 'desc' }),
-  actionsColumn<Order>({ cell: o => <RowActions order={o} /> }),   // width 'content', pinned to the end
+  // width 'content' (header and cells share one width, also under stickyHeader="page"), pinned to the end
+  actionsColumn<Order>({ cell: o => <RowActions order={o} /> }),
 ];
 
 // Bulk actions with sub-choices, a confirmation with the count, a hint on a disabled action.
@@ -807,7 +810,8 @@ focusFirstOverLimitTranslation(formElement);
   (else its title, else the translated `[Image]`), opens links to another origin in a new tab and keeps the focus in
   the text after a command's dialog: no host plugin around `remark-directive`, no own placeholder for a picture without alt text, no deferred focus (also not for a
   cancelled command) and no own list styles for these. The toolbar's tooltips are package texts (context
-  `markdown-toolbar`). The heading buttons are chosen with `headingLevels`.
+  `markdown-toolbar`). The heading buttons are chosen with `headingLevels`; the editor's own commands a field does not
+  offer are left out by name with `hiddenCommands` (`['image', 'link', 'quote']`), never by CSS.
 - **Route states**: Next `error.tsx` renders `<RouteError onRetry={reset} onReport={host report} />` inside the shell;
   `loading.tsx` renders `<RouteLoading variant="list" | "detail" | "form" />`. Layouts above them stay mounted.
 - **Image crop**: a picked image goes through `ImageCropDialog` (aspect options from the host, `allowSkip` for "Use

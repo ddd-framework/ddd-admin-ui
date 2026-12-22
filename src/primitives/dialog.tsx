@@ -10,6 +10,7 @@ import { Button } from "./button.tsx"
 import { isFocusFreeAfterDialogClose } from "./dialogFocus.ts"
 import { OverlayPresenceMarker, type OverlayPresenceKind } from "./overlayPresence.ts"
 import { usePortalContainer } from "./portal.tsx"
+import { keepOpenOnToastInteraction } from "./toastRegion.ts"
 
 function Dialog({
   ...props
@@ -59,6 +60,7 @@ function DialogContent({
   overlayProps,
   overlayKind = "dialog",
   onCloseAutoFocus,
+  onInteractOutside,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
@@ -81,6 +83,8 @@ function DialogContent({
           className
         )}
         {...props}
+        // a press on a toast (its action) leaves the dialog open
+        onInteractOutside={keepOpenOnToastInteraction(onInteractOutside)}
         onCloseAutoFocus={event => {
           onCloseAutoFocus?.(event)
           // focus another element took while the dialog closed (an editor inserting the dialog's answer) stays there

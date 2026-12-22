@@ -16,7 +16,10 @@ import {
   parseMarkdownDirectiveAttributes,
   remarkMarkdownDirectives,
   remarkResolveMarkdownUrls,
+  MARKDOWN_TOOLBAR_COMMAND_NAMES,
+  MARKDOWN_TOOLBAR_SHORTCUTS,
   resolveMarkdownCommandRange,
+  withoutHiddenMarkdownCommands,
 } from './markdownExtensions.ts';
 
 const selection = (value: string, from: number, to: number): MarkdownEditorSelection => ({
@@ -268,5 +271,22 @@ describe('heading levels of the toolbar', () => {
     assert.deepEqual(normalizeMarkdownHeadingLevels([3, 2, 2]), [2, 3]);
     assert.deepEqual(normalizeMarkdownHeadingLevels([0, 7, 2.5, 6]), [6]);
     assert.deepEqual(normalizeMarkdownHeadingLevels([]), []);
+  });
+});
+
+describe('hidden toolbar commands', () => {
+  const toolbar = [{ name: 'bold' }, { name: 'link' }, { name: 'image' }, { name: 'quote' }, { name: 'hr' }, { keyCommand: 'host:x' }];
+
+  it('shows every command without hiddenCommands (default unchanged)', () => {
+    assert.deepEqual(withoutHiddenMarkdownCommands(toolbar, undefined), toolbar);
+    assert.deepEqual(withoutHiddenMarkdownCommands(toolbar, []), toolbar);
+  });
+
+  it('leaves out the named commands in their order, keeps unnamed ones', () => {
+    assert.deepEqual(withoutHiddenMarkdownCommands(toolbar, ['image', 'link', 'quote']), [{ name: 'bold' }, { name: 'hr' }, { keyCommand: 'host:x' }]);
+  });
+
+  it('names every command that has a shortcut (the keys hosts pass)', () => {
+    assert.deepEqual([...MARKDOWN_TOOLBAR_COMMAND_NAMES].sort(), Object.keys(MARKDOWN_TOOLBAR_SHORTCUTS).sort());
   });
 });

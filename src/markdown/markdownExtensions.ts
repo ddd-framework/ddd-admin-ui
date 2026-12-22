@@ -344,6 +344,41 @@ export const normalizeMarkdownHeadingLevels = (levels: readonly number[] | undef
   return [...valid].sort((left, right) => left - right);
 };
 
+/** The names of the editor's own toolbar commands, which `MarkdownEditor hiddenCommands` takes (headings: `headingLevels`). */
+export const MARKDOWN_TOOLBAR_COMMAND_NAMES = [
+  'bold',
+  'italic',
+  'strikethrough',
+  'link',
+  'image',
+  'unordered-list',
+  'ordered-list',
+  'checked-list',
+  'code',
+  'codeBlock',
+  'quote',
+  'hr',
+  'edit',
+  'live',
+  'preview',
+] as const;
+
+/** One of the editor's own toolbar commands (`MARKDOWN_TOOLBAR_COMMAND_NAMES`). */
+export type MarkdownToolbarCommandName = (typeof MARKDOWN_TOOLBAR_COMMAND_NAMES)[number];
+
+/**
+ * The commands without the ones `hidden` names (`MarkdownEditor hiddenCommands`), in their order; all of them without
+ * `hidden`. A command without a name (a host command, a heading) always stays.
+ */
+export const withoutHiddenMarkdownCommands = <TCommand extends { readonly name?: string }>(
+  commands: readonly TCommand[],
+  hidden: readonly string[] | undefined
+): TCommand[] => {
+  if (!hidden || hidden.length === 0) return [...commands];
+  const hiddenNames = new Set(hidden);
+  return commands.filter(command => command.name === undefined || !hiddenNames.has(command.name));
+};
+
 /**
  * The keyboard shortcuts of the editor's own toolbar commands by command name, appended to their translated tooltips
  * (`Bold (Ctrl + B)`); on a Mac the editor also takes ⌘ for the Ctrl of bold, italic, link, image, code, quote and line.

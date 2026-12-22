@@ -1,6 +1,6 @@
 'use client';
 
-import { cloneElement, Fragment, isValidElement, type ReactElement, type ReactNode, useEffect, useRef } from 'react';
+import { type CSSProperties, cloneElement, Fragment, isValidElement, type ReactElement, type ReactNode, useEffect, useRef } from 'react';
 
 import { agentActionProps } from '../logic/pure/agentActions.ts';
 import { buildEntityListState } from '../logic/pure/listState.ts';
@@ -14,6 +14,24 @@ import type { EntityCardRenderer, EntityListDataProps } from './types.ts';
 
 /** The card grid: one column on a phone, then as many ≥ 320 px columns as fit; always `gap-4`. */
 const GRID_CLASS = 'grid grid-cols-1 items-stretch gap-4 md:grid-cols-[repeat(auto-fill,minmax(320px,1fr))]';
+/** The same grid with the host's minimum card width (`minCardWidth` → `--entity-grid-min-card-width`). */
+const GRID_CLASS_WITH_MIN_CARD_WIDTH =
+  'grid grid-cols-1 items-stretch gap-4 md:grid-cols-[repeat(auto-fill,minmax(var(--entity-grid-min-card-width),1fr))]';
+
+/** The CSS length of `minCardWidth` (a number is px); `null` for none or an unusable value (the default grid). */
+const minCardWidthLength = (minCardWidth: number | string | undefined): string | null => {
+  if (typeof minCardWidth === 'number') return Number.isFinite(minCardWidth) && minCardWidth > 0 ? `${minCardWidth}px` : null;
+  const length = minCardWidth?.trim();
+  return length ? length : null;
+};
+
+/** Class and style of the card grid: the default class unchanged without a `minCardWidth`. */
+const gridPropsOf = (minCardWidth: number | string | undefined): { className: string; style?: CSSProperties } => {
+  const length = minCardWidthLength(minCardWidth);
+  return length === null
+    ? { className: GRID_CLASS }
+    : { className: GRID_CLASS_WITH_MIN_CARD_WIDTH, style: { '--entity-grid-min-card-width': length } as CSSProperties };
+};
 
 export interface EntityListGridProps<TItem> extends EntityListDataProps<TItem> {
   /** Draws one card per item from `item` and `onActivate` (resolved from `rowAction`). */
@@ -25,6 +43,12 @@ export interface EntityListGridProps<TItem> extends EntityListDataProps<TItem> {
   renderItems?: (items: TItem[]) => ReactNode;
   /** Skeleton cards while the first page loads. */
   skeletonCards?: number;
+  /**
+   * The minimum width of a card from `md` on (the grid fits as many columns of at least this width as there is room
+   * for): a number in px or a CSS length (`'18rem'`). Default 320 px. Sets
+   * `--entity-grid-min-card-width` on the grid.
+   */
+  minCardWidth?: number | string;
   /**
    * The grid is the chosen view (default): the list card frame steps aside so the cards sit on the background. `false`
    * for the phone fallback that `EntityListBody` renders next to a table (the table keeps its card frame).
@@ -72,8 +96,8 @@ const useWarnCardsWithoutRowKey = (cardGrid: { current: HTMLDivElement | null },
 };
 
 /** Placeholder cards of the first load. */
-export const EntityListGridSkeleton = ({ count = 6 }: { count?: number }) => (
-  <div className={GRID_CLASS} aria-hidden>
+export const EntityListGridSkeleton = ({ count = 6, minCardWidth }: { count?: number; minCardWidth?: number | string }) => (
+  <div {...gridPropsOf(minCardWidth)} aria-hidden>
     {Array.from({ length: count }, (_, index) => (
       // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder cards
       <div key={index} className="surface space-y-3 rounded-(--surface-radius) p-4">
@@ -112,6 +136,7 @@ export const EntityListGrid = <TItem,>({
   emptyIcon,
   rowAction,
   skeletonCards = 6,
+  minCardWidth,
   isGridView = true,
   scroll = true,
   showEmptyState = true,
@@ -136,10 +161,10 @@ export const EntityListGrid = <TItem,>({
       className={cn(scroll ? 'p-4 md:min-h-0 md:flex-1 md:overflow-y-auto' : 'p-4', className)}
       aria-busy={isLoading || isFetchingMore}
     >
-      {isLoading && !error && <EntityListGridSkeleton count={skeletonCards} />}
+      {isLoading && !error && <EntityListGridSkeleton count={skeletonCards} minCardWidth={minCardWidth} />}
       {showCards && renderItems?.(items)}
       {showCards && !renderItems && renderCard && (
-        <div ref={cardGrid} className={GRID_CLASS}>
+        <div ref={cardGrid} {...gridPropsOf(minCardWidth)}>
           {items.map(item => {
             const rowKey = getRowKey(item);
             const onActivate = rowAction ? rowAction(item) : undefined;

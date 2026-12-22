@@ -3,6 +3,33 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **Layout and interaction findings of a host integration** (additive props, defaults unchanged; no host change
+  needed).
+  - `./next`: a router write of the URL writer (`queueSearchParamsWrite`, behind `useNextUrlStateAdapter`) keeps the
+    page's hash (`#section`) as the shallow write already did; before, a filter change dropped the anchor.
+  - `./primitives`: `TableHead` and `TableCell` drop the end padding only for a direct child checkbox
+    (`[&:has(>[role=checkbox])]:pr-0`, the selection column); before, any cell holding a checkbox deeper inside (a tile
+    with a checkbox) lost its padding.
+  - `./list`: `EntityListGrid minCardWidth` (also `EntityListBody`, `EntityListGridSkeleton`): the minimum card width
+    from `md` on, a number in px or a CSS length (`--entity-grid-min-card-width`); default 320 px with the class as
+    before.
+  - `./list`: a `'content'` column (`actionsColumn`) under a page-sticky header (`stickyHeader="page"`, two tables) has
+    one width in header and body: the body's widest cell, at least the header's own content; before, the header kept
+    its own width (40 px against 72 px of buttons). New pure helper `listSplitHeaderTrackTemplates()` in
+    `logic/pure/listTracks.ts` (not exported from the entries).
+  - `./list`: `EntityListToolbar` keeps the trailing controls within a phone's width (below `sm` the row and each
+    direct child may shrink: `min-w-0`, `max-w-full`); from `sm` on unchanged.
+  - `./markdown`: `MarkdownEditor hiddenCommands` (also `renderMarkdownEditor({ hiddenCommands })`) leaves the
+    editor's own commands out by name (`MarkdownToolbarCommandName`, `MARKDOWN_TOOLBAR_COMMAND_NAMES`: `image`, `link`,
+    `quote`, the mode switch `edit` / `live` / `preview`, …), their shortcuts with them; default none.
+    `withoutHiddenMarkdownCommands()` is the filter.
+  - Toasts: their actions are clickable while a modal dialog or sheet is open. The `Toaster` of `./notify-sonner` turns
+    its pointer events back on (Radix turns the body's off), and `DialogContent` / `SheetContent` stay open on a press
+    inside a toast region (`[data-sonner-toaster]`, or a host's own toaster marked `data-toast-region`); a host's
+    `onInteractOutside` runs first. Before, the action could not be pressed until the drawer was closed.
+
 ## 0.28.1 (2026-12-22)
 
 - **Markdown editor: four findings of the first host integration** (`./markdown`, no host change needed).

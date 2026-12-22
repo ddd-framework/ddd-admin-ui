@@ -229,6 +229,11 @@ It reads the host's `node_modules` (npm and pnpm layouts) and the folders above 
    );
    ```
 
+   Toasts stay usable while a modal dialog or sheet is open: the `Toaster` turns its pointer events back on (Radix turns
+   them off on the body), and `DialogContent` / `SheetContent` stay open on a press inside a toast region
+   (`[data-sonner-toaster]`, or a host's own toaster marked `data-toast-region`, which then also needs
+   `pointer-events: auto`). A host `onInteractOutside` still runs first.
+
    Props: `notifications` (registered for `notify`), `storageKey` (`(kind, id) => key`; default
    `ddd-admin-ui.<kind>.<id>`), `portalContainer` (where dialogs, sheets, popovers, selects, menus and tooltips mount;
    default `document.body`), `tooltipDelayMs`, `translations` (a `TranslationAdapter` that feeds the text store from a
@@ -302,6 +307,11 @@ editorRef.current?.revealRange(120, 134);                     // "go to the spot
   current selection (`resolveMarkdownCommandRange()`, `executeMarkdownEditorCommand()` with `MarkdownEditorCurrentState`
   and `MarkdownEditorCommandEdit`). The text is inserted as an edit of the field (undo works). A command that throws
   edits nothing. The plain-textarea fallback has no toolbar.
+- **`hiddenCommands`** (`MarkdownToolbarCommandName[]`, the names of `MARKDOWN_TOOLBAR_COMMAND_NAMES`: `bold`, `italic`,
+  `strikethrough`, `link`, `image`, `unordered-list`, `ordered-list`, `checked-list`, `code`, `codeBlock`, `quote`,
+  `hr`, `edit`, `live`, `preview`): the editor's own commands to leave out of both toolbars, their shortcuts with them
+  (`hiddenCommands={['image', 'link', 'quote']}`); default none. Headings stay `headingLevels`.
+  `withoutHiddenMarkdownCommands()` is the filter; `renderMarkdownEditor()` takes the option too.
 - **`resolveUrl`** (`MarkdownUrlResolver`, on the editor's preview and on `MarkdownPreview`): every picture, link and
   link definition whose address has a scheme other than `http(s):` (`hasOwnMarkdownUrlScheme()`) goes to the resolver
   with its kind, `image` or `link`. A `MarkdownResolvedUrl` answer (`url`, optional `title`, set when the source has
@@ -368,6 +378,18 @@ is a target too. In a table with tracks the selection cell takes its track (`sel
 sits centred (before: a fixed `w-10` cell and the 2 px table-cell offset). The scroll edge of `pinEdge="overlay"` reads
 the optional variables `--list-edge-width`, `--list-edge-color`, `--list-edge-shadow-offset`, `--list-edge-shadow-blur`,
 `--list-edge-shadow-color` and `--list-edge-fade` (a gradient from the surface over the scrolled content; default 0).
+
+A `'content'` column (`actionsColumn`) under a page-sticky header (`stickyHeader="page"`: header and body are two
+tables) has one width in both: the body's widest cell, at least the header's own content; before, the header kept its
+own `max-content` (40 px for the screen-reader label against 72 px of buttons). The table primitives' `TableHead` and
+`TableCell` drop the end padding only for a direct child checkbox (the selection column), no longer for a cell that
+holds a checkbox deeper inside (a tile, a card).
+
+`EntityListGrid minCardWidth` (also on `EntityListBody`; a number in px or a CSS length such as `'18rem'`): the
+minimum card width from `md` on, set as `--entity-grid-min-card-width`; default 320 px, the grid unchanged without it.
+`EntityListToolbar`: below `sm` the trailing controls stay within the screen width (the row and each direct child may
+shrink, `min-w-0` / `max-w-full`); a control whose own content cannot shrink (fixed width, no truncation) still needs
+`min-w-0` / `truncate` inside it. From `sm` on the row is unchanged.
 
 ## Screen state for agents and tests
 
