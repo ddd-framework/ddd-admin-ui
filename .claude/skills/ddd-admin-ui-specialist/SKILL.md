@@ -3,7 +3,7 @@ name: ddd-admin-ui-specialist
 description: "Build admin screens with @mgamadeus/ddd-admin-ui and extend it: entries, host setup (AdminUiProvider, theme.css), the shell (adaptive menu, two levels, phone bottom bar, sheet), list pages, form drawers, dialogs, useConfirm, write access, locale::style translations, image crop, design-language roles, markdown (toolbar commands, heading buttons, own URL schemes, inline directives, revealRange), screens ./workers, ./translations, ./issues, ./database, ./crons, ./files (file manager, picker, uploads, imports, exports, navigator, search, tiles, previews), ./search-hit, ./agent-ui, ./design-studio. Use when building a list, form or admin screen, chat search hits, a phone menu button by the agent input, sidebar collapse or ⌘B, an upload hits a taken name, one trash or a navigator for many areas, a FileViewer head in a pane row, HEIC tiles stay blank, a version too large for the scan, agent screen tools, a save drops a background translation, a confirm answers false, lost URL filters, a markdown host dialog."
 metadata:
   author: mgamadeus
-  version: 0.28.1
+  version: 0.29.0
 ---
 
 # ddd-admin-ui specialist
@@ -182,7 +182,7 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
   a create form has no baseline and sends every non-blank key, which is right for a new record.
 - **URL state.** Build requests from `list.debounced`, never `list.values`. All writes (filters, view, drawer) go
   through the one URL writer, so writes in the same tick merge; never `router.replace` the search parameters by hand.
-  Screens reading search parameters render inside `<Suspense>`.
+  The writer keeps the page's hash (`#section`) on the shallow and the router path. Screens reading search parameters render inside `<Suspense>`.
 - **Wide tables.** Tracks are opt-in per table: one `width` gives every column a track (default `1fr`, minimum 120
   px); the table then scrolls sideways inside its card instead of squeezing. `pin: 'end'` always holds; `pin: 'start'`
   only while the table overflows by 120 px or more and the pinned columns stay under a third of the visible width. The

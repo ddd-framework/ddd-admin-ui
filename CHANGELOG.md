@@ -3,7 +3,7 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
-## Unreleased
+## 0.29.0 (2026-12-22)
 
 - **Layout and interaction findings of a host integration** (additive props, defaults unchanged; no host change
   needed).
