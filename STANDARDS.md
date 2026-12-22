@@ -803,9 +803,9 @@ focusFirstOverLimitTranslation(formElement);
   A host notation of its own (toolbar buttons that open its dialogs, addresses like `asset:` resolved in the preview,
   inline directives drawn by its components, "go to the spot") goes through the props `toolbarCommands`, `resolveUrl`,
   `directives` + `remarkDirective` and the editor's `ref` (README "Markdown: the host's extensions"), never a
-  second renderer or a wider sanitise schema. The package already draws an unresolved picture as its description,
-  opens links to another origin in a new tab and keeps the focus in the text after a command's dialog: no host plugin
-  around `remark-directive`, no own placeholder for a picture without alt text, no deferred focus (also not for a
+  second renderer or a wider sanitise schema. The package already draws an unresolved picture as its description
+  (else its title, else the translated `[Image]`), opens links to another origin in a new tab and keeps the focus in
+  the text after a command's dialog: no host plugin around `remark-directive`, no own placeholder for a picture without alt text, no deferred focus (also not for a
   cancelled command) and no own list styles for these. The toolbar's tooltips are package texts (context
   `markdown-toolbar`). The heading buttons are chosen with `headingLevels`.
 - **Route states**: Next `error.tsx` renders `<RouteError onRetry={reset} onReport={host report} />` inside the shell;

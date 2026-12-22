@@ -332,9 +332,8 @@ editorRef.current?.revealRange(120, 134);                     // "go to the spot
   tab. Untrusted previews keep `rehypeOutsideLinks` (every link in a new tab).
 - **Focus after a command**: after `run()` answered, the text keeps the focus, also when a dialog opened in between,
   and also when the command cancelled (null) or failed: the text then gets the focus back with the selection of the
-  start. A
-  package dialog (`FormDialog`, `useConfirm`, any `DialogContent`) gives the focus back on close only while nobody else
-  holds it; for a short while (`MARKDOWN_FOCUS_WATCH_MS`) the editor also puts it back into the text, with the
+  start. A package dialog (`FormDialog`, `useConfirm`, any `DialogContent`) gives the focus back on close only while
+  nobody else holds it; for a short while (`MARKDOWN_FOCUS_WATCH_MS`) the editor also puts it back into the text, with the
   selection the answer left, when a dialog of the host returns it to the toolbar or the body
   (`decideMarkdownFocusAfterCommand()`, `MarkdownFocusWatchState`, `MARKDOWN_FOCUS_WATCH_INTERVAL_MS`). No deferred
   focus is needed in the host.
@@ -345,11 +344,14 @@ editorRef.current?.revealRange(120, 134);                     // "go to the spot
 - **Toolbar texts**: the tooltips and accessible names of the editor's own buttons come from the package's texts
   (context `markdown-toolbar`: `Bold`, `Italic`, `Strikethrough`, `Link`, `Image`, `Bulleted list`, `Numbered list`,
   `Checklist`, `Code`, `Code block`, `Quote`, `Horizontal line`, `Edit`, `Edit and preview`, `Preview`), followed by
-  the shortcut (`MARKDOWN_TOOLBAR_SHORTCUTS`; ⌘ on a Mac): a host translates them like every other text.
+  the shortcut as `MARKDOWN_TOOLBAR_SHORTCUTS` writes it (`Bold (Ctrl + B)`, also on a Mac, where the key is ⌘ + B;
+  strikethrough and the three lists stay Ctrl + Shift there too): a host translates them like every other text.
 - **Lists** of the editor's preview and of `MarkdownPreview` keep their bullets and numbers under a CSS reset that
   removes them (Tailwind's preflight); task lists stay without markers.
 - A host drawing markdown with its own renderer reuses the pipeline: `useMarkdownPreviewPipeline(library, resolveUrl,
-  directives, remarkDirective)` answers a `MarkdownPreviewPipeline` (`remarkPlugins`, `rehypePlugins`, `components`).
+  directives, remarkDirective)` answers a `MarkdownPreviewPipeline` (`remarkPlugins`, `rehypePlugins`, `components`),
+  with the picture placeholder word already translated. `MarkdownLibrary.rehypePlugins` taken directly says the English
+  `[Image]`; such a host replaces `rehypePicturesWithoutSource` there by `[rehypePicturesWithoutSource, word]`.
 
 ## List tables
 

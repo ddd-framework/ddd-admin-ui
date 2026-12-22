@@ -22,7 +22,7 @@ export interface MarkdownPreviewProps {
    * Resolves addresses of the host's own schemes (`![Logo](asset:logo)`, `[Setup](doc:guides/setup)`) to a web or
    * relative URL, with an optional title; only addresses with a scheme other than `http(s):` reach it, its answer must
    * be `http(s):` or relative (anything else, and null, leave the address to the sanitiser, which drops it; a picture
-   * without an address shows its description). Ignored with `untrusted`.
+   * without an address shows a placeholder: its description, title or `[Image]`). Ignored with `untrusted`.
    */
   resolveUrl?: MarkdownUrlResolver;
   /**

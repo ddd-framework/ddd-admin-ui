@@ -346,7 +346,7 @@ export const normalizeMarkdownHeadingLevels = (levels: readonly number[] | undef
 
 /**
  * The keyboard shortcuts of the editor's own toolbar commands by command name, appended to their translated tooltips
- * (`Bold (Ctrl + B)`); the editor takes ⌘ on a Mac for Ctrl.
+ * (`Bold (Ctrl + B)`); on a Mac the editor also takes ⌘ for the Ctrl of bold, italic, link, image, code, quote and line.
  */
 export const MARKDOWN_TOOLBAR_SHORTCUTS: Readonly<Record<string, string>> = {
   bold: 'Ctrl + B',

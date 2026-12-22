@@ -36,7 +36,7 @@ export interface MarkdownLibrary {
   };
   /**
    * Sanitising after the raw HTML is parsed (the preview parses raw HTML first), then a picture without an address
-   * becomes its description (`rehypePicturesWithoutSource`) and a link to another origin opens in a new tab
+   * shows a placeholder (`rehypePicturesWithoutSource`) and a link to another origin opens in a new tab
    * (`rehypeOtherOriginLinks`).
    */
   rehypePlugins: readonly unknown[];
