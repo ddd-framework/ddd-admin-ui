@@ -827,7 +827,9 @@ focusFirstOverLimitTranslation(formElement);
   `markdown-toolbar`). The heading buttons are chosen with `headingLevels`; the editor's own commands a field does not
   offer are left out by name with `hiddenCommands` (`['image', 'link', 'quote']`), never by CSS. A table wider than
   `MarkdownPreview` scrolls sideways inside it (`[&_table]:block max-w-full overflow-x-auto`), so a phone page never
-  widens; no host table styles for that.
+  widens; no host table styles for that. Tables and code of the preview and the editor sit on the theme's `card` /
+  `muted` surfaces with `border` lines, the editor shows the field's fill: no host colour overrides on the library's
+  classes; colours change through the theme tokens.
 - **Route states**: Next `error.tsx` renders `<RouteError onRetry={reset} onReport={host report} />` inside the shell;
   `loading.tsx` renders `<RouteLoading variant="list" | "detail" | "form" />`. Layouts above them stay mounted.
 - **Image crop**: a picked image goes through `ImageCropDialog` (aspect options from the host, `allowSkip` for "Use
