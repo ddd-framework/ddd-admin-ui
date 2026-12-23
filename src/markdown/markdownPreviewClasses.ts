@@ -9,16 +9,18 @@ export const MARKDOWN_PREVIEW_FRAME_CLASS =
 /**
  * The markdown library's colour variables (GitHub's palette: near-black `#0d1117` / `#161b22` table rows and code
  * blocks in dark mode) bound to the theme roles, light and dark: table rows on `card`; even rows, code blocks (`pre`)
- * and inline code on `muted`; cell and row borders `border`; text `foreground` / `muted-foreground`. Set inline on the
- * library's elements, because its stylesheet is unlayered and outranks every utility class of a host's Tailwind layers.
- * Syntax colours of highlighted code stay the library's.
+ * and inline code on `muted`; every line (table cells and rows, the blockquote bar, the underline of H1 / H2, `hr`) in
+ * `field-edge`, the field's own edge (foreground with its alpha baked in, about 2 : 1 on any fill): `border` is a
+ * hairline for surfaces and nearly vanishes on a light field fill; text `foreground` / `muted-foreground`. Set inline on
+ * the library's elements, because its stylesheet is unlayered and outranks every utility class of a host's Tailwind
+ * layers. Syntax colours of highlighted code stay the library's.
  */
 export const MARKDOWN_THEME_COLOR_VARIABLES: Readonly<Record<string, string>> = Object.freeze({
   '--color-canvas-default': 'var(--color-card)',
   '--color-canvas-subtle': 'var(--color-muted)',
   '--color-neutral-muted': 'var(--color-muted)',
-  '--color-border-default': 'var(--color-border)',
-  '--color-border-muted': 'var(--color-border)',
+  '--color-border-default': 'var(--color-field-edge)',
+  '--color-border-muted': 'var(--color-field-edge)',
   '--color-fg-default': 'var(--color-foreground)',
   '--color-fg-muted': 'var(--color-muted-foreground)',
 });
@@ -37,12 +39,13 @@ export const MARKDOWN_PREVIEW_ROOT_STYLE: Readonly<Record<string, string>> = Obj
 /**
  * Inline style of `MarkdownEditor`'s library root (`.w-md-editor`): the theme's colours for toolbar, text and preview,
  * no own background (the library painted `--color-canvas-default`: white in light, near-black in dark, over the field),
- * so the field's fill (`control-field`) shows; the inner ring and separators in `border`.
+ * so the field's fill (`control-field`) shows; the line under the toolbar, the divider before the preview pane and the
+ * toolbar separators in `field-edge`, the colour of the field's own edge.
  */
 export const MARKDOWN_EDITOR_ROOT_STYLE: Readonly<Record<string, string>> = Object.freeze({
   ...MARKDOWN_THEME_COLOR_VARIABLES,
   '--md-editor-background-color': 'transparent',
-  '--md-editor-box-shadow-color': 'var(--color-border)',
+  '--md-editor-box-shadow-color': 'var(--color-field-edge)',
 });
 
 /**

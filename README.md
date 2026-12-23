@@ -362,10 +362,12 @@ editorRef.current?.revealRange(120, 134);                     // "go to the spot
   (`[&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto` on the frame): a wide table never widens a phone's
   page; a narrower one looks as before.
 - **Colours** of `MarkdownPreview` and of `MarkdownEditor` (editor and its preview pane) are the theme's roles in light
-  and dark: table rows on `card`; even rows, code blocks and inline code on `muted`; borders `border`; text
-  `foreground` / `muted-foreground`; the editor has no background of its own, so the field's fill shows. The library's
-  colour variables are bound inline on its elements (they hold against its unlayered stylesheet); a host changes the
-  colours through its theme tokens (`--color-card`, `--color-muted`, `--color-border`, …), not through CSS on the
+  and dark: table rows on `card`; even rows, code blocks and inline code on `muted`; every line (table borders, the
+  blockquote bar, the H1 / H2 underline, the line under the editor's toolbar and the divider before its preview pane)
+  `field-edge`, the colour of the field's own edge; text `foreground` / `muted-foreground`; the editor has no
+  background of its own, so the field's fill shows. The library's colour variables are bound inline on its elements
+  (they hold against its unlayered stylesheet); a host changes the colours through its theme tokens (`--color-card`,
+  `--color-muted`, `--color-field-edge`, …), not through CSS on the
   library's classes. Neither component takes a `style` or `previewOptions` prop; `className` styles the frame around
   the library. Syntax colours of highlighted code stay the library's.
 - A host drawing markdown with its own renderer reuses the pipeline: `useMarkdownPreviewPipeline(library, resolveUrl,
