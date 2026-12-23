@@ -3,7 +3,7 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
-## Unreleased
+## 0.30.0 (2026-12-23)
 
 - **Dialog and drawer findings of a host integration** (additive props; two defaults corrected, see below).
   - `./primitives`: `DialogTitle` uses `leading-tight` instead of `leading-none`, so a title that wraps keeps readable
@@ -13,10 +13,12 @@ is in 0.x.
     `SheetTitle`, default one line cut with an ellipsis; `whitespace-normal leading-snug` lets it wrap).
   - `./form`: `FormActions` in a `FormDrawer` footer keeps the buttons at the end whether or not a change status is
     shown; before, without a change state they moved to the start and a host had to pass `isDirty={false}`, which
-    showed "No changes" next to a lone Close. The change status now shows only where a change state is known (an RHF
-    form or `isDirty`) **and** the actions have a `primary` (the save); new `showChangeStatus` decides it explicitly
-    (`true` also without a primary, `false` never). Forms with a primary action look as before. Hosts that passed
-    `isDirty={false}` only for the alignment can drop it.
+    showed "No changes" next to a lone Close. **Default change:** the change status now shows only where a change state
+    is known (an RHF form or `isDirty`) **and** the actions have a `primary` (the save) — in the drawer footer and in
+    the page's sticky or slotted pill alike; `FormActions` without a `primary` no longer shows "Unsaved changes" /
+    "No changes". New `showChangeStatus` decides it explicitly (`true` brings the status back without a primary,
+    `false` never). Forms with a primary action look as before. Hosts that passed `isDirty={false}` only for the
+    alignment can drop it.
   - `./form`: `FormDrawer` focus props: `initialFocus` (a ref or a CSS selector inside the drawer) takes the focus on
     open, `returnFocus` (a ref or a selector in the document) on close; without a match the Radix default holds.
     `onOpenAutoFocus` / `onCloseAutoFocus` pass through to the content and run first (`preventDefault()` skips the
