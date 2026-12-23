@@ -16,6 +16,7 @@
 #         the agent attributes and list state of 0.3.10 render on the server (options-0310-render.mjs)
 #         delta saves, background translation controls and locale markers of 0.3.12 (options-0312-render.mjs)
 #         table selection padding, grid card width, toolbar on a phone, hidden editor commands (layout-options-render.mjs)
+#         dialog title line height, change status next to a save, MultiSelect titles, markdown tables (dialog-drawer-options-render.mjs)
 #         ./logic/pure loads from CommonJS through its require condition without any dependency (pure-require.cjs)
 #     T4  Node imports of every entry but ./next and ./notify-sonner (those two fail on the missing peer) and a
 #         strict tsc (skipLibCheck false) with moduleResolution bundler and nodenext
@@ -189,6 +190,8 @@ echo "── the controls concept and the page scroll on the server: PageFrame f
 node controls-page-scroll-render.mjs
 echo "── layout options on the server: table selection padding, grid card width, toolbar on a phone, hidden editor commands"
 node layout-options-render.mjs
+echo "── dialog and drawer options on the server: dialog title line height, change status, MultiSelect titles, markdown tables"
+node dialog-drawer-options-render.mjs
 echo "── shipped i18n manifest"
 if [ "$PM" = npm ]; then npx --no-install ddd-admin-ui-i18n-manifest --check; else pnpm exec ddd-admin-ui-i18n-manifest --check; fi
 

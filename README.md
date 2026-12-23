@@ -358,6 +358,9 @@ editorRef.current?.revealRange(120, 134);                     // "go to the spot
   strikethrough and the three lists stay Ctrl + Shift there too): a host translates them like every other text.
 - **Lists** of the editor's preview and of `MarkdownPreview` keep their bullets and numbers under a CSS reset that
   removes them (Tailwind's preflight); task lists stay without markers.
+- **Tables** of `MarkdownPreview` are blocks of at most the preview's width that scroll sideways
+  (`[&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto` on the frame): a wide table never widens a phone's
+  page; a narrower one looks as before.
 - A host drawing markdown with its own renderer reuses the pipeline: `useMarkdownPreviewPipeline(library, resolveUrl,
   directives, remarkDirective)` answers a `MarkdownPreviewPipeline` (`remarkPlugins`, `rehypePlugins`, `components`),
   with the picture placeholder word already translated. `MarkdownLibrary.rehypePlugins` taken directly says the English

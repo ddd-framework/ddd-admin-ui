@@ -2,13 +2,14 @@
 
 import type { ChangeHistory } from '@mgamadeus/ddd-web/contract';
 import { XIcon } from 'lucide-react';
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
 
 import { Button, Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../primitives/index.ts';
 import { isInlineDescription } from '../primitives/descriptionContent.ts';
 import { useTranslate } from '../i18n/index.ts';
 import { cn } from '../primitives/cn.ts';
 import { EntityMetadata } from '../page/EntityMetadata.tsx';
+import { type DrawerFocusTarget, drawerFocusElementOf } from './drawerFocus.ts';
 import { type DrawerFooterSlot, DrawerFooterSlotContext, DrawerSurfaceContext } from './drawerSlots.ts';
 import { useConfirmDialog } from './useConfirmDialog.tsx';
 import { type ConfirmFn, UnsavedChangesContext, useUnsavedChangesBoundary } from '../logic/react/useUnsavedChangesGuard.ts';
@@ -18,6 +19,11 @@ export interface FormDrawerProps {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
+  /**
+   * Classes of the title (`SheetTitle`; default one line, cut with an ellipsis): `whitespace-normal` with a line height
+   * lets a long title wrap.
+   */
+  titleClassName?: string;
   /** Text or block content: a string or number renders in a `<p>`, anything else in a `<div>`. */
   description?: ReactNode;
   /**
@@ -45,6 +51,22 @@ export interface FormDrawerProps {
   nonModalFrom?: 'md' | 'lg' | 'always';
   /** Classes of the panel while it is side by side (default width: up to 460 px from `sm`). */
   nonModalClassName?: string;
+  /**
+   * The element focused when the drawer opens: a ref, or a CSS selector inside the drawer (`'[name="title"]'`). No
+   * match: the default (the first focusable element, the ✕). Applied after `onOpenAutoFocus`, unless that prevented
+   * the default.
+   */
+  initialFocus?: DrawerFocusTarget;
+  /** Radix `onOpenAutoFocus` of the drawer's content; `event.preventDefault()` keeps the focus where it is. */
+  onOpenAutoFocus?: (event: Event) => void;
+  /**
+   * The element focused when the drawer closes: a ref, or a CSS selector in the document (the row that opened it, a
+   * button that is mounted only now). No match or an element no longer in the document: the default (the element that
+   * had the focus before the drawer opened). Applied after `onCloseAutoFocus`, unless that prevented the default.
+   */
+  returnFocus?: DrawerFocusTarget;
+  /** Radix `onCloseAutoFocus` of the drawer's content; `event.preventDefault()` leaves the focus to the host. */
+  onCloseAutoFocus?: (event: Event) => void;
   children: ReactNode;
 }
 
@@ -65,6 +87,11 @@ export const FormDrawer = ({
   modal = true,
   nonModalFrom = 'md',
   nonModalClassName,
+  titleClassName,
+  initialFocus,
+  onOpenAutoFocus,
+  returnFocus,
+  onCloseAutoFocus,
   children,
 }: FormDrawerProps) => {
   const { t } = useTranslate();
@@ -73,6 +100,7 @@ export const FormDrawer = ({
   const hasMetadata = metadata !== undefined && metadata.id !== null && metadata.id !== undefined && metadata.id !== '';
   const packageConfirm = useConfirmDialog();
   const { registry, guardClose } = useUnsavedChangesBoundary(hostConfirm ?? packageConfirm.confirm);
+  const contentRef = useRef<HTMLDivElement | null>(null);
   const [bodyElement, setBodyElement] = useState<HTMLElement | null>(null);
   const [footerElement, setFooterElement] = useState<HTMLElement | null>(null);
   const slot = useMemo<DrawerFooterSlot | null>(
@@ -93,6 +121,23 @@ export const FormDrawer = ({
           side="right"
           showCloseButton={false}
           overlayKind="drawer"
+          ref={contentRef}
+          onOpenAutoFocus={event => {
+            onOpenAutoFocus?.(event);
+            if (event.defaultPrevented) return;
+            const element = drawerFocusElementOf(initialFocus, contentRef.current);
+            if (!element) return;
+            event.preventDefault();
+            element.focus();
+          }}
+          onCloseAutoFocus={event => {
+            onCloseAutoFocus?.(event);
+            if (event.defaultPrevented) return;
+            const element = drawerFocusElementOf(returnFocus, typeof document === 'undefined' ? null : document);
+            if (!element) return;
+            event.preventDefault();
+            element.focus();
+          }}
           className={
             sideBySide
               ? cn('flex w-full flex-col gap-0 overflow-hidden bg-card p-0 sm:max-w-[460px]', nonModalClassName)
@@ -122,7 +167,7 @@ export const FormDrawer = ({
                 description || hasMetadata ? '-mt-0.5' : 'mt-1.5'
               )}
             >
-              <SheetTitle className="truncate text-base leading-5 font-semibold">{title}</SheetTitle>
+              <SheetTitle className={cn('truncate text-base leading-5 font-semibold', titleClassName)}>{title}</SheetTitle>
               {description &&
                 (isInlineDescription(description) ? (
                   <SheetDescription className="text-xs leading-4">{description}</SheetDescription>

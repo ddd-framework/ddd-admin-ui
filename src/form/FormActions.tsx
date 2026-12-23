@@ -7,6 +7,7 @@ import { useTranslate } from '../i18n/index.ts';
 import { cn } from '../primitives/cn.ts';
 import { useFormActionsSlotFor } from '../primitives/formActionsSlot.tsx';
 import { DrawerFooterView } from './DrawerFooter.tsx';
+import { FORM_ACTIONS_DRAWER_ROW_CLASS, isChangeStatusShown } from './formActionsLayout.ts';
 import { useIsInDrawer } from './drawerSlots.ts';
 import { SAVE_SHORTCUT_CONTAINER_SELECTOR, useSaveShortcut } from './saveShortcut.ts';
 import { useFormDirty } from '../logic/react/useFormDirty.ts';
@@ -36,6 +37,12 @@ export interface FormActionsProps {
    * the actions are written inside a `<form>` that owns a `type="submit"` button.
    */
   isDirty?: boolean;
+  /**
+   * The change status ("Unsaved changes" / "No changes"): shown only where a change state is known (an RHF form or
+   * `isDirty`). Unset: shown when the actions have a `primary` (the save), so a row with only Close says nothing about
+   * changes; `true` shows it also without a primary; `false` never. The buttons stay at the end of the row either way.
+   */
+  showChangeStatus?: boolean;
   /** Applies where the actions are written; dropped once they move into a drawer's footer. */
   className?: string;
 }
@@ -208,6 +215,7 @@ export const FormActions = ({
   sticky,
   placement = 'auto',
   isDirty,
+  showChangeStatus,
   className,
 }: FormActionsProps) => {
   const formContext = useFormContext();
@@ -228,14 +236,19 @@ export const FormActions = ({
   useSaveShortcut(() => ({ form: anchorRef.current?.closest('form') ?? null, actions: actionsRef.current }));
 
   const slotElement = useFormActionsSlotFor(placement === 'row' ? null : anchor);
-  const status = <ChangeStatus control={formContext?.control} isDirty={isDirty} />;
+  const statusShown = isChangeStatusShown({
+    showChangeStatus,
+    hasChangeState: formContext != null || isDirty !== undefined,
+    hasPrimary: primary !== undefined && primary !== null && primary !== false,
+  });
+  const status = statusShown ? <ChangeStatus control={formContext?.control} isDirty={isDirty} /> : null;
 
   if (isInDrawer) {
-    // The drawer's pinned footer: the change status left, the buttons right, primary last.
+    // The drawer's pinned footer: the change status (when shown) left, the buttons always right, primary last.
     return (
       <DrawerFooterView anchorRef={setAnchor} inlineClassName={cn('pt-6', className)}>
-        <div ref={actionsRef} className="flex flex-wrap-reverse items-center gap-2">
-          {(formContext || isDirty !== undefined) && <div className="mr-auto">{status}</div>}
+        <div ref={actionsRef} className={FORM_ACTIONS_DRAWER_ROW_CLASS}>
+          {status && <div className="mr-auto">{status}</div>}
           {tertiary && <div className={ACTION_CLASS}>{tertiary}</div>}
           {secondary && <div className={ACTION_CLASS}>{secondary}</div>}
           {primary && <div className={ACTION_CLASS}>{primary}</div>}

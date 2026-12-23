@@ -4,6 +4,7 @@ import { useRef } from 'react';
 
 import { cn, Skeleton } from '../primitives/index.ts';
 import type { MarkdownDirectiveComponents, MarkdownUrlResolver } from './markdownExtensions.ts';
+import { MARKDOWN_PREVIEW_FRAME_CLASS } from './markdownPreviewClasses.ts';
 import { useMarkdownPreviewPipeline } from './useMarkdownPreviewPipeline.tsx';
 import { type MarkdownColorMode, useMarkdownColorMode, useMarkdownLibrary } from './useMarkdownLibrary.ts';
 
@@ -69,11 +70,9 @@ export const MarkdownPreview = ({
       data-slot="markdown-preview"
       data-color-mode={resolvedColorMode}
       aria-busy={state.status === 'loading' || undefined}
-      // a host's CSS reset takes the list markers away (Tailwind's preflight): lists get them back, task lists stay bare
-      className={cn(
-        'min-w-0 break-words [&_ol]:list-decimal [&_ul]:list-disc [&_ul.contains-task-list]:list-none',
-        className
-      )}
+      // a host's CSS reset takes the list markers away (Tailwind's preflight): lists get them back, task lists stay bare;
+      // a table wider than the preview scrolls sideways inside it instead of widening the page (a phone)
+      className={cn(MARKDOWN_PREVIEW_FRAME_CLASS, className)}
     >
       {state.status === 'loading' && <Skeleton className="h-4 w-2/3" />}
       {state.status === 'failed' && <p className="whitespace-pre-wrap">{source}</p>}

@@ -3,6 +3,30 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+- **Dialog and drawer findings of a host integration** (additive props; two defaults corrected, see below).
+  - `./primitives`: `DialogTitle` uses `leading-tight` instead of `leading-none`, so a title that wraps keeps readable
+    lines; a one-line title keeps its size (the box grows by a quarter of the font size). `SheetTitle` had no fixed
+    line height and is unchanged.
+  - `./form`: `FormDialog titleClassName` (classes of its `DialogTitle`) and `FormDrawer titleClassName` (of its
+    `SheetTitle`, default one line cut with an ellipsis; `whitespace-normal leading-snug` lets it wrap).
+  - `./form`: `FormActions` in a `FormDrawer` footer keeps the buttons at the end whether or not a change status is
+    shown; before, without a change state they moved to the start and a host had to pass `isDirty={false}`, which
+    showed "No changes" next to a lone Close. The change status now shows only where a change state is known (an RHF
+    form or `isDirty`) **and** the actions have a `primary` (the save); new `showChangeStatus` decides it explicitly
+    (`true` also without a primary, `false` never). Forms with a primary action look as before. Hosts that passed
+    `isDirty={false}` only for the alignment can drop it.
+  - `./form`: `FormDrawer` focus props: `initialFocus` (a ref or a CSS selector inside the drawer) takes the focus on
+    open, `returnFocus` (a ref or a selector in the document) on close; without a match the Radix default holds.
+    `onOpenAutoFocus` / `onCloseAutoFocus` pass through to the content and run first (`preventDefault()` skips the
+    package's choice). Type `DrawerFocusTarget`.
+  - `./list`: `MultiSelect` gives the full texts as titles: a chip's (cut) label, `+n` the folded picks, the trigger
+    every pick.
+  - `./markdown`: `MarkdownPreview` makes a table a block of at most the preview's width that scrolls sideways
+    (`[&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto`): a wide table no longer widens a phone's page; a
+    narrower one looks as before.
+
 ## 0.29.0 (2026-12-22)
 
 - **Layout and interaction findings of a host integration** (additive props, defaults unchanged; no host change

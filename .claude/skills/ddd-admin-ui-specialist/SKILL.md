@@ -68,6 +68,7 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
 | filter toggle / count / clear outside the toolbar | `FilterToggleButton`, `FilterCountBadge`, `ClearFiltersButton` | list |
 | table only from `lg` (many columns) or at every width | `EntityListBody tableBreakpoint` + the same on `EntityListViewToggle` | list |
 | a master-detail drawer beside the page | `FormDrawer modal={false}` (`nonModalFrom`) | form |
+| a drawer's focus on open / close, a long drawer or dialog title, a footer without a save | `FormDrawer` `initialFocus` / `returnFocus` (ref or selector, `DrawerFocusTarget`), `onOpenAutoFocus` / `onCloseAutoFocus`, `titleClassName` (also `FormDialog`); `FormActions showChangeStatus` | form |
 | one tab per language, length limits on translatable texts | `useEntityTranslations({ tabModel: 'language' })`, `maxLength` / `AdminUiProvider textLimits`, `focusFirstOverLimitTranslation` | logic, translations |
 | a markdown field or sanitised markdown text | `renderMarkdownEditor` / `MarkdownEditor`, `MarkdownPreview` (peers `@uiw/react-md-editor`, `rehype-sanitize`; loaded after hydration) | markdown |
 | the host's own markdown notation: toolbar buttons that open its dialogs, its address schemes in the preview, inline directives, "go to the spot" | `MarkdownEditor` `toolbarCommands`, `resolveUrl`, `directives` + `remarkDirective` (the host's import of `remark-directive`), `ref` → `MarkdownEditorHandle.revealRange()`; README "Markdown: the host's extensions" | markdown |
@@ -219,7 +220,10 @@ installed package (`node_modules/@mgamadeus/ddd-admin-ui/`). This skill reaches 
   already prevented is left alone, so of two forms only the first answers. It submits with `requestSubmit` through the
   actions' own submit button, so a form needs a `type="submit"` button it owns.
 - **FormActions placement**: inside a dialog that is not a `FormDrawer` the plain row comes by itself; `auto` moves the
-  pill into the slot closest above the form when the page mounts one (else as before); `row` never moves.
+  pill into the slot closest above the form when the page mounts one (else as before); `row` never moves. In a drawer
+  footer the buttons sit at the end with or without a change status; the status ("No changes") shows only with a known
+  change state (RHF form or `isDirty`) next to a `primary`, `showChangeStatus` overrides. Never `isDirty={false}` as an
+  alignment trick.
 - **Confirmations** ask through `useConfirm()`: no dialog to render; without `AdminUiProvider` every call answers
   `false` (one warning outside production). A host service goes into the provider's `confirm`; a text-only service
   drops a node description (a generation estimate) unless `confirmWithRichDescription="package"` routes those to the

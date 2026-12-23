@@ -158,7 +158,8 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-none font-semibold", className)}
+      // leading-tight, not leading-none: a title that wraps keeps readable lines
+      className={cn("text-lg leading-tight font-semibold", className)}
       {...props}
     />
   )

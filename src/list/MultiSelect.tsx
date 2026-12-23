@@ -135,7 +135,10 @@ export const MultiSelect = ({
                   data-slot="multi-select-chip"
                   className="inline-flex h-5 max-w-40 items-center gap-0.5 rounded-full bg-tint-strong pr-0.5 pl-2 text-[12px] font-semibold text-foreground"
                 >
-                  <span className="truncate">{chip.label}</span>
+                  {/* a long label is cut: the title carries the full text */}
+                  <span className="truncate" title={chip.label}>
+                    {chip.label}
+                  </span>
                   {!disabled && !locked && (
                     <button
                       type="button"
@@ -149,7 +152,15 @@ export const MultiSelect = ({
                 </span>
               );
             })}
-            {hiddenCount > 0 && <span className="px-1 text-[12px] font-semibold text-muted-foreground">+{hiddenCount}</span>}
+            {hiddenCount > 0 && (
+              <span
+                data-slot="multi-select-more"
+                className="px-1 text-[12px] font-semibold text-muted-foreground"
+                title={chips.slice(maxChips).map(chip => chip.label).join(', ')}
+              >
+                +{hiddenCount}
+              </span>
+            )}
             <PopoverTrigger asChild>
               <button
                 id={id}
@@ -157,6 +168,8 @@ export const MultiSelect = ({
                 role="combobox"
                 aria-expanded={open}
                 aria-label={ariaLabel}
+                // the picks in full (chips cut long labels and fold the rest into +n)
+                title={chips.length > 0 ? chips.map(chip => chip.label).join(', ') : undefined}
                 disabled={disabled}
                 className={cn(
                   'flex h-6 min-w-12 flex-1 items-center justify-between gap-2 rounded-sm px-1 text-left outline-none disabled:cursor-not-allowed',

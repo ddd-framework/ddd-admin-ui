@@ -26,6 +26,7 @@ export { FormDialog } from './FormDialog.tsx';
 export type { FormDialogProps } from './FormDialog.tsx';
 export { FormDrawer } from './FormDrawer.tsx';
 export type { FormDrawerProps } from './FormDrawer.tsx';
+export type { DrawerFocusTarget } from './drawerFocus.ts';
 export { FormErrors } from './FormErrors.tsx';
 export type { FormErrorsProps } from './FormErrors.tsx';
 export { FormField, FormFieldFrame, FormSection } from './FormField.tsx';

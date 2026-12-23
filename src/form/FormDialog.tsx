@@ -42,6 +42,8 @@ interface FormDialogBaseProps {
   /** `false` for a close request the dialog accepted (Escape, backdrop, Cancel; never while pending). */
   onOpenChange: (open: boolean) => void;
   title: ReactNode;
+  /** Classes of the title (`DialogTitle`): a line height or size of the host's own (`leading-snug`, `text-base`). */
+  titleClassName?: string;
   /** Text or block content: a string or number renders in a `<p>`, anything else in a `<div>`. */
   description?: ReactNode;
   /** The fields; with `form`, `FormField` and the other bound fields work inside. */
@@ -132,6 +134,7 @@ export const FormDialog = <TFieldValues extends FieldValues = FieldValues, TTran
     open,
     onOpenChange,
     title,
+    titleClassName,
     description,
     children,
     submitLabel,
@@ -237,7 +240,7 @@ export const FormDialog = <TFieldValues extends FieldValues = FieldValues, TTran
       className="grid gap-4"
     >
       <DialogHeader>
-        <DialogTitle>{title}</DialogTitle>
+        <DialogTitle className={titleClassName}>{title}</DialogTitle>
         {description &&
           (isInlineDescription(description) ? (
             <DialogDescription {...descriptionProps}>{description}</DialogDescription>

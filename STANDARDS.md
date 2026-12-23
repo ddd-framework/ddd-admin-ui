@@ -320,6 +320,8 @@ surfaces and the contrast check select the same element.
 - Filters: `FilterMultiSelect` (above).
 - Forms (roles, teams, languages): `MultiSelect` inside `FormField`; a short fixed set (≤ ~8, fully visible):
   `ChipToggleGroup`.
+- `MultiSelect` cuts a long chip label and folds picks beyond `maxChips` into `+n`; the full texts are titles (the
+  chip's label, `+n` the folded ones, the trigger every pick): no host tooltip needed.
 
 ```tsx
 <FormField name="roles" label="Roles">
@@ -571,8 +573,20 @@ const entity = id ? (query.currentData?.supplier ?? null) : null;   // currentDa
 
 - **One form, no copy.** The page form takes `onClose` instead of routing: Cancel = `confirmDiscard()` then
   `onClose()`; a save resets the form's baseline (`form.reset(values, { keepValues: true })`), toasts and calls
-  `onClose()`. `FormActions` moves into the drawer's pinned footer by itself (change status left, buttons right); the
-  ✕, Esc and an overlay click ask "Discard changes?" through `useUnsavedChangesGuard`. Request bodies stay as they are.
+  `onClose()`. `FormActions` moves into the drawer's pinned footer by itself (change status left, buttons always
+  right); the ✕, Esc and an overlay click ask "Discard changes?" through `useUnsavedChangesGuard`. Request bodies stay
+  as they are.
+- **Change status**: "Unsaved changes" / "No changes" shows where a change state is known (an RHF form, or `isDirty`
+  on a state form) and the actions have a `primary` (the save); a footer with only Close shows none. `showChangeStatus`
+  decides it explicitly (`true` also without a primary, `false` never). Never pass `isDirty={false}` to move the
+  buttons right: they sit at the end with or without a status.
+- **Focus**: `initialFocus` (a ref or a selector inside the drawer: `'[name="title"]'`) takes the focus on open,
+  `returnFocus` (a ref or a selector in the document: the row that opened it) on close; without a match the Radix
+  default holds (the first focusable element; the element focused before opening). `onOpenAutoFocus` /
+  `onCloseAutoFocus` reach the content first; a `preventDefault()` there skips the package's choice.
+- **Long titles**: the drawer title is one line cut with an ellipsis; `titleClassName="whitespace-normal leading-snug"`
+  lets it wrap. `FormDialog titleClassName` styles a dialog title the same way (the default `DialogTitle` line height
+  is `leading-tight`, so a wrapped title stays readable).
 - **Header**: entity title + `EntityMetadata variant="inline"` (ID · Created · Updated, one line) via `metadata`;
   create passes a `description` instead. Entity actions that are no save (e.g. "Open as customer", "Reset password")
   go into `headerActions` (outline `sm` buttons at the right end of the header); the save stays in the footer.
@@ -811,7 +825,9 @@ focusFirstOverLimitTranslation(formElement);
   the text after a command's dialog: no host plugin around `remark-directive`, no own placeholder for a picture without alt text, no deferred focus (also not for a
   cancelled command) and no own list styles for these. The toolbar's tooltips are package texts (context
   `markdown-toolbar`). The heading buttons are chosen with `headingLevels`; the editor's own commands a field does not
-  offer are left out by name with `hiddenCommands` (`['image', 'link', 'quote']`), never by CSS.
+  offer are left out by name with `hiddenCommands` (`['image', 'link', 'quote']`), never by CSS. A table wider than
+  `MarkdownPreview` scrolls sideways inside it (`[&_table]:block max-w-full overflow-x-auto`), so a phone page never
+  widens; no host table styles for that.
 - **Route states**: Next `error.tsx` renders `<RouteError onRetry={reset} onReport={host report} />` inside the shell;
   `loading.tsx` renders `<RouteLoading variant="list" | "detail" | "form" />`. Layouts above them stay mounted.
 - **Image crop**: a picked image goes through `ImageCropDialog` (aspect options from the host, `allowSkip` for "Use
