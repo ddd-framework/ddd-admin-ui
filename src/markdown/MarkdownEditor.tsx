@@ -23,6 +23,7 @@ import {
   normalizeMarkdownHeadingLevels,
   withoutHiddenMarkdownCommands,
 } from './markdownExtensions.ts';
+import { MARKDOWN_EDITOR_PREVIEW_STYLE, MARKDOWN_EDITOR_ROOT_STYLE } from './markdownPreviewClasses.ts';
 import { type MarkdownColorMode, useMarkdownColorMode, useMarkdownLibrary } from './useMarkdownLibrary.ts';
 import { useMarkdownPreviewPipeline } from './useMarkdownPreviewPipeline.tsx';
 
@@ -430,6 +431,7 @@ export const MarkdownEditor = ({
           value={value}
           onChange={(next: string | undefined) => onChange(next ?? '')}
           height={height}
+          style={MARKDOWN_EDITOR_ROOT_STYLE}
           preview="edit"
           commands={commands}
           extraCommands={extraCommands}
@@ -437,6 +439,7 @@ export const MarkdownEditor = ({
             rehypePlugins: pipeline?.rehypePlugins ?? state.library.rehypePlugins,
             remarkPlugins: pipeline?.remarkPlugins ?? state.library.remarkPlugins,
             components: pipeline?.components,
+            style: MARKDOWN_EDITOR_PREVIEW_STYLE,
           }}
           textareaProps={{
             id,

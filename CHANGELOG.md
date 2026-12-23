@@ -3,6 +3,21 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
+## Unreleased
+
+### Fixed
+
+- `./markdown`: `MarkdownPreview` draws tables, table headers and rows, inline code and code blocks (`pre`) on the
+  theme's surfaces in light and dark: rows on `card`, even rows, code blocks and inline code on `muted`, borders
+  `border`, text `foreground` / `muted-foreground`. Before, the preview library's own palette applied, which in dark
+  mode put tables and code blocks on a near-black ground (`#0d1117` / `#161b22`) instead of the card. The variables
+  are set inline on the library's root, so they hold against the library's unlayered stylesheet whatever the host's
+  CSS order; syntax colours of highlighted code stay the library's. The scrolling wide tables of 0.30.0 are unchanged.
+- `./markdown`: `MarkdownEditor` takes the same theme colours on the editor and in its preview pane (tables, code,
+  borders, text). The editor no longer paints the library's canvas over the field (white in light, near-black in dark):
+  its background is transparent, so the field's fill shows as in every other package field, in light too; the inner
+  ring and the toolbar separator use `border`. The preview pane keeps the editor's text size.
+
 ## 0.30.0 (2026-12-23)
 
 - **Dialog and drawer findings of a host integration** (additive props; two defaults corrected, see below).

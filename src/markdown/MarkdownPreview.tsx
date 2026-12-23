@@ -4,7 +4,7 @@ import { useRef } from 'react';
 
 import { cn, Skeleton } from '../primitives/index.ts';
 import type { MarkdownDirectiveComponents, MarkdownUrlResolver } from './markdownExtensions.ts';
-import { MARKDOWN_PREVIEW_FRAME_CLASS } from './markdownPreviewClasses.ts';
+import { MARKDOWN_PREVIEW_FRAME_CLASS, MARKDOWN_PREVIEW_ROOT_STYLE } from './markdownPreviewClasses.ts';
 import { useMarkdownPreviewPipeline } from './useMarkdownPreviewPipeline.tsx';
 import { type MarkdownColorMode, useMarkdownColorMode, useMarkdownLibrary } from './useMarkdownLibrary.ts';
 
@@ -42,9 +42,10 @@ export interface MarkdownPreviewProps {
 
 /**
  * Read-only markdown with the editor's pipeline: raw HTML parsed, then sanitised (GitHub's rules plus images), a single
- * newline is a line break; inherits text colour and size. Loads after hydration (a one-line skeleton until then);
- * when the library cannot be loaded it shows the source as plain text (escaped by React, never as HTML). `untrusted`
- * is the pipeline for a text of unknown origin (see the prop).
+ * newline is a line break; inherits text colour and size; tables and code sit on the theme's card / muted surfaces
+ * (`MARKDOWN_PREVIEW_ROOT_STYLE`). Loads after hydration (a one-line skeleton until then); when the library cannot be
+ * loaded it shows the source as plain text (escaped by React, never as HTML). `untrusted` is the pipeline for a text of
+ * unknown origin (see the prop).
  */
 export const MarkdownPreview = ({
   source,
@@ -82,7 +83,7 @@ export const MarkdownPreview = ({
           rehypePlugins={state.library.untrusted.rehypePlugins}
           remarkPlugins={state.library.untrusted.remarkPlugins}
           urlTransform={state.library.untrusted.urlTransform}
-          style={{ background: 'transparent', color: 'inherit', fontSize: 'inherit' }}
+          style={MARKDOWN_PREVIEW_ROOT_STYLE}
         />
       )}
       {state.status === 'ready' && !untrusted && pipeline && (
@@ -91,7 +92,7 @@ export const MarkdownPreview = ({
           rehypePlugins={pipeline.rehypePlugins}
           remarkPlugins={pipeline.remarkPlugins}
           components={pipeline.components}
-          style={{ background: 'transparent', color: 'inherit', fontSize: 'inherit' }}
+          style={MARKDOWN_PREVIEW_ROOT_STYLE}
         />
       )}
     </div>
