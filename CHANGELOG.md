@@ -3,7 +3,7 @@
 All notable changes to `@mgamadeus/ddd-admin-ui`. 0.x: each minor may break; pin the exact version while the package
 is in 0.x.
 
-## Unreleased
+## 0.30.2 (2026-12-23)
 
 ### Fixed
 
@@ -12,7 +12,8 @@ is in 0.x.
   borders now use `field-edge` (the field's own edge, foreground with its alpha baked in) instead of `border`. The
   `border` hairline nearly matched a light field fill (about 1.1–1.2 : 1) and vanished; `field-edge` reaches about
   2 : 1 on the card and the field tint in light and about 2.5 : 1 in dark. A host that themed these lines through
-  `--color-border` sets `--field-edge` instead.
+  `--color-border` sets `--field-edge` instead. A `MarkdownPreview` outside a field (on a card) also draws its table
+  grid, blockquote bar and heading underlines in `field-edge`: visibly heavier than the former `border` hairline.
 
 ## 0.30.1 (2026-12-23)
 
